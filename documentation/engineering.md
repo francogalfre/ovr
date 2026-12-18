@@ -89,3 +89,4 @@ Each decision has a date. Changing one means writing a new line, not editing the
 - **2026-12-18**: Commits follow `type(scope): summary`, one line, checked by a Lefthook script. No commitlint dependency.
 - **2026-12-18**: No frames or video are stored anywhere.
 - **2026-12-18**: Apps live in `applications/`. Folder names are long, lowercase words.
+- **2026-12-18**: The logo is the grained eclipse with cyan accents in `branding/`, with a flat ring mark for small sizes. This replaces the earlier rule against grain.

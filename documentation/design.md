@@ -8,9 +8,13 @@ Ovr draws on top of reality. The logo, the interface and the marks are the same 
 
 ## Logo
 
-A simplified eclipse: a black disc with a solid ring and a few short rays. No noise or static texture, so it holds at 16 px, on a sticker and embroidered. The ring of the logo is the same ring the app draws around the object to touch.
+A total solar eclipse: a black disc, a white corona with many thin rays, a fine grain and cyan accents at the rim. The files live in [`branding/`](../branding/README.md).
 
-Never: a tesseract, an eye, particles, a robot, a purple gradient.
+- The full logo is used from 180 px up: README, social cards, splash screens, installed app icon.
+- The flat mark (a solid ring with sixteen short rays, no grain) is used below that and wherever one colour is required: favicon, embroidery, stickers.
+- The cyan of the corona belongs to the logo only. It is not an interface colour and it is never used for marks.
+
+Never: a tesseract, an eye, a robot, a purple gradient.
 
 ## Palette
 
