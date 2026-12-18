@@ -20,12 +20,6 @@ Franco does these steps once.
 4. In the GitHub repository, go to **Settings** > **Secrets and variables** > **Actions** and add two repository secrets:
    - `CLOUDFLARE_API_TOKEN`: the token from step 3.
    - `CLOUDFLARE_ACCOUNT_ID`: the account ID from step 2.
-5. Add the Worker secrets. Run these from `applications/edge` after `bunx wrangler login`, and paste each value when prompted:
-   - `bunx wrangler secret put OPENAI_API_KEY`
-   - `bunx wrangler secret put GEMINI_API_KEY`
-
-   `OPENAI_API_KEY` is the primary live engine key and `GEMINI_API_KEY` is the free fallback. No Worker code reads either secret yet; they are ready for step 1 of the plan. Never put them in `applications/web`, in a `VITE_` variable, in `wrangler.jsonc` or in a commit.
-
 ## Deploy
 
 1. Merge the change to `main`.
