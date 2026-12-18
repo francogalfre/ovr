@@ -16,11 +16,12 @@ How to write here:
 
 ## Learned
 
-- 2026-12-18: The Gemini Live API has two paths that are different code: Live Interactions (WebRTC, interaction-scoped tokens, paid `gemini-live-1`) and `BidiGenerateContent` (WebSocket, constrained ephemeral tokens, free `gemini-4-live`). Read the `gemini-live-api-dev` skill before choosing.
+- 2026-12-18: Provider rule: GPT-Live-1.2 is the live engine first, Gemini is behind the same interface as the free fallback. Read the [OpenAI overview](https://developers.openai.com/api/docs/guides/live), [WebRTC](https://developers.openai.com/api/docs/guides/voice-webrtc?api=live), [cost](https://developers.openai.com/api/docs/guides/voice-latency-cost?api=live) and [delegation](https://developers.openai.com/api/docs/guides/live-delegation) guides. SOUL.md follows the [prompting guide](https://developers.openai.com/api/docs/guides/live-prompting).
+- 2026-12-18: Gemini fallback: `gemini-live-1` runs on Live Interactions and `BidiGenerateContent`; `gemini-4-live` stays on `BidiGenerateContent`. Read the `gemini-live-api-dev` skill before writing Gemini code.
 - 2026-12-18: `@google/genai` defaults to `v1` since 3.0. Live features need `apiVersion: "v1beta"` or they return 404.
 - 2026-12-18: `bunfig.toml` refuses packages published less than seven days ago. If an install fails on a fresh version, pin the previous one.
 
 ## Open
 
-- 2026-12-18: Measure the real live session length before building session resumption. The first plan said about two minutes, the current documentation says much longer.
-- 2026-12-18: The pointing model is not chosen yet. Gemini Robotics-ER is the first candidate, to compare on the step 2 test set.
+- 2026-12-18: Measure the real live session length before building session resumption. The first plan said about two minutes.
+- 2026-12-18: The pointing model is not chosen yet. Free pointing candidates are `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite`, to compare on the step 2 test set. The claim that Robotics-ER is no longer listed is unverified: the pricing page lists `gemini-robotics-er-2-preview`.

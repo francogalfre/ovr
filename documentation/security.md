@@ -6,7 +6,7 @@ Ovr points a camera and a microphone at people's homes. Read this before touchin
 
 | asset | threat | defense |
 | --- | --- | --- |
-| The Gemini API key | Copied from the browser and used on our bill | The key lives only in the Worker as a secret. The browser gets short lived tokens |
+| The OpenAI API key and Gemini fallback key | Copied from the browser and used on our bill | Both keys live only in the Worker as secrets. The browser never receives the OpenAI key; Gemini fallback tokens are short lived and scoped |
 | The user's camera and audio | Sent when the user does not expect it | Frames and audio leave only during an active session, with a visible indicator |
 | Frames on our side | Stored, logged or leaked | No frame is stored or logged, on the edge or anywhere else |
 | Our usage budget | One user or a script draining it | Limits per user and per token on the edge |
@@ -14,15 +14,17 @@ Ovr points a camera and a microphone at people's homes. Read this before touchin
 
 ## Keys and tokens
 
-- The real key is a Wrangler secret on the Worker. It never appears in `applications/web`, in a `VITE_` variable, in a log or in a commit.
-- The Worker issues a token that is scoped to one live session, expires in minutes and allows only the model and settings we chose.
-- The Worker checks who asks before it issues a token, and limits how many tokens and pointing calls each user gets.
+- The OpenAI key is a Wrangler secret on the Worker. It never appears in `applications/web`, in a `VITE_` variable, in a log or in a commit.
+- For GPT-Live-1.2 the browser makes a WebRTC SDP offer and the Worker exchanges it with `POST /v1/live/sessions` using the OpenAI key. The browser only receives the SDP answer.
+- The Gemini fallback key is a Wrangler secret on the Worker. The Worker issues a token that is scoped to one fallback session, expires in minutes and allows only the model and settings we chose.
+- The Worker checks who asks before it creates a session or issues a token, and limits how many sessions, tokens and pointing calls each user gets.
 - The browser calls the pointing model only through the Worker.
 
 ## Frames and audio
 
 - The camera and microphone start only after the user grants permission, with a short reason shown first.
 - Nothing is captured in the background. Closing the session stops the tracks.
+- During a session, camera video and audio go to OpenAI over WebRTC. On the Gemini free fallback they go to Google; Google uses free tier content to improve its products ([Gemini pricing](https://aistudio.google.com/docs/pricing)).
 - Frames sent for a mark or a check are used for that call and dropped.
 - No analytics tool receives frames, audio or transcripts.
 - Memory keeps short text descriptions, never images.
@@ -33,7 +35,7 @@ Text the model reads from the world (a manual photo, a web page found by search)
 
 ## The web app
 
-- A strict Content Security Policy allows only our origin, the Worker and the Gemini endpoints.
+- A strict Content Security Policy allows only our origin, the Worker, the OpenAI endpoints and the Gemini endpoints.
 - No third party scripts on the camera page.
 - The app is served over HTTPS only. Camera access requires it.
 
