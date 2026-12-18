@@ -6,7 +6,7 @@ Ovr points a camera and a microphone at people's homes. Read this before touchin
 
 | asset | threat | defense |
 | --- | --- | --- |
-| The user's model key | Read by injected script, logged or sent elsewhere | Kept in memory by default, sent only to the provider, strict CSP, no third party scripts |
+| The user's model key | Read by injected script, logged or sent elsewhere | Kept in memory by default, sent only to Google for Gemini; a future GPT-Live relay forwards it once without logging or storage |
 | The user's camera and audio | Sent when the user does not expect it | Frames and audio leave only during an active session, with a visible indicator |
 | Frames on our side | Stored, logged or leaked | No frame is stored or logged, on the edge or anywhere else |
 | The user's quota | A bug that keeps a session open | The session closes on idle and at a maximum length |
@@ -15,8 +15,8 @@ Ovr points a camera and a microphone at people's homes. Read this before touchin
 ## Keys
 
 - Ovr holds no model key of its own. Each user brings theirs, and [keys.md](./keys.md) says how the app treats it.
-- The key is never logged, never put in the app's own URL and never sent anywhere except the model provider.
-- The GPT-Live relay, when it exists, receives the key with the request, uses it once and stores and logs nothing.
+- The Gemini key is never logged, never put in the app's own URL and is sent only to Google.
+- The GPT-Live relay, when it exists, receives the user's key once, forwards it to OpenAI, and stores and logs nothing.
 
 ## Frames and audio
 

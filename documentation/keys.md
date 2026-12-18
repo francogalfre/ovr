@@ -12,7 +12,7 @@ Ovr is open source and early. Each person brings their own model API key, so the
 | --- | --- | --- | --- |
 | A. Own key, Gemini first | A static web app. The browser talks to Gemini with the user's key | No server, no bill, no extra hop, smallest code | No GPT-Live at first |
 | B. Own key, both engines | A plus one relay function for GPT-Live that forwards the key and stores nothing | OpenAI quality from the start | Users must trust the relay with their key |
-| C. Project keys | The current plan: Worker, tokens, invite code, minutes budget | Nothing for the user to set up | The maintainer pays for every session |
+| C. Project keys | Rejected initial proposal: Worker, tokens, invite code, minutes budget | Nothing for the user to set up | The maintainer pays for every session |
 
 Chosen: A, then the relay of B for GPT-Live. The live session interface of issue 8 keeps both engines possible.
 
@@ -25,7 +25,7 @@ Chosen: A, then the relay of B for GPT-Live. The live session interface of issue
 ## Rules for the key
 
 - Kept in memory by default. "Remember on this device" is an explicit choice that uses `localStorage`, with a delete button.
-- Never logged, never put in the app's own URL, never sent anywhere except the provider.
+- The Gemini key is never logged, never put in the app's own URL, and sent only to Google. A future GPT-Live relay receives the user's key once, forwards it to OpenAI, and stores and logs nothing.
 - A strict Content Security Policy and no third party scripts, because any injected script could read the key.
 - The setup screen tells the user to create a key used only for Ovr and to set a spending limit on it.
 
@@ -40,7 +40,7 @@ Chosen: Cloudflare Workers. Static files are free and unlimited, the free plan a
 | #4 deploy | Kept, without Worker secrets |
 | #5 spike | Uses the tester's own keys |
 | #6 session endpoint | Postponed until the GPT-Live relay |
-| #7 limits and invite code | Closed: each user spends their own quota |
+| #7 limits and invite code | Not needed for the BYOK prototype; update the issue separately |
 | #8 live adapter | Gemini provider first, OpenAI later, plus a key screen |
 | #15 pointing endpoint | Becomes a browser module that calls the model with the user's key |
 | #27, #28 cost and twenty users | Shrink to privacy wording and feedback |

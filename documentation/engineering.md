@@ -54,7 +54,8 @@ Inside an app, code is organized by feature, then by role. A feature is a folder
 
 ## Boundaries
 
-- `applications/web` never holds a long lived secret. Anything with a key lives in `applications/edge`.
+- `applications/web` ships no project-owned model key. A user's key is supplied at runtime and kept in browser memory by default; see [keys.md](./keys.md).
+- The Worker stores no model key. A future GPT-Live relay receives the user's key once and forwards it without logging or storing it.
 - `applications/edge` never imports from `applications/web` and the other way round. Shared types go in a `packages/contracts` package, created the day the first type is shared, not before.
 - Every value that crosses a boundary (a model answer, a request body, an environment variable) is parsed with Zod first.
 - A module wraps at most one external library.
