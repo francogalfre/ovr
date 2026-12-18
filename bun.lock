@@ -34,6 +34,7 @@
       "dependencies": {
         "@fontsource-variable/geist": "5.3.1",
         "@fontsource-variable/geist-mono": "5.3.1",
+        "@ovr/contracts": "workspace:*",
         "react": "19.3.1",
         "react-dom": "19.3.1",
       },
@@ -54,6 +55,17 @@
     "packages/configuration": {
       "name": "@ovr/configuration",
       "version": "0.0.0",
+    },
+    "packages/contracts": {
+      "name": "@ovr/contracts",
+      "version": "0.0.0",
+      "dependencies": {
+        "zod": "4.6.7",
+      },
+      "devDependencies": {
+        "@ovr/configuration": "workspace:*",
+        "@types/bun": "1.4.5",
+      },
     },
   },
   "packages": {
@@ -228,6 +240,8 @@
     "@jridgewell/trace-mapping": ["@jridgewell/trace-mapping@0.3.9", "", { "dependencies": { "@jridgewell/resolve-uri": "^3.0.3", "@jridgewell/sourcemap-codec": "^1.4.10" } }, "sha512-3Belt6tdc8bPgAtbcmdtNJlirVoTmEb5e2gC94PnkwEW9jI6CAHUeoG85tjWP5WquqfavoMtMwiG4P926ZKKuQ=="],
 
     "@ovr/configuration": ["@ovr/configuration@workspace:packages/configuration"],
+
+    "@ovr/contracts": ["@ovr/contracts@workspace:packages/contracts"],
 
     "@ovr/edge": ["@ovr/edge@workspace:applications/edge"],
 
