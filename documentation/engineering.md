@@ -89,3 +89,4 @@ Each decision has a date. Changing one means writing a new line, not editing the
 - **2026-12-18**: Commits follow `type(scope): summary`, one line, checked by a Lefthook script. No commitlint dependency.
 - **2026-12-18**: No frames or video are stored anywhere.
 - **2026-12-18**: Apps live in `applications/`. Folder names are long, lowercase words.
+- **2026-12-18**: One Cloudflare Worker serves the built PWA as static assets and answers `/api/*`, so browser and API share an origin. `ALLOWED_ORIGIN` and CORS are removed; local development proxies `/api` from Vite to the Worker. Secrets are set with `wrangler secret put`; see [deploy.md](./deploy.md).

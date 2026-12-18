@@ -19,7 +19,9 @@ Every environment variable and the one place it belongs. Read it before adding o
 
 | variable | kind | what it is |
 | --- | --- | --- |
-| `GEMINI_API_KEY` | secret | The Gemini API key. Only the Worker ever sees it |
-| `ALLOWED_ORIGIN` | plain, in `wrangler.jsonc` | The web app origin allowed to call the Worker |
+| `OPENAI_API_KEY` | secret | Primary live engine key for the Worker. Only the Worker ever sees it |
+| `GEMINI_API_KEY` | secret | Gemini API key, fallback for the live engine and the pointing model. Only the Worker ever sees it |
+
+Deploy secrets are set with `wrangler secret put`; see [deploy.md](./deploy.md).
 
 Variables are added to these tables in the same branch that starts using them.
