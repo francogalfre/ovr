@@ -23,7 +23,7 @@ All project documentation lives in `documentation/`. There is no other source of
 
 ## Live model
 
-GPT-Live-1.2 is the live engine first; Gemini stays behind the same interface as the free fallback. Read the [OpenAI overview](https://developers.openai.com/api/docs/guides/live), [WebRTC guide](https://developers.openai.com/api/docs/guides/voice-webrtc?api=live), [cost guide](https://developers.openai.com/api/docs/guides/voice-latency-cost?api=live) and [delegation guide](https://developers.openai.com/api/docs/guides/live-delegation). SOUL.md follows the [prompting guide](https://developers.openai.com/api/docs/guides/live-prompting).
+Gemini's free tier is the first live engine, with the user's own key; GPT-Live-1.2 follows as the quality engine, behind the same interface. Read the [OpenAI overview](https://developers.openai.com/api/docs/guides/live), [WebRTC guide](https://developers.openai.com/api/docs/guides/voice-webrtc?api=live), [cost guide](https://developers.openai.com/api/docs/guides/voice-latency-cost?api=live) and [delegation guide](https://developers.openai.com/api/docs/guides/live-delegation). SOUL.md follows the [prompting guide](https://developers.openai.com/api/docs/guides/live-prompting).
 
 ## Picking work
 
@@ -39,7 +39,7 @@ GPT-Live-1.2 is the live engine first; Gemini stays behind the same interface as
 - Never open a pull request before the maintainer has reviewed the code and said yes. Pushing a branch is fine.
 - Never push to `main`, force push, tag or publish.
 - No comments in code, except a short header comment at the top of a file when the file cannot be understood without it. One lowercase word per file and folder. Files under 300 lines.
-- The OpenAI key and the Gemini fallback key live only in `applications/edge`. Nothing in `applications/web` holds a secret.
+- The repository ships no model key. A user's key stays in their browser, see `documentation/keys.md`.
 - No frame, photo or video is stored anywhere.
 - Never use the em dash character.
 - When a decision is not covered, resolve it from the principles in `documentation/`, then write it in `engineering.md` under locked decisions with the date.

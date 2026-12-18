@@ -10,7 +10,7 @@ Version 1 is a demo that has to convince in 45 seconds of video: someone assembl
 
 ## Live engine
 
-GPT-Live-1.2 already listens, speaks and sees live video full duplex over WebRTC, and delegates tool work to a backend. It gives no coordinates and does not draw on the camera. Gemini stays behind the same interface as the free fallback.
+GPT-Live-1.2 already listens, speaks and sees live video full duplex over WebRTC, and delegates tool work to a backend. It gives no coordinates and does not draw on the camera. Ovr starts on Gemini's free tier and adds GPT-Live behind the same interface.
 
 ## What Ovr adds on top of GPT-Live
 
@@ -23,7 +23,7 @@ GPT-Live-1.2 already listens, speaks and sees live video full duplex over WebRTC
 ## Competitors
 
 - **GPT-Live-1.2**: now both our engine and our closest substitute. It listens, speaks and sees live video, and delegates to a backend with tools. It does not draw or track marks, check steps, keep memory or carry SOUL.md.
-- **Gemini Live**: our free fallback behind the same interface, and a general assistant that sees and talks.
+- **Gemini Live**: our first engine, and a general assistant that sees and talks.
 - **General assistants (ChatGPT, Gemini apps)**: describe what they see, but do not run a checked step-by-step guide.
 
 ## Users
@@ -80,7 +80,7 @@ Out, on purpose:
 
 12. Frames are sent only while a session is active, never in the background.
 13. No video or photo is stored, on the device or on a server.
-14. The real API keys never reach the browser. See [security.md](./security.md).
+14. The user pastes their own model key. It stays in their browser. See [keys.md](./keys.md).
 
 ## Latency targets
 

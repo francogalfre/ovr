@@ -12,12 +12,12 @@ How to write here:
 
 ## State
 
-- 2026-12-18: Step 0 of `documentation/plan.md` is done on `chore/scaffold-repository`. Next is step 1, the PWA that sees and talks.
+- 2026-12-18: Wave one is merged on `chore/integrate-first-wave`: rename, branding, deploy, guide schema and machine, pointing test tooling, research. Next is step 1 with the user's own Gemini key, see `documentation/keys.md`.
 
 ## Learned
 
-- 2026-12-18: Provider rule: GPT-Live-1.2 is the live engine first, Gemini is behind the same interface as the free fallback. Read the [OpenAI overview](https://developers.openai.com/api/docs/guides/live), [WebRTC](https://developers.openai.com/api/docs/guides/voice-webrtc?api=live), [cost](https://developers.openai.com/api/docs/guides/voice-latency-cost?api=live) and [delegation](https://developers.openai.com/api/docs/guides/live-delegation) guides. SOUL.md follows the [prompting guide](https://developers.openai.com/api/docs/guides/live-prompting).
-- 2026-12-18: Gemini fallback: `gemini-live-1` runs on Live Interactions and `BidiGenerateContent`; `gemini-4-live` stays on `BidiGenerateContent`. Read the `gemini-live-api-dev` skill before writing Gemini code.
+- 2026-12-18: Provider rule: see the locked decisions. Guides for GPT-Live: Read the [OpenAI overview](https://developers.openai.com/api/docs/guides/live), [WebRTC](https://developers.openai.com/api/docs/guides/voice-webrtc?api=live), [cost](https://developers.openai.com/api/docs/guides/voice-latency-cost?api=live) and [delegation](https://developers.openai.com/api/docs/guides/live-delegation) guides. SOUL.md follows the [prompting guide](https://developers.openai.com/api/docs/guides/live-prompting).
+- 2026-12-18: Gemini: `gemini-live-1` runs on Live Interactions and `BidiGenerateContent`; `gemini-4-live` stays on `BidiGenerateContent`. Read the `gemini-live-api-dev` skill before writing Gemini code.
 - 2026-12-18: `@google/genai` defaults to `v1` since 3.0. Live features need `apiVersion: "v1beta"` or they return 404.
 - 2026-12-18: `bunfig.toml` refuses packages published less than seven days ago. If an install fails on a fresh version, pin the previous one.
 

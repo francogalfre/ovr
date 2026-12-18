@@ -12,7 +12,7 @@ Ovr is a real-time visual copilot. You point a camera at a task, talk to it, and
 
 Manuals, recipes and tutorials explain. People still get stuck, because the hard part is not reading the step, it is finding the part the step talks about and knowing if they did it right. Every wrong screw on a piece of furniture is a support ticket or a return the brand pays for.
 
-General assistants that see through the camera already exist. GPT-Live-1.2 listens, speaks and sees live video full duplex, and can delegate tool work to a backend. Ovr uses GPT-Live-1.2 as its live engine, with Gemini behind the same interface as the free fallback. General assistants describe the scene and, at most, highlight an object. None of them finishes a long task with you: knowing which step you are on, pointing the exact part, keeping the mark on the object while the camera moves, and checking each step before moving on. GPT-Live is now both our engine and our closest substitute.
+General assistants that see through the camera already exist. GPT-Live-1.2 listens, speaks and sees live video full duplex, and can delegate tool work to a backend. Ovr starts on Gemini's free tier and adds GPT-Live-1.2 as the quality engine, both behind one interface. General assistants describe the scene and, at most, highlight an object. None of them finishes a long task with you: knowing which step you are on, pointing the exact part, keeping the mark on the object while the camera moves, and checking each step before moving on. GPT-Live is now both our engine and our closest substitute.
 
 ## What Ovr is
 
@@ -27,7 +27,7 @@ General assistants that see through the camera already exist. GPT-Live-1.2 liste
 - Not a general assistant that "can see". GPT-Live, Gemini, ChatGPT and others do that. GPT-Live is both our engine and our closest substitute.
 - Not a remote expert tool. No human draws on the camera.
 - Not a recording app. Video is not stored.
-- Not a bring-your-own-key tool. Ovr runs on its own keys.
+- Not a model reseller. Each user brings their own model key.
 
 ## The three uses
 
@@ -56,7 +56,7 @@ Version 1 runs in the browser and starts with the computer webcam. The phone cam
 | session | One live voice and video connection with the model, open only while Ovr is active |
 | scene index | The list of visible objects and their points, computed when the user presses the microphone, before the question ends |
 | soul | `SOUL.md`, the voice and behavior of Ovr. Ours, versioned, tested |
-| edge | The Cloudflare Worker that holds the keys, issues short lived tokens and calls the pointing model |
+| edge | The Cloudflare Worker that serves the app and, later, relays GPT-Live |
 
 ## Open questions
 
