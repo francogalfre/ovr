@@ -1,0 +1,25 @@
+import { createTrackingEngine } from "@/tracking/engine";
+import type { TrackingWorkerCommand, TrackingWorkerResponse } from "@/tracking/schema";
+
+const trackingEngine = createTrackingEngine();
+
+function handleWorkerMessage(event: MessageEvent<TrackingWorkerCommand>): void {
+  const command = event.data;
+
+  if (command.type === "register") {
+    trackingEngine.addDrawing(command.drawing);
+    return;
+  }
+
+  if (command.type === "unregister") {
+    trackingEngine.removeDrawing(command.drawingId);
+    return;
+  }
+
+  const updates = trackingEngine.processFrame(command.frame);
+  const response: TrackingWorkerResponse = { type: "tracked", updates };
+
+  self.postMessage(response, {});
+}
+
+self.addEventListener("message", handleWorkerMessage);

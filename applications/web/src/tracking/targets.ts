@@ -1,0 +1,81 @@
+import type { Drawing, NormalizedPoint } from "@/overlay/schema";
+import type { DrawingTarget, TrackingRole } from "@/tracking/schema";
+
+export function listDrawingTargets(drawing: Drawing): DrawingTarget[] {
+  if (drawing.kind === "ring") {
+    return [{ id: `${drawing.id}:center`, role: "center", point: drawing.center }];
+  }
+
+  if (drawing.kind === "label") {
+    return [{ id: `${drawing.id}:center`, role: "center", point: drawing.point }];
+  }
+
+  if (drawing.kind === "arrow") {
+    return [
+      { id: `${drawing.id}:from`, role: "from", point: drawing.from },
+      { id: `${drawing.id}:to`, role: "to", point: drawing.to },
+    ];
+  }
+
+  return [
+    {
+      id: `${drawing.id}:center`,
+      role: "center",
+      point: {
+        x: drawing.box.x + drawing.box.width / 2,
+        y: drawing.box.y + drawing.box.height / 2,
+      },
+    },
+  ];
+}
+
+export function updateDrawingWithTargets(
+  drawing: Drawing,
+  trackedPoints: ReadonlyMap<TrackingRole, NormalizedPoint>,
+): Drawing {
+  if (drawing.kind === "ring") {
+    const center = trackedPoints.get("center");
+
+    if (center === undefined) {
+      return drawing;
+    }
+
+    return { ...drawing, center };
+  }
+
+  if (drawing.kind === "label") {
+    const point = trackedPoints.get("center");
+
+    if (point === undefined) {
+      return drawing;
+    }
+
+    return { ...drawing, point };
+  }
+
+  if (drawing.kind === "arrow") {
+    const from = trackedPoints.get("from");
+    const to = trackedPoints.get("to");
+
+    if (from === undefined || to === undefined) {
+      return drawing;
+    }
+
+    return { ...drawing, from, to };
+  }
+
+  const center = trackedPoints.get("center");
+
+  if (center === undefined) {
+    return drawing;
+  }
+
+  return {
+    ...drawing,
+    box: {
+      ...drawing.box,
+      x: center.x - drawing.box.width / 2,
+      y: center.y - drawing.box.height / 2,
+    },
+  };
+}
