@@ -13,6 +13,7 @@
   "dependencies": {
     "@fontsource-variable/geist": "5.3.1",
     "@fontsource-variable/geist-mono": "5.3.1",
+    "@ovr/contracts": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

@@ -60,7 +60,7 @@ export async function startCameraStream(request: CameraStreamRequest): Promise<M
 
 ## Comments
 
-**Zero comments.** No line comments, no block comments, no JSDoc, no TODO, no `oxlint-disable`, no `@ts-ignore`, no `@ts-expect-error`. If code seems to need a comment, the fix is a better name, a smaller function or a named constant.
+**No comments in code**, except a short header comment at the top of a file when the file cannot be understood without it. No line comments, no block comments, no JSDoc, no TODO, no `oxlint-disable`, no `@ts-ignore`, no `@ts-expect-error`. If a line seems to need a comment, the fix is a better name, a smaller function or a named constant.
 
 Vendored code (`tools/`, `.agents/skills/`) is third party and exempt.
 

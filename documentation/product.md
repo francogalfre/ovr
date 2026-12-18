@@ -8,6 +8,24 @@ A person sits at a desk with a laptop, opens Ovr in the browser, allows the webc
 
 Version 1 is a demo that has to convince in 45 seconds of video: someone assembling a piece of furniture with rings sitting on the right screws.
 
+## Live engine
+
+GPT-Live-1.2 already listens, speaks and sees live video full duplex over WebRTC, and delegates tool work to a backend. It gives no coordinates and does not draw on the camera. Ovr starts on Gemini's free tier and adds GPT-Live behind the same interface.
+
+## What Ovr adds on top of GPT-Live
+
+- The overlay layer: rings, arrows, boxes and labels drawn on the camera from our own pointing model, because GPT-Live returns no coordinates.
+- Tracking: marks stay on the object while the camera or the object moves a little.
+- Checked guides: a step machine that moves on only when a fresh frame passes the check.
+- Memory: short task and user memory across steps, never images.
+- SOUL.md: our versioned, tested voice and behavior, built with the GPT-Live prompting guide.
+
+## Competitors
+
+- **GPT-Live-1.2**: now both our engine and our closest substitute. It listens, speaks and sees live video, and delegates to a backend with tools. It does not draw or track marks, check steps, keep memory or carry SOUL.md.
+- **Gemini Live**: our first engine, and a general assistant that sees and talks.
+- **General assistants (ChatGPT, Gemini apps)**: describe what they see, but do not run a checked step-by-step guide.
+
 ## Users
 
 | user | what they want | what they fear |
@@ -62,7 +80,7 @@ Out, on purpose:
 
 12. Frames are sent only while a session is active, never in the background.
 13. No video or photo is stored, on the device or on a server.
-14. The real API keys never reach the browser. See [security.md](./security.md).
+14. The user pastes their own model key. It stays in their browser. See [keys.md](./keys.md).
 
 ## Latency targets
 
@@ -85,7 +103,7 @@ Targets, not measurements. Every number is measured on real hardware before it i
 
 ## Non goals
 
-- Being a better general assistant than Gemini or ChatGPT.
+- Being a better general assistant than GPT-Live, Gemini or ChatGPT.
 - Answering questions about anything off camera with long explanations.
 - Supporting every browser. Version 1 targets current Chrome, Edge and Safari on desktop.
 

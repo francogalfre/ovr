@@ -11,7 +11,13 @@ Include what you found, how to reproduce it and what an attacker could do with i
 ## Scope
 
 - The web app in `applications/web` and the Worker in `applications/edge`.
-- Anything that could leak the Gemini API key, a session token, a camera frame or audio.
+- Anything that could leak a user's model key, a camera frame or audio.
 - The repository's workflows and dependencies.
+
+## Privacy
+
+- Each user brings their own model key. Gemini sends it from the browser to Google. A future GPT-Live relay forwards the key to OpenAI once and never logs or stores it.
+- Camera video and audio go to Google during a session, and to OpenAI with GPT-Live.
+- On the Gemini free tier, Google uses content to improve its products ([Gemini pricing](https://aistudio.google.com/docs/pricing)).
 
 How we protect these is described in [documentation/security.md](./documentation/security.md).
