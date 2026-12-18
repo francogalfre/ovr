@@ -1,0 +1,23 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "ui": "stream",
+  "globalDependencies": ["packages/configuration/**", "tools/**"],
+  "tasks": {
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"]
+    },
+    "check:types": {
+      "dependsOn": ["^check:types"],
+      "outputs": []
+    },
+    "test": {
+      "dependsOn": ["^check:types"],
+      "outputs": []
+    }
+  }
+}

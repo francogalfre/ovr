@@ -1,0 +1,10 @@
+{
+  "name": "Ovr",
+  "short_name": "Ovr",
+  "description": "Point a camera at a task. Ovr talks you through it and shows you where.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B0B0F",
+  "theme_color": "#0B0B0F",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

@@ -1,0 +1,5 @@
+export const IDEAL_FRAME_WIDTH_IN_PIXELS = 1920;
+
+export const IDEAL_FRAME_HEIGHT_IN_PIXELS = 1080;
+
+export const PERMISSION_DENIED_ERROR_NAME = "NotAllowedError";

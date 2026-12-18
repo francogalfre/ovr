@@ -1,0 +1,22 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+@theme {
+  --color-umbra: #0b0b0f;
+  --color-corona: #f4f1ea;
+  --color-signal: #d9ff3f;
+  --color-gris: #8b8b95;
+  --color-verified: #4be38a;
+  --color-wrong: #ff5a4e;
+
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+}
+
+html,
+body {
+  background-color: var(--color-umbra);
+  color: var(--color-corona);
+  font-family: var(--font-sans);
+}

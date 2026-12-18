@@ -1,0 +1,41 @@
+name: check
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+      - run: bun run lint
+      - run: bun run check:format
+      - run: bun run check:types
+      - run: bun run test
+      - run: bun run build
+      - name: no em dashes
+        run: "! git ls-files -z -- . ':!:.agents/skills' ':!:.claude/skills' ':!:tools' | xargs -0 env LC_ALL=C grep -lP '\\xE2\\x80\\x94'"
+      - name: no files over 300 lines
+        run: |
+          status=0
+          while IFS= read -r -d '' file; do
+            lines=$(wc -l < "$file")
+            if [ "$lines" -gt 300 ]; then echo "$file has $lines lines"; status=1; fi
+          done < <(git ls-files -z -- '*.ts' '*.tsx' '*.css' '*.md' '*.json' '*.jsonc' '*.yml' ':!:.agents/skills' ':!:.claude/skills' ':!:tools' ':!:bun.lock')
+          exit $status
