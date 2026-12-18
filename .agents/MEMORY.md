@@ -19,6 +19,7 @@ How to write here:
 - 2026-12-18: Provider rule: see the locked decisions. Guides for GPT-Live: Read the [OpenAI overview](https://developers.openai.com/api/docs/guides/live), [WebRTC](https://developers.openai.com/api/docs/guides/voice-webrtc?api=live), [cost](https://developers.openai.com/api/docs/guides/voice-latency-cost?api=live) and [delegation](https://developers.openai.com/api/docs/guides/live-delegation) guides. SOUL.md follows the [prompting guide](https://developers.openai.com/api/docs/guides/live-prompting).
 - 2026-12-18: Gemini: `gemini-live-1` runs on Live Interactions and `BidiGenerateContent`; `gemini-4-live` stays on `BidiGenerateContent`. Read the `gemini-live-api-dev` skill before writing Gemini code.
 - 2026-12-18: `@google/genai` defaults to `v1` since 3.0. Live features need `apiVersion: "v1beta"` or they return 404.
+- 2026-12-18: The key module is `applications/web/src/key`. Other code reads the current key with `getCurrentKey()` from `@/key/store` (or `useKey(keyStore)` from `@/key/use`). Root shows `@/key/screen` without a key and `@/key/forget` adds the forget button. CSP lives in `applications/web/public/_headers`.
 - 2026-12-18: `bunfig.toml` refuses packages published less than seven days ago. If an install fails on a fresh version, pin the previous one.
 
 ## Open
