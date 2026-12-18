@@ -20,8 +20,10 @@ How to write here:
 - 2026-12-18: Gemini: `gemini-live-1` runs on Live Interactions and `BidiGenerateContent`; `gemini-4-live` stays on `BidiGenerateContent`. Read the `gemini-live-api-dev` skill before writing Gemini code.
 - 2026-12-18: `@google/genai` defaults to `v1` since 3.0. Live features need `apiVersion: "v1beta"` or they return 404.
 - 2026-12-18: `bunfig.toml` refuses packages published less than seven days ago. If an install fails on a fresh version, pin the previous one.
+- 2026-12-18: Live adapter entry is `createGeminiLiveSession({ apiKey, tools })` in `applications/web/src/live/gemini/session.ts`; it uses `BidiGenerateContent` with `@google/genai` 3.9.0 (latest version older than seven days), `apiVersion: "v1beta"`, and defaults to `gemini-live-1`. `SOUL.md` moved to `applications/web/src/soul/SOUL.md`.
 
 ## Open
 
+- 2026-12-18: The Gemini live adapter was tested only with fakes, not against the real Gemini API.
 - 2026-12-18: Measure the real live session length before building session resumption. The first plan said about two minutes.
 - 2026-12-18: The pointing model is not chosen yet. Free pointing candidates are `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite`, to compare on the step 2 test set. The claim that Robotics-ER is no longer listed is unverified: the pricing page lists `gemini-robotics-er-2-preview`.

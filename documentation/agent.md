@@ -39,7 +39,7 @@ This is the part general assistants do not do, and the part a brand pays for.
 
 ## Voice: SOUL.md
 
-`applications/edge/src/soul/SOUL.md` defines how Ovr talks and behaves. It is ours, not the user's: versioned in the repository and covered by evals before it changes. From step 1 of the plan, the edge sends it as the system instruction when it opens a session.
+`applications/web/src/soul/SOUL.md` defines how Ovr talks and behaves. It is ours, not the user's: versioned in the repository and covered by evals before it changes. The app sends it as the system instruction when it opens a session.
 
 The short version:
 
