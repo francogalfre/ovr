@@ -4,6 +4,8 @@ The order of the work. Each step has a goal and a done criterion that can be che
 
 ## Step 0: scaffold
 
+Milestone: [Phase 0 · Foundation](https://github.com/francogalfre/ovr/milestone/1).
+
 Goal: a repository any agent or person can work in without asking how.
 
 Done when:
@@ -15,11 +17,13 @@ Done when:
 
 ## Step 1: a PWA that sees and talks
 
+Milestone: [Phase 1 · Sees and talks](https://github.com/francogalfre/ovr/milestone/2).
+
 Goal: press the microphone, ask something about what the webcam sees, hear the answer.
 
 Done when:
 
-- The Worker issues short lived tokens for the live session. The real key never reaches the browser.
+- The Worker creates the live session or issues short lived tokens. The real key never reaches the browser.
 - The browser opens the live session directly, sends audio and one frame per second, and plays the answer.
 - The user can interrupt Ovr by talking.
 - `SOUL.md` is the system instruction.
@@ -27,6 +31,8 @@ Done when:
 - The live model choice and the real session length are written in [engineering.md](./engineering.md).
 
 ## Step 2: marks on the camera
+
+Milestone: [Phase 2 · Marks on the camera](https://github.com/francogalfre/ovr/milestone/3).
 
 Goal: Ovr names an object and a ring appears on it.
 
@@ -39,6 +45,8 @@ Done when:
 
 ## Step 3: assemble a piece of furniture end to end
 
+Milestone: [Phase 3 · Guides end to end](https://github.com/francogalfre/ovr/milestone/4).
+
 Goal: the 45 second demo video.
 
 Done when:
@@ -49,6 +57,8 @@ Done when:
 - The first real video of someone assembling a flat pack piece of furniture with Ovr is recorded.
 
 ## Step 4: phone camera and first users
+
+Milestone: [Phase 4 · Phone and first users](https://github.com/francogalfre/ovr/milestone/5).
 
 Goal: twenty people use it.
 
@@ -65,6 +75,6 @@ Goal: open it to strangers without losing money.
 
 Done when:
 
-- The paid Gemini tier is in use before strangers arrive.
+- The paid GPT-Live plan is in use before strangers arrive.
 - Accounts, a free minute limit and a paid plan exist.
 - The iPhone App Clip is decided from how many iPhone users stay without AR.
