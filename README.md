@@ -34,7 +34,7 @@ Version one starts with the computer webcam in the browser. Phones and glasses c
 ## How it works
 
 1. The web app opens the camera and the microphone after you allow them.
-2. The browser talks straight to Gemini Live for voice and vision. The edge Worker only hands out short lived tokens, so the API key never reaches the browser.
+2. The browser talks to GPT-Live-1.2 over WebRTC for voice and vision. The edge Worker exchanges the browser's SDP offer with OpenAI, so the OpenAI key never reaches the browser. Gemini stays behind the same interface as the free fallback.
 3. When Ovr needs to point at something, the edge asks a pointing model for coordinates and the web app draws the mark over the video.
 4. A guide keeps the steps of a task, checks each one against the camera and remembers what you did.
 

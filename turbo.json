@@ -11,6 +11,15 @@
       "dependsOn": ["^build"],
       "outputs": ["dist/**"]
     },
+    "@ovr/edge#build": {
+      "dependsOn": ["@ovr/web#build"],
+      "outputs": ["dist/**"]
+    },
+    "@ovr/edge#deploy": {
+      "dependsOn": ["@ovr/web#build"],
+      "cache": false,
+      "passThroughEnv": ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"]
+    },
     "check:types": {
       "dependsOn": ["^check:types"],
       "outputs": []

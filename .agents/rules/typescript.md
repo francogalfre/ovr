@@ -9,7 +9,7 @@ paths:
 
 Full rules: `documentation/code.md`. The ones broken most often:
 
-- Zero comments of any kind, including `oxlint-disable` and `@ts-expect-error`.
+- No comments in code, except a short header comment at the top of a file when the file cannot be understood without it. Never `oxlint-disable`, `@ts-ignore` or `@ts-expect-error`.
 - No `any`, no type assertions (`as`, `!`), only `as const`.
 - Top-level functions use `function`. Named exports only, default exports only where a tool demands one.
 - Imports through the package name or `@/`, never `./` or `../`. `import type` for types.

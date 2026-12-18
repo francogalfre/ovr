@@ -14,4 +14,4 @@ Full rules: `documentation/code.md` and `documentation/design.md`.
 - Browser APIs (`navigator.mediaDevices`, `AudioContext`, canvas) are reached through a small module that receives them as a parameter, so tests pass fakes.
 - Styling with Tailwind and the theme tokens in `src/styles/global.css`. No hex values in components.
 - Signal (`#D9FF3F`) is only for marks drawn on the camera.
-- Nothing in `applications/web` holds a secret. Only `VITE_` variables, and they are public.
+- No project-owned model key is bundled in `applications/web`. A user's key is supplied at runtime and kept in browser memory by default. `VITE_` variables are public.

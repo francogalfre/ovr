@@ -6,23 +6,23 @@ Ovr points a camera and a microphone at people's homes. Read this before touchin
 
 | asset | threat | defense |
 | --- | --- | --- |
-| The Gemini API key | Copied from the browser and used on our bill | The key lives only in the Worker as a secret. The browser gets short lived tokens |
+| The user's model key | Read by injected script, logged or sent elsewhere | Kept in memory by default, sent only to Google for Gemini; a future GPT-Live relay forwards it once without logging or storage |
 | The user's camera and audio | Sent when the user does not expect it | Frames and audio leave only during an active session, with a visible indicator |
 | Frames on our side | Stored, logged or leaked | No frame is stored or logged, on the edge or anywhere else |
-| Our usage budget | One user or a script draining it | Limits per user and per token on the edge |
+| The user's quota | A bug that keeps a session open | The session closes on idle and at a maximum length |
 | The repository | A malicious dependency or workflow | Exact versions, a seven day release age, SHA pinned actions, least privilege tokens |
 
-## Keys and tokens
+## Keys
 
-- The real key is a Wrangler secret on the Worker. It never appears in `applications/web`, in a `VITE_` variable, in a log or in a commit.
-- The Worker issues a token that is scoped to one live session, expires in minutes and allows only the model and settings we chose.
-- The Worker checks who asks before it issues a token, and limits how many tokens and pointing calls each user gets.
-- The browser calls the pointing model only through the Worker.
+- Ovr holds no model key of its own. Each user brings theirs, and [keys.md](./keys.md) says how the app treats it.
+- The Gemini key is never logged, never put in the app's own URL and is sent only to Google.
+- The GPT-Live relay, when it exists, receives the user's key once, forwards it to OpenAI, and stores and logs nothing.
 
 ## Frames and audio
 
 - The camera and microphone start only after the user grants permission, with a short reason shown first.
 - Nothing is captured in the background. Closing the session stops the tracks.
+- During a session, camera video and audio go to Google. With GPT-Live they go to OpenAI. On the free tier Google uses free tier content to improve its products ([Gemini pricing](https://aistudio.google.com/docs/pricing)).
 - Frames sent for a mark or a check are used for that call and dropped.
 - No analytics tool receives frames, audio or transcripts.
 - Memory keeps short text descriptions, never images.
@@ -33,7 +33,7 @@ Text the model reads from the world (a manual photo, a web page found by search)
 
 ## The web app
 
-- A strict Content Security Policy allows only our origin, the Worker and the Gemini endpoints.
+- A strict Content Security Policy allows only our origin, the Worker, the OpenAI endpoints and the Gemini endpoints.
 - No third party scripts on the camera page.
 - The app is served over HTTPS only. Camera access requires it.
 
