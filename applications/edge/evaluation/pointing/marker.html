@@ -184,7 +184,8 @@
         if (!file) return;
 
         if (!PHOTO_FILE_NAME_PATTERN.test(file.name)) {
-          statusLine.textContent = "Rename the photo to lowercase letters and digits, ending in .jpg";
+          statusLine.textContent =
+            "Rename the photo to lowercase letters and digits, ending in .jpg";
           return;
         }
 
