@@ -1,0 +1,39 @@
+export const NORMALIZED_COORDINATE_MAXIMUM = 1000;
+
+export const RING_RADIUS_IN_PIXELS = 34;
+
+export const MARK_STROKE_IN_PIXELS = 4;
+
+export const OUTLINE_WIDTH_IN_PIXELS = 2;
+
+export const ARROW_HEAD_LENGTH_IN_PIXELS = 16;
+
+export const ARROW_HEAD_ANGLE_IN_RADIANS = Math.PI / 7;
+
+export const ARROW_CURVE_OFFSET_RATIO = 0.18;
+
+export const ARROW_CURVE_MINIMUM_OFFSET_IN_PIXELS = 10;
+
+export const ARROW_CURVE_MAXIMUM_OFFSET_IN_PIXELS = 72;
+
+export const BOX_CORNER_RADIUS_IN_PIXELS = 12;
+
+export const LABEL_FONT_SIZE_IN_PIXELS = 18;
+
+export const LABEL_FONT = `600 ${LABEL_FONT_SIZE_IN_PIXELS}px "Geist Variable", ui-sans-serif, system-ui, sans-serif`;
+
+export const LABEL_PADDING_HORIZONTAL_IN_PIXELS = 10;
+
+export const LABEL_HEIGHT_IN_PIXELS = 30;
+
+export const LABEL_CORNER_RADIUS_IN_PIXELS = 8;
+
+export const LABEL_OFFSET_ABOVE_POINT_IN_PIXELS = 44;
+
+export const DRAWING_LIFETIME_IN_MILLISECONDS = 8000;
+
+export const DRAWING_FADE_IN_MILLISECONDS = 320;
+
+export const DRAWING_ENTRANCE_IN_MILLISECONDS = 180;
+
+export const DRAWING_ENTRANCE_INITIAL_SCALE = 0.86;

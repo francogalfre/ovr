@@ -1,0 +1,80 @@
+import { NORMALIZED_COORDINATE_MAXIMUM } from "@/overlay/limits";
+import type {
+  NormalizedBox,
+  NormalizedPoint,
+  PixelBox,
+  PixelPoint,
+  PixelSize,
+  ProjectionMetrics,
+  ProjectionRequest,
+} from "@/overlay/schema";
+
+function computeProjectionMetrics(request: ProjectionRequest): ProjectionMetrics {
+  const scale = Math.max(
+    request.canvasSize.width / request.videoSize.width,
+    request.canvasSize.height / request.videoSize.height,
+  );
+  const renderedWidth = request.videoSize.width * scale;
+  const renderedHeight = request.videoSize.height * scale;
+
+  return {
+    scale,
+    offsetX: (request.canvasSize.width - renderedWidth) / 2,
+    offsetY: (request.canvasSize.height - renderedHeight) / 2,
+  };
+}
+
+export function projectPoint(
+  normalizedPoint: NormalizedPoint,
+  request: ProjectionRequest,
+): PixelPoint {
+  const metrics = computeProjectionMetrics(request);
+  const projectedX =
+    metrics.offsetX +
+    (normalizedPoint.x / NORMALIZED_COORDINATE_MAXIMUM) * request.videoSize.width * metrics.scale;
+  const projectedY =
+    metrics.offsetY +
+    (normalizedPoint.y / NORMALIZED_COORDINATE_MAXIMUM) * request.videoSize.height * metrics.scale;
+
+  return {
+    x: request.isMirrored ? request.canvasSize.width - projectedX : projectedX,
+    y: projectedY,
+  };
+}
+
+export function projectBox(normalizedBox: NormalizedBox, request: ProjectionRequest): PixelBox {
+  const firstCorner = projectPoint({ x: normalizedBox.x, y: normalizedBox.y }, request);
+  const secondCorner = projectPoint(
+    { x: normalizedBox.x + normalizedBox.width, y: normalizedBox.y + normalizedBox.height },
+    request,
+  );
+  const left = Math.min(firstCorner.x, secondCorner.x);
+  const top = Math.min(firstCorner.y, secondCorner.y);
+
+  return {
+    x: left,
+    y: top,
+    width: Math.max(firstCorner.x, secondCorner.x) - left,
+    height: Math.max(firstCorner.y, secondCorner.y) - top,
+  };
+}
+
+export function videoPointFromNormalizedPoint(
+  normalizedPoint: NormalizedPoint,
+  videoSize: PixelSize,
+): PixelPoint {
+  return {
+    x: (normalizedPoint.x / NORMALIZED_COORDINATE_MAXIMUM) * videoSize.width,
+    y: (normalizedPoint.y / NORMALIZED_COORDINATE_MAXIMUM) * videoSize.height,
+  };
+}
+
+export function normalizedPointFromVideoPoint(
+  videoPoint: PixelPoint,
+  videoSize: PixelSize,
+): NormalizedPoint {
+  return {
+    x: (videoPoint.x / videoSize.width) * NORMALIZED_COORDINATE_MAXIMUM,
+    y: (videoPoint.y / videoSize.height) * NORMALIZED_COORDINATE_MAXIMUM,
+  };
+}
