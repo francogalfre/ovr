@@ -1,6 +1,6 @@
 # The Ovr agent
 
-How Ovr itself thinks and acts during a session: the live session, its tools, the guide as a state machine, its voice and its memory. Read it before touching anything under `apps/web/src/session`, `apps/web/src/marks` or `apps/edge`.
+How Ovr itself thinks and acts during a session: the live session, its tools, the guide as a state machine, its voice and its memory. Read it before touching anything under `applications/web/src/session`, `applications/web/src/marks` or `applications/edge`.
 
 This file is about the product agent. The rules for coding agents working on this repository live in [`.agents/AGENTS.md`](../.agents/AGENTS.md).
 
@@ -39,7 +39,7 @@ This is the part general assistants do not do, and the part a brand pays for.
 
 ## Voice: SOUL.md
 
-`apps/edge/src/soul/SOUL.md` defines how Ovr talks and behaves. It is ours, not the user's: versioned in the repository and covered by evals before it changes. From step 1 of the plan, the edge sends it as the system instruction when it opens a session.
+`applications/edge/src/soul/SOUL.md` defines how Ovr talks and behaves. It is ours, not the user's: versioned in the repository and covered by evals before it changes. From step 1 of the plan, the edge sends it as the system instruction when it opens a session.
 
 The short version:
 

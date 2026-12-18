@@ -6,7 +6,7 @@ The source of truth is [documentation/](./documentation/). Start with [workflow.
 
 1. Install Bun 1.4.
 2. `bun install` (also installs the git hooks)
-3. Copy `apps/edge/.dev.vars.example` to `apps/edge/.dev.vars` and fill it, see [environment.md](./documentation/environment.md).
+3. Copy `applications/edge/.dev.vars.example` to `applications/edge/.dev.vars` and fill it, see [environment.md](./documentation/environment.md).
 4. `bun run dev`
 
 ## Branch and pull request flow

@@ -2,7 +2,7 @@
   "name": "ovr",
   "private": true,
   "workspaces": [
-    "apps/*",
+    "applications/*",
     "packages/*"
   ],
   "type": "module",
@@ -10,9 +10,9 @@
     "prepare": "lefthook install",
     "dev": "turbo run dev",
     "build": "turbo run build",
-    "lint": "oxlint --config packages/configuration/oxlint.json --deny-warnings apps packages",
-    "format": "oxfmt --config packages/configuration/oxfmt.json --write apps packages",
-    "check:format": "oxfmt --config packages/configuration/oxfmt.json --check apps packages",
+    "lint": "oxlint --config packages/configuration/oxlint.json --deny-warnings applications packages",
+    "format": "oxfmt --config packages/configuration/oxfmt.json --write applications packages",
+    "check:format": "oxfmt --config packages/configuration/oxfmt.json --check applications packages",
     "check:types": "turbo run check:types",
     "test": "turbo run test"
   },

@@ -9,7 +9,7 @@
 
 <br />
 <div align="center">
-  <img src="apps/web/public/icon.svg" alt="The Ovr eclipse logo" width="96">
+  <img src="applications/web/public/icon.svg" alt="The Ovr eclipse logo" width="96">
 
   <h3 align="center">Ovr</h3>
 
@@ -44,8 +44,8 @@ Read more in [context](documentation/context.md), [product](documentation/produc
 
 | path | what it is |
 | --- | --- |
-| [`apps/web`](apps/web) | The PWA: camera, voice, marks. Vite, React 19, Tailwind 4 |
-| [`apps/edge`](apps/edge) | The Cloudflare Worker: tokens, pointing, limits. Hono and Zod |
+| [`applications/web`](applications/web) | The PWA: camera, voice, marks. Vite, React 19, Tailwind 4 |
+| [`applications/edge`](applications/edge) | The Cloudflare Worker: tokens, pointing, limits. Hono and Zod |
 | [`packages/configuration`](packages/configuration) | Shared TypeScript, Oxlint and Oxfmt configuration |
 | [`documentation`](documentation) | The source of truth for humans and agents |
 | [`.agents`](.agents) | Agent rules, skills, subagents and shared memory |
@@ -54,7 +54,7 @@ Read more in [context](documentation/context.md), [product](documentation/produc
 
 ```bash
 bun install
-cp apps/edge/.dev.vars.example apps/edge/.dev.vars
+cp applications/edge/.dev.vars.example applications/edge/.dev.vars
 bun run dev
 ```
 

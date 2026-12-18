@@ -53,13 +53,13 @@
   },
   "overrides": [
     {
-      "files": ["**/vite.config.ts", "**/apps/edge/src/index.ts"],
+      "files": ["**/vite.config.ts", "**/applications/edge/src/index.ts"],
       "rules": {
         "import/no-default-export": "off"
       }
     },
     {
-      "files": ["**/apps/web/src/main.tsx"],
+      "files": ["**/applications/web/src/main.tsx"],
       "rules": {
         "import/no-unassigned-import": "off"
       }

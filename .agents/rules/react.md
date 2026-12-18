@@ -1,7 +1,7 @@
 ---
 description: React and browser rules for the web app
 paths:
-  - "apps/web/**"
+  - "applications/web/**"
 ---
 
 # React
@@ -14,4 +14,4 @@ Full rules: `documentation/code.md` and `documentation/design.md`.
 - Browser APIs (`navigator.mediaDevices`, `AudioContext`, canvas) are reached through a small module that receives them as a parameter, so tests pass fakes.
 - Styling with Tailwind and the theme tokens in `src/styles/global.css`. No hex values in components.
 - Signal (`#D9FF3F`) is only for marks drawn on the camera.
-- Nothing in `apps/web` holds a secret. Only `VITE_` variables, and they are public.
+- Nothing in `applications/web` holds a secret. Only `VITE_` variables, and they are public.

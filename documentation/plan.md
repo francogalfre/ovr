@@ -10,8 +10,8 @@ Done when:
 
 - [x] Documentation, agent harness, rules and skills are in place.
 - [x] Bun workspaces, Turborepo, TypeScript, Oxlint with anti-slop, Oxfmt, Lefthook and CI pass on a clean clone.
-- [x] `apps/web` opens the computer webcam and shows it full screen.
-- [x] `apps/edge` runs on Wrangler and answers a health check.
+- [x] `applications/web` opens the computer webcam and shows it full screen.
+- [x] `applications/edge` runs on Wrangler and answers a health check.
 
 ## Step 1: a PWA that sees and talks
 

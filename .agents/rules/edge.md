@@ -1,7 +1,7 @@
 ---
 description: Security boundaries for the Worker, tokens, models and workflows
 paths:
-  - "apps/edge/**"
+  - "applications/edge/**"
   - ".github/workflows/**"
 ---
 
