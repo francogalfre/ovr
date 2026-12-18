@@ -34,7 +34,7 @@ export const PointingCaseSchema = z
     photo: z.string().regex(PHOTO_FILE_NAME_PATTERN),
     label: z.string().trim().min(1),
     point: PointingPointSchema,
-    radius: z.number().positive(),
+    radius: z.number().positive().max(COORDINATE_MAXIMUM),
     box: PointingBoxSchema,
   })
   .refine(isPointInsideBox, { message: "point must be inside its box" });

@@ -57,6 +57,7 @@
       const MARK_COLOR = "#d9ff3f";
       const COORDINATE_SCALE = 1000;
       const CLICK_TOLERANCE_IN_PIXELS = 5;
+      const PHOTO_FILE_NAME_PATTERN = /^[a-z0-9]+\.jpg$/;
 
       const canvas = document.getElementById("canvas");
       const context = canvas.getContext("2d");
@@ -97,6 +98,13 @@
         if (minimumY === maximumY || minimumX === maximumX) return null;
 
         return [minimumY, minimumX, maximumY, maximumX];
+      }
+
+      function isPointInsideBox(targetPoint, targetBox) {
+        const [pointY, pointX] = targetPoint;
+        const [minimumY, minimumX, maximumY, maximumX] = targetBox;
+
+        return pointY >= minimumY && pointY <= maximumY && pointX >= minimumX && pointX <= maximumX;
       }
 
       function drawBox(targetBox) {
@@ -162,6 +170,7 @@
           labelInput.value.trim() !== "" &&
           point !== null &&
           box !== null &&
+          isPointInsideBox(point, box) &&
           radius > 0;
 
         addButton.disabled = !hasRequiredFields;
@@ -173,6 +182,11 @@
       photoInput.addEventListener("change", () => {
         const [file] = photoInput.files;
         if (!file) return;
+
+        if (!PHOTO_FILE_NAME_PATTERN.test(file.name)) {
+          statusLine.textContent = "Rename the photo to lowercase letters and digits, ending in .jpg";
+          return;
+        }
 
         const image = new Image();
         const objectUrl = URL.createObjectURL(file);
