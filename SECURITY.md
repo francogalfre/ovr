@@ -10,7 +10,7 @@ Include what you found, how to reproduce it and what an attacker could do with i
 
 ## Scope
 
-- The web app in `apps/web` and the Worker in `apps/edge`.
+- The web app in `applications/web` and the Worker in `applications/edge`.
 - Anything that could leak the Gemini API key, a session token, a camera frame or audio.
 - The repository's workflows and dependencies.
 

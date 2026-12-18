@@ -21,7 +21,7 @@ Run from the repository root.
 
 1. Install Bun 1.4.
 2. `bun install`. The `prepare` script runs `lefthook install`, which sets up the git hooks.
-3. Copy `apps/edge/.dev.vars.example` to `apps/edge/.dev.vars` and fill it. See [environment.md](./environment.md).
+3. Copy `applications/edge/.dev.vars.example` to `applications/edge/.dev.vars` and fill it. See [environment.md](./environment.md).
 4. `bun run dev`, then open the web app and allow the camera.
 
 ## Git hooks

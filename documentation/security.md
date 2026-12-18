@@ -14,7 +14,7 @@ Ovr points a camera and a microphone at people's homes. Read this before touchin
 
 ## Keys and tokens
 
-- The real key is a Wrangler secret on the Worker. It never appears in `apps/web`, in a `VITE_` variable, in a log or in a commit.
+- The real key is a Wrangler secret on the Worker. It never appears in `applications/web`, in a `VITE_` variable, in a log or in a commit.
 - The Worker issues a token that is scoped to one live session, expires in minutes and allows only the model and settings we chose.
 - The Worker checks who asks before it issues a token, and limits how many tokens and pointing calls each user gets.
 - The browser calls the pointing model only through the Worker.

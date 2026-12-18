@@ -10,7 +10,7 @@ Read first: `.agents/AGENTS.md`, `documentation/code.md`, `documentation/securit
 
 Then read the diff with `git diff main...HEAD` and check, in this order:
 
-1. Security: no secret in `apps/web`, no key logged or returned, no frame stored, every external value parsed with Zod.
+1. Security: no secret in `applications/web`, no key logged or returned, no frame stored, every external value parsed with Zod.
 2. Code rules the linter cannot see: one concept per module, names that say what they do, units in numeric names, blank lines between steps, no placeholder code, no module mocking.
 3. Documentation: changed behavior is documented in the same branch, new decisions are dated in `engineering.md`.
 4. Commits: one line, `type(scope): summary`, no body, no co-author or tool attribution.

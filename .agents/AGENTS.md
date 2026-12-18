@@ -28,7 +28,7 @@ All project documentation lives in `documentation/`. There is no other source of
 - Never open a pull request before the maintainer has reviewed the code and said yes. Pushing a branch is fine.
 - Never push to `main`, force push, tag or publish.
 - No comments in TypeScript. One lowercase word per file and folder. Files under 300 lines.
-- The Gemini key lives only in `apps/edge`. Nothing in `apps/web` holds a secret.
+- The Gemini key lives only in `applications/edge`. Nothing in `applications/web` holds a secret.
 - No frame, photo or video is stored anywhere.
 - Never use the em dash character.
 - When a decision is not covered, resolve it from the principles in `documentation/`, then write it in `engineering.md` under locked decisions with the date.
