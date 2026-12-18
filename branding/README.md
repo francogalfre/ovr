@@ -12,9 +12,9 @@ The Ovr logo in the formats it is used in. Usage rules live in [documentation/de
 | `light/transparent.png` | 2048 | Full logo over light photos or surfaces |
 | `light/logo.svg` | vector | Clean vector version on light |
 | `light/mark.svg`, `light/mark.png` | vector, 1024 | Flat mark on light surfaces |
-| `icons/favicon.ico`, `icons/favicon.svg`, `icons/32.png` | 16 to 48 | Browser tab |
-| `icons/180.png` | 180 | Apple touch icon |
-| `icons/192.png`, `icons/512.png` | 192, 512 | Installed app |
+| `icons/favicon.ico`, `icons/favicon.svg`, `icons/tab.png` | 16 to 48 | Browser tab |
+| `icons/touch.png` | 180 | Apple touch icon |
+| `icons/small.png`, `icons/large.png` | 192, 512 | Installed app |
 | `icons/maskable.png` | 512 | Android adaptive icon |
 | `social/card.png` | 1200 x 630 | Link previews |
 

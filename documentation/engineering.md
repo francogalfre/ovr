@@ -44,6 +44,7 @@ browser (applications/web)                         edge (applications/edge)
 .github/          workflows, templates, CODEOWNERS, Dependabot
 applications/web/         the PWA: camera, voice session, marks
 applications/edge/        the Cloudflare Worker
+branding/         the logo in every format
 packages/configuration/   tsconfig base, Oxlint and Oxfmt configs
 tools/oxlint/anti-slop/   vendored Oxlint plugin
 documentation/    the single source of truth

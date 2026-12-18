@@ -9,7 +9,7 @@
 
 <br />
 <div align="center">
-  <img src="branding/icons/512.png" alt="The Ovr eclipse logo" width="180">
+  <img src="branding/icons/large.png" alt="The Ovr eclipse logo" width="180">
 
   <h3 align="center">Ovr</h3>
 
