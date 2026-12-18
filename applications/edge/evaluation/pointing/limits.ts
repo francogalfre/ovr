@@ -1,0 +1,3 @@
+export const MAXIMUM_COORDINATE = 1000;
+
+export const BOX_OVERLAP_THRESHOLD = 0.5;
