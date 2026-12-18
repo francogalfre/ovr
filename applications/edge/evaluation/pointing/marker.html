@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pointing marker</title>
+    <style>
+      body {
+        margin: 16px;
+        font-family: system-ui, sans-serif;
+      }
+      main {
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        gap: 24px;
+      }
+      .panel,
+      label {
+        display: grid;
+        gap: 12px;
+      }
+      canvas {
+        max-width: 100%;
+        height: auto;
+        cursor: crosshair;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="panel">
+        <h1>Pointing marker</h1>
+        <label>
+          Photo
+          <input id="photo" type="file" accept="image/jpeg" />
+        </label>
+        <div class="fields">
+          <label>
+            Label
+            <input id="label" type="text" placeholder="the short cam lock" />
+          </label>
+          <label>
+            Radius (0 to 1000)
+            <input id="radius" type="number" min="1" max="1000" step="1" value="50" />
+          </label>
+        </div>
+        <p id="hint">Load a photo, click to set the point, drag to set its box.</p>
+        <button id="add" type="button" disabled>Add case</button>
+        <button id="export" type="button" disabled>Export cases.json</button>
+        <p id="status"></p>
+      </section>
+      <section>
+        <canvas id="canvas" width="1000" height="750"></canvas>
+      </section>
+    </main>
+    <script>
+      const MARK_COLOR = "#d9ff3f";
+      const COORDINATE_SCALE = 1000;
+      const CLICK_TOLERANCE_IN_PIXELS = 5;
+      const PHOTO_FILE_NAME_PATTERN = /^[a-z0-9]+\.jpg$/;
+
+      const canvas = document.getElementById("canvas");
+      const context = canvas.getContext("2d");
+      const photoInput = document.getElementById("photo");
+      const labelInput = document.getElementById("label");
+      const radiusInput = document.getElementById("radius");
+      const addButton = document.getElementById("add");
+      const exportButton = document.getElementById("export");
+      const statusLine = document.getElementById("status");
+
+      let loadedPhoto = null;
+      let point = null;
+      let box = null;
+      let dragStart = null;
+      let dragEnd = null;
+      let cases = [];
+
+      function clampCoordinate(coordinate) {
+        return Math.min(COORDINATE_SCALE, Math.max(0, Math.round(coordinate)));
+      }
+
+      function normalizePointerEvent(event) {
+        const bounds = canvas.getBoundingClientRect();
+        const x = ((event.clientX - bounds.left) / bounds.width) * COORDINATE_SCALE;
+        const y = ((event.clientY - bounds.top) / bounds.height) * COORDINATE_SCALE;
+
+        return [clampCoordinate(y), clampCoordinate(x)];
+      }
+
+      function buildBox(start, end) {
+        const [startY, startX] = start;
+        const [endY, endX] = end;
+        const minimumY = Math.min(startY, endY);
+        const minimumX = Math.min(startX, endX);
+        const maximumY = Math.max(startY, endY);
+        const maximumX = Math.max(startX, endX);
+
+        if (minimumY === maximumY || minimumX === maximumX) return null;
+
+        return [minimumY, minimumX, maximumY, maximumX];
+      }
+
+      function isPointInsideBox(targetPoint, targetBox) {
+        const [pointY, pointX] = targetPoint;
+        const [minimumY, minimumX, maximumY, maximumX] = targetBox;
+
+        return pointY >= minimumY && pointY <= maximumY && pointX >= minimumX && pointX <= maximumX;
+      }
+
+      function drawBox(targetBox) {
+        const [minimumY, minimumX, maximumY, maximumX] = targetBox;
+        const startX = (minimumX / COORDINATE_SCALE) * canvas.width;
+        const startY = (minimumY / COORDINATE_SCALE) * canvas.height;
+        const width = ((maximumX - minimumX) / COORDINATE_SCALE) * canvas.width;
+        const height = ((maximumY - minimumY) / COORDINATE_SCALE) * canvas.height;
+
+        context.save();
+        context.lineWidth = Math.max(2, canvas.width / 400);
+        context.strokeStyle = MARK_COLOR;
+        context.strokeRect(startX, startY, width, height);
+        context.restore();
+      }
+
+      function drawPoint(targetPoint) {
+        const [pointY, pointX] = targetPoint;
+        const centerX = (pointX / COORDINATE_SCALE) * canvas.width;
+        const centerY = (pointY / COORDINATE_SCALE) * canvas.height;
+        const radius = Number(radiusInput.value);
+
+        context.save();
+        context.lineWidth = Math.max(2, canvas.width / 400);
+        context.strokeStyle = MARK_COLOR;
+        context.fillStyle = MARK_COLOR;
+
+        if (radius > 0) {
+          context.beginPath();
+          context.ellipse(
+            centerX,
+            centerY,
+            (radius / COORDINATE_SCALE) * canvas.width,
+            (radius / COORDINATE_SCALE) * canvas.height,
+            0,
+            0,
+            Math.PI * 2,
+          );
+          context.stroke();
+        }
+
+        context.beginPath();
+        context.arc(centerX, centerY, Math.max(3, canvas.width / 250), 0, Math.PI * 2);
+        context.fill();
+        context.restore();
+      }
+
+      function draw() {
+        context.clearRect(0, 0, canvas.width, canvas.height);
+        if (!loadedPhoto) return;
+
+        context.drawImage(loadedPhoto.image, 0, 0, canvas.width, canvas.height);
+
+        const previewBox = dragStart === null ? box : buildBox(dragStart.point, dragEnd);
+        if (previewBox !== null) drawBox(previewBox);
+        if (point !== null) drawPoint(point);
+      }
+
+      function updateControls() {
+        const radius = Number(radiusInput.value);
+        const hasRequiredFields =
+          loadedPhoto !== null &&
+          labelInput.value.trim() !== "" &&
+          point !== null &&
+          box !== null &&
+          isPointInsideBox(point, box) &&
+          radius > 0;
+
+        addButton.disabled = !hasRequiredFields;
+        exportButton.disabled = cases.length === 0;
+        statusLine.textContent =
+          cases.length === 1 ? "1 case ready" : `${cases.length} cases ready`;
+      }
+
+      photoInput.addEventListener("change", () => {
+        const [file] = photoInput.files;
+        if (!file) return;
+
+        if (!PHOTO_FILE_NAME_PATTERN.test(file.name)) {
+          statusLine.textContent =
+            "Rename the photo to lowercase letters and digits, ending in .jpg";
+          return;
+        }
+
+        const image = new Image();
+        const objectUrl = URL.createObjectURL(file);
+
+        image.onload = () => {
+          URL.revokeObjectURL(objectUrl);
+          canvas.width = image.naturalWidth;
+          canvas.height = image.naturalHeight;
+          loadedPhoto = { image, fileName: file.name };
+          point = null;
+          box = null;
+          dragStart = null;
+          dragEnd = null;
+          draw();
+          updateControls();
+        };
+        image.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          statusLine.textContent = "Could not load that photo";
+        };
+        image.src = objectUrl;
+      });
+
+      canvas.addEventListener("pointerdown", (event) => {
+        if (loadedPhoto === null) return;
+
+        canvas.setPointerCapture(event.pointerId);
+        const startPoint = normalizePointerEvent(event);
+        dragStart = {
+          clientX: event.clientX,
+          clientY: event.clientY,
+          point: startPoint,
+        };
+        dragEnd = startPoint;
+      });
+
+      canvas.addEventListener("pointermove", (event) => {
+        if (dragStart === null) return;
+
+        dragEnd = normalizePointerEvent(event);
+        draw();
+      });
+
+      canvas.addEventListener("pointerup", (event) => {
+        if (dragStart === null) return;
+
+        const endPoint = normalizePointerEvent(event);
+        const movedX = event.clientX - dragStart.clientX;
+        const movedY = event.clientY - dragStart.clientY;
+        const movedDistance = Math.hypot(movedX, movedY);
+
+        if (movedDistance <= CLICK_TOLERANCE_IN_PIXELS) {
+          point = endPoint;
+        } else {
+          const nextBox = buildBox(dragStart.point, endPoint);
+          if (nextBox !== null) box = nextBox;
+        }
+
+        dragStart = null;
+        dragEnd = null;
+        draw();
+        updateControls();
+      });
+
+      canvas.addEventListener("pointercancel", () => {
+        dragStart = null;
+        dragEnd = null;
+        draw();
+      });
+
+      radiusInput.addEventListener("input", () => {
+        draw();
+        updateControls();
+      });
+
+      labelInput.addEventListener("input", updateControls);
+
+      addButton.addEventListener("click", () => {
+        if (addButton.disabled || point === null || box === null || loadedPhoto === null) return;
+
+        cases = [
+          ...cases,
+          {
+            photo: loadedPhoto.fileName,
+            label: labelInput.value.trim(),
+            point: [point[0], point[1]],
+            radius: Number(radiusInput.value),
+            box: [box[0], box[1], box[2], box[3]],
+          },
+        ];
+        labelInput.value = "";
+        point = null;
+        box = null;
+        draw();
+        updateControls();
+      });
+
+      exportButton.addEventListener("click", () => {
+        const blob = new Blob([`${JSON.stringify(cases, null, 2)}\n`], {
+          type: "application/json",
+        });
+        const objectUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = objectUrl;
+        link.download = "cases.json";
+        link.click();
+        URL.revokeObjectURL(objectUrl);
+      });
+
+      updateControls();
+    </script>
+  </body>
+</html>

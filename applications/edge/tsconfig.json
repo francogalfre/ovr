@@ -2,7 +2,11 @@
   "extends": "@ovr/configuration/tsconfig.base.json",
   "compilerOptions": {
     "types": ["bun"],
-    "paths": { "@/*": ["./src/*"], "@tests/*": ["./tests/*"] }
+    "paths": {
+      "@/*": ["./src/*"],
+      "@evaluation/*": ["./evaluation/*"],
+      "@tests/*": ["./tests/*"]
+    }
   },
-  "include": ["src", "tests"]
+  "include": ["src", "tests", "evaluation"]
 }
