@@ -38,6 +38,14 @@ describe("guide machine", () => {
     expect(machine.errorId).toBeNull();
   });
 
+  test("fail ignores an error the step does not list", () => {
+    const machine = start(createTestGuide());
+
+    const failedMachine = machine.fail("invented");
+
+    expect(failedMachine.errorId).toBeNull();
+  });
+
   test("pass after fail clears the error and moves on", () => {
     const [, secondStep] = createTestSteps();
     const failedMachine = start(createTestGuide()).fail("flojo");

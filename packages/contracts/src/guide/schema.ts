@@ -8,6 +8,7 @@ function countWords(say: string): number {
 
 const SaySchema = z
   .string()
+  .trim()
   .min(1)
   .refine((say) => countWords(say) <= MAXIMUM_SAY_WORDS, {
     message: `Say at most ${MAXIMUM_SAY_WORDS} words`,

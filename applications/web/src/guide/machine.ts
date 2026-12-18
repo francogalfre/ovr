@@ -46,11 +46,17 @@ function passStep(state: GuideMachineState): GuideMachineState {
 }
 
 function failStep(state: GuideMachineState, errorId: string): GuideMachineState {
-  if (state.done) {
+  if (!hasCurrentStepError(state, errorId)) {
     return state;
   }
 
   return { ...state, errorId };
+}
+
+function hasCurrentStepError(state: GuideMachineState, errorId: string): boolean {
+  const step = currentStep(state);
+
+  return step?.errors.some((error) => error.id === errorId) ?? false;
 }
 
 function backStep(state: GuideMachineState): GuideMachineState {
