@@ -25,3 +25,58 @@ export type CameraPreviewRequest<Stream extends CameraStream> = {
   showStream: (stream: Stream) => void;
   reportStatus: (status: CameraStatus) => void;
 };
+
+export type CameraDocument = {
+  readonly hidden: boolean;
+  addEventListener: (eventName: string, listener: () => void) => void;
+  removeEventListener: (eventName: string, listener: () => void) => void;
+};
+
+export type CameraTimers = {
+  scheduleTimeout: (callback: () => void, delayInMilliseconds: number) => number;
+  cancelTimeout: (timerId: number) => void;
+};
+
+export type CameraVideoRequest<Track> = {
+  track: Track;
+  document: CameraDocument;
+  timers: CameraTimers;
+  reportCameraTrack: (track: Track | null) => void;
+  idleTimeoutInMilliseconds?: number;
+};
+
+export type CameraVideoControls = {
+  setCameraEnabled: (isEnabled: boolean) => void;
+  recordQuestion: () => void;
+  close: () => void;
+};
+
+export type CameraVideoState = {
+  isClosed: boolean;
+  isCameraEnabled: boolean;
+  isCameraIdle: boolean;
+  hasReportedTrack: boolean;
+  isTrackShared: boolean;
+  timeoutId: number | undefined;
+};
+
+export type CameraCanvasContext = {
+  drawImage: (image: ImageBitmap, dx: number, dy: number, dw: number, dh: number) => void;
+};
+
+export type CameraCanvas = {
+  width: number;
+  height: number;
+  getContext: (contextId: "2d") => CameraCanvasContext | null;
+  toBlob: (callback: (blob: Blob | null) => void, type: string, quality: number) => void;
+};
+
+export type CameraCaptureEnvironment = {
+  createBitmap: () => Promise<ImageBitmap>;
+  createCanvas: () => CameraCanvas;
+};
+
+export type CameraDimensions = {
+  widthInPixels: number;
+  heightInPixels: number;
+};

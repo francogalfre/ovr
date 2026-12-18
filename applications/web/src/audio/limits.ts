@@ -1,0 +1,1 @@
+export const MICROPHONE_PERMISSION_DENIED_ERROR_NAME = "NotAllowedError";
