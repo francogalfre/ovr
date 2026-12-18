@@ -1,0 +1,66 @@
+# Workflow
+
+How to run, check and ship a change. Architecture lives in [engineering.md](./engineering.md), code rules in [code.md](./code.md), security in [security.md](./security.md), the roadmap in [plan.md](./plan.md).
+
+## Commands
+
+Run from the repository root.
+
+| command | what it does |
+| --- | --- |
+| `bun install` | Install every workspace and the git hooks |
+| `bun run dev` | Start the web app and the Worker together |
+| `bun run lint` | Oxlint with warnings as errors and the anti-slop plugin |
+| `bun run format` | Oxfmt, write in place |
+| `bun run check:format` | Oxfmt in check mode |
+| `bun run check:types` | TypeScript across every workspace |
+| `bun run test` | `bun test` across every workspace |
+| `bun run build` | Build the web app and dry run the Worker deploy |
+
+## Local setup
+
+1. Install Bun 1.4.
+2. `bun install`. The `prepare` script runs `lefthook install`, which sets up the git hooks.
+3. Copy `apps/edge/.dev.vars.example` to `apps/edge/.dev.vars` and fill it. See [environment.md](./environment.md).
+4. `bun run dev`, then open the web app and allow the camera.
+
+## Git hooks
+
+Lefthook runs on every commit and push. Never bypass it with `--no-verify`.
+
+- **pre-commit**: blocks commits on `main`; Oxfmt and Oxlint on staged files; rejects files over 300 lines; rejects the em dash character.
+- **commit-msg**: the message must be one line in the format below.
+- **pre-push**: the branch name must match `<type>/<what-it-does>`.
+
+## Branches
+
+- Every change lives on a new branch from `main` named `<type>/<what-it-does>`, lowercase kebab case: `feature/camera-preview`, `fix/mark-drift`.
+- Types: `feature`, `fix`, `refactor`, `documentation`, `chore`, `ci`, `test`, `perf`, `build`, `revert`.
+- Never commit or push to `main`.
+- Remove every git worktree when its work is done: `git worktree remove <path>`, then `git worktree prune`.
+
+## Commits
+
+- One line: `type(scope): summary`. Lowercase, imperative, no trailing period, at most 72 characters.
+- Same types as branches. The scope is the app, the package or the area: `feature(web): show the webcam preview`.
+- No body, no footer, no `Co-Authored-By`, no tool attribution.
+- Commits are authored and committed by the maintainer's own git identity, never by an agent identity.
+- Never commit a formatter pass over `documentation/`, `tools/` or `.agents/`.
+
+## Pull requests
+
+- Open one only after the maintainer has reviewed the code and said yes. Pushing a branch is fine.
+- Small, one topic. Fill the [template](../.github/pull_request_template.md).
+- The title is the squash commit, so it follows the commit format.
+- No `Co-Authored-By` and no "Generated with" line in the description.
+- Squash merge, then delete the branch.
+
+## Closing out a change
+
+Before reporting a change as done:
+
+1. `bun run lint`, `bun run check:format`, `bun run check:types` and `bun run test` pass from the root.
+2. The rules in [code.md](./code.md) that the linter cannot see hold.
+3. Documentation is updated in the same branch, and new decisions are dated in [engineering.md](./engineering.md).
+4. Anything learned that the next agent needs goes in [`.agents/MEMORY.md`](../.agents/MEMORY.md).
+5. Anything not verified is stated explicitly.

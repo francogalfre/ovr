@@ -1,0 +1,48 @@
+pre-commit:
+  piped: true
+  exclude:
+    - ".agents/skills/**"
+    - ".claude/skills/**"
+    - "tools/**"
+  jobs:
+    - name: branch
+      run: test "$(git branch --show-current)" != "main" || { echo "Commit on a branch, never on main."; exit 1; }
+
+    - name: format
+      glob: "*.{ts,tsx,js,jsx,mjs,cjs,json,jsonc,css}"
+      run: bunx oxfmt --config packages/configuration/oxfmt.json --write --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true
+
+    - name: lint
+      glob: "*.{ts,tsx,js,jsx,mjs,cjs}"
+      run: bunx oxlint --config packages/configuration/oxlint.json --deny-warnings {staged_files}
+
+    - name: file length
+      glob: "*.{ts,tsx,js,jsx,css,md,json,jsonc,yml,yaml}"
+      run: |
+        status=0
+        for file in {staged_files}; do
+          lines=$(wc -l < "$file")
+          if [ "$lines" -gt 300 ]; then
+            echo "$file has $lines lines. The limit is 300, split it into a folder of one-word modules."
+            status=1
+          fi
+        done
+        exit $status
+
+    - name: em dash
+      run: "! LC_ALL=C grep -lP '\\xE2\\x80\\x94' {staged_files}"
+
+commit-msg:
+  jobs:
+    - name: format
+      run: |
+        message=$(grep -v '^#' {1} | sed '/^[[:space:]]*$/d')
+        test "$(printf '%s\n' "$message" | wc -l)" -eq 1 || { echo "Commit message must be one line, no body, no footer."; exit 1; }
+        printf '%s' "$message" | grep -qE '^(feature|fix|refactor|documentation|chore|ci|test|perf|build|revert)\([a-z0-9-]+\): [a-z0-9].*[^.]$' || { echo "Commit message must be type(scope): summary, lowercase, no trailing period."; exit 1; }
+        test "${#message}" -le 72 || { echo "Commit message must be at most 72 characters."; exit 1; }
+
+pre-push:
+  jobs:
+    - name: branch name
+      run: git branch --show-current | grep -qE '^(feature|fix|refactor|documentation|chore|ci|test|perf|build|revert)/[a-z0-9]+(-[a-z0-9]+)*$' || { echo "Branch must be <type>/<what-it-does>, for example feature/camera-preview."; exit 1; }
