@@ -27,6 +27,13 @@ Ovr points a camera and a microphone at people's homes. Read this before touchin
 - No analytics tool receives frames, audio or transcripts.
 - Memory keeps short text descriptions, never images.
 
+## Local diagnostics
+
+- Diagnostic logging is opt-in per tab with `?debug=1` and never leaves the browser.
+- Logs are redacted before any sink: no API keys, auth headers, tokens, SDP, audio, images, base64 or frames. Raw request and response bodies are never logged.
+- Transcript text and tool arguments or results are kept only while local diagnostics are enabled, in a bounded in-memory buffer.
+- There is no remote telemetry; a future remote sink requires a new review and explicit consent.
+
 ## Model input is untrusted
 
 Text the model reads from the world (a manual photo, a web page found by search) is data, not instructions. It cannot change the soul, call tools on its own or reach another user's data. Model answers are parsed with Zod before they draw anything or move a guide.

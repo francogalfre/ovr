@@ -36,6 +36,7 @@
         "@fontsource-variable/geist-mono": "5.3.1",
         "@google/genai": "3.9.0",
         "@ovr/contracts": "workspace:*",
+        "@ovr/observability": "workspace:*",
         "react": "19.3.1",
         "react-dom": "19.3.1",
         "zod": "4.6.7",
@@ -64,6 +65,14 @@
       "dependencies": {
         "zod": "4.6.7",
       },
+      "devDependencies": {
+        "@ovr/configuration": "workspace:*",
+        "@types/bun": "1.4.5",
+      },
+    },
+    "packages/observability": {
+      "name": "@ovr/observability",
+      "version": "0.0.0",
       "devDependencies": {
         "@ovr/configuration": "workspace:*",
         "@types/bun": "1.4.5",
@@ -248,6 +257,8 @@
     "@ovr/contracts": ["@ovr/contracts@workspace:packages/contracts"],
 
     "@ovr/edge": ["@ovr/edge@workspace:applications/edge"],
+
+    "@ovr/observability": ["@ovr/observability@workspace:packages/observability"],
 
     "@ovr/web": ["@ovr/web@workspace:applications/web"],
 
