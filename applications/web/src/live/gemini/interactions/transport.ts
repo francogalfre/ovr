@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+import { NOOP_LOGGER } from "@ovr/observability/logger";
+import { redactUrl } from "@ovr/observability/redact";
+import type { Logger } from "@ovr/observability/schema";
+
 import type { JsonObject } from "@/live/contract";
 
 const GEMINI_INTERACTIONS_URL = "https://generativelanguage.googleapis.com/v1beta/interactions";
@@ -86,28 +90,45 @@ export async function createInteraction(
   body: JsonObject,
   requestFetch: typeof fetch,
   signal: AbortSignal,
+  logger?: Logger,
 ): Promise<string> {
-  const response = await requestFetch(GEMINI_INTERACTIONS_URL, {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      "x-goog-api-key": apiKey,
-    },
-    body: JSON.stringify(body),
-    signal,
-  });
+  const log = (logger ?? NOOP_LOGGER).withScope("gemini");
+  const span = log.span("gemini.interaction", { url: redactUrl(GEMINI_INTERACTIONS_URL) });
 
-  if (!response.ok) {
-    throw new Error(`Gemini Live setup failed (${response.status})`);
+  try {
+    const response = await requestFetch(GEMINI_INTERACTIONS_URL, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-goog-api-key": apiKey,
+      },
+      body: JSON.stringify(body),
+      signal,
+    });
+
+    if (!response.ok) {
+      const failure = new Error(`Gemini Live setup failed (${response.status})`);
+
+      span.fail(failure, { status: response.status });
+      throw failure;
+    }
+
+    const responseBody: unknown = await response.json();
+    const parsed = InteractionResponseSchema.safeParse(responseBody);
+    if (!parsed.success) {
+      const failure = new Error("Gemini Live returned an invalid interaction");
+
+      span.fail(failure, { status: response.status });
+      throw failure;
+    }
+
+    span.end({ status: response.status, interactionId: parsed.data.id });
+
+    return parsed.data.id;
+  } catch (error) {
+    span.fail(error instanceof Error ? error : new Error("Gemini Live setup failed"));
+    throw error;
   }
-
-  const responseBody: unknown = await response.json();
-  const parsed = InteractionResponseSchema.safeParse(responseBody);
-  if (!parsed.success) {
-    throw new Error("Gemini Live returned an invalid interaction");
-  }
-
-  return parsed.data.id;
 }
 
 function waitForIceGathering(
@@ -158,23 +179,30 @@ export async function negotiatePeerConnection(
   apiKey: string,
   requestFetch: typeof fetch,
   signal: AbortSignal,
+  logger?: Logger,
 ): Promise<void> {
-  const offer = await peerConnection.createOffer();
-  if (signal.aborted) {
-    throw new Error("Gemini Live WebRTC negotiation was cancelled");
-  }
+  const log = (logger ?? NOOP_LOGGER).withScope("gemini");
+  const url = `${GEMINI_INTERACTIONS_URL}/${encodeURIComponent(interactionId)}:webrtc`;
+  const span = log.span("gemini.webrtc", {
+    interactionId,
+    url: redactUrl(url),
+  });
 
-  await peerConnection.setLocalDescription(offer);
-  await waitForIceGathering(peerConnection, signal);
+  try {
+    const offer = await peerConnection.createOffer();
+    if (signal.aborted) {
+      throw new Error("Gemini Live WebRTC negotiation was cancelled");
+    }
 
-  const offerSdp = peerConnection.localDescription?.sdp;
-  if (offerSdp === undefined) {
-    throw new Error("Gemini Live could not create a WebRTC offer");
-  }
+    await peerConnection.setLocalDescription(offer);
+    await waitForIceGathering(peerConnection, signal);
 
-  const response = await requestFetch(
-    `${GEMINI_INTERACTIONS_URL}/${encodeURIComponent(interactionId)}:webrtc`,
-    {
+    const offerSdp = peerConnection.localDescription?.sdp;
+    if (offerSdp === undefined) {
+      throw new Error("Gemini Live could not create a WebRTC offer");
+    }
+
+    const response = await requestFetch(url, {
       method: "POST",
       headers: {
         "content-type": "application/json",
@@ -182,21 +210,31 @@ export async function negotiatePeerConnection(
       },
       body: JSON.stringify({ offer_sdp: offerSdp }),
       signal,
-    },
-  );
+    });
 
-  if (!response.ok) {
-    throw new Error(`Gemini Live WebRTC connection failed (${response.status})`);
+    if (!response.ok) {
+      const failure = new Error(`Gemini Live WebRTC connection failed (${response.status})`);
+
+      span.fail(failure, { status: response.status });
+      throw failure;
+    }
+
+    const responseBody: unknown = await response.json();
+    const parsed = z.object({ answer_sdp: z.string().min(1) }).safeParse(responseBody);
+    if (!parsed.success) {
+      const failure = new Error("Gemini Live returned an invalid WebRTC answer");
+
+      span.fail(failure, { status: response.status });
+      throw failure;
+    }
+
+    await peerConnection.setRemoteDescription({
+      type: "answer",
+      sdp: parsed.data.answer_sdp,
+    });
+    span.end({ status: response.status, interactionId });
+  } catch (error) {
+    span.fail(error instanceof Error ? error : new Error("Gemini Live WebRTC negotiation failed"));
+    throw error;
   }
-
-  const responseBody: unknown = await response.json();
-  const parsed = z.object({ answer_sdp: z.string().min(1) }).safeParse(responseBody);
-  if (!parsed.success) {
-    throw new Error("Gemini Live returned an invalid WebRTC answer");
-  }
-
-  await peerConnection.setRemoteDescription({
-    type: "answer",
-    sdp: parsed.data.answer_sdp,
-  });
 }

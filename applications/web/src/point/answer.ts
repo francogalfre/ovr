@@ -4,6 +4,7 @@ import {
   COORDINATE_MAXIMUM,
   COORDINATE_MINIMUM,
 } from "@/point/limits";
+import { findRequestedLabel } from "@/point/label";
 import { ModelAnswerSchema } from "@/point/schema";
 import type {
   Box,
@@ -31,12 +32,10 @@ export function parseModelAnswer(answerText: string): PointResponse {
 }
 
 export function keepRequestedLabels(response: PointResponse, labels: string[]): PointResponse {
-  const requestedLabels = new Map(labels.map((label) => [normalizeLabel(label), label.trim()]));
-
   const found = response.found.flatMap((pointFound) => {
-    const requestedLabel = requestedLabels.get(normalizeLabel(pointFound.label));
+    const requestedLabel = findRequestedLabel(pointFound.label, labels);
 
-    if (requestedLabel === undefined) {
+    if (requestedLabel === null) {
       return [];
     }
 
@@ -77,8 +76,4 @@ function clampBox([minimumY, minimumX, maximumY, maximumX]: Box): Box {
 
 function clampConfidence(confidence: number): number {
   return Math.min(CONFIDENCE_MAXIMUM, Math.max(CONFIDENCE_MINIMUM, confidence));
-}
-
-function normalizeLabel(label: string): string {
-  return label.trim().toLowerCase();
 }

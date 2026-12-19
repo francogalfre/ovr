@@ -1,6 +1,6 @@
-import { z } from "zod";
+import { NOOP_LOGGER } from "@ovr/observability/logger";
 
-import type { LiveSession, LiveSessionConnection, LiveToolOutput } from "@/live/contract";
+import type { LiveSession, LiveSessionConnection } from "@/live/contract";
 import { createLiveEvents } from "@/live/events";
 import type { CameraFrames } from "@/live/gemini/video/schema";
 import { createBrowserCameraFrames } from "@/live/gemini/video/browser";
@@ -10,6 +10,8 @@ import { createGeminiEventQueue } from "@/live/gemini/interactions/queue";
 import { createGeminiSessionLifecycle } from "@/live/gemini/interactions/lifecycle";
 import { createGeminiConnectionSetup } from "@/live/gemini/interactions/setup";
 import { createGeminiCameraController } from "@/live/gemini/interactions/camera";
+import { createGeminiToolResults } from "@/live/gemini/interactions/results";
+import { GEMINI_LIVE_MODEL, GEMINI_LIVE_THINKING_LEVEL } from "@/live/gemini/limits";
 import type { GeminiInteractionsOptions } from "@/live/gemini/interactions/protocol";
 import { buildGeminiLiveInteractionRequest } from "@/live/gemini/interactions/protocol";
 import { waitForChannelClose } from "@/live/gemini/interactions/transport";
@@ -17,13 +19,17 @@ import { waitForChannelClose } from "@/live/gemini/interactions/transport";
 export {
   buildGeminiLiveInteractionRequest,
   parseGeminiLiveServerEvent,
+  summarizeGeminiLiveServerEvent,
 } from "@/live/gemini/interactions/protocol";
 export type { GeminiInteractionsOptions } from "@/live/gemini/interactions/protocol";
 
 const GEMINI_CLOSE_ACK_TIMEOUT_IN_MILLISECONDS = 2_000;
 
+const MALFORMED_TOOL_CALL_MESSAGE = "The tool call arguments do not match the tool schema";
+
 export function createGeminiLiveSession(options: GeminiInteractionsOptions): LiveSession {
   const events = createLiveEvents();
+  const logger = (options.logger ?? NOOP_LOGGER).withScope("gemini");
   const requestFetch = options.fetch ?? fetch;
   const createPeerConnection = options.createPeerConnection ?? (() => new RTCPeerConnection());
   const createVideoFrames = options.createVideoFrames ?? createBrowserCameraFrames;
@@ -44,6 +50,15 @@ export function createGeminiLiveSession(options: GeminiInteractionsOptions): Liv
   let setupAbortController: AbortController | null = null;
   let setupTimeoutId: ReturnType<typeof setTimeout> | null = null;
 
+  logger.info("gemini.session.create", {
+    model: options.model ?? GEMINI_LIVE_MODEL,
+    language: options.language,
+    toolCount: options.tools.length,
+    toolNames: options.tools.map((tool) => tool.name),
+    thinkingLevel: GEMINI_LIVE_THINKING_LEVEL,
+    systemInstructionLength: options.systemInstruction.length,
+  });
+
   const {
     sendEvent,
     flushQueuedEvents,
@@ -54,18 +69,32 @@ export function createGeminiLiveSession(options: GeminiInteractionsOptions): Liv
     isClosing: () => isClosing,
   });
 
+  const { sendToolResult, respondToTool, addContext } = createGeminiToolResults({
+    sendEvent,
+    pendingToolNames,
+    getIsClosed: () => isClosed,
+    getIsClosing: () => isClosing,
+    logger,
+  });
+
   const handleServerEvent = createGeminiLiveEventHandler({
     events,
+    logger,
     pendingToolNames,
     isClosed: () => isClosed,
     isClosing: () => isClosing,
     reconnect: () => void reconnect(),
+    rejectToolCall: (malformedCall) =>
+      sendToolResult(malformedCall.callId, malformedCall.name, {
+        error: MALFORMED_TOOL_CALL_MESSAGE,
+      }),
     finishWithError: (message) => finishWithError(message),
     finishClosed: () => finishClosed(),
   });
 
   const peerConnector = createGeminiPeerConnector({
     apiKey: options.apiKey,
+    logger,
     requestFetch,
     createPeerConnection,
     getInteractionId: () => interactionId,
@@ -112,6 +141,7 @@ export function createGeminiLiveSession(options: GeminiInteractionsOptions): Liv
 
   const lifecycle = createGeminiSessionLifecycle({
     events,
+    logger,
     getIsClosed: () => isClosed,
     setIsClosed: (closed) => (isClosed = closed),
     getIsClosing: () => isClosing,
@@ -144,6 +174,7 @@ export function createGeminiLiveSession(options: GeminiInteractionsOptions): Liv
   const { finishClosed, scheduleCloseFallback, sendClosingEvent, finishWithError } = lifecycle;
   const connect = createGeminiConnectionSetup({
     apiKey: options.apiKey,
+    logger,
     interactionBody,
     requestFetch,
     createVideoFrames,
@@ -187,11 +218,13 @@ export function createGeminiLiveSession(options: GeminiInteractionsOptions): Liv
       return;
     }
 
+    logger.info("gemini.reconnect.start", { interactionId });
     videoFrames?.setTrack(null);
     reconnecting = Promise.resolve()
       .then(async () => {
         const previousChannel = eventChannel;
         if (previousChannel?.readyState === "open") {
+          logger.info("gemini.reconnect.detach", { interactionId });
           sendEvent({ event_type: "interaction.disconnect" }, false);
           previousChannel.close();
           const detached = await waitForChannelClose(previousChannel);
@@ -202,8 +235,10 @@ export function createGeminiLiveSession(options: GeminiInteractionsOptions): Liv
 
         closePeerConnection();
         await peerConnector.connectPeer();
+        logger.info("gemini.reconnect.connected", { interactionId });
       })
       .catch(() => {
+        logger.warn("gemini.reconnect.failed", { interactionId });
         finishWithError("Gemini Live could not reconnect");
       })
       .finally(() => {
@@ -213,48 +248,20 @@ export function createGeminiLiveSession(options: GeminiInteractionsOptions): Liv
     await reconnecting;
   }
 
-  function respondToTool(callId: string, output: LiveToolOutput): void {
-    const name = pendingToolNames.get(callId);
-    if (name === undefined || isClosed || isClosing) {
-      return;
-    }
-
-    const toolError = z.object({ error: z.string() }).safeParse(output);
-    const sent = sendEvent({
-      event_type: "function_result",
-      call_id: callId,
-      name,
-      is_error: toolError.success,
-      result: output,
-    });
-    if (sent) {
-      pendingToolNames.delete(callId);
-    }
-  }
-
-  function addContext(text: string): void {
-    if (isClosed || isClosing) {
-      return;
-    }
-
-    sendEvent({
-      event_type: "input",
-      content: [{ type: "text", text }],
-    });
-  }
-
   function close(): void {
     if (isClosed || isClosing) {
       return;
     }
 
     if (connection === null && interactionId === null) {
+      logger.info("gemini.close.requested", { closingEvent, hasInteraction: false });
       finishClosed();
       return;
     }
 
     isClosing = true;
     closingEvent = setupAbortController === null ? "interaction.complete" : "interaction.cancel";
+    logger.info("gemini.close.requested", { closingEvent, hasInteraction: true });
     stopConnectionTracks();
     setupAbortController?.abort();
     sendClosingEvent();

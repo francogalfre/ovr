@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import type { Logger } from "@ovr/observability/schema";
+
 import { MAXIMUM_IMAGE_BYTES, MAXIMUM_LABEL_COUNT } from "@/point/limits";
 
 const BASE64_PATTERN = /^[A-Za-z0-9+/]+={0,2}$/;
@@ -71,10 +73,13 @@ export type SceneInput = z.infer<typeof SceneInputSchema>;
 
 export type PointRequest = PointInput & {
   fetch: PointFetcher;
+  logger?: Logger;
+  parentSpanId?: string;
 };
 
 export type SceneRequest = SceneInput & {
   fetch: PointFetcher;
+  logger?: Logger;
 };
 
 export type GeminiRequest = {
@@ -83,6 +88,9 @@ export type GeminiRequest = {
   model: string;
   image: string;
   prompt: string;
+  labels?: readonly string[];
+  logger?: Logger;
+  parentSpanId?: string | null;
 };
 
 const GeminiPartSchema = z.object({

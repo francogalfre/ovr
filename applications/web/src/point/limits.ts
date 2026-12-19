@@ -9,3 +9,7 @@ export const COORDINATE_MAXIMUM = 1000;
 export const CONFIDENCE_MINIMUM = 0;
 
 export const CONFIDENCE_MAXIMUM = 1;
+
+export const POINT_REQUEST_TIMEOUT_IN_MILLISECONDS = 15 * 1000;
+
+export const POINT_IMAGE_MIME_TYPE = "image/jpeg";

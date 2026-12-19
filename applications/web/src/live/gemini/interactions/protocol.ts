@@ -1,8 +1,10 @@
 import { z } from "zod";
 
+import type { Logger } from "@ovr/observability/schema";
+
 import type { JsonObject, LiveToolDefinition, LiveUsage } from "@/live/contract";
 import type { CameraFrames } from "@/live/gemini/video/schema";
-import { GEMINI_LIVE_MODEL } from "@/live/gemini/limits";
+import { GEMINI_LIVE_MODEL, GEMINI_LIVE_THINKING_LEVEL } from "@/live/gemini/limits";
 
 const JsonObjectSchema = z.record(z.string(), z.json());
 const UsageValuesSchema = z
@@ -22,6 +24,7 @@ const UsageValuesSchema = z
   .passthrough();
 
 const ServerEventSchema = z.discriminatedUnion("event_type", [
+  z.object({ event_type: z.literal("interaction.connected") }),
   z.object({
     event_type: z.literal("output.transcript.start"),
     transcript_id: z.string(),
@@ -74,7 +77,41 @@ const ServerEventSchema = z.discriminatedUnion("event_type", [
   }),
 ]);
 
+const MalformedFunctionCallSchema = z.object({
+  event_type: z.literal("function_call"),
+  call_id: z.string().min(1),
+  name: z.string().min(1),
+});
+
 export type GeminiLiveServerEvent = z.infer<typeof ServerEventSchema>;
+
+export function summarizeGeminiLiveServerEvent(data: string) {
+  const characterCount = data.length;
+  let message: unknown;
+
+  try {
+    message = JSON.parse(data);
+  } catch {
+    return { characterCount, validJson: false };
+  }
+
+  const record = z.record(z.string(), z.unknown()).safeParse(message);
+
+  if (!record.success) {
+    return { characterCount, validJson: true, fields: [] };
+  }
+
+  const fields = Object.keys(record.data).slice(0, 12);
+  const parsedEventType = z.string().max(80).safeParse(record.data.event_type);
+
+  return {
+    characterCount,
+    validJson: true,
+    eventType: parsedEventType.success ? parsedEventType.data : null,
+    fields,
+  };
+}
+
 export function readUsageUpdate(
   event: Extract<GeminiLiveServerEvent, { event_type: "usage_update" }>,
 ): LiveUsage {
@@ -116,11 +153,33 @@ export function parseGeminiLiveServerEvent(data: string): GeminiLiveServerEvent 
   return parsed.success ? parsed.data : null;
 }
 
+export type GeminiMalformedFunctionCall = {
+  callId: string;
+  name: string;
+};
+
+export function readMalformedFunctionCall(data: string): GeminiMalformedFunctionCall | null {
+  let message: unknown;
+  try {
+    message = JSON.parse(data);
+  } catch {
+    return null;
+  }
+
+  const parsed = MalformedFunctionCallSchema.safeParse(message);
+  if (!parsed.success) {
+    return null;
+  }
+
+  return { callId: parsed.data.call_id, name: parsed.data.name };
+}
+
 export type GeminiInteractionsOptions = {
   apiKey: string;
   language: string;
   systemInstruction: string;
   tools: readonly LiveToolDefinition[];
+  logger?: Logger;
   model?: string;
   fetch?: typeof fetch;
   createPeerConnection?: () => RTCPeerConnection;
@@ -139,7 +198,7 @@ export function buildGeminiLiveInteractionRequest(options: GeminiInteractionsOpt
       parameters: tool.parameters,
     })),
     generation_config: {
-      thinking_level: "low",
+      thinking_level: GEMINI_LIVE_THINKING_LEVEL,
       speech_config: [{ voice: "Fola", language: options.language }],
     },
   };

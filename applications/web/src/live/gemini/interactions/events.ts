@@ -1,6 +1,15 @@
+import { NOOP_LOGGER } from "@ovr/observability/logger";
+import type { Logger } from "@ovr/observability/schema";
+
 import type { LiveTranscript } from "@/live/contract";
 import type { GeminiLiveServerEvent } from "@/live/gemini/interactions/protocol";
-import { parseGeminiLiveServerEvent, readUsageUpdate } from "@/live/gemini/interactions/protocol";
+import type { GeminiMalformedFunctionCall } from "@/live/gemini/interactions/protocol";
+import {
+  parseGeminiLiveServerEvent,
+  readMalformedFunctionCall,
+  readUsageUpdate,
+  summarizeGeminiLiveServerEvent,
+} from "@/live/gemini/interactions/protocol";
 import type { LiveEvents } from "@/live/schema";
 
 type TranscriptBuffer = {
@@ -10,24 +19,33 @@ type TranscriptBuffer = {
 
 type GeminiEventHandlerOptions = {
   events: LiveEvents;
+  logger?: Logger;
   pendingToolNames: Map<string, string>;
   isClosed: () => boolean;
   isClosing: () => boolean;
   reconnect: () => void;
+  rejectToolCall: (malformedCall: GeminiMalformedFunctionCall) => void;
   finishWithError: (message: string) => void;
   finishClosed: () => void;
 };
 
 export function createGeminiLiveEventHandler(options: GeminiEventHandlerOptions) {
   const transcripts = new Map<string, TranscriptBuffer>();
+  const logger = (options.logger ?? NOOP_LOGGER).withScope("gemini");
 
   function readTranscriptEvent(event: GeminiLiveServerEvent): void {
     if (event.event_type === "output.transcript.start") {
+      const source = event.source ?? "model";
+
       transcripts.set(event.transcript_id, {
-        source: event.source ?? "model",
+        source,
         parts: [],
       });
-      if (event.source !== "user") {
+      logger.info("gemini.transcript.start", {
+        transcriptId: event.transcript_id,
+        source,
+      });
+      if (source !== "user") {
         options.events.speakingStarted();
       }
       return;
@@ -55,13 +73,44 @@ export function createGeminiLiveEventHandler(options: GeminiEventHandlerOptions)
     const transcript = transcripts.get(event.transcript_id);
     transcripts.delete(event.transcript_id);
     if (transcript !== undefined) {
-      options.events.transcript({ source: transcript.source, text: transcript.parts.join("") });
+      const text = transcript.parts.join("");
+
+      options.events.transcript({ source: transcript.source, text });
+      logger.info("gemini.transcript.stop", {
+        transcriptId: event.transcript_id,
+        source: transcript.source,
+        characterCount: text.length,
+      });
+      logger.diagnostic("gemini.transcript", {
+        transcriptId: event.transcript_id,
+        source: transcript.source,
+        text,
+      });
     }
+  }
+
+  function rejectMalformedFunctionCall(data: string): void {
+    const malformedCall = readMalformedFunctionCall(data);
+    if (malformedCall === null || options.isClosed() || options.isClosing()) {
+      return;
+    }
+
+    logger.child({ callId: malformedCall.callId }).warn("gemini.function_call.malformed", {
+      callId: malformedCall.callId,
+      name: malformedCall.name,
+    });
+    options.rejectToolCall(malformedCall);
   }
 
   return function handleServerEvent(data: string): void {
     const event = parseGeminiLiveServerEvent(data);
-    if (event === null || options.isClosed()) {
+    if (event === null) {
+      logger.warn("gemini.event.unrecognized", summarizeGeminiLiveServerEvent(data));
+      rejectMalformedFunctionCall(data);
+      return;
+    }
+
+    if (options.isClosed()) {
       return;
     }
 
@@ -85,15 +134,32 @@ export function createGeminiLiveEventHandler(options: GeminiEventHandlerOptions)
     }
 
     switch (event.event_type) {
+      case "interaction.connected":
+        logger.info("gemini.interaction.connected");
+        return;
       case "output.audio.start":
+        logger.info("gemini.audio.start");
         options.events.speakingStarted();
         return;
       case "output.audio.stop":
+        logger.info("gemini.audio.stop");
         return;
       case "output.interrupted":
+        logger.info("gemini.interrupted");
         options.events.interrupted();
         return;
-      case "function_call":
+      case "function_call": {
+        const callLogger = logger.child({ callId: event.call_id });
+
+        callLogger.info("gemini.function_call", {
+          callId: event.call_id,
+          name: event.name,
+        });
+        callLogger.diagnostic("gemini.function_call.arguments", {
+          callId: event.call_id,
+          name: event.name,
+          arguments: event.arguments,
+        });
         options.pendingToolNames.set(event.call_id, event.name);
         options.events.toolCall({
           callId: event.call_id,
@@ -101,10 +167,13 @@ export function createGeminiLiveEventHandler(options: GeminiEventHandlerOptions)
           arguments: event.arguments,
         });
         return;
+      }
       case "interaction.requires_reconnection":
+        logger.info("gemini.reconnect.requested");
         options.reconnect();
         return;
       case "interaction.status_update":
+        logger.info("gemini.status", { status: event.status });
         if (event.status === "idle") {
           options.events.speakingStopped();
         } else if (event.status === "failed") {
@@ -114,15 +183,31 @@ export function createGeminiLiveEventHandler(options: GeminiEventHandlerOptions)
         }
         return;
       case "interaction.completed":
-      case "interaction.cancelled":
+        logger.info("gemini.interaction.completed");
         options.finishClosed();
         return;
-      case "usage_update":
-        options.events.usage(readUsageUpdate(event));
+      case "interaction.cancelled":
+        logger.info("gemini.interaction.cancelled");
+        options.finishClosed();
         return;
-      case "error":
-        options.finishWithError(event.error?.message ?? "Gemini Live connection error");
+      case "usage_update": {
+        const usage = readUsageUpdate(event);
+
+        logger.info("gemini.usage", {
+          inputTokens: usage.inputTokens,
+          outputTokens: usage.outputTokens,
+          totalTokens: usage.totalTokens,
+        });
+        options.events.usage(usage);
         return;
+      }
+      case "error": {
+        const message = event.error?.message ?? "Gemini Live connection error";
+
+        logger.error("gemini.event.error", { message });
+        options.finishWithError(message);
+        return;
+      }
     }
   };
 }

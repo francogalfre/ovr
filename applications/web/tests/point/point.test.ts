@@ -2,8 +2,8 @@ import { describe, expect, test } from "bun:test";
 
 import { MAXIMUM_IMAGE_BYTES } from "@/point/limits";
 import { POINTING_MODEL_ID } from "@/point/model";
-import { findPoints, scanScene } from "@/point/point";
-import type { ModelAnswer } from "@/point/schema";
+import { findPoints } from "@/point/point";
+import type { ModelAnswer, PointFetcher } from "@/point/schema";
 import {
   API_KEY,
   VALID_IMAGE,
@@ -70,6 +70,27 @@ describe("findPoints", () => {
     expect(gateway.capturedHeaders[0]?.get("x-goog-api-key")).toBe(API_KEY);
   });
 
+  test("calls the injected fetch with the browser global as its receiver", async () => {
+    const gateway = createFakeGateway({
+      answerText: JSON.stringify({ found: [] }),
+      status: 200,
+    });
+    const receivers: unknown[] = [];
+    const fetchWithReceiver: PointFetcher = function (this: typeof globalThis, url, options) {
+      receivers.push(this);
+      return gateway.fetch(url, options);
+    };
+
+    await findPoints({
+      fetch: fetchWithReceiver,
+      apiKey: API_KEY,
+      image: VALID_IMAGE,
+      labels: ["the short screw"],
+    });
+
+    expect(receivers).toEqual([globalThis]);
+  });
+
   test("sends the image and a structured output request", async () => {
     const gateway = createFakeGateway({
       answerText: JSON.stringify({ found: [] }),
@@ -111,6 +132,50 @@ describe("findPoints", () => {
 
     expect(response.found).toHaveLength(1);
     expect(response.found[0]?.label).toBe("the short screw");
+  });
+
+  test("keeps a label the model returns without its article and drops an ambiguous one", async () => {
+    const answer: ModelAnswer = {
+      found: [
+        { label: "short screw", point: [250, 500], confidence: 0.9 },
+        { label: "screw", point: [100, 200], confidence: 0.9 },
+      ],
+    };
+    const gateway = createFakeGateway({ answerText: JSON.stringify(answer), status: 200 });
+
+    const response = await findPoints({
+      fetch: gateway.fetch,
+      apiKey: API_KEY,
+      image: VALID_IMAGE,
+      labels: ["the short screw", "short screw", "long screw"],
+    });
+
+    expect(response.found).toEqual([
+      { label: "the short screw", point: [250, 500], confidence: 0.9 },
+    ]);
+  });
+
+  test("gives the pointing request a timeout signal that is not aborted yet", async () => {
+    const signals: Array<AbortSignal | undefined> = [];
+    const fetchWithSignal: PointFetcher = async (_url, requestOptions) => {
+      signals.push(requestOptions.signal ?? undefined);
+
+      return new Response(
+        JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"found":[]}' }] } }] }),
+        { status: 200 },
+      );
+    };
+
+    await findPoints({
+      fetch: fetchWithSignal,
+      apiKey: API_KEY,
+      image: VALID_IMAGE,
+      labels: ["the short screw"],
+    });
+
+    expect(signals).toHaveLength(1);
+    expect(signals[0]).toBeInstanceOf(AbortSignal);
+    expect(signals[0]?.aborted).toBe(false);
   });
 
   test("rejects a malformed model answer", async () => {
@@ -212,36 +277,5 @@ describe("findPoints", () => {
 
     expect(error.message).toBe("Gemini pointing request failed");
     expect(error.message).not.toContain(API_KEY);
-  });
-});
-
-describe("scanScene", () => {
-  test("lists every visible object with its point and box", async () => {
-    const answer: ModelAnswer = {
-      found: [
-        {
-          label: "short screw",
-          point: [250, 500],
-          box: [200, 450, 300, 550],
-          confidence: 0.9,
-        },
-        {
-          label: "allen key",
-          point: [600, 300],
-          box: [550, 200, 650, 400],
-          confidence: 0.7,
-        },
-      ],
-    };
-    const gateway = createFakeGateway({ answerText: JSON.stringify(answer), status: 200 });
-
-    const response = await scanScene({
-      fetch: gateway.fetch,
-      apiKey: API_KEY,
-      image: VALID_IMAGE,
-    });
-
-    expect(response.found).toEqual(answer.found);
-    expect(gateway.capturedBodies[0]).toContain("every visible object");
   });
 });

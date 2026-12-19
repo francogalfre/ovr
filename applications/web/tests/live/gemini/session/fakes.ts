@@ -1,155 +1,15 @@
 import { afterAll, beforeAll } from "bun:test";
-import { z } from "zod";
 
 import type { JsonObject, LiveUsage } from "@/live/contract";
 import { createGeminiLiveSession } from "@/live/gemini/session";
 
 import { createFakeTrack } from "@tests/live/track";
-
-type FakePeerOptions = {
-  shouldFailOffer?: boolean;
-  autoOpen?: boolean;
-};
-
-class FakeMediaStream {
-  readonly id = "fake-stream";
-  active = true;
-  private readonly tracks: MediaStreamTrack[];
-
-  constructor(stream?: MediaStream | MediaStreamTrack[]) {
-    this.tracks = stream === undefined ? [] : Array.isArray(stream) ? stream : stream.getTracks();
-  }
-
-  addTrack(track: MediaStreamTrack): void {
-    this.tracks.push(track);
-  }
-
-  removeTrack(track: MediaStreamTrack): void {
-    const index = this.tracks.indexOf(track);
-    if (index >= 0) {
-      this.tracks.splice(index, 1);
-    }
-  }
-
-  getAudioTracks(): MediaStreamTrack[] {
-    return this.tracks.filter((track) => track.kind === "audio");
-  }
-
-  getVideoTracks(): MediaStreamTrack[] {
-    return this.tracks.filter((track) => track.kind === "video");
-  }
-
-  getTracks(): MediaStreamTrack[] {
-    return [...this.tracks];
-  }
-
-  getTrackById(id: string): MediaStreamTrack | null {
-    return this.tracks.find((track) => track.id === id) ?? null;
-  }
-
-  clone(): FakeMediaStream {
-    return new FakeMediaStream(this.tracks);
-  }
-}
-
-class FakeDataChannel extends EventTarget {
-  readyState: RTCDataChannelState = "connecting";
-  readonly sent: JsonObject[] = [];
-
-  send(data: string): void {
-    if (this.readyState !== "open") {
-      throw new Error("Data channel is not open");
-    }
-
-    this.sent.push(z.record(z.string(), z.json()).parse(JSON.parse(data)));
-  }
-
-  open(): void {
-    this.readyState = "open";
-    this.dispatchEvent(new Event("open"));
-  }
-
-  receive(event: JsonObject): void {
-    this.dispatchEvent(new MessageEvent("message", { data: JSON.stringify(event) }));
-  }
-
-  close(): void {
-    if (this.readyState === "closed") {
-      return;
-    }
-
-    this.readyState = "closed";
-    this.dispatchEvent(new Event("close"));
-  }
-}
-
-class FakePeerConnection extends EventTarget {
-  iceGatheringState: RTCIceGatheringState = "complete";
-  connectionState: RTCPeerConnectionState = "new";
-  localDescription: { sdp?: string } | null = null;
-  readonly dataChannel = new FakeDataChannel();
-  readonly audioTracks: MediaStreamTrack[] = [];
-  readonly shouldFailOffer: boolean;
-  private readonly autoOpen: boolean;
-
-  constructor(options: FakePeerOptions = {}) {
-    super();
-    this.shouldFailOffer = options.shouldFailOffer ?? false;
-    this.autoOpen = options.autoOpen ?? true;
-  }
-
-  addTrack(track: MediaStreamTrack): void {
-    this.audioTracks.push(track);
-  }
-
-  createDataChannel(): FakeDataChannel {
-    return this.dataChannel;
-  }
-
-  async createOffer(): Promise<RTCSessionDescriptionInit> {
-    if (this.shouldFailOffer) {
-      throw new Error("Offer failed");
-    }
-
-    return { type: "offer", sdp: "offer-sdp" };
-  }
-
-  async setLocalDescription(description: RTCSessionDescriptionInit): Promise<void> {
-    this.localDescription = { sdp: description.sdp ?? "" };
-  }
-
-  async setRemoteDescription(): Promise<void> {
-    this.connectionState = "connected";
-    this.dispatchEvent(new Event("connectionstatechange"));
-    if (this.autoOpen) {
-      this.dataChannel.open();
-    }
-  }
-
-  fail(): void {
-    this.connectionState = "failed";
-    this.dispatchEvent(new Event("connectionstatechange"));
-  }
-
-  close(): void {
-    this.connectionState = "closed";
-    this.dispatchEvent(new Event("connectionstatechange"));
-    this.dataChannel.close();
-  }
-}
-
-class FakeVideoFrames {
-  readonly tracks: Array<MediaStreamTrack | null> = [];
-  closed = false;
-
-  setTrack(track: MediaStreamTrack | null): void {
-    this.tracks.push(track);
-  }
-
-  close(): void {
-    this.closed = true;
-  }
-}
+import {
+  FakeMediaStream,
+  FakePeerConnection,
+  FakeVideoFrames,
+} from "@tests/live/gemini/session/fake-peer";
+import type { FakePeerOptions } from "@tests/live/gemini/session/fake-peer";
 
 const originalMediaStreamDescriptor = Object.getOwnPropertyDescriptor(globalThis, "MediaStream");
 const originalPeerConnectionDescriptor = Object.getOwnPropertyDescriptor(
@@ -198,6 +58,7 @@ export function createHarness(
     shouldFailOffer?: boolean;
     delayFirstChannel?: boolean;
     delaySecondChannel?: boolean;
+    serverInitiatedEventChannel?: boolean;
     deferInteraction?: boolean;
   } = {},
 ) {
@@ -214,6 +75,7 @@ export function createHarness(
     shouldFailOffer: index === 0 && (options.shouldFailOffer ?? false),
     autoOpen:
       !(options.delayFirstChannel && index === 0) && !(options.delaySecondChannel && index > 0),
+    serverInitiatedEventChannel: options.serverInitiatedEventChannel ?? false,
   });
 
   const mockFetch: typeof fetch = Object.assign(

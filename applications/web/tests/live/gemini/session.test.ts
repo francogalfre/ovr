@@ -17,6 +17,10 @@ describe("createGeminiLiveSession with WebRTC", () => {
     expect(harness.requests[0]?.init?.headers).toMatchObject({
       "x-goog-api-key": "user-key",
     });
+    expect(JSON.parse(String(harness.requests[0]?.init?.body))).toMatchObject({
+      generation_config: { thinking_level: "minimal" },
+      tools: [{ type: "function", name: "overlay" }],
+    });
     expect(String(harness.requests[0]?.init?.body)).not.toContain("user-key");
     expect(harness.peers[0]?.audioTracks).toEqual([connection.microphone]);
     expect(harness.videoFrames[0]?.tracks).toEqual([connection.camera]);
@@ -71,6 +75,101 @@ describe("createGeminiLiveSession with WebRTC", () => {
     channel?.receive({ event_type: "interaction.completed" });
     expect(harness.closedCount).toBe(1);
     expect(harness.peers[0]?.connectionState).toBe("closed");
+  });
+
+  test("answers a tool call with malformed arguments with an error result instead of dropping it", async () => {
+    const harness = createHarness();
+    await harness.session.connect(createConnection());
+
+    const channel = harness.peers[0]?.dataChannel;
+    channel?.receive({
+      event_type: "function_call",
+      call_id: "call-9",
+      name: "overlay",
+      arguments: "not an object",
+    });
+
+    expect(harness.calls).toEqual([]);
+    expect(channel?.sent.at(-1)).toMatchObject({
+      event_type: "function_result",
+      call_id: "call-9",
+      name: "overlay",
+      is_error: true,
+      result: { error: expect.stringContaining("tool schema") },
+    });
+  });
+
+  test("receives tool calls from a server-initiated events data channel", async () => {
+    const harness = createHarness({ serverInitiatedEventChannel: true });
+
+    await harness.session.connect(createConnection());
+
+    const peer = harness.peers[0];
+    peer?.remoteDataChannel.receiveBinary({
+      event_type: "function_call",
+      call_id: "remote-call",
+      name: "overlay",
+      arguments: { items: [{ kind: "ring", target: "cellphone" }] },
+    });
+
+    expect(harness.calls).toEqual([
+      {
+        callId: "remote-call",
+        name: "overlay",
+        arguments: { items: [{ kind: "ring", target: "cellphone" }] },
+      },
+    ]);
+
+    harness.session.respondToTool("remote-call", { drawn: ["remote-ring"] });
+    expect(peer?.remoteDataChannel.sent.at(-1)).toMatchObject({
+      event_type: "function_result",
+      call_id: "remote-call",
+      name: "overlay",
+      result: { drawn: ["remote-ring"] },
+    });
+
+    harness.session.close();
+  });
+
+  test("ignores step wrappers and answers overlay only through function_call", async () => {
+    const harness = createHarness();
+    await harness.session.connect(createConnection());
+
+    const channel = harness.peers[0]?.dataChannel;
+    channel?.receive({
+      event_type: "step.start",
+      index: 0,
+      step: { type: "user_input", content: [{ type: "text", text: "Marcá mi celular" }] },
+    });
+    channel?.receive({ event_type: "step.stop", index: 0 });
+
+    expect(harness.calls).toEqual([]);
+
+    channel?.receive({
+      event_type: "function_call",
+      call_id: "call-2",
+      name: "overlay",
+      arguments: { items: [{ kind: "ring", target: "mi celular" }] },
+    });
+
+    expect(harness.calls).toEqual([
+      {
+        callId: "call-2",
+        name: "overlay",
+        arguments: { items: [{ kind: "ring", target: "mi celular" }] },
+      },
+    ]);
+
+    harness.session.respondToTool("call-2", { drawn: ["call-2-ring-1"], missing: [] });
+    expect(channel?.sent.at(-1)).toEqual({
+      event_type: "function_result",
+      call_id: "call-2",
+      name: "overlay",
+      is_error: false,
+      result: { drawn: ["call-2-ring-1"], missing: [] },
+    });
+
+    harness.session.close();
   });
 
   test("queues tool results and context through reconnect, and uses the latest camera track", async () => {

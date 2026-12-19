@@ -16,5 +16,4 @@ export type MicrophoneStartRequest<Stream extends MicrophoneStream = MicrophoneS
 };
 
 export type MicrophoneStatus = "starting" | "live" | "denied" | "failed";
-
 export type MicrophoneFailure = "denied" | "failed";

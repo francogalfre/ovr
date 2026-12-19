@@ -22,9 +22,11 @@ How to write here:
 - 2026-12-18: The key module is `applications/web/src/key`. Other code reads the current key with `getCurrentKey()` from `@/key/store` (or `useKey(keyStore)` from `@/key/use`). Root shows `@/key/screen` without a key and `@/key/forget` adds the forget button. CSP lives in `applications/web/public/_headers`.
 - 2026-12-18: `bunfig.toml` refuses packages published less than seven days ago. If an install fails on a fresh version, pin the previous one.
 - 2026-12-18: Live adapter entry is `createGeminiLiveSession({ apiKey, tools })` in `applications/web/src/live/gemini/session.ts`; it uses `BidiGenerateContent` with `@google/genai` 3.9.0 (latest version older than seven days), `apiVersion: "v1beta"`, and defaults to `gemini-live-1`. `SOUL.md` moved to `applications/web/src/soul/SOUL.md`.
+- 2026-12-19: Local diagnostics: open the app with `?debug=1` to enable `@ovr/observability` logs (`[gemini]`, `[overlay]`, `[point]` prefixes), the bounded local buffer and JSONL export/copy in the header. Without the flag, logging is a no-op and no transcript or tool text is retained. Redaction lives in `packages/observability/src/redact.ts`; secrets passed to the logger are redacted too. No remote sink is wired.
 
 ## Open
 
 - 2026-12-18: The Gemini live adapter was tested only with fakes, not against the real Gemini API.
 - 2026-12-18: Measure the real live session length before building session resumption. The first plan said about two minutes.
+- 2026-12-19: Overlay failures reach the model as `{ error }` with the real reason (`overlay/failure.ts`). Malformed Live `function_call` events get an error result instead of being dropped. Pointing requests time out after 15 seconds. Labels match ignoring articles and case (`point/label.ts`). Not verified against real Gemini: whether the live model retries after a tool error.
 - 2026-12-18: The pointing model is not chosen yet. Free pointing candidates are `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite`, to compare on the step 2 test set. The claim that Robotics-ER is no longer listed is unverified: the pricing page lists `gemini-robotics-er-2-preview`.
