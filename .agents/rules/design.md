@@ -2,7 +2,7 @@
 description: Visual system and voice for UI, copy and branding
 paths:
   - "applications/web/**"
-  - "applications/edge/src/soul/**"
+  - "applications/web/src/soul/**"
   - "README.md"
 ---
 
