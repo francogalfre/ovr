@@ -1,8 +1,12 @@
+import { NOOP_LOGGER } from "@ovr/observability/logger";
+import type { Logger } from "@ovr/observability/schema";
+
 import type { JsonObject } from "@/live/contract";
 import type { LiveEvents } from "@/live/schema";
 
 type GeminiSessionLifecycleOptions = {
   events: LiveEvents;
+  logger?: Logger;
   getIsClosed: () => boolean;
   setIsClosed: (closed: boolean) => void;
   getIsClosing: () => boolean;
@@ -25,6 +29,7 @@ type GeminiSessionLifecycleOptions = {
 };
 
 export function createGeminiSessionLifecycle(options: GeminiSessionLifecycleOptions) {
+  const logger = (options.logger ?? NOOP_LOGGER).withScope("gemini");
   let hasEmittedClosed = false;
 
   function finishClosed(): void {
@@ -33,6 +38,10 @@ export function createGeminiSessionLifecycle(options: GeminiSessionLifecycleOpti
     }
 
     hasEmittedClosed = true;
+    logger.info("gemini.closed", {
+      interactionId: options.getInteractionId(),
+      hasPeerConnection: options.hasPeerConnection(),
+    });
     options.setIsClosed(true);
     options.setIsClosing(false);
     const closeTimeoutId = options.getCloseTimeoutId();
@@ -53,7 +62,14 @@ export function createGeminiSessionLifecycle(options: GeminiSessionLifecycleOpti
       globalThis.clearTimeout(previousTimeoutId);
     }
 
-    options.setCloseTimeoutId(globalThis.setTimeout(finishClosed, options.closeAckTimeout));
+    options.setCloseTimeoutId(
+      globalThis.setTimeout(() => {
+        logger.warn("gemini.close.timeout", {
+          timeoutInMilliseconds: options.closeAckTimeout,
+        });
+        finishClosed();
+      }, options.closeAckTimeout),
+    );
   }
 
   function sendClosingEvent(): void {
@@ -61,8 +77,11 @@ export function createGeminiSessionLifecycle(options: GeminiSessionLifecycleOpti
       return;
     }
 
-    if (options.sendEvent({ event_type: options.getClosingEvent() }, false)) {
+    const closingEvent = options.getClosingEvent();
+
+    if (options.sendEvent({ event_type: closingEvent }, false)) {
       options.setClosingEventSent(true);
+      logger.info("gemini.closing.sent", { closingEvent });
       scheduleCloseFallback();
     }
   }
@@ -72,6 +91,7 @@ export function createGeminiSessionLifecycle(options: GeminiSessionLifecycleOpti
       return;
     }
 
+    logger.error("gemini.failed", { message });
     options.setIsClosing(true);
     options.setClosingEvent("interaction.cancel");
     options.stopTracks();
