@@ -4,7 +4,7 @@ export type FakeMicrophoneTrack = MicrophoneTrack & {
   isStopped: boolean;
 };
 
-export type FakeMicrophoneStream = MicrophoneStream & {
+export type FakeMicrophoneStream = MicrophoneStream<FakeMicrophoneTrack> & {
   audioTracks: FakeMicrophoneTrack[];
 };
 

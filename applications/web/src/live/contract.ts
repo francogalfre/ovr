@@ -46,6 +46,7 @@ export type LiveSessionListener = {
 export type LiveSessionConnection = {
   microphone: MediaStreamTrack;
   camera: MediaStreamTrack | null;
+  audioElement?: HTMLAudioElement | null;
 };
 
 export type LiveSession = {

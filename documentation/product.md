@@ -58,10 +58,12 @@ Out, on purpose:
 
 ### Camera and voice
 
-1. The app asks for camera and microphone permission with a short explanation of why, and works with only the webcam on a desktop browser.
-2. Pressing the microphone opens the session and takes a good quality frame in the same moment.
+1. The app asks for camera and microphone permission with a short explanation of why, and works with only the microphone on a desktop browser.
+2. Tapping the microphone starts the session and takes a good quality frame in the same moment. Tapping it again stops the session.
 3. Ovr answers with its first word quickly enough to feel like a conversation. Target in the latency table below.
 4. The user can interrupt Ovr at any time by talking.
+
+The microphone uses tap to start and stop, not push to talk. The user can interrupt a live voice conversation by speaking, so there is no need to hold the button, and holding it gets in the way of busy hands.
 
 ### Marks
 
