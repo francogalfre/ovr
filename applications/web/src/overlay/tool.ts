@@ -1,296 +1,190 @@
-import type { LiveToolCall, LiveToolDefinition } from "@/live/contract";
-import {
-  MAXIMUM_OVERLAY_ITEM_COUNT,
-  MINIMUM_OVERLAY_ITEM_COUNT,
-  OVERLAY_CAPTURE_WIDTH_IN_PIXELS,
-} from "@/overlay/limits";
-import { OverlayArgumentsSchema } from "@/overlay/schema";
+import { NOOP_LOGGER } from "@ovr/observability/logger";
+import type { Logger, Span } from "@ovr/observability/schema";
+
+import type { LiveToolCall, LiveToolOutput } from "@/live/contract";
+import { buildDrawingBatch } from "@/overlay/batch";
+import { describeOverlayFailure, OverlayFailureSchema } from "@/overlay/failure";
+import { OVERLAY_CAPTURE_WIDTH_IN_PIXELS } from "@/overlay/limits";
 import type {
-  ArrowDrawing,
-  ArrowOverlayItem,
-  BoxDrawing,
-  BoxOverlayItem,
   Drawing,
-  LabelDrawing,
-  LabelOverlayItem,
-  NormalizedBox,
-  NormalizedPoint,
+  DrawingStore,
   OverlayCapture,
-  OverlayDrawingBatch,
-  OverlayItem,
+  OverlayCaptureResult,
   OverlayOutput,
   OverlayPointLookup,
   OverlayToolDependencies,
-  RingDrawing,
-  RingOverlayItem,
 } from "@/overlay/schema";
-import { MAXIMUM_LABEL_COUNT } from "@/point/limits";
+import { OverlayArgumentsSchema } from "@/overlay/schema";
+import { chunkTargets, collectTargets, normalizeTarget } from "@/overlay/targets";
 import { findPoints } from "@/point/point";
-import type { Box, Coordinates, PointFetcher, PointFound } from "@/point/schema";
+import type { PointFetcher, PointFound } from "@/point/schema";
 
-export const OVERLAY_TOOL_DEFINITION: LiveToolDefinition = {
-  name: "overlay",
-  description:
-    "Draw marks on the camera image. Use short visual targets such as 'the short screw' or 'the left panel'. Say in a few words what each mark draws.",
-  parameters: {
-    type: "object",
-    properties: {
-      items: {
-        type: "array",
-        minItems: MINIMUM_OVERLAY_ITEM_COUNT,
-        maxItems: MAXIMUM_OVERLAY_ITEM_COUNT,
-        items: {
-          type: "object",
-          properties: {
-            kind: {
-              type: "string",
-              enum: ["ring", "arrow", "box", "label"],
-              description: "ring circles, arrow points, box frames, label writes text",
-            },
-            target: {
-              type: "string",
-              description: "Short visual target, such as 'the short screw'",
-            },
-            to: {
-              type: "string",
-              description: "Short visual target the arrow points to",
-            },
-            text: {
-              type: "string",
-              description: "Short text for a label",
-            },
-            style: {
-              type: "string",
-              enum: ["normal", "error"],
-              description: "Use error to mark a problem",
-            },
-          },
-          required: ["kind", "target"],
-        },
-      },
-    },
-    required: ["items"],
-  },
-};
+export function createOverlayPointLookup(fetch: PointFetcher, logger?: Logger): OverlayPointLookup {
+  return (request) => {
+    if (logger === undefined) {
+      return findPoints({ ...request, fetch });
+    }
 
-export function createOverlayPointLookup(fetch: PointFetcher): OverlayPointLookup {
-  return (request) => findPoints({ ...request, fetch });
+    return findPoints({ ...request, fetch, logger });
+  };
+}
+
+export async function answerOverlayToolCall(
+  toolCall: LiveToolCall,
+  dependencies: OverlayToolDependencies,
+): Promise<LiveToolOutput> {
+  const logger = (dependencies.logger ?? NOOP_LOGGER).withScope("overlay");
+
+  try {
+    return await handleOverlayToolCall(toolCall, dependencies);
+  } catch (error) {
+    const failure = OverlayFailureSchema.safeParse(error);
+    const output = describeOverlayFailure(failure.success ? failure.data : null);
+
+    logger.warn("overlay.failed", { callId: toolCall.callId, name: toolCall.name });
+    logger.diagnostic("overlay.failure", { callId: toolCall.callId, output });
+
+    return output;
+  }
 }
 
 export async function handleOverlayToolCall(
   toolCall: LiveToolCall,
   dependencies: OverlayToolDependencies,
 ): Promise<OverlayOutput> {
-  const overlayArguments = OverlayArgumentsSchema.parse(toolCall.arguments);
-  const targets = collectTargets(overlayArguments.items);
+  const logger = (dependencies.logger ?? NOOP_LOGGER).withScope("overlay");
+  const span = logger.span("overlay.tool", {
+    callId: toolCall.callId,
+    name: toolCall.name,
+  });
 
-  const image = await captureImageBase64(dependencies.capture);
-  const points = await findOverlayPoints(targets, image, dependencies);
-  const batch = buildDrawings(toolCall.callId, overlayArguments.items, points);
+  try {
+    logger.diagnostic("overlay.arguments", {
+      callId: toolCall.callId,
+      arguments: toolCall.arguments,
+    });
 
-  for (const drawing of batch.drawings) {
-    dependencies.drawingStore.addDrawing(drawing);
+    const overlayArguments = OverlayArgumentsSchema.parse(toolCall.arguments);
+    const targets = collectTargets(overlayArguments.items);
+
+    logger.info("overlay.targets", { callId: toolCall.callId, targetCount: targets.length });
+
+    const image = await captureImage(dependencies.capture, span);
+    const points = await findOverlayPoints(targets, image.base64, dependencies, span);
+    const batch = buildDrawingBatch(toolCall.callId, overlayArguments.items, points);
+
+    addDrawings(batch.drawings, dependencies.drawingStore, span);
+
+    const output: OverlayOutput = {
+      drawn: batch.drawings.map((drawing) => drawing.id),
+      missing: batch.missing,
+    };
+
+    logger.diagnostic("overlay.result", { callId: toolCall.callId, output });
+    span.end({ drawnCount: output.drawn.length, missingCount: output.missing.length });
+
+    return output;
+  } catch (error) {
+    span.fail(error instanceof Error ? error : new Error("Could not draw the camera mark"));
+    throw error;
   }
-
-  return {
-    drawn: batch.drawings.map((drawing) => drawing.id),
-    missing: batch.missing,
-  };
 }
 
-async function captureImageBase64(capture: OverlayCapture): Promise<string> {
-  const image = await capture(OVERLAY_CAPTURE_WIDTH_IN_PIXELS);
-  const bytes = new Uint8Array(await image.arrayBuffer());
-  let binary = "";
+async function captureImage(
+  capture: OverlayCapture,
+  parentSpan: Span,
+): Promise<OverlayCaptureResult> {
+  const span = parentSpan.span("overlay.capture", {
+    widthInPixels: OVERLAY_CAPTURE_WIDTH_IN_PIXELS,
+  });
 
-  for (const byte of bytes) {
-    binary += String.fromCharCode(byte);
-  }
+  try {
+    const image = await capture(OVERLAY_CAPTURE_WIDTH_IN_PIXELS);
+    const bytes = new Uint8Array(await image.arrayBuffer());
+    let binary = "";
 
-  return btoa(binary);
-}
-
-function collectTargets(items: readonly OverlayItem[]): string[] {
-  const targets = new Map<string, string>();
-
-  for (const item of items) {
-    addTarget(targets, item.target);
-
-    if (item.kind === "arrow") {
-      addTarget(targets, item.to);
+    for (const byte of bytes) {
+      binary += String.fromCharCode(byte);
     }
+
+    const result: OverlayCaptureResult = {
+      base64: btoa(binary),
+      sizeInBytes: bytes.byteLength,
+    };
+
+    span.end({ mimeType: image.type, sizeInBytes: result.sizeInBytes });
+
+    return result;
+  } catch (error) {
+    span.fail(error instanceof Error ? error : new Error("Could not capture the camera frame"));
+    throw error;
   }
-
-  return [...targets.values()];
-}
-
-function addTarget(targets: Map<string, string>, target: string): void {
-  const normalizedTarget = normalizeTarget(target);
-
-  if (!targets.has(normalizedTarget)) {
-    targets.set(normalizedTarget, target);
-  }
-}
-
-function normalizeTarget(target: string): string {
-  return target.trim().toLowerCase();
 }
 
 async function findOverlayPoints(
   targets: readonly string[],
   image: string,
   dependencies: OverlayToolDependencies,
+  parentSpan: Span,
 ): Promise<Map<string, PointFound>> {
-  const responses = await Promise.all(
-    chunkTargets(targets).map((labels) =>
-      dependencies.findPoints({ apiKey: dependencies.apiKey, image, labels }),
-    ),
-  );
-  const points = new Map<string, PointFound>();
+  const span = parentSpan.span("overlay.points", { targetCount: targets.length });
 
-  for (const response of responses) {
-    for (const pointFound of response.found) {
-      points.set(normalizeTarget(pointFound.label), pointFound);
-    }
-  }
+  parentSpan.diagnostic("overlay.points.labels", { labels: targets });
 
-  return points;
-}
+  try {
+    const responses = await Promise.all(
+      chunkTargets(targets).map((labels) => {
+        if (span.spanId === null) {
+          return dependencies.findPoints({ apiKey: dependencies.apiKey, image, labels });
+        }
 
-function chunkTargets(targets: readonly string[]): string[][] {
-  const chunks: string[][] = [];
+        return dependencies.findPoints({
+          apiKey: dependencies.apiKey,
+          image,
+          labels,
+          parentSpanId: span.spanId,
+        });
+      }),
+    );
+    const points = new Map<string, PointFound>();
 
-  for (let start = 0; start < targets.length; start += MAXIMUM_LABEL_COUNT) {
-    chunks.push(targets.slice(start, start + MAXIMUM_LABEL_COUNT));
-  }
-
-  return chunks;
-}
-
-function buildDrawings(
-  toolCallId: string,
-  items: readonly OverlayItem[],
-  points: ReadonlyMap<string, PointFound>,
-): OverlayDrawingBatch {
-  const drawings = items.flatMap((item, index) => {
-    const drawing = buildDrawing(toolCallId, item, index, points);
-
-    return drawing === null ? [] : [drawing];
-  });
-
-  return { drawings, missing: missingTargets(items, points) };
-}
-
-function missingTargets(
-  items: readonly OverlayItem[],
-  points: ReadonlyMap<string, PointFound>,
-): string[] {
-  const missing = new Map<string, string>();
-
-  for (const item of items) {
-    const targets = item.kind === "arrow" ? [item.target, item.to] : [item.target];
-
-    for (const target of targets) {
-      const found = findPoint(points, target);
-
-      if (found === null || (item.kind === "box" && found.box === undefined)) {
-        addTarget(missing, target);
+    for (const response of responses) {
+      for (const pointFound of response.found) {
+        points.set(normalizeTarget(pointFound.label), pointFound);
       }
     }
-  }
 
-  return [...missing.values()];
-}
+    span.end({ foundCount: points.size });
 
-function buildDrawing(
-  toolCallId: string,
-  item: OverlayItem,
-  index: number,
-  points: ReadonlyMap<string, PointFound>,
-): Drawing | null {
-  const id = `${toolCallId}-${item.kind}-${index + 1}`;
-
-  switch (item.kind) {
-    case "ring": {
-      const found = findPoint(points, item.target);
-
-      return found === null ? null : buildRingDrawing(id, item, found);
-    }
-    case "arrow": {
-      const from = findPoint(points, item.target);
-      const to = findPoint(points, item.to);
-
-      return from === null || to === null ? null : buildArrowDrawing(id, item, from, to);
-    }
-    case "box": {
-      const found = findPoint(points, item.target);
-
-      return found?.box === undefined ? null : buildBoxDrawing(id, item, found.box);
-    }
-    case "label": {
-      const found = findPoint(points, item.target);
-
-      return found === null ? null : buildLabelDrawing(id, item, found);
-    }
+    return points;
+  } catch (error) {
+    span.fail(error instanceof Error ? error : new Error("Could not find points for the overlay"));
+    throw error;
   }
 }
 
-function findPoint(points: ReadonlyMap<string, PointFound>, target: string): PointFound | null {
-  return points.get(normalizeTarget(target)) ?? null;
-}
+function addDrawings(drawings: readonly Drawing[], store: DrawingStore, parentSpan: Span): void {
+  const span = parentSpan.span("overlay.store", { count: drawings.length });
 
-function buildRingDrawing(id: string, item: RingOverlayItem, found: PointFound): RingDrawing {
-  return {
-    id,
-    kind: "ring",
-    style: item.style,
-    target: item.target,
-    center: normalizedPoint(found.point),
-  };
-}
+  try {
+    for (const drawing of drawings) {
+      store.addDrawing(drawing);
+    }
 
-function buildArrowDrawing(
-  id: string,
-  item: ArrowOverlayItem,
-  from: PointFound,
-  to: PointFound,
-): ArrowDrawing {
-  return {
-    id,
-    kind: "arrow",
-    style: item.style,
-    target: item.target,
-    toTarget: item.to,
-    from: normalizedPoint(from.point),
-    to: normalizedPoint(to.point),
-  };
-}
-
-function buildBoxDrawing(id: string, item: BoxOverlayItem, box: Box): BoxDrawing {
-  return {
-    id,
-    kind: "box",
-    style: item.style,
-    target: item.target,
-    box: normalizedBox(box),
-  };
-}
-
-function buildLabelDrawing(id: string, item: LabelOverlayItem, found: PointFound): LabelDrawing {
-  return {
-    id,
-    kind: "label",
-    style: item.style,
-    target: item.target,
-    point: normalizedPoint(found.point),
-    text: item.text,
-  };
-}
-
-function normalizedPoint([y, x]: Coordinates): NormalizedPoint {
-  return { x, y };
-}
-
-function normalizedBox([top, left, bottom, right]: Box): NormalizedBox {
-  return { x: left, y: top, width: right - left, height: bottom - top };
+    span.end({
+      addedIds: drawings.map((drawing) => drawing.id),
+      kinds: drawings.map((drawing) => drawing.kind),
+    });
+    parentSpan.diagnostic("overlay.drawings", {
+      drawings: drawings.map((drawing) => ({
+        id: drawing.id,
+        kind: drawing.kind,
+        target: drawing.target,
+        style: drawing.style,
+      })),
+    });
+  } catch (error) {
+    span.fail(error instanceof Error ? error : new Error("Could not add the drawings"));
+    throw error;
+  }
 }

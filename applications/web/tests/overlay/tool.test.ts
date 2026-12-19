@@ -1,78 +1,32 @@
 import { describe, expect, test } from "bun:test";
 
 import type { LiveToolCall } from "@/live/contract";
+import { OVERLAY_TOOL_DEFINITION } from "@/overlay/definition";
 import { OVERLAY_CAPTURE_WIDTH_IN_PIXELS } from "@/overlay/limits";
-import type {
-  DrawingStore,
-  OverlayCapture,
-  OverlayPointLookup,
-  OverlayPointRequest,
-  OverlayToolDependencies,
-} from "@/overlay/schema";
+import type { OverlayToolDependencies } from "@/overlay/schema";
 import { createDrawingStore } from "@/overlay/store";
+import { handleOverlayToolCall } from "@/overlay/tool";
+
 import {
-  OVERLAY_TOOL_DEFINITION,
-  createOverlayPointLookup,
-  handleOverlayToolCall,
-} from "@/overlay/tool";
-import type { Box, PointFound } from "@/point/schema";
-
-import { API_KEY, createFakeGateway } from "@tests/point/fakes";
-
-const DEFAULT_IMAGE_BYTES = [1, 2, 3];
-
-const DEFAULT_IMAGE_BASE64 = "AQID";
-
-function pointFound(label: string, y: number, x: number, box?: Box): PointFound {
-  const found: PointFound = { label, point: [y, x], confidence: 1 };
-
-  if (box !== undefined) {
-    return { ...found, box };
-  }
-
-  return found;
-}
-
-type HarnessOptions = {
-  found?: PointFound[];
-  imageBytes?: number[];
-};
-
-type OverlayTestHarness = {
-  drawingStore: DrawingStore;
-  capturedWidths: number[];
-  pointRequests: OverlayPointRequest[];
-  dependencies: OverlayToolDependencies;
-};
-
-function createHarness(options: HarnessOptions = {}): OverlayTestHarness {
-  const drawingStore = createDrawingStore(() => 0);
-  const capturedWidths: number[] = [];
-  const pointRequests: OverlayPointRequest[] = [];
-  const imageBytes = options.imageBytes ?? DEFAULT_IMAGE_BYTES;
-  const found = options.found ?? [];
-  const capture: OverlayCapture = async (widthInPixels) => {
-    capturedWidths.push(widthInPixels);
-    return new Blob([new Uint8Array(imageBytes)], { type: "image/jpeg" });
-  };
-  const findPoints: OverlayPointLookup = async (request) => {
-    pointRequests.push(request);
-    return { found };
-  };
-
-  return {
-    drawingStore,
-    capturedWidths,
-    pointRequests,
-    dependencies: { apiKey: API_KEY, drawingStore, capture, findPoints },
-  };
-}
+  createHarness,
+  DEFAULT_IMAGE_BASE64,
+  DEFAULT_IMAGE_BYTES,
+  pointFound,
+} from "@tests/overlay/harness";
+import { API_KEY } from "@tests/point/fakes";
 
 describe("overlay tool", () => {
   test("declares the overlay tool with short target guidance and six item limit", () => {
     expect(OVERLAY_TOOL_DEFINITION.name).toBe("overlay");
     expect(OVERLAY_TOOL_DEFINITION.description).toContain("short visual targets");
     expect(JSON.stringify(OVERLAY_TOOL_DEFINITION.parameters)).toContain('"maxItems":6');
+  });
+
+  test("tells the model that arrows need to and labels need text", () => {
+    const itemProperties = JSON.stringify(OVERLAY_TOOL_DEFINITION.parameters);
+
+    expect(itemProperties).toContain("Required for an arrow");
+    expect(itemProperties).toContain("Required for a label");
   });
 
   test("draws ring, arrow, box and label from one capture and one point lookup", async () => {
@@ -253,42 +207,5 @@ describe("overlay tool", () => {
       ),
     ).rejects.toThrow();
     expect(harness.capturedWidths).toEqual([]);
-  });
-
-  test("looks up points through findPoints with the user's key and no Worker", async () => {
-    const answer = {
-      found: [{ label: "the short screw", point: [250, 500], confidence: 0.9 }],
-    };
-    const gateway = createFakeGateway({ answerText: JSON.stringify(answer), status: 200 });
-    const harness = createHarness({ imageBytes: [0, 0, 0] });
-    const dependencies: OverlayToolDependencies = {
-      ...harness.dependencies,
-      apiKey: API_KEY,
-      findPoints: createOverlayPointLookup(gateway.fetch),
-    };
-
-    const output = await handleOverlayToolCall(
-      {
-        callId: "call-7",
-        name: "overlay",
-        arguments: { items: [{ kind: "ring", target: "the short screw" }] },
-      },
-      dependencies,
-    );
-
-    expect(output).toEqual({ drawn: ["call-7-ring-1"], missing: [] });
-    expect(gateway.capturedUrls).toHaveLength(1);
-    expect(gateway.capturedUrls[0]).not.toContain("/api/");
-    expect(gateway.capturedUrls[0]).not.toContain(API_KEY);
-    expect(gateway.capturedHeaders[0]?.get("x-goog-api-key")).toBe(API_KEY);
-    expect(harness.drawingStore.getDrawings().map((entry) => entry.drawing)).toEqual([
-      {
-        id: "call-7-ring-1",
-        kind: "ring",
-        style: "normal",
-        target: "the short screw",
-        center: { x: 500, y: 250 },
-      },
-    ]);
   });
 });

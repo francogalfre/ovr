@@ -4,12 +4,12 @@ import type { ReactElement } from "react";
 import { describeMicrophoneFailure, startMicrophone } from "@/audio/microphone";
 import { createBrowserCameraCapture } from "@/camera/browser-capture";
 import { CameraPreview } from "@/camera/preview";
-import {
-  createOverlayPointLookup,
-  handleOverlayToolCall,
-  OVERLAY_TOOL_DEFINITION,
-} from "@/overlay/tool";
+import { OVERLAY_TOOL_DEFINITION } from "@/overlay/definition";
 import { drawingStore } from "@/overlay/store";
+import { answerOverlayToolCall, createOverlayPointLookup } from "@/overlay/tool";
+import { debugLogs } from "@/debug/client";
+import { DebugExport } from "@/debug/export";
+import { createDebugIdentifier } from "@/debug/identifier";
 import { KeyForgetButton } from "@/key/forget";
 import { keyStore } from "@/key/store";
 import { createGeminiLiveSession } from "@/live/gemini/session";
@@ -103,11 +103,16 @@ export function SessionScreen({ apiKey, language }: SessionScreenProps): ReactEl
     microphoneTrack: MediaStreamTrack,
     attempt: number,
   ): Promise<void> {
+    const sessionId = createDebugIdentifier();
+
+    debugLogs.addSecret(apiKey);
+    const geminiLogger = debugLogs.logger("gemini").child({ sessionId });
     const liveSession = createGeminiLiveSession({
       apiKey,
       language,
       systemInstruction: SOUL_INSTRUCTION,
       tools: [OVERLAY_TOOL_DEFINITION],
+      logger: geminiLogger,
     });
     const isCurrentSession = (): boolean => liveSessionRef.current === liveSession;
     const unsubscribe = liveSession.subscribe({
@@ -146,18 +151,17 @@ export function SessionScreen({ apiKey, language }: SessionScreenProps): ReactEl
           return;
         }
 
-        void handleOverlayToolCall(toolCall, {
+        const callLogger = debugLogs
+          .logger("overlay")
+          .child({ sessionId, callId: toolCall.callId });
+
+        void answerOverlayToolCall(toolCall, {
           apiKey,
           drawingStore,
           capture: createBrowserCameraCapture(videoElementRef.current),
-          findPoints: createOverlayPointLookup(fetch),
-        }).then(
-          (output) => liveSession.respondToTool(toolCall.callId, output),
-          () =>
-            liveSession.respondToTool(toolCall.callId, {
-              error: "Could not draw the camera mark",
-            }),
-        );
+          findPoints: createOverlayPointLookup(fetch, callLogger),
+          logger: callLogger,
+        }).then((output) => liveSession.respondToTool(toolCall.callId, output));
       },
       error() {
         if (!isMountedRef.current || !isCurrentSession()) {
@@ -263,7 +267,10 @@ export function SessionScreen({ apiKey, language }: SessionScreenProps): ReactEl
 
       <header className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-6">
         <img src="/icon.svg" alt="Ovr" className="size-9" />
-        <KeyForgetButton store={keyStore} language={language} />
+        <div className="flex items-center gap-4">
+          <DebugExport logs={debugLogs} language={language} />
+          <KeyForgetButton store={keyStore} language={language} />
+        </div>
       </header>
 
       <SessionControls

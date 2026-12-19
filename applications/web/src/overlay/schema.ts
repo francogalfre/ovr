@@ -1,6 +1,8 @@
 import type { RefObject } from "react";
 import { z } from "zod";
 
+import type { Logger } from "@ovr/observability/schema";
+
 import { MAXIMUM_OVERLAY_ITEM_COUNT, MINIMUM_OVERLAY_ITEM_COUNT } from "@/overlay/limits";
 import type { PointResponse } from "@/point/schema";
 
@@ -261,10 +263,16 @@ export type OverlayDrawingBatch = {
 
 export type OverlayCapture = (widthInPixels: number) => Promise<Blob>;
 
+export type OverlayCaptureResult = {
+  base64: string;
+  sizeInBytes: number;
+};
+
 export type OverlayPointRequest = {
   apiKey: string;
   image: string;
   labels: string[];
+  parentSpanId?: string;
 };
 
 export type OverlayPointLookup = (request: OverlayPointRequest) => Promise<PointResponse>;
@@ -274,4 +282,5 @@ export type OverlayToolDependencies = {
   drawingStore: DrawingStore;
   capture: OverlayCapture;
   findPoints: OverlayPointLookup;
+  logger?: Logger;
 };
