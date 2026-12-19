@@ -18,9 +18,10 @@ export function buildMicrophoneConstraints(): MediaStreamConstraints {
   };
 }
 
-export async function startMicrophone<Stream extends MicrophoneStream>(
-  request: MicrophoneStartRequest<Stream>,
-): Promise<MicrophoneTrack> {
+export async function startMicrophone<
+  Track extends MicrophoneTrack,
+  Stream extends MicrophoneStream<Track>,
+>(request: MicrophoneStartRequest<Stream>): Promise<Track> {
   const stream = await request.mediaDevices.getUserMedia(buildMicrophoneConstraints());
   const [track] = stream.getAudioTracks();
 

@@ -1,8 +1,16 @@
 import type { RefObject } from "react";
+import { z } from "zod";
 
-export type DrawingStyle = "normal" | "error";
+import { MAXIMUM_OVERLAY_ITEM_COUNT, MINIMUM_OVERLAY_ITEM_COUNT } from "@/overlay/limits";
+import type { PointResponse } from "@/point/schema";
 
-export type DrawingKind = "ring" | "arrow" | "box" | "label";
+export const DrawingStyleSchema = z.enum(["normal", "error"]);
+
+export const DrawingKindSchema = z.enum(["ring", "arrow", "box", "label"]);
+
+export type DrawingStyle = z.infer<typeof DrawingStyleSchema>;
+
+export type DrawingKind = z.infer<typeof DrawingKindSchema>;
 
 export type NormalizedPoint = {
   x: number;
@@ -201,4 +209,69 @@ export type DrawingStoreState = {
   entries: readonly DrawingEntry[];
   listeners: Set<() => void>;
   clock: () => number;
+};
+
+const shortTextSchema = z.string().trim().min(1);
+
+export const OverlayItemSchema = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("ring"),
+    target: shortTextSchema,
+    style: DrawingStyleSchema.default("normal"),
+  }),
+  z.object({
+    kind: z.literal("arrow"),
+    target: shortTextSchema,
+    to: shortTextSchema,
+    style: DrawingStyleSchema.default("normal"),
+  }),
+  z.object({
+    kind: z.literal("box"),
+    target: shortTextSchema,
+    style: DrawingStyleSchema.default("normal"),
+  }),
+  z.object({
+    kind: z.literal("label"),
+    target: shortTextSchema,
+    text: shortTextSchema,
+    style: DrawingStyleSchema.default("normal"),
+  }),
+]);
+
+export const OverlayArgumentsSchema = z.object({
+  items: z.array(OverlayItemSchema).min(MINIMUM_OVERLAY_ITEM_COUNT).max(MAXIMUM_OVERLAY_ITEM_COUNT),
+});
+
+export type OverlayItem = z.infer<typeof OverlayItemSchema>;
+export type RingOverlayItem = Extract<OverlayItem, { kind: "ring" }>;
+export type ArrowOverlayItem = Extract<OverlayItem, { kind: "arrow" }>;
+export type BoxOverlayItem = Extract<OverlayItem, { kind: "box" }>;
+export type LabelOverlayItem = Extract<OverlayItem, { kind: "label" }>;
+export type OverlayArguments = z.infer<typeof OverlayArgumentsSchema>;
+
+export type OverlayOutput = {
+  drawn: string[];
+  missing: string[];
+};
+
+export type OverlayDrawingBatch = {
+  drawings: Drawing[];
+  missing: string[];
+};
+
+export type OverlayCapture = (widthInPixels: number) => Promise<Blob>;
+
+export type OverlayPointRequest = {
+  apiKey: string;
+  image: string;
+  labels: string[];
+};
+
+export type OverlayPointLookup = (request: OverlayPointRequest) => Promise<PointResponse>;
+
+export type OverlayToolDependencies = {
+  apiKey: string;
+  drawingStore: DrawingStore;
+  capture: OverlayCapture;
+  findPoints: OverlayPointLookup;
 };

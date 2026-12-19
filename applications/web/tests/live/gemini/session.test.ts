@@ -1,272 +1,179 @@
 import { describe, expect, test } from "bun:test";
 
-import type {
-  LiveSessionError,
-  LiveToolCall,
-  LiveToolDefinition,
-  LiveTranscript,
-  LiveUsage,
-} from "@/live/contract";
-import { createGeminiLiveSession } from "@/live/gemini/session";
-import { SOUL_INSTRUCTION } from "@/live/gemini/soul";
-
-import {
-  createFakeAudioFactory,
-  createFakeGeminiClient,
-  createFakeVideoFactory,
-} from "@tests/live/gemini/fakes";
+import { createConnection, createHarness } from "@tests/live/gemini/session/fakes";
 import { createFakeTrack } from "@tests/live/track";
 
-function waitForPromises(): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, 0));
-}
-
-function createHarness(tools: readonly LiveToolDefinition[] = []) {
-  const client = createFakeGeminiClient();
-  const audio = createFakeAudioFactory();
-  const video = createFakeVideoFactory();
-  const receivedApiKeys: string[] = [];
-  const transcripts: LiveTranscript[] = [];
-  const toolCalls: LiveToolCall[] = [];
-  const usages: LiveUsage[] = [];
-  const errors: LiveSessionError[] = [];
-  let speakingStartedCount = 0;
-  let speakingStoppedCount = 0;
-  let interruptedCount = 0;
-  let closedCount = 0;
-
-  const session = createGeminiLiveSession({
-    apiKey: "user-key",
-    tools,
-    createClient(apiKey) {
-      receivedApiKeys.push(apiKey);
-      return client;
-    },
-    createAudio: audio.factory,
-    createVideo: video.factory,
-  });
-
-  session.subscribe({
-    transcript(transcript) {
-      transcripts.push(transcript);
-    },
-    toolCall(toolCall) {
-      toolCalls.push(toolCall);
-    },
-    speakingStarted() {
-      speakingStartedCount += 1;
-    },
-    speakingStopped() {
-      speakingStoppedCount += 1;
-    },
-    interrupted() {
-      interruptedCount += 1;
-    },
-    usage(usage) {
-      usages.push(usage);
-    },
-    closed() {
-      closedCount += 1;
-    },
-    error(error) {
-      errors.push(error);
-    },
-  });
-
-  return {
-    client,
-    audio,
-    video,
-    session,
-    receivedApiKeys,
-    transcripts,
-    toolCalls,
-    usages,
-    errors,
-    get speakingStartedCount() {
-      return speakingStartedCount;
-    },
-    get speakingStoppedCount() {
-      return speakingStoppedCount;
-    },
-    get interruptedCount() {
-      return interruptedCount;
-    },
-    get closedCount() {
-      return closedCount;
-    },
-  };
-}
-
-describe("createGeminiLiveSession", () => {
-  test("connects with the key, model, SOUL and tools and streams audio and video", async () => {
-    const toolParameters = {
-      type: "object",
-      properties: { object: { type: "string" } },
-      required: ["object"],
-    };
-    const tools: LiveToolDefinition[] = [
-      { name: "mark", description: "Marks an object", parameters: toolParameters },
-    ];
-    const harness = createHarness(tools);
-    const microphone = createFakeTrack("audio");
-    const camera = createFakeTrack("video");
-
-    await harness.session.connect({ microphone, camera });
-
-    expect(harness.receivedApiKeys).toEqual(["user-key"]);
-    expect(harness.client.connections).toHaveLength(1);
-    expect(harness.client.connections[0]?.model).toBe("gemini-live-1");
-    expect(harness.client.connections[0]?.systemInstruction).toBe(SOUL_INSTRUCTION);
-    expect(harness.client.connections[0]?.tools).toEqual(tools);
-    expect(harness.audio.audios[0]?.microphone).toBe(microphone);
-    expect(harness.video.frames[0]?.tracks).toEqual([camera]);
-
-    harness.audio.audios[0]?.emitChunk("YXVkaW8=");
-    harness.video.frames[0]?.emitFrame("ZnJhbWU=");
-
-    expect(harness.client.sessions[0]?.audioChunks).toEqual(["YXVkaW8="]);
-    expect(harness.client.sessions[0]?.videoFrames).toEqual(["ZnJhbWU="]);
-
-    harness.session.addContext("Paso 2");
-    expect(harness.client.sessions[0]?.contextsSent).toEqual(["Paso 2"]);
-
-    const otherCamera = createFakeTrack("video");
-    harness.session.setCamera(otherCamera);
-    expect(harness.video.frames[0]?.tracks.at(-1)).toBe(otherCamera);
-  });
-
-  test("emits transcripts, tool round trip, interruption, usage and closed", async () => {
+describe("createGeminiLiveSession with WebRTC", () => {
+  test("creates a private interaction and handles captions, tools, usage, and close", async () => {
     const harness = createHarness();
-    const microphone = createFakeTrack("audio");
-    const camera = createFakeTrack("video");
+    const connection = createConnection();
 
-    await harness.session.connect({ microphone, camera });
+    await harness.session.connect(connection);
 
-    const geminiSession = harness.client.sessions[0];
-    geminiSession?.emitMessage({
-      serverContent: {
-        inputTranscription: { text: "Hola" },
-        outputTranscription: { text: "Listo" },
-      },
+    expect(harness.requests).toHaveLength(2);
+    expect(harness.requests[0]?.url).toBe(
+      "https://generativelanguage.googleapis.com/v1beta/interactions",
+    );
+    expect(harness.requests[0]?.init?.headers).toMatchObject({
+      "x-goog-api-key": "user-key",
     });
-    expect(harness.transcripts).toEqual([
-      { source: "user", text: "Hola" },
-      { source: "model", text: "Listo" },
+    expect(String(harness.requests[0]?.init?.body)).not.toContain("user-key");
+    expect(harness.peers[0]?.audioTracks).toEqual([connection.microphone]);
+    expect(harness.videoFrames[0]?.tracks).toEqual([connection.camera]);
+
+    const channel = harness.peers[0]?.dataChannel;
+    channel?.receive({
+      event_type: "output.transcript.start",
+      transcript_id: "transcript-1",
+      source: "model",
+    });
+    channel?.receive({
+      event_type: "output.transcript.delta",
+      transcript_id: "transcript-1",
+      transcription_type: "final",
+      text: "Listo.",
+    });
+    channel?.receive({ event_type: "output.transcript.stop", transcript_id: "transcript-1" });
+    channel?.receive({
+      event_type: "function_call",
+      call_id: "call-1",
+      name: "overlay",
+      arguments: { target: "tornillo" },
+    });
+    channel?.receive({
+      event_type: "usage_update",
+      usage: { input_tokens: 4, output_tokens: 3, total_tokens: 7 },
+    });
+
+    expect(harness.transcripts.at(-1)).toEqual({ source: "model", text: "Listo." });
+    expect(harness.calls).toEqual([
+      { callId: "call-1", name: "overlay", arguments: { target: "tornillo" } },
     ]);
-
-    geminiSession?.emitMessage({
-      toolCall: {
-        functionCalls: [{ id: "call-1", name: "mark", args: { object: "tornillo" } }],
-      },
-    });
-    expect(harness.toolCalls).toEqual([
-      { callId: "call-1", name: "mark", arguments: { object: "tornillo" } },
-    ]);
-
-    harness.session.respondToTool("call-1", { result: "marcado" });
-    expect(geminiSession?.toolResponses).toEqual([
-      { callId: "call-1", name: "mark", output: { result: "marcado" } },
-    ]);
-
-    geminiSession?.emitMessage({
-      serverContent: {
-        modelTurn: {
-          parts: [{ inlineData: { data: "YXVkaW8=", mimeType: "audio/pcm;rate=24000" } }],
-        },
-      },
-    });
-    expect(harness.audio.audios[0]?.playedChunks).toEqual(["YXVkaW8="]);
-    expect(harness.speakingStartedCount).toBe(1);
-
-    geminiSession?.emitMessage({ serverContent: { interrupted: true } });
-    expect(harness.audio.audios[0]?.clearCount).toBe(1);
-    expect(harness.speakingStoppedCount).toBe(1);
-    expect(harness.interruptedCount).toBe(1);
-
-    geminiSession?.emitMessage({
-      usageMetadata: { promptTokenCount: 10, responseTokenCount: 4, totalTokenCount: 14 },
-    });
     expect(harness.usages).toEqual([
-      { inputTokens: 10, outputTokens: 4, totalTokens: 14, activeSeconds: null },
+      { inputTokens: 4, outputTokens: 3, totalTokens: 7, activeSeconds: null },
+    ]);
+
+    harness.session.respondToTool("call-1", { drawn: ["ring-1"] });
+    expect(channel?.sent.at(-1)).toEqual({
+      event_type: "function_result",
+      call_id: "call-1",
+      name: "overlay",
+      is_error: false,
+      result: { drawn: ["ring-1"] },
+    });
+
+    harness.session.close();
+    expect(connection.microphone.isStopped).toBe(true);
+    expect(connection.camera.isStopped).toBe(true);
+    expect(channel?.sent.at(-1)).toEqual({ event_type: "interaction.complete" });
+    expect(harness.closedCount).toBe(0);
+
+    channel?.receive({ event_type: "interaction.completed" });
+    expect(harness.closedCount).toBe(1);
+    expect(harness.peers[0]?.connectionState).toBe("closed");
+  });
+
+  test("queues tool results and context through reconnect, and uses the latest camera track", async () => {
+    const harness = createHarness({ delaySecondChannel: true });
+    const connection = createConnection();
+    await harness.session.connect(connection);
+
+    const oldChannel = harness.peers[0]?.dataChannel;
+    oldChannel?.receive({
+      event_type: "function_call",
+      call_id: "call-1",
+      name: "overlay",
+      arguments: {},
+    });
+    oldChannel?.receive({ event_type: "interaction.requires_reconnection" });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const latestCamera = createFakeTrack("video");
+    harness.session.setCamera(latestCamera);
+    harness.session.respondToTool("call-1", { drawn: ["ring-1"] });
+    harness.session.addContext("Preferencias nuevas");
+
+    const replacementChannel = harness.peers[1]?.dataChannel;
+    expect(replacementChannel?.readyState).toBe("connecting");
+    harness.peers[0]?.fail();
+    replacementChannel?.open();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(harness.errors).toEqual([]);
+    expect(harness.peers).toHaveLength(2);
+    expect(harness.videoFrames[0]?.tracks.at(-1)).toBe(latestCamera);
+    expect(replacementChannel?.sent).toEqual([
+      {
+        event_type: "function_result",
+        call_id: "call-1",
+        name: "overlay",
+        is_error: false,
+        result: { drawn: ["ring-1"] },
+      },
+      {
+        event_type: "input",
+        content: [{ type: "text", text: "Preferencias nuevas" }],
+      },
     ]);
 
     harness.session.close();
+    replacementChannel?.receive({ event_type: "interaction.completed" });
+    expect(latestCamera.isStopped).toBe(true);
+  });
 
-    expect(geminiSession?.isClosed).toBe(true);
-    expect(harness.audio.audios[0]?.isClosed).toBe(true);
-    expect(harness.video.frames[0]?.isClosed).toBe(true);
-    expect(microphone.isStopped).toBe(true);
-    expect(camera.isStopped).toBe(true);
+  test("emits an error on connection failure and best-effort cancels the interaction", async () => {
+    const harness = createHarness({ shouldFailOffer: true });
+    const connection = createConnection();
+
+    await expect(harness.session.connect(connection)).rejects.toThrow("Offer failed");
+
+    expect(harness.errors).toEqual(["Offer failed"]);
+    expect(connection.microphone.isStopped).toBe(true);
+    expect(connection.camera.isStopped).toBe(true);
+    expect(harness.peers[0]?.dataChannel.sent).toEqual([]);
+
+    harness.peers[0]?.dataChannel.open();
+    expect(harness.peers[0]?.dataChannel.sent).toEqual([{ event_type: "interaction.cancel" }]);
+    harness.peers[0]?.dataChannel.receive({ event_type: "interaction.cancelled" });
     expect(harness.closedCount).toBe(1);
+  });
+
+  test("aborts pending setup and closes when the session is stopped", async () => {
+    const harness = createHarness({ deferInteraction: true });
+    const connection = createConnection();
+    const connecting = harness.session.connect(connection);
+
+    await Promise.resolve();
+    expect(harness.requests[0]?.init?.signal).toBeInstanceOf(AbortSignal);
 
     harness.session.close();
-    expect(harness.closedCount).toBe(1);
-  });
+    await expect(connecting).rejects.toThrow("Request aborted");
 
-  test("reconnects once with the last context, then surfaces error", async () => {
-    const harness = createHarness();
-    const microphone = createFakeTrack("audio");
-    const camera = createFakeTrack("video");
-
-    await harness.session.connect({ microphone, camera });
-    harness.session.addContext("Paso 3: girar el tornillo");
-    expect(harness.client.sessions[0]?.contextsSent).toEqual(["Paso 3: girar el tornillo"]);
-
-    harness.client.sessions[0]?.drop(1006, "network lost");
-    await waitForPromises();
-
-    expect(harness.client.connections).toHaveLength(2);
-    expect(harness.client.sessions).toHaveLength(2);
-    expect(harness.client.sessions[1]?.parameters.systemInstruction).toBe(SOUL_INSTRUCTION);
-    expect(harness.client.sessions[1]?.contextsSent).toEqual(["Paso 3: girar el tornillo"]);
+    expect(connection.microphone.isStopped).toBe(true);
+    expect(connection.camera.isStopped).toBe(true);
+    expect(harness.peers).toHaveLength(0);
     expect(harness.errors).toEqual([]);
-
-    harness.client.sessions[1]?.emitMessage({
-      serverContent: { outputTranscription: { text: "Listo" } },
-    });
-    expect(harness.transcripts).toEqual([{ source: "model", text: "Listo" }]);
-
-    harness.client.sessions[1]?.drop(1006, "still down");
-    await waitForPromises();
-
-    expect(harness.client.connections).toHaveLength(2);
-    expect(harness.errors).toHaveLength(1);
-    expect(harness.errors[0]?.message).toContain("still down");
     expect(harness.closedCount).toBe(1);
-    expect(microphone.isStopped).toBe(true);
-    expect(camera.isStopped).toBe(true);
   });
 
-  test("surfaces error when the reconnection fails", async () => {
-    const harness = createHarness();
-    const microphone = createFakeTrack("audio");
-    const camera = createFakeTrack("video");
+  test("falls back to closed when stopped before the WebRTC channel opens", async () => {
+    const harness = createHarness({ delayFirstChannel: true });
+    const connection = createConnection();
+    const connecting = harness.session.connect(connection);
 
-    await harness.session.connect({ microphone, camera });
-    harness.client.connectErrors.push("quota exceeded");
-    harness.client.sessions[0]?.drop(1006, "network lost");
-    await waitForPromises();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const channel = harness.peers[0]?.dataChannel;
+    expect(channel?.readyState).toBe("connecting");
 
-    expect(harness.client.connections).toHaveLength(2);
-    expect(harness.client.sessions).toHaveLength(1);
-    expect(harness.errors).toEqual([{ message: "quota exceeded" }]);
+    harness.session.close();
+    await expect(connecting).rejects.toThrow("cancelled");
+    expect(harness.closedCount).toBe(0);
+
+    await new Promise((resolve) => setTimeout(resolve, 2_100));
+
     expect(harness.closedCount).toBe(1);
-    expect(microphone.isStopped).toBe(true);
-    expect(camera.isStopped).toBe(true);
-  });
-
-  test("emits error and rejects when the first connection fails", async () => {
-    const harness = createHarness();
-    const microphone = createFakeTrack("audio");
-    const camera = createFakeTrack("video");
-
-    harness.client.connectErrors.push("invalid key");
-
-    await expect(harness.session.connect({ microphone, camera })).rejects.toThrow("invalid key");
-    expect(harness.errors).toEqual([{ message: "invalid key" }]);
-    expect(harness.closedCount).toBe(1);
-    expect(microphone.isStopped).toBe(true);
-    expect(camera.isStopped).toBe(true);
+    expect(harness.peers[0]?.connectionState).toBe("closed");
+    expect(connection.microphone.isStopped).toBe(true);
+    expect(connection.camera.isStopped).toBe(true);
   });
 });

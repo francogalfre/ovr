@@ -12,6 +12,10 @@ import type {
   FrameSource,
 } from "@/live/gemini/video/schema";
 
+const MAXIMUM_FRAME_BASE64_LENGTH = 60_000;
+const MINIMUM_FRAME_WIDTH_IN_PIXELS = 160;
+const FRAME_DOWNSCALE_FACTOR = 0.8;
+
 function createBrowserSource(track: MediaStreamTrack): FrameSource {
   const video = document.createElement("video");
   video.muted = true;
@@ -28,19 +32,29 @@ function createBrowserSource(track: MediaStreamTrack): FrameSource {
         return null;
       }
 
-      const width = Math.min(FRAME_MAX_WIDTH_IN_PIXELS, video.videoWidth);
-      const height = Math.round((width * video.videoHeight) / video.videoWidth);
-      canvas.width = width;
-      canvas.height = height;
-      context.drawImage(video, 0, 0, width, height);
+      let width = Math.min(FRAME_MAX_WIDTH_IN_PIXELS, video.videoWidth);
 
-      const dataUrl = canvas.toDataURL(GEMINI_VIDEO_MIME_TYPE, JPEG_QUALITY);
-      const separatorIndex = dataUrl.indexOf(JPEG_DATA_URL_PREFIX_SEPARATOR);
-      if (separatorIndex === -1) {
-        return null;
+      while (width >= MINIMUM_FRAME_WIDTH_IN_PIXELS) {
+        const height = Math.round((width * video.videoHeight) / video.videoWidth);
+        canvas.width = width;
+        canvas.height = height;
+        context.drawImage(video, 0, 0, width, height);
+
+        const dataUrl = canvas.toDataURL(GEMINI_VIDEO_MIME_TYPE, JPEG_QUALITY);
+        const separatorIndex = dataUrl.indexOf(JPEG_DATA_URL_PREFIX_SEPARATOR);
+        if (separatorIndex === -1) {
+          return null;
+        }
+
+        const jpegBase64 = dataUrl.slice(separatorIndex + 1);
+        if (jpegBase64.length <= MAXIMUM_FRAME_BASE64_LENGTH) {
+          return jpegBase64;
+        }
+
+        width = Math.floor(width * FRAME_DOWNSCALE_FACTOR);
       }
 
-      return dataUrl.slice(separatorIndex + 1);
+      return null;
     },
     stop() {
       video.srcObject = null;

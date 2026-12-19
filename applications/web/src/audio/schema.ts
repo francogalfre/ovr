@@ -3,15 +3,15 @@ export type MicrophoneTrack = {
   stop: () => void;
 };
 
-export type MicrophoneStream = {
-  getAudioTracks: () => MicrophoneTrack[];
+export type MicrophoneStream<Track extends MicrophoneTrack = MicrophoneTrack> = {
+  getAudioTracks: () => Track[];
 };
 
-export type MicrophoneDevices<Stream extends MicrophoneStream> = {
+export type MicrophoneDevices<Stream extends MicrophoneStream = MicrophoneStream> = {
   getUserMedia: (constraints: MediaStreamConstraints) => Promise<Stream>;
 };
 
-export type MicrophoneStartRequest<Stream extends MicrophoneStream> = {
+export type MicrophoneStartRequest<Stream extends MicrophoneStream = MicrophoneStream> = {
   mediaDevices: MicrophoneDevices<Stream>;
 };
 

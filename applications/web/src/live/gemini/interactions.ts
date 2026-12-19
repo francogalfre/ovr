@@ -1,0 +1,276 @@
+import { z } from "zod";
+
+import type { LiveSession, LiveSessionConnection, LiveToolOutput } from "@/live/contract";
+import { createLiveEvents } from "@/live/events";
+import type { CameraFrames } from "@/live/gemini/video/schema";
+import { createBrowserCameraFrames } from "@/live/gemini/video/browser";
+import { createGeminiLiveEventHandler } from "@/live/gemini/interactions/events";
+import { createGeminiPeerConnector } from "@/live/gemini/interactions/connection";
+import { createGeminiEventQueue } from "@/live/gemini/interactions/queue";
+import { createGeminiSessionLifecycle } from "@/live/gemini/interactions/lifecycle";
+import { createGeminiConnectionSetup } from "@/live/gemini/interactions/setup";
+import { createGeminiCameraController } from "@/live/gemini/interactions/camera";
+import type { GeminiInteractionsOptions } from "@/live/gemini/interactions/protocol";
+import { buildGeminiLiveInteractionRequest } from "@/live/gemini/interactions/protocol";
+import { waitForChannelClose } from "@/live/gemini/interactions/transport";
+
+export {
+  buildGeminiLiveInteractionRequest,
+  parseGeminiLiveServerEvent,
+} from "@/live/gemini/interactions/protocol";
+export type { GeminiInteractionsOptions } from "@/live/gemini/interactions/protocol";
+
+const GEMINI_CLOSE_ACK_TIMEOUT_IN_MILLISECONDS = 2_000;
+
+export function createGeminiLiveSession(options: GeminiInteractionsOptions): LiveSession {
+  const events = createLiveEvents();
+  const requestFetch = options.fetch ?? fetch;
+  const createPeerConnection = options.createPeerConnection ?? (() => new RTCPeerConnection());
+  const createVideoFrames = options.createVideoFrames ?? createBrowserCameraFrames;
+  const interactionBody = buildGeminiLiveInteractionRequest(options);
+  const pendingToolNames = new Map<string, string>();
+  let connection: LiveSessionConnection | null = null;
+  let currentCameraTrack: MediaStreamTrack | null = null;
+  let interactionId: string | null = null;
+  let peerConnection: RTCPeerConnection | null = null;
+  let eventChannel: RTCDataChannel | null = null;
+  let videoFrames: CameraFrames | null = null;
+  let reconnecting: Promise<void> | null = null;
+  let isClosed = false;
+  let isClosing = false;
+  let closingEvent: "interaction.complete" | "interaction.cancel" = "interaction.complete";
+  let closingEventSent = false;
+  let closeTimeoutId: ReturnType<typeof setTimeout> | null = null;
+  let setupAbortController: AbortController | null = null;
+  let setupTimeoutId: ReturnType<typeof setTimeout> | null = null;
+
+  const {
+    sendEvent,
+    flushQueuedEvents,
+    clear: clearQueuedEvents,
+  } = createGeminiEventQueue({
+    getChannel: () => eventChannel,
+    isClosed: () => isClosed,
+    isClosing: () => isClosing,
+  });
+
+  const handleServerEvent = createGeminiLiveEventHandler({
+    events,
+    pendingToolNames,
+    isClosed: () => isClosed,
+    isClosing: () => isClosing,
+    reconnect: () => void reconnect(),
+    finishWithError: (message) => finishWithError(message),
+    finishClosed: () => finishClosed(),
+  });
+
+  const peerConnector = createGeminiPeerConnector({
+    apiKey: options.apiKey,
+    requestFetch,
+    createPeerConnection,
+    getInteractionId: () => interactionId,
+    getConnection: () => connection,
+    getPeerConnection: () => peerConnection,
+    setPeerConnection: (value) => (peerConnection = value),
+    getEventChannel: () => eventChannel,
+    setEventChannel: (value) => (eventChannel = value),
+    isClosed: () => isClosed,
+    isClosing: () => isClosing,
+    isReconnecting: () => reconnecting !== null,
+    getVideoFrames: () => videoFrames,
+    getCameraTrack: () => currentCameraTrack,
+    handleServerEvent,
+    sendClosingEvent: () => sendClosingEvent(),
+    flushQueuedEvents,
+    onConnectionFailure: () => finishWithError("Gemini Live WebRTC connection failed"),
+    onEventChannelClose: () => finishWithError("Gemini Live event channel closed"),
+  });
+
+  function clearSetupTimeout(): void {
+    if (setupTimeoutId === null) {
+      return;
+    }
+
+    globalThis.clearTimeout(setupTimeoutId);
+    setupTimeoutId = null;
+  }
+
+  function closePeerConnection(): void {
+    eventChannel = null;
+    peerConnection?.close();
+    peerConnection = null;
+    if (connection?.audioElement !== undefined && connection.audioElement !== null) {
+      connection.audioElement.srcObject = null;
+    }
+  }
+
+  function stopConnectionTracks(): void {
+    connection?.microphone.stop();
+    currentCameraTrack?.stop();
+    currentCameraTrack = null;
+  }
+
+  const lifecycle = createGeminiSessionLifecycle({
+    events,
+    getIsClosed: () => isClosed,
+    setIsClosed: (closed) => (isClosed = closed),
+    getIsClosing: () => isClosing,
+    setIsClosing: (closing) => (isClosing = closing),
+    getCloseTimeoutId: () => closeTimeoutId,
+    setCloseTimeoutId: (timeoutId) => (closeTimeoutId = timeoutId),
+    abortSetup: () => {
+      setupAbortController?.abort();
+      setupAbortController = null;
+      clearSetupTimeout();
+    },
+    cleanupResources: () => {
+      videoFrames?.close();
+      videoFrames = null;
+      closePeerConnection();
+      stopConnectionTracks();
+    },
+    stopTracks: stopConnectionTracks,
+    clearQueuedEvents,
+    clearPendingToolNames: () => pendingToolNames.clear(),
+    getInteractionId: () => interactionId,
+    hasPeerConnection: () => peerConnection !== null,
+    getClosingEvent: () => closingEvent,
+    setClosingEvent: (event) => (closingEvent = event),
+    isClosingEventSent: () => closingEventSent,
+    setClosingEventSent: (sent) => (closingEventSent = sent),
+    sendEvent,
+    closeAckTimeout: GEMINI_CLOSE_ACK_TIMEOUT_IN_MILLISECONDS,
+  });
+  const { finishClosed, scheduleCloseFallback, sendClosingEvent, finishWithError } = lifecycle;
+  const connect = createGeminiConnectionSetup({
+    apiKey: options.apiKey,
+    interactionBody,
+    requestFetch,
+    createVideoFrames,
+    setConnection: (value) => (connection = value),
+    getConnection: () => connection,
+    setCameraTrack: (value) => (currentCameraTrack = value),
+    setInteractionId: (value) => (interactionId = value),
+    getInteractionId: () => interactionId,
+    getIsClosed: () => isClosed,
+    getIsClosing: () => isClosing,
+    getPeerConnection: () => peerConnection,
+    setSetupAbortController: (value) => (setupAbortController = value),
+    setSetupTimeoutId: (value) => (setupTimeoutId = value),
+    clearSetupTimeout,
+    setVideoFrames: (value) => (videoFrames = value),
+    sendVideoFrame: (jpegBase64) => {
+      sendEvent(
+        {
+          event_type: "input.video.append",
+          mime_type: "image/jpeg",
+          data: jpegBase64,
+        },
+        false,
+      );
+    },
+    connectPeer: (signal) => peerConnector.connectPeer(signal),
+    finishClosed,
+    sendClosingEvent,
+    scheduleCloseFallback,
+    finishWithError,
+  });
+  const setCamera = createGeminiCameraController({
+    isClosed: () => isClosed,
+    isClosing: () => isClosing,
+    getVideoFrames: () => videoFrames,
+    setCameraTrack: (track) => (currentCameraTrack = track),
+  });
+
+  async function reconnect(): Promise<void> {
+    if (reconnecting !== null || isClosed || isClosing || interactionId === null) {
+      return;
+    }
+
+    videoFrames?.setTrack(null);
+    reconnecting = Promise.resolve()
+      .then(async () => {
+        const previousChannel = eventChannel;
+        if (previousChannel?.readyState === "open") {
+          sendEvent({ event_type: "interaction.disconnect" }, false);
+          previousChannel.close();
+          const detached = await waitForChannelClose(previousChannel);
+          if (!detached) {
+            throw new Error("Gemini Live did not detach before reconnecting");
+          }
+        }
+
+        closePeerConnection();
+        await peerConnector.connectPeer();
+      })
+      .catch(() => {
+        finishWithError("Gemini Live could not reconnect");
+      })
+      .finally(() => {
+        reconnecting = null;
+      });
+
+    await reconnecting;
+  }
+
+  function respondToTool(callId: string, output: LiveToolOutput): void {
+    const name = pendingToolNames.get(callId);
+    if (name === undefined || isClosed || isClosing) {
+      return;
+    }
+
+    const toolError = z.object({ error: z.string() }).safeParse(output);
+    const sent = sendEvent({
+      event_type: "function_result",
+      call_id: callId,
+      name,
+      is_error: toolError.success,
+      result: output,
+    });
+    if (sent) {
+      pendingToolNames.delete(callId);
+    }
+  }
+
+  function addContext(text: string): void {
+    if (isClosed || isClosing) {
+      return;
+    }
+
+    sendEvent({
+      event_type: "input",
+      content: [{ type: "text", text }],
+    });
+  }
+
+  function close(): void {
+    if (isClosed || isClosing) {
+      return;
+    }
+
+    if (connection === null && interactionId === null) {
+      finishClosed();
+      return;
+    }
+
+    isClosing = true;
+    closingEvent = setupAbortController === null ? "interaction.complete" : "interaction.cancel";
+    stopConnectionTracks();
+    setupAbortController?.abort();
+    sendClosingEvent();
+    if (setupAbortController !== null) {
+      scheduleCloseFallback();
+    } else if (!closingEventSent && interactionId !== null && peerConnection !== null) {
+      scheduleCloseFallback();
+    }
+  }
+
+  return {
+    connect,
+    setCamera,
+    respondToTool,
+    addContext,
+    close,
+    subscribe: events.subscribe,
+  };
+}
