@@ -17,16 +17,20 @@ export function listDrawingTargets(drawing: Drawing): DrawingTarget[] {
     ];
   }
 
-  return [
-    {
-      id: `${drawing.id}:center`,
-      role: "center",
-      point: {
-        x: drawing.box.x + drawing.box.width / 2,
-        y: drawing.box.y + drawing.box.height / 2,
+  if (drawing.kind === "box") {
+    return [
+      {
+        id: `${drawing.id}:center`,
+        role: "center",
+        point: {
+          x: drawing.box.x + drawing.box.width / 2,
+          y: drawing.box.y + drawing.box.height / 2,
+        },
       },
-    },
-  ];
+    ];
+  }
+
+  return [];
 }
 
 export function updateDrawingWithTargets(
@@ -64,18 +68,22 @@ export function updateDrawingWithTargets(
     return { ...drawing, from, to };
   }
 
-  const center = trackedPoints.get("center");
+  if (drawing.kind === "box") {
+    const center = trackedPoints.get("center");
 
-  if (center === undefined) {
-    return drawing;
+    if (center === undefined) {
+      return drawing;
+    }
+
+    return {
+      ...drawing,
+      box: {
+        ...drawing.box,
+        x: center.x - drawing.box.width / 2,
+        y: center.y - drawing.box.height / 2,
+      },
+    };
   }
 
-  return {
-    ...drawing,
-    box: {
-      ...drawing.box,
-      x: center.x - drawing.box.width / 2,
-      y: center.y - drawing.box.height / 2,
-    },
-  };
+  return drawing;
 }

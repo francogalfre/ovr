@@ -1,6 +1,9 @@
 import { describe, expect, test } from "bun:test";
 
-import { DRAWING_FADE_IN_MILLISECONDS, DRAWING_LIFETIME_IN_MILLISECONDS } from "@/overlay/limits";
+import {
+  DRAWING_FADE_OUT_IN_MILLISECONDS,
+  DRAWING_LIFETIME_IN_MILLISECONDS,
+} from "@/overlay/limits";
 import { createDrawingStore } from "@/overlay/store";
 
 import { createRingDrawing } from "@tests/overlay/fakes";
@@ -43,12 +46,14 @@ describe("drawing store", () => {
 
     store.addDrawing(createRingDrawing());
     store.removeExpiredDrawings(
-      DRAWING_LIFETIME_IN_MILLISECONDS + DRAWING_FADE_IN_MILLISECONDS - 1,
+      DRAWING_LIFETIME_IN_MILLISECONDS + DRAWING_FADE_OUT_IN_MILLISECONDS - 1,
     );
 
     expect(store.getDrawings()).toHaveLength(1);
 
-    store.removeExpiredDrawings(DRAWING_LIFETIME_IN_MILLISECONDS + DRAWING_FADE_IN_MILLISECONDS);
+    store.removeExpiredDrawings(
+      DRAWING_LIFETIME_IN_MILLISECONDS + DRAWING_FADE_OUT_IN_MILLISECONDS,
+    );
 
     expect(store.getDrawings()).toHaveLength(0);
   });

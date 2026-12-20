@@ -1,3 +1,4 @@
+import type { ProjectionMetrics } from "@/overlay/contract";
 import { NORMALIZED_COORDINATE_MAXIMUM } from "@/overlay/limits";
 import type {
   NormalizedBox,
@@ -5,7 +6,6 @@ import type {
   PixelBox,
   PixelPoint,
   PixelSize,
-  ProjectionMetrics,
   ProjectionRequest,
 } from "@/overlay/schema";
 
@@ -57,6 +57,13 @@ export function projectBox(normalizedBox: NormalizedBox, request: ProjectionRequ
     width: Math.max(firstCorner.x, secondCorner.x) - left,
     height: Math.max(firstCorner.y, secondCorner.y) - top,
   };
+}
+
+export function projectRadius(radius: number, request: ProjectionRequest): number {
+  const metrics = computeProjectionMetrics(request);
+  const shorterSideInPixels = Math.min(request.videoSize.width, request.videoSize.height);
+
+  return (radius / NORMALIZED_COORDINATE_MAXIMUM) * shorterSideInPixels * metrics.scale;
 }
 
 export function videoPointFromNormalizedPoint(

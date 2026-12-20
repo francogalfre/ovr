@@ -1,7 +1,11 @@
-import { DRAWING_ENTRANCE_IN_MILLISECONDS, DRAWING_FADE_IN_MILLISECONDS } from "@/overlay/limits";
-import type { DrawingEntry, DrawingWork } from "@/overlay/schema";
+import type { DrawingWork } from "@/overlay/contract";
+import {
+  DRAWING_DRAW_IN_IN_MILLISECONDS,
+  DRAWING_FADE_OUT_IN_MILLISECONDS,
+} from "@/overlay/limits";
+import type { DrawingEntry } from "@/overlay/schema";
 
-function isEntranceActive(
+function isDrawInActive(
   entry: DrawingEntry,
   nowInMilliseconds: number,
   prefersReducedMotion: boolean,
@@ -9,8 +13,24 @@ function isEntranceActive(
   return (
     entry.isVisible &&
     !prefersReducedMotion &&
-    nowInMilliseconds < entry.createdAtInMilliseconds + DRAWING_ENTRANCE_IN_MILLISECONDS
+    nowInMilliseconds < entry.createdAtInMilliseconds + DRAWING_DRAW_IN_IN_MILLISECONDS
   );
+}
+
+function isPulseActive(
+  entry: DrawingEntry,
+  nowInMilliseconds: number,
+  prefersReducedMotion: boolean,
+): boolean {
+  if (!entry.isVisible || prefersReducedMotion || entry.drawing.kind !== "ring") {
+    return false;
+  }
+
+  if (entry.expiresAtInMilliseconds === null) {
+    return true;
+  }
+
+  return nowInMilliseconds < entry.expiresAtInMilliseconds + DRAWING_FADE_OUT_IN_MILLISECONDS;
 }
 
 function computeExpirationWork(entry: DrawingEntry, nowInMilliseconds: number): DrawingWork {
@@ -18,7 +38,7 @@ function computeExpirationWork(entry: DrawingEntry, nowInMilliseconds: number): 
     return { shouldAnimate: false, nextTimeoutInMilliseconds: null };
   }
 
-  const fadeEndInMilliseconds = entry.expiresAtInMilliseconds + DRAWING_FADE_IN_MILLISECONDS;
+  const fadeEndInMilliseconds = entry.expiresAtInMilliseconds + DRAWING_FADE_OUT_IN_MILLISECONDS;
 
   if (nowInMilliseconds < entry.expiresAtInMilliseconds) {
     return {
@@ -50,7 +70,10 @@ export function computeNextDrawingWork(
   let nextTimeoutInMilliseconds: number | null = null;
 
   for (const entry of entries) {
-    if (isEntranceActive(entry, nowInMilliseconds, prefersReducedMotion)) {
+    if (
+      isDrawInActive(entry, nowInMilliseconds, prefersReducedMotion) ||
+      isPulseActive(entry, nowInMilliseconds, prefersReducedMotion)
+    ) {
       shouldAnimate = true;
     }
 

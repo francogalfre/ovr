@@ -65,13 +65,13 @@ export async function handleOverlayToolCall(
     });
 
     const overlayArguments = OverlayArgumentsSchema.parse(toolCall.arguments);
+    const figures = overlayArguments["shapes"] ?? [];
     const targets = collectTargets(overlayArguments.items);
 
     logger.info("overlay.targets", { callId: toolCall.callId, targetCount: targets.length });
 
-    const image = await captureImage(dependencies.capture, span);
-    const points = await findOverlayPoints(targets, image.base64, dependencies, span);
-    const batch = buildDrawingBatch(toolCall.callId, overlayArguments.items, points);
+    const points = await locateTargets(targets, dependencies, span);
+    const batch = buildDrawingBatch(toolCall.callId, overlayArguments.items, points, figures);
 
     addDrawings(batch.drawings, dependencies.drawingStore, span);
 
@@ -88,6 +88,20 @@ export async function handleOverlayToolCall(
     span.fail(error instanceof Error ? error : new Error("Could not draw the camera mark"));
     throw error;
   }
+}
+
+async function locateTargets(
+  targets: readonly string[],
+  dependencies: OverlayToolDependencies,
+  parentSpan: Span,
+): Promise<Map<string, PointFound>> {
+  if (targets.length === 0) {
+    return new Map();
+  }
+
+  const image = await captureImage(dependencies.capture, parentSpan);
+
+  return findOverlayPoints(targets, image.base64, dependencies, parentSpan);
 }
 
 async function captureImage(

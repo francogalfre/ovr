@@ -1,14 +1,15 @@
-import type { RefObject } from "react";
 import { z } from "zod";
 
 import type { Logger } from "@ovr/observability/schema";
 
+import type { Figure } from "@/overlay/figures/schema";
+import { FiguresSchema } from "@/overlay/figures/schema";
 import { MAXIMUM_OVERLAY_ITEM_COUNT, MINIMUM_OVERLAY_ITEM_COUNT } from "@/overlay/limits";
 import type { PointResponse } from "@/point/schema";
 
 export const DrawingStyleSchema = z.enum(["normal", "error"]);
 
-export const DrawingKindSchema = z.enum(["ring", "arrow", "box", "label"]);
+export const DrawingKindSchema = z.enum(["ring", "arrow", "box", "label", "figure"]);
 
 export type DrawingStyle = z.infer<typeof DrawingStyleSchema>;
 
@@ -72,7 +73,12 @@ export type LabelDrawing = DrawingBase & {
   text: string;
 };
 
-export type Drawing = RingDrawing | ArrowDrawing | BoxDrawing | LabelDrawing;
+export type FigureDrawing = DrawingBase & {
+  kind: "figure";
+  figures: readonly Figure[];
+};
+
+export type Drawing = RingDrawing | ArrowDrawing | BoxDrawing | LabelDrawing | FigureDrawing;
 
 export type DrawingEntry = {
   drawing: Drawing;
@@ -98,14 +104,9 @@ export type ProjectionRequest = {
   isMirrored: boolean;
 };
 
-export type ProjectionMetrics = {
-  scale: number;
-  offsetX: number;
-  offsetY: number;
-};
-
 export type DrawingPalette = {
   signal: string;
+  corona: string;
   error: string;
   umbra: string;
 };
@@ -114,6 +115,9 @@ export type DrawingSurface = {
   strokeStyle: string | CanvasGradient | CanvasPattern;
   fillStyle: string | CanvasGradient | CanvasPattern;
   lineWidth: number;
+  lineDashOffset: number;
+  shadowBlur: number;
+  shadowColor: string;
   lineCap: CanvasLineCap;
   lineJoin: CanvasLineJoin;
   font: string;
@@ -137,6 +141,7 @@ export type DrawingSurface = {
   ) => void;
   stroke: () => void;
   fill: () => void;
+  setLineDash: (segments: number[]) => void;
   roundRect: (
     x: number,
     y: number,
@@ -145,6 +150,7 @@ export type DrawingSurface = {
     radii?: number | DOMPointInit | (number | DOMPointInit)[],
   ) => void;
   fillText: (text: string, x: number, y: number) => void;
+  strokeText: (text: string, x: number, y: number) => void;
   measureText: (text: string) => { width: number };
   translate: (x: number, y: number) => void;
   scale: (x: number, y: number) => void;
@@ -154,11 +160,15 @@ export type DrawingRenderContext = {
   surface: DrawingSurface;
   projection: ProjectionRequest;
   palette: DrawingPalette;
+  progress: number;
+  nowInMilliseconds: number;
+  prefersReducedMotion: boolean;
 };
 
 export type DrawingAppearance = {
   opacity: number;
   scale: number;
+  progress: number;
 };
 
 export type DrawingRenderRequest = {
@@ -167,50 +177,6 @@ export type DrawingRenderRequest = {
   palette: DrawingPalette;
   nowInMilliseconds: number;
   prefersReducedMotion: boolean;
-};
-
-export type DrawingCanvasLoopRequest = {
-  canvas: HTMLCanvasElement;
-  videoElement: HTMLVideoElement;
-  drawingStore: DrawingStore;
-  isMirrored: boolean;
-  palette: DrawingPalette;
-  reducedMotionQuery: MediaQueryList;
-};
-
-export type DrawingCanvasLoop = DrawingCanvasLoopRequest & {
-  animationFrameId: number | null;
-  expirationTimeoutId: number | null;
-  isStopped: boolean;
-  isDrawing: boolean;
-};
-
-export type DrawingSceneRequest = {
-  canvas: HTMLCanvasElement;
-  videoElement: HTMLVideoElement;
-  entries: readonly DrawingEntry[];
-  isMirrored: boolean;
-  devicePixelRatio: number;
-  nowInMilliseconds: number;
-  prefersReducedMotion: boolean;
-  palette: DrawingPalette;
-};
-
-export type DrawingCanvasProps = {
-  videoElement: RefObject<HTMLVideoElement | null>;
-  drawingStore: DrawingStore;
-  isMirrored: boolean;
-};
-
-export type DrawingWork = {
-  shouldAnimate: boolean;
-  nextTimeoutInMilliseconds: number | null;
-};
-
-export type DrawingStoreState = {
-  entries: readonly DrawingEntry[];
-  listeners: Set<() => void>;
-  clock: () => number;
 };
 
 const shortTextSchema = z.string().trim().min(1);
@@ -240,9 +206,27 @@ export const OverlayItemSchema = z.discriminatedUnion("kind", [
   }),
 ]);
 
-export const OverlayArgumentsSchema = z.object({
-  items: z.array(OverlayItemSchema).min(MINIMUM_OVERLAY_ITEM_COUNT).max(MAXIMUM_OVERLAY_ITEM_COUNT),
-});
+export const OverlayArgumentsSchema = z
+  .object({
+    items: z
+      .array(OverlayItemSchema)
+      .min(MINIMUM_OVERLAY_ITEM_COUNT)
+      .max(MAXIMUM_OVERLAY_ITEM_COUNT)
+      .default([]),
+    ["shapes"]: FiguresSchema.optional(),
+  })
+  .superRefine((argumentsWithoutValidation, context) => {
+    const hasItems = argumentsWithoutValidation.items.length > 0;
+    const hasFigures = (argumentsWithoutValidation["shapes"] ?? []).length > 0;
+
+    if (!hasItems && !hasFigures) {
+      context.addIssue({
+        code: "custom",
+        path: ["marks"],
+        message: "Draw at least one item or freeform figure",
+      });
+    }
+  });
 
 export type OverlayItem = z.infer<typeof OverlayItemSchema>;
 export type RingOverlayItem = Extract<OverlayItem, { kind: "ring" }>;

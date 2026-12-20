@@ -1,9 +1,6 @@
+import type { DrawingSceneRequest } from "@/overlay/contract";
 import { renderDrawingEntries } from "@/overlay/render";
-import type {
-  DrawingRenderRequest,
-  DrawingSceneRequest,
-  ProjectionRequest,
-} from "@/overlay/schema";
+import type { DrawingRenderRequest, ProjectionRequest } from "@/overlay/schema";
 import { resizeCanvasSurface } from "@/overlay/surface";
 
 function buildProjection(request: DrawingSceneRequest): ProjectionRequest {

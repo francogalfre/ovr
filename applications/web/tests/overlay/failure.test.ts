@@ -23,6 +23,25 @@ describe("describeOverlayFailure", () => {
     });
   });
 
+  test("names the out of range coordinate so the model can fix it", () => {
+    const parsed = OverlayArgumentsSchema.safeParse({
+      ["shapes"]: [
+        {
+          kind: "line",
+          from: { x: -20, y: 100 },
+          to: { x: 300, y: 300 },
+        },
+      ],
+    });
+
+    expect(parsed.success).toBe(false);
+    expect(describeOverlayFailure(parsed.error ?? null)).toEqual({
+      error: expect.stringContaining(
+        "Overlay arguments are invalid: shapes.0.from.x Coordinates must be between 0 and 1000",
+      ),
+    });
+  });
+
   test("falls back to a generic reason for an error without a message", () => {
     expect(describeOverlayFailure(new Error(""))).toEqual({
       error: "Could not draw the camera mark",

@@ -1,3 +1,4 @@
+import { computeFigureDrawingAnchor, renderFigureDrawing } from "@/overlay/kinds/figures";
 import { renderArrow } from "@/overlay/kinds/arrow";
 import { renderBox } from "@/overlay/kinds/box";
 import { renderLabel } from "@/overlay/kinds/label";
@@ -37,26 +38,31 @@ function computeDrawingAnchor(drawing: Drawing, request: DrawingRenderRequest): 
     );
   }
 
+  if (drawing.kind === "figure") {
+    return computeFigureDrawingAnchor(drawing, request.projection);
+  }
+
   return projectPoint(drawing.point, request.projection);
 }
 
 function renderDrawingByKind(drawing: Drawing, context: DrawingRenderContext): void {
-  if (drawing.kind === "ring") {
-    renderRing(drawing, context);
-    return;
+  switch (drawing.kind) {
+    case "ring":
+      renderRing(drawing, context);
+      return;
+    case "arrow":
+      renderArrow(drawing, context);
+      return;
+    case "box":
+      renderBox(drawing, context);
+      return;
+    case "figure":
+      renderFigureDrawing(drawing, context);
+      return;
+    case "label":
+      renderLabel(drawing, context);
+      return;
   }
-
-  if (drawing.kind === "arrow") {
-    renderArrow(drawing, context);
-    return;
-  }
-
-  if (drawing.kind === "box") {
-    renderBox(drawing, context);
-    return;
-  }
-
-  renderLabel(drawing, context);
 }
 
 export function renderDrawing(entry: DrawingEntry, request: DrawingRenderRequest): void {
@@ -79,6 +85,9 @@ export function renderDrawing(entry: DrawingEntry, request: DrawingRenderRequest
     surface: request.surface,
     projection: request.projection,
     palette: request.palette,
+    progress: appearance.progress,
+    nowInMilliseconds: request.nowInMilliseconds,
+    prefersReducedMotion: request.prefersReducedMotion,
   };
 
   request.surface.save();
