@@ -9,23 +9,23 @@ import { createKeyStore } from "@/key/store";
 describe("KeyForgetButton", () => {
   test("is hidden without a key", () => {
     const store = createKeyStore();
-
     const markup = renderToStaticMarkup(
-      createElement(KeyForgetButton, { store, language: "es-AR" }),
+      createElement(KeyForgetButton, { store, provider: "gemini", language: "es-AR" }),
     );
-
     expect(markup).toBe("");
   });
 
-  test("renders the forget button when a key exists", () => {
+  test("renders the forget button when a key exists and clears all keys on click", () => {
     const store = createKeyStore();
-    store.saveKey({ apiKey: "AIzaSyStored", shouldRemember: false });
-
+    store.saveKey({ provider: "gemini", apiKey: "AIzaSyStored", shouldRemember: false });
+    store.saveKey({ provider: "openai", apiKey: "sk-stored", shouldRemember: false });
     const markup = renderToStaticMarkup(
-      createElement(KeyForgetButton, { store, language: "es-AR" }),
+      createElement(KeyForgetButton, { store, provider: "gemini", language: "es-AR" }),
     );
-
-    expect(markup).toContain("Olvidar clave");
+    expect(markup).toContain("Olvidar claves");
     expect(markup).toContain('type="button"');
+    store.forgetKey();
+    expect(store.getKey("gemini")).toBeNull();
+    expect(store.getKey("openai")).toBeNull();
   });
 });

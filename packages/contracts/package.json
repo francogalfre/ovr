@@ -4,13 +4,27 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./guide/schema": "./src/guide/schema.ts"
+    "./guide/schema": "./src/guide/schema.ts",
+    "./provider/schema": "./src/provider/schema.ts",
+    "./key/schema": "./src/key/schema.ts",
+    "./live/contract": "./src/live/contract.ts",
+    "./live/schema": "./src/live/schema.ts",
+    "./live/events": "./src/live/events.ts",
+    "./live/fake": "./src/live/fake.ts",
+    "./point/schema": "./src/point/schema.ts",
+    "./point/limits": "./src/point/limits.ts",
+    "./point/size": "./src/point/size.ts",
+    "./overlay/schema": "./src/overlay/schema.ts",
+    "./overlay/drawing": "./src/overlay/drawing.ts",
+    "./overlay/limits": "./src/overlay/limits.ts",
+    "./overlay/definition": "./src/overlay/definition.ts"
   },
   "scripts": {
     "check:types": "tsc --project tsconfig.json",
     "test": "bun test ./tests"
   },
   "dependencies": {
+    "@ovr/observability": "workspace:*",
     "zod": "4.6.7"
   },
   "devDependencies": {

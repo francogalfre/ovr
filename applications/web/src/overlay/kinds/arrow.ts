@@ -8,7 +8,9 @@ import {
 } from "@/overlay/limits";
 import { selectDrawingColor, strokePathWithOutline } from "@/overlay/paint";
 import { projectPoint } from "@/overlay/project";
-import type { ArrowDrawing, DrawingRenderContext, PixelPoint } from "@/overlay/schema";
+import type { PixelPoint } from "@ovr/contracts/overlay/schema";
+import type { ArrowDrawing } from "@ovr/contracts/overlay/drawing";
+import type { DrawingRenderContext } from "@/overlay/schema";
 
 function computeArrowControlPoint(from: PixelPoint, to: PixelPoint): PixelPoint {
   const deltaX = to.x - from.x;

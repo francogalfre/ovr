@@ -1,20 +1,22 @@
 import type {
-  ArrowDrawing,
   ArrowOverlayItem,
-  BoxDrawing,
   BoxOverlayItem,
-  Drawing,
-  LabelDrawing,
   LabelOverlayItem,
   NormalizedBox,
   NormalizedPoint,
-  OverlayDrawingBatch,
   OverlayItem,
-  RingDrawing,
   RingOverlayItem,
-} from "@/overlay/schema";
+} from "@ovr/contracts/overlay/schema";
+import type {
+  ArrowDrawing,
+  BoxDrawing,
+  Drawing,
+  LabelDrawing,
+  RingDrawing,
+} from "@ovr/contracts/overlay/drawing";
+import type { OverlayDrawingBatch } from "@/overlay/schema";
 import { addTarget, normalizeTarget } from "@/overlay/targets";
-import type { Box, Coordinates, PointFound } from "@/point/schema";
+import type { Box, Coordinates, PointFound } from "@ovr/contracts/point/schema";
 
 export function buildDrawingBatch(
   toolCallId: string,

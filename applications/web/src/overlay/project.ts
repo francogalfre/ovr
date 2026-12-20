@@ -1,13 +1,11 @@
-import { NORMALIZED_COORDINATE_MAXIMUM } from "@/overlay/limits";
+import { NORMALIZED_COORDINATE_MAXIMUM } from "@ovr/contracts/overlay/limits";
 import type {
   NormalizedBox,
   NormalizedPoint,
-  PixelBox,
   PixelPoint,
   PixelSize,
-  ProjectionMetrics,
-  ProjectionRequest,
-} from "@/overlay/schema";
+} from "@ovr/contracts/overlay/schema";
+import type { PixelBox, ProjectionMetrics, ProjectionRequest } from "@/overlay/schema";
 
 function computeProjectionMetrics(request: ProjectionRequest): ProjectionMetrics {
   const scale = Math.max(

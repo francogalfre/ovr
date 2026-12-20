@@ -1,0 +1,30 @@
+{
+  "name": "@ovr/live",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./session/factory": "./src/session/factory.ts",
+    "./session/soul": "./src/session/soul.ts",
+    "./session/SOUL.md": "./src/session/SOUL.md",
+    "./point/answer": "./src/point/answer.ts",
+    "./point/label": "./src/point/label.ts",
+    "./point/prompt": "./src/point/prompt.ts",
+    "./point/point": "./src/point/point.ts"
+  },
+  "scripts": {
+    "check:types": "tsc --project tsconfig.json",
+    "test": "bun test ./tests"
+  },
+  "dependencies": {
+    "@ovr/contracts": "workspace:*",
+    "@ovr/gemini": "workspace:*",
+    "@ovr/observability": "workspace:*",
+    "@ovr/openai": "workspace:*"
+  },
+  "devDependencies": {
+    "@ovr/configuration": "workspace:*",
+    "@types/bun": "1.4.5",
+    "vite": "8.4.2"
+  }
+}

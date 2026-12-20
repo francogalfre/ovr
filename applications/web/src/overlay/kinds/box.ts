@@ -1,7 +1,8 @@
 import { BOX_CORNER_RADIUS_IN_PIXELS, MARK_STROKE_IN_PIXELS } from "@/overlay/limits";
 import { selectDrawingColor, strokePathWithOutline } from "@/overlay/paint";
 import { projectBox } from "@/overlay/project";
-import type { BoxDrawing, DrawingRenderContext } from "@/overlay/schema";
+import type { BoxDrawing } from "@ovr/contracts/overlay/drawing";
+import type { DrawingRenderContext } from "@/overlay/schema";
 
 export function renderBox(drawing: BoxDrawing, context: DrawingRenderContext): void {
   const box = projectBox(drawing.box, context.projection);

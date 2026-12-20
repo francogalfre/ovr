@@ -1,23 +1,27 @@
 import type { ReactElement } from "react";
 
+import type { KeyStore } from "@ovr/contracts/key/schema";
+import type { Provider } from "@ovr/contracts/provider/schema";
+
 import { selectKeyMessages } from "@/key/messages";
-import type { KeyStore } from "@/key/schema";
 import { useKey } from "@/key/use";
 
 export type KeyForgetButtonProps = {
   store: KeyStore;
   language: string;
+  provider: Provider;
 };
 
-export function KeyForgetButton({ store, language }: KeyForgetButtonProps): ReactElement | null {
-  const apiKey = useKey(store);
-
+export function KeyForgetButton({
+  store,
+  language,
+  provider,
+}: KeyForgetButtonProps): ReactElement | null {
+  const apiKey = useKey(store, provider);
   if (apiKey === null) {
     return null;
   }
-
   const messages = selectKeyMessages(language);
-
   return (
     <button
       type="button"

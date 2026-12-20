@@ -8,7 +8,8 @@ import {
 } from "@/overlay/limits";
 import { selectDrawingColor } from "@/overlay/paint";
 import { projectPoint } from "@/overlay/project";
-import type { DrawingRenderContext, LabelDrawing } from "@/overlay/schema";
+import type { LabelDrawing } from "@ovr/contracts/overlay/drawing";
+import type { DrawingRenderContext } from "@/overlay/schema";
 
 export function renderLabel(drawing: LabelDrawing, context: DrawingRenderContext): void {
   const surface = context.surface;

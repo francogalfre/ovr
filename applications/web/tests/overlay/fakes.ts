@@ -1,10 +1,10 @@
 import type {
   ArrowDrawing,
   BoxDrawing,
-  DrawingSurface,
   LabelDrawing,
   RingDrawing,
-} from "@/overlay/schema";
+} from "@ovr/contracts/overlay/drawing";
+import type { DrawingSurface } from "@/overlay/schema";
 
 export type RecordedStroke = {
   style: string | CanvasGradient | CanvasPattern;

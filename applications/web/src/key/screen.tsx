@@ -1,48 +1,82 @@
 import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 
-import { selectKeyMessages } from "@/key/messages";
-import { ApiKeySchema } from "@/key/schema";
-import type { KeyMessages, KeyStore } from "@/key/schema";
+import { parseApiKey } from "@ovr/contracts/key/schema";
+import { ProviderSchema } from "@ovr/contracts/provider/schema";
+import type { Provider } from "@ovr/contracts/provider/schema";
+import type { KeyStore } from "@ovr/contracts/key/schema";
 
-const AI_STUDIO_KEY_URL = "https://aistudio.google.com/apikey";
+import { selectKeyMessages, selectProviderLinkMessages, selectProviderTitle } from "@/key/messages";
+import type { KeyMessages } from "@/key/messages";
+
 const API_KEY_INPUT_ID = "api-key";
 const REMEMBER_KEY_INPUT_ID = "remember-key";
+const PROVIDER_SELECT_ID = "provider";
 const ERROR_MESSAGE_ID = "key-error";
 
 export type KeyScreenProps = {
   store: KeyStore;
   language: string;
+  provider: Provider;
+  onProviderChange: (provider: Provider) => void;
 };
 
-export function KeyScreen({ store, language }: KeyScreenProps): ReactElement {
+export function KeyScreen({
+  store,
+  language,
+  provider,
+  onProviderChange,
+}: KeyScreenProps): ReactElement {
   const messages = selectKeyMessages(language);
+  const link = selectProviderLinkMessages(messages, provider);
   const [draftKey, setDraftKey] = useState("");
   const [shouldRemember, setShouldRemember] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
+  function handleProviderChange(value: string): void {
+    const parsed = ProviderSchema.safeParse(value);
+    if (parsed.success) {
+      setDraftKey("");
+      setErrorMessage("");
+      onProviderChange(parsed.data);
+    }
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-
-    const parsedKey = ApiKeySchema.safeParse(draftKey);
-
+    const parsedKey = parseApiKey(provider, draftKey);
     if (!parsedKey.success) {
-      setErrorMessage(describeKeyError(draftKey, messages));
+      setErrorMessage(describeKeyError(draftKey, provider, messages));
       return;
     }
-
     setErrorMessage("");
-    store.saveKey({ apiKey: parsedKey.data, shouldRemember });
+    store.saveKey({ provider, apiKey: parsedKey.data, shouldRemember });
   }
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-umbra p-6 text-corona">
       <section className="w-full max-w-md">
         <img src="/icon.svg" alt="Ovr" className="mb-8 size-9" />
-        <h1 className="text-2xl font-medium">{messages.title}</h1>
+        <h1 className="text-2xl font-medium">{selectProviderTitle(messages, provider)}</h1>
         <p className="mt-3 text-gris">{messages.introduction}</p>
 
         <form onSubmit={handleSubmit} noValidate className="mt-8 flex flex-col gap-5">
+          <div className="flex flex-col gap-2">
+            <label htmlFor={PROVIDER_SELECT_ID} className="text-sm">
+              {messages.providerLabel}
+            </label>
+            <select
+              id={PROVIDER_SELECT_ID}
+              name="provider"
+              value={provider}
+              onChange={(event) => handleProviderChange(event.target.value)}
+              className="rounded-md border border-gris/50 bg-umbra px-3 py-2 text-corona focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-corona"
+            >
+              <option value="gemini">{messages.geminiProviderLabel}</option>
+              <option value="openai">{messages.openaiProviderLabel}</option>
+            </select>
+          </div>
+
           <div className="flex flex-col gap-2">
             <label htmlFor={API_KEY_INPUT_ID} className="text-sm">
               {messages.label}
@@ -96,12 +130,12 @@ export function KeyScreen({ store, language }: KeyScreenProps): ReactElement {
           <p>{messages.freeTierNote}</p>
           <p>
             <a
-              href={AI_STUDIO_KEY_URL}
+              href={link.url}
               target="_blank"
               rel="noreferrer"
               className="text-corona underline underline-offset-4 hover:text-gris focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-corona"
             >
-              {messages.linkText}
+              {link.text}
             </a>
           </p>
         </div>
@@ -110,10 +144,13 @@ export function KeyScreen({ store, language }: KeyScreenProps): ReactElement {
   );
 }
 
-function describeKeyError(rawKey: string, messages: KeyMessages): string {
-  if (rawKey.trim().length === 0) {
+function describeKeyError(rawKey: string, provider: Provider, messages: KeyMessages): string {
+  const trimmedKey = rawKey.trim();
+  if (trimmedKey.length === 0) {
     return messages.emptyError;
   }
-
-  return messages.spacesError;
+  if (/\s/.test(trimmedKey)) {
+    return messages.spacesError;
+  }
+  return provider === "openai" ? messages.openaiPrefixError : messages.geminiPrefixError;
 }

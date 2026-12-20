@@ -1,0 +1,79 @@
+import { z } from "zod";
+
+import {
+  MAXIMUM_OVERLAY_ITEM_COUNT,
+  MINIMUM_OVERLAY_ITEM_COUNT,
+} from "@ovr/contracts/overlay/limits";
+
+export const DrawingStyleSchema = z.enum(["normal", "error"]);
+
+export const DrawingKindSchema = z.enum(["ring", "arrow", "box", "label"]);
+
+export type DrawingStyle = z.infer<typeof DrawingStyleSchema>;
+
+export type DrawingKind = z.infer<typeof DrawingKindSchema>;
+
+export type NormalizedPoint = {
+  x: number;
+  y: number;
+};
+
+export type NormalizedBox = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+};
+
+export type PixelPoint = {
+  x: number;
+  y: number;
+};
+
+export type PixelSize = {
+  width: number;
+  height: number;
+};
+
+const shortTextSchema = z.string().trim().min(1);
+
+export const OverlayItemSchema = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("ring"),
+    target: shortTextSchema,
+    style: DrawingStyleSchema.default("normal"),
+  }),
+  z.object({
+    kind: z.literal("arrow"),
+    target: shortTextSchema,
+    to: shortTextSchema,
+    style: DrawingStyleSchema.default("normal"),
+  }),
+  z.object({
+    kind: z.literal("box"),
+    target: shortTextSchema,
+    style: DrawingStyleSchema.default("normal"),
+  }),
+  z.object({
+    kind: z.literal("label"),
+    target: shortTextSchema,
+    text: shortTextSchema,
+    style: DrawingStyleSchema.default("normal"),
+  }),
+]);
+
+export const OverlayArgumentsSchema = z.object({
+  items: z.array(OverlayItemSchema).min(MINIMUM_OVERLAY_ITEM_COUNT).max(MAXIMUM_OVERLAY_ITEM_COUNT),
+});
+
+export type OverlayItem = z.infer<typeof OverlayItemSchema>;
+export type RingOverlayItem = Extract<OverlayItem, { kind: "ring" }>;
+export type ArrowOverlayItem = Extract<OverlayItem, { kind: "arrow" }>;
+export type BoxOverlayItem = Extract<OverlayItem, { kind: "box" }>;
+export type LabelOverlayItem = Extract<OverlayItem, { kind: "label" }>;
+export type OverlayArguments = z.infer<typeof OverlayArgumentsSchema>;
+
+export type OverlayOutput = {
+  drawn: string[];
+  missing: string[];
+};

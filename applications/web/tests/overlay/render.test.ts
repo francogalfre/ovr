@@ -6,12 +6,8 @@ import { renderBox } from "@/overlay/kinds/box";
 import { renderLabel } from "@/overlay/kinds/label";
 import { renderRing } from "@/overlay/kinds/ring";
 import { renderDrawing } from "@/overlay/render";
-import type {
-  DrawingEntry,
-  DrawingPalette,
-  DrawingRenderRequest,
-  ProjectionRequest,
-} from "@/overlay/schema";
+import type { DrawingEntry } from "@ovr/contracts/overlay/drawing";
+import type { DrawingPalette, DrawingRenderRequest, ProjectionRequest } from "@/overlay/schema";
 
 import {
   createArrowDrawing,

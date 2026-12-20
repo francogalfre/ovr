@@ -1,39 +1,15 @@
 import type { RefObject } from "react";
-import { z } from "zod";
 
 import type { Logger } from "@ovr/observability/schema";
 
-import { MAXIMUM_OVERLAY_ITEM_COUNT, MINIMUM_OVERLAY_ITEM_COUNT } from "@/overlay/limits";
-import type { PointResponse } from "@/point/schema";
+import type { Drawing, DrawingEntry, DrawingStore } from "@ovr/contracts/overlay/drawing";
+import type { PixelSize } from "@ovr/contracts/overlay/schema";
+import type { PointResponse } from "@ovr/contracts/point/schema";
+import type { Provider } from "@ovr/contracts/provider/schema";
 
-export const DrawingStyleSchema = z.enum(["normal", "error"]);
-
-export const DrawingKindSchema = z.enum(["ring", "arrow", "box", "label"]);
-
-export type DrawingStyle = z.infer<typeof DrawingStyleSchema>;
-
-export type DrawingKind = z.infer<typeof DrawingKindSchema>;
-
-export type NormalizedPoint = {
-  x: number;
-  y: number;
-};
-
-export type NormalizedBox = {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-};
-
-export type PixelSize = {
-  width: number;
-  height: number;
-};
-
-export type PixelPoint = {
-  x: number;
-  y: number;
+export type OverlayDrawingBatch = {
+  drawings: readonly Drawing[];
+  missing: string[];
 };
 
 export type PixelBox = {
@@ -43,53 +19,16 @@ export type PixelBox = {
   height: number;
 };
 
-type DrawingBase = {
-  id: string;
-  style: DrawingStyle;
-  target: string;
+export type DrawingStoreState = {
+  entries: readonly DrawingEntry[];
+  listeners: Set<() => void>;
+  clock: () => number;
 };
 
-export type RingDrawing = DrawingBase & {
-  kind: "ring";
-  center: NormalizedPoint;
-};
-
-export type ArrowDrawing = DrawingBase & {
-  kind: "arrow";
-  toTarget: string;
-  from: NormalizedPoint;
-  to: NormalizedPoint;
-};
-
-export type BoxDrawing = DrawingBase & {
-  kind: "box";
-  box: NormalizedBox;
-};
-
-export type LabelDrawing = DrawingBase & {
-  kind: "label";
-  point: NormalizedPoint;
-  text: string;
-};
-
-export type Drawing = RingDrawing | ArrowDrawing | BoxDrawing | LabelDrawing;
-
-export type DrawingEntry = {
-  drawing: Drawing;
-  createdAtInMilliseconds: number;
-  expiresAtInMilliseconds: number | null;
-  isVisible: boolean;
-};
-
-export type DrawingStore = {
-  addDrawing: (drawing: Drawing) => void;
-  updateDrawing: (drawing: Drawing) => void;
-  hideDrawing: (id: string) => void;
-  keepDrawing: (id: string) => void;
-  removeDrawing: (id: string) => void;
-  removeExpiredDrawings: (nowInMilliseconds: number) => void;
-  getDrawings: () => readonly DrawingEntry[];
-  subscribe: (listener: () => void) => () => void;
+export type DrawingPalette = {
+  signal: string;
+  error: string;
+  umbra: string;
 };
 
 export type ProjectionRequest = {
@@ -102,12 +41,6 @@ export type ProjectionMetrics = {
   scale: number;
   offsetX: number;
   offsetY: number;
-};
-
-export type DrawingPalette = {
-  signal: string;
-  error: string;
-  umbra: string;
 };
 
 export type DrawingSurface = {
@@ -207,60 +140,6 @@ export type DrawingWork = {
   nextTimeoutInMilliseconds: number | null;
 };
 
-export type DrawingStoreState = {
-  entries: readonly DrawingEntry[];
-  listeners: Set<() => void>;
-  clock: () => number;
-};
-
-const shortTextSchema = z.string().trim().min(1);
-
-export const OverlayItemSchema = z.discriminatedUnion("kind", [
-  z.object({
-    kind: z.literal("ring"),
-    target: shortTextSchema,
-    style: DrawingStyleSchema.default("normal"),
-  }),
-  z.object({
-    kind: z.literal("arrow"),
-    target: shortTextSchema,
-    to: shortTextSchema,
-    style: DrawingStyleSchema.default("normal"),
-  }),
-  z.object({
-    kind: z.literal("box"),
-    target: shortTextSchema,
-    style: DrawingStyleSchema.default("normal"),
-  }),
-  z.object({
-    kind: z.literal("label"),
-    target: shortTextSchema,
-    text: shortTextSchema,
-    style: DrawingStyleSchema.default("normal"),
-  }),
-]);
-
-export const OverlayArgumentsSchema = z.object({
-  items: z.array(OverlayItemSchema).min(MINIMUM_OVERLAY_ITEM_COUNT).max(MAXIMUM_OVERLAY_ITEM_COUNT),
-});
-
-export type OverlayItem = z.infer<typeof OverlayItemSchema>;
-export type RingOverlayItem = Extract<OverlayItem, { kind: "ring" }>;
-export type ArrowOverlayItem = Extract<OverlayItem, { kind: "arrow" }>;
-export type BoxOverlayItem = Extract<OverlayItem, { kind: "box" }>;
-export type LabelOverlayItem = Extract<OverlayItem, { kind: "label" }>;
-export type OverlayArguments = z.infer<typeof OverlayArgumentsSchema>;
-
-export type OverlayOutput = {
-  drawn: string[];
-  missing: string[];
-};
-
-export type OverlayDrawingBatch = {
-  drawings: Drawing[];
-  missing: string[];
-};
-
 export type OverlayCapture = (widthInPixels: number) => Promise<Blob>;
 
 export type OverlayCaptureResult = {
@@ -269,6 +148,7 @@ export type OverlayCaptureResult = {
 };
 
 export type OverlayPointRequest = {
+  provider: Provider;
   apiKey: string;
   image: string;
   labels: string[];
@@ -278,6 +158,7 @@ export type OverlayPointRequest = {
 export type OverlayPointLookup = (request: OverlayPointRequest) => Promise<PointResponse>;
 
 export type OverlayToolDependencies = {
+  provider: Provider;
   apiKey: string;
   drawingStore: DrawingStore;
   capture: OverlayCapture;

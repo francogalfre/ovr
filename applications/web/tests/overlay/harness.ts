@@ -1,12 +1,12 @@
+import type { DrawingStore } from "@ovr/contracts/overlay/drawing";
 import type {
-  DrawingStore,
   OverlayCapture,
   OverlayPointLookup,
   OverlayPointRequest,
   OverlayToolDependencies,
 } from "@/overlay/schema";
 import { createDrawingStore } from "@/overlay/store";
-import type { Box, PointFound } from "@/point/schema";
+import type { Box, PointFound } from "@ovr/contracts/point/schema";
 
 import { API_KEY } from "@tests/point/fakes";
 
@@ -55,6 +55,6 @@ export function createHarness(options: HarnessOptions = {}): OverlayTestHarness 
     drawingStore,
     capturedWidths,
     pointRequests,
-    dependencies: { apiKey: API_KEY, drawingStore, capture, findPoints },
+    dependencies: { provider: "gemini", apiKey: API_KEY, drawingStore, capture, findPoints },
   };
 }

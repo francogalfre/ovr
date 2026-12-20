@@ -1,0 +1,32 @@
+{
+  "name": "@ovr/openai",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./live/session": "./src/live/session.ts",
+    "./live/events": "./src/live/events.ts",
+    "./live/connection": "./src/live/connection.ts",
+    "./live/limits": "./src/live/limits.ts",
+    "./live/options": "./src/live/options.ts",
+    "./live/transport": "./src/live/transport.ts",
+    "./live/protocol": "./src/live/protocol.ts",
+    "./live/schema": "./src/live/schema.ts",
+    "./point/openai": "./src/point/openai.ts",
+    "./point/model": "./src/point/model.ts",
+    "./point/schema": "./src/point/schema.ts"
+  },
+  "scripts": {
+    "check:types": "tsc --project tsconfig.json",
+    "test": "bun test ./tests"
+  },
+  "dependencies": {
+    "@ovr/contracts": "workspace:*",
+    "@ovr/observability": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@ovr/configuration": "workspace:*",
+    "@types/bun": "1.4.5"
+  }
+}

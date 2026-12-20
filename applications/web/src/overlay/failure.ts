@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { LiveToolOutput } from "@/live/contract";
+import type { LiveToolOutput } from "@ovr/contracts/live/contract";
 
 const UNKNOWN_FAILURE_MESSAGE = "Could not draw the camera mark";
 

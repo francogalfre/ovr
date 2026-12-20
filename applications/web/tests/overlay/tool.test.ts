@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
-import type { LiveToolCall } from "@/live/contract";
-import { OVERLAY_TOOL_DEFINITION } from "@/overlay/definition";
-import { OVERLAY_CAPTURE_WIDTH_IN_PIXELS } from "@/overlay/limits";
+import type { LiveToolCall } from "@ovr/contracts/live/contract";
+import { OVERLAY_TOOL_DEFINITION } from "@ovr/contracts/overlay/definition";
+import { OVERLAY_CAPTURE_WIDTH_IN_PIXELS } from "@ovr/contracts/overlay/limits";
 import type { OverlayToolDependencies } from "@/overlay/schema";
 import { createDrawingStore } from "@/overlay/store";
 import { handleOverlayToolCall } from "@/overlay/tool";
@@ -57,6 +57,7 @@ describe("overlay tool", () => {
     expect(harness.capturedWidths).toEqual([OVERLAY_CAPTURE_WIDTH_IN_PIXELS]);
     expect(harness.pointRequests).toEqual([
       {
+        provider: "gemini",
         apiKey: API_KEY,
         image: DEFAULT_IMAGE_BASE64,
         labels: ["the short screw", "the screw", "the hole", "the left panel", "the dial"],
@@ -145,6 +146,7 @@ describe("overlay tool", () => {
       to: `slot ${number}`,
     }));
     const dependencies: OverlayToolDependencies = {
+      provider: "gemini",
       apiKey: API_KEY,
       drawingStore,
       capture: async () => new Blob([new Uint8Array(DEFAULT_IMAGE_BYTES)], { type: "image/jpeg" }),

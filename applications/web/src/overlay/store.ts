@@ -1,5 +1,6 @@
 import { DRAWING_FADE_IN_MILLISECONDS, DRAWING_LIFETIME_IN_MILLISECONDS } from "@/overlay/limits";
-import type { Drawing, DrawingEntry, DrawingStore, DrawingStoreState } from "@/overlay/schema";
+import type { Drawing, DrawingEntry, DrawingStore } from "@ovr/contracts/overlay/drawing";
+import type { DrawingStoreState } from "@/overlay/schema";
 
 function notifyListeners(state: DrawingStoreState): void {
   for (const listener of state.listeners) {

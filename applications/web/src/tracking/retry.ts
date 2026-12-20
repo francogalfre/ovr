@@ -1,4 +1,4 @@
-import type { Drawing } from "@/overlay/schema";
+import type { Drawing } from "@ovr/contracts/overlay/drawing";
 import { POINT_RETRY_INTERVAL_IN_MILLISECONDS } from "@/tracking/limits";
 import type { PointRetry, PointRetryRequest } from "@/tracking/schema";
 

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { describeOverlayFailure } from "@/overlay/failure";
-import { OverlayArgumentsSchema } from "@/overlay/schema";
+import { OverlayArgumentsSchema } from "@ovr/contracts/overlay/schema";
 
 describe("describeOverlayFailure", () => {
   test("passes the message of a pointing failure to the model", () => {

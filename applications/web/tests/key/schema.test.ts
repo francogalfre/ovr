@@ -1,22 +1,24 @@
 import { describe, expect, test } from "bun:test";
 
-import { ApiKeySchema } from "@/key/schema";
+import { GeminiApiKeySchema, OpenAIApiKeySchema, parseApiKey } from "@ovr/contracts/key/schema";
 
-describe("ApiKeySchema", () => {
-  test("accepts a key and trims surrounding whitespace", () => {
-    const parsedKey = ApiKeySchema.safeParse("  AIzaSyExampleKey  ");
-
+describe("provider API key schemas", () => {
+  test("accepts a Gemini key and trims surrounding whitespace", () => {
+    const parsedKey = GeminiApiKeySchema.safeParse("  AIzaSyExampleKey  ");
     expect(parsedKey.success).toBe(true);
     expect(parsedKey.success ? parsedKey.data : null).toBe("AIzaSyExampleKey");
   });
 
-  test("rejects an empty or blank key", () => {
-    expect(ApiKeySchema.safeParse("").success).toBe(false);
-    expect(ApiKeySchema.safeParse("   ").success).toBe(false);
+  test("accepts an OpenAI key with the sk- prefix", () => {
+    const parsedKey = parseApiKey("openai", "sk-example-key");
+    expect(parsedKey.success).toBe(true);
   });
 
-  test("rejects a key with spaces inside", () => {
-    expect(ApiKeySchema.safeParse("AIza key").success).toBe(false);
-    expect(ApiKeySchema.safeParse("AIza\tkey").success).toBe(false);
+  test("rejects empty, spaced, or wrong-prefix keys", () => {
+    expect(GeminiApiKeySchema.safeParse("").success).toBe(false);
+    expect(GeminiApiKeySchema.safeParse("AIza key").success).toBe(false);
+    expect(GeminiApiKeySchema.safeParse("sk-not-gemini").success).toBe(false);
+    expect(OpenAIApiKeySchema.safeParse("sk key").success).toBe(false);
+    expect(OpenAIApiKeySchema.safeParse("AIza-not-openai").success).toBe(false);
   });
 });

@@ -1,5 +1,5 @@
-import type { OverlayItem } from "@/overlay/schema";
-import { MAXIMUM_LABEL_COUNT } from "@/point/limits";
+import type { OverlayItem } from "@ovr/contracts/overlay/schema";
+import { MAXIMUM_LABEL_COUNT } from "@ovr/contracts/point/limits";
 
 export function normalizeTarget(target: string): string {
   return target.trim().toLowerCase();

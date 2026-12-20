@@ -1,4 +1,5 @@
-import type { Drawing, NormalizedPoint } from "@/overlay/schema";
+import type { NormalizedPoint } from "@ovr/contracts/overlay/schema";
+import type { Drawing } from "@ovr/contracts/overlay/drawing";
 import type { DrawingTarget, TrackingRole } from "@/tracking/schema";
 
 export function listDrawingTargets(drawing: Drawing): DrawingTarget[] {

@@ -4,7 +4,7 @@ import type { ReactElement } from "react";
 import { describeMicrophoneFailure, startMicrophone } from "@/audio/microphone";
 import { createBrowserCameraCapture } from "@/camera/browser-capture";
 import { CameraPreview } from "@/camera/preview";
-import { OVERLAY_TOOL_DEFINITION } from "@/overlay/definition";
+import { OVERLAY_TOOL_DEFINITION } from "@ovr/contracts/overlay/definition";
 import { drawingStore } from "@/overlay/store";
 import { answerOverlayToolCall, createOverlayPointLookup } from "@/overlay/tool";
 import { debugLogs } from "@/debug/client";
@@ -12,20 +12,22 @@ import { DebugExport } from "@/debug/export";
 import { createDebugIdentifier } from "@/debug/identifier";
 import { KeyForgetButton } from "@/key/forget";
 import { keyStore } from "@/key/store";
-import { createGeminiLiveSession } from "@/live/gemini/session";
-import type { LiveSession, LiveToolCall, LiveTranscript } from "@/live/contract";
+import { createLiveSession } from "@ovr/live/session/factory";
+import type { LiveSession, LiveToolCall, LiveTranscript } from "@ovr/contracts/live/contract";
+import type { Provider } from "@ovr/contracts/provider/schema";
 import { INITIAL_SESSION_STATE, transitionSession } from "@/session/machine";
 import type { SessionEvent, SessionState } from "@/session/machine";
 import { selectSessionMessages } from "@/session/messages";
 import { SessionControls } from "@/session/controls";
-import { SOUL_INSTRUCTION } from "@/live/gemini/soul";
+import { SOUL_INSTRUCTION } from "@ovr/live/session/soul";
 
 export type SessionScreenProps = {
+  provider: Provider;
   apiKey: string;
   language: string;
 };
 
-export function SessionScreen({ apiKey, language }: SessionScreenProps): ReactElement {
+export function SessionScreen({ provider, apiKey, language }: SessionScreenProps): ReactElement {
   const [state, setState] = useState<SessionState>(INITIAL_SESSION_STATE);
   const [caption, setCaption] = useState("");
   const [cameraTrack, setCameraTrack] = useState<MediaStreamTrack | null>(null);
@@ -106,13 +108,14 @@ export function SessionScreen({ apiKey, language }: SessionScreenProps): ReactEl
     const sessionId = createDebugIdentifier();
 
     debugLogs.addSecret(apiKey);
-    const geminiLogger = debugLogs.logger("gemini").child({ sessionId });
-    const liveSession = createGeminiLiveSession({
+    const providerLogger = debugLogs.logger(provider).child({ sessionId });
+    const liveSession = createLiveSession({
+      provider,
       apiKey,
       language,
       systemInstruction: SOUL_INSTRUCTION,
       tools: [OVERLAY_TOOL_DEFINITION],
-      logger: geminiLogger,
+      logger: providerLogger,
     });
     const isCurrentSession = (): boolean => liveSessionRef.current === liveSession;
     const unsubscribe = liveSession.subscribe({
@@ -156,6 +159,7 @@ export function SessionScreen({ apiKey, language }: SessionScreenProps): ReactEl
           .child({ sessionId, callId: toolCall.callId });
 
         void answerOverlayToolCall(toolCall, {
+          provider,
           apiKey,
           drawingStore,
           capture: createBrowserCameraCapture(videoElementRef.current),
@@ -269,7 +273,7 @@ export function SessionScreen({ apiKey, language }: SessionScreenProps): ReactEl
         <img src="/icon.svg" alt="Ovr" className="size-9" />
         <div className="flex items-center gap-4">
           <DebugExport logs={debugLogs} language={language} />
-          <KeyForgetButton store={keyStore} language={language} />
+          <KeyForgetButton store={keyStore} provider={provider} language={language} />
         </div>
       </header>
 

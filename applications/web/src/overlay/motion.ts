@@ -3,7 +3,8 @@ import {
   DRAWING_ENTRANCE_IN_MILLISECONDS,
   DRAWING_FADE_IN_MILLISECONDS,
 } from "@/overlay/limits";
-import type { DrawingAppearance, DrawingEntry } from "@/overlay/schema";
+import type { DrawingEntry } from "@ovr/contracts/overlay/drawing";
+import type { DrawingAppearance } from "@/overlay/schema";
 
 function clamp(value: number, minimum: number, maximum: number): number {
   return Math.min(Math.max(value, minimum), maximum);

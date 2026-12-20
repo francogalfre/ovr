@@ -1,23 +1,22 @@
 import { NOOP_LOGGER } from "@ovr/observability/logger";
 import type { Logger, Span } from "@ovr/observability/schema";
 
-import type { LiveToolCall, LiveToolOutput } from "@/live/contract";
+import type { LiveToolCall, LiveToolOutput } from "@ovr/contracts/live/contract";
 import { buildDrawingBatch } from "@/overlay/batch";
 import { describeOverlayFailure, OverlayFailureSchema } from "@/overlay/failure";
-import { OVERLAY_CAPTURE_WIDTH_IN_PIXELS } from "@/overlay/limits";
+import { OVERLAY_CAPTURE_WIDTH_IN_PIXELS } from "@ovr/contracts/overlay/limits";
+import type { Drawing, DrawingStore } from "@ovr/contracts/overlay/drawing";
 import type {
-  Drawing,
-  DrawingStore,
   OverlayCapture,
   OverlayCaptureResult,
-  OverlayOutput,
   OverlayPointLookup,
   OverlayToolDependencies,
 } from "@/overlay/schema";
-import { OverlayArgumentsSchema } from "@/overlay/schema";
+import { OverlayArgumentsSchema } from "@ovr/contracts/overlay/schema";
+import type { OverlayOutput } from "@ovr/contracts/overlay/schema";
 import { chunkTargets, collectTargets, normalizeTarget } from "@/overlay/targets";
-import { findPoints } from "@/point/point";
-import type { PointFetcher, PointFound } from "@/point/schema";
+import { findPoints } from "@ovr/live/point/point";
+import type { PointFetcher, PointFound } from "@ovr/contracts/point/schema";
 
 export function createOverlayPointLookup(fetch: PointFetcher, logger?: Logger): OverlayPointLookup {
   return (request) => {
@@ -135,10 +134,16 @@ async function findOverlayPoints(
     const responses = await Promise.all(
       chunkTargets(targets).map((labels) => {
         if (span.spanId === null) {
-          return dependencies.findPoints({ apiKey: dependencies.apiKey, image, labels });
+          return dependencies.findPoints({
+            provider: dependencies.provider,
+            apiKey: dependencies.apiKey,
+            image,
+            labels,
+          });
         }
 
         return dependencies.findPoints({
+          provider: dependencies.provider,
           apiKey: dependencies.apiKey,
           image,
           labels,

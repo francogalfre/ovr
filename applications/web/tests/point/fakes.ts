@@ -1,4 +1,4 @@
-import type { PointFetcher, PointResponse } from "@/point/schema";
+import type { PointFetcher, PointResponse } from "@ovr/contracts/point/schema";
 
 export const API_KEY = "secret-pointing-key";
 

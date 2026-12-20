@@ -1,0 +1,50 @@
+import type { DrawingStyle, NormalizedBox, NormalizedPoint } from "@ovr/contracts/overlay/schema";
+
+type DrawingBase = {
+  id: string;
+  style: DrawingStyle;
+  target: string;
+};
+
+export type RingDrawing = DrawingBase & {
+  kind: "ring";
+  center: NormalizedPoint;
+};
+
+export type ArrowDrawing = DrawingBase & {
+  kind: "arrow";
+  toTarget: string;
+  from: NormalizedPoint;
+  to: NormalizedPoint;
+};
+
+export type BoxDrawing = DrawingBase & {
+  kind: "box";
+  box: NormalizedBox;
+};
+
+export type LabelDrawing = DrawingBase & {
+  kind: "label";
+  point: NormalizedPoint;
+  text: string;
+};
+
+export type Drawing = RingDrawing | ArrowDrawing | BoxDrawing | LabelDrawing;
+
+export type DrawingEntry = {
+  drawing: Drawing;
+  createdAtInMilliseconds: number;
+  expiresAtInMilliseconds: number | null;
+  isVisible: boolean;
+};
+
+export type DrawingStore = {
+  addDrawing: (drawing: Drawing) => void;
+  updateDrawing: (drawing: Drawing) => void;
+  hideDrawing: (id: string) => void;
+  keepDrawing: (id: string) => void;
+  removeDrawing: (id: string) => void;
+  removeExpiredDrawings: (nowInMilliseconds: number) => void;
+  getDrawings: () => readonly DrawingEntry[];
+  subscribe: (listener: () => void) => () => void;
+};

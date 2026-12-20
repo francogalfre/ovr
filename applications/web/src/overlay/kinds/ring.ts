@@ -1,7 +1,8 @@
 import { MARK_STROKE_IN_PIXELS, RING_RADIUS_IN_PIXELS } from "@/overlay/limits";
 import { selectDrawingColor, strokePathWithOutline } from "@/overlay/paint";
 import { projectPoint } from "@/overlay/project";
-import type { DrawingRenderContext, RingDrawing } from "@/overlay/schema";
+import type { RingDrawing } from "@ovr/contracts/overlay/drawing";
+import type { DrawingRenderContext } from "@/overlay/schema";
 
 export function renderRing(drawing: RingDrawing, context: DrawingRenderContext): void {
   const center = projectPoint(drawing.center, context.projection);

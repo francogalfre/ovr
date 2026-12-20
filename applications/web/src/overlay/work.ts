@@ -1,5 +1,6 @@
 import { DRAWING_ENTRANCE_IN_MILLISECONDS, DRAWING_FADE_IN_MILLISECONDS } from "@/overlay/limits";
-import type { DrawingEntry, DrawingWork } from "@/overlay/schema";
+import type { DrawingEntry } from "@ovr/contracts/overlay/drawing";
+import type { DrawingWork } from "@/overlay/schema";
 
 function isEntranceActive(
   entry: DrawingEntry,

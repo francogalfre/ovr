@@ -1,0 +1,36 @@
+{
+  "name": "@ovr/gemini",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./live/session": "./src/live/session.ts",
+    "./live/interactions": "./src/live/interactions.ts",
+    "./live/interactions/*": "./src/live/interactions/*.ts",
+    "./live/schema": "./src/live/schema.ts",
+    "./live/limits": "./src/live/limits.ts",
+    "./live/events": "./src/live/events.ts",
+    "./live/runtime": "./src/live/runtime.ts",
+    "./live/audio/*": "./src/live/audio/*.ts",
+    "./live/video/*": "./src/live/video/*.ts",
+    "./point/gemini": "./src/point/gemini.ts",
+    "./point/model": "./src/point/model.ts",
+    "./point/schema": "./src/point/schema.ts",
+    "./point/limits": "./src/point/limits.ts"
+  },
+  "scripts": {
+    "check:types": "tsc --project tsconfig.json",
+    "test": "bun test ./tests"
+  },
+  "dependencies": {
+    "@ovr/contracts": "workspace:*",
+    "@ovr/observability": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@ovr/configuration": "workspace:*",
+    "@types/bun": "1.4.5",
+    "@types/react": "19.3.3",
+    "vite": "8.4.2"
+  }
+}

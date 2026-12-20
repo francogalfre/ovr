@@ -43,8 +43,15 @@ browser (applications/web)                         edge (applications/edge)
 .claude/          Claude Code entry point and symlinks into .agents
 .github/          workflows, templates, CODEOWNERS, Dependabot
 applications/web/         the PWA: camera, voice session, marks
+applications/mobile/      workspace shell for the phone app
+applications/meta-quest/  workspace shell for the Meta Quest app
 applications/edge/        the Cloudflare Worker
 branding/         the logo in every format
+packages/contracts/       shared schemas, live contracts, fake provider and overlay definitions
+packages/gemini/          Gemini live and pointing provider
+packages/openai/          OpenAI live and pointing provider
+packages/live/            provider factory, soul, pointing dispatch and overlay streaming
+packages/observability/   logs, spans, redaction and diagnostic sinks
 packages/configuration/   tsconfig base, Oxlint and Oxfmt configs
 tools/oxlint/anti-slop/   vendored Oxlint plugin
 documentation/    the single source of truth
@@ -131,3 +138,4 @@ Each decision has a date. Changing one means writing a new line, not editing the
 - **2026-12-18**: Hosting stays on Cloudflare Workers.
 - **2026-12-19**: Gemini Live Interactions opens `gemini-live-1` with `generation_config.thinking_level` set to `"minimal"`. With `"low"`, `"medium"` or `"high"`, tool orders can loop filler speech and stay `in_progress` without emitting `function_call`.
 - **2026-12-19**: Local diagnostics live in `packages/observability` (`@ovr/observability`), a generic, React-free package for structured logs, events, spans, correlation context and sinks. The browser enables them only with `?debug=1`, writes ordered console lines with `[gemini]`, `[overlay]`, `[point]` prefixes, keeps a bounded local buffer and exports JSONL for sharing. Redaction strips keys, auth headers, secret URLs, audio, images, base64, frames, SDP and tokens before any sink, and transcript or tool text is captured only in local diagnostic mode. No remote telemetry now; Langfuse or OpenTelemetry can plug in later through the sink seam.
+- **2026-12-20**: Provider code lives in `packages/gemini` and `packages/openai`. Shared schemas, live contracts, the fake provider and tool definitions live in `packages/contracts`; provider selection, the soul and pointing dispatch live in `packages/live`. Apps import only shared packages, never a provider SDK. The web app calls both providers directly with the user's key first; a stateless Worker relay stays the fallback if OpenAI CORS blocks the browser. `applications/mobile` and `applications/meta-quest` are workspace shells until their own issues.

@@ -8,7 +8,7 @@ import type { ObservabilityRecord, SpanRecord } from "@ovr/observability/schema"
 import { answerOverlayToolCall, createOverlayPointLookup } from "@/overlay/tool";
 import type { OverlayToolDependencies } from "@/overlay/schema";
 import { createDrawingStore } from "@/overlay/store";
-import type { LiveToolCall } from "@/live/contract";
+import type { LiveToolCall } from "@ovr/contracts/live/contract";
 
 import { API_KEY, createFakeGateway } from "@tests/point/fakes";
 
@@ -40,6 +40,7 @@ function createDependencies(
   logger: OverlayToolDependencies["logger"],
 ) {
   const dependencies: OverlayToolDependencies = {
+    provider: "gemini",
     apiKey: API_KEY,
     drawingStore: createDrawingStore(() => 0),
     capture: async () => new Blob([new Uint8Array([1, 2, 3])], { type: "image/jpeg" }),

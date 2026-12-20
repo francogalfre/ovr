@@ -1,5 +1,6 @@
 import { OUTLINE_WIDTH_IN_PIXELS } from "@/overlay/limits";
-import type { Drawing, DrawingPalette, DrawingSurface } from "@/overlay/schema";
+import type { Drawing } from "@ovr/contracts/overlay/drawing";
+import type { DrawingPalette, DrawingSurface } from "@/overlay/schema";
 
 export function selectDrawingColor(drawing: Drawing, palette: DrawingPalette): string {
   return drawing.style === "error" ? palette.error : palette.signal;

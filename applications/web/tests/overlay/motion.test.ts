@@ -7,7 +7,7 @@ import {
   DRAWING_LIFETIME_IN_MILLISECONDS,
 } from "@/overlay/limits";
 import { computeDrawingAppearance } from "@/overlay/motion";
-import type { DrawingEntry } from "@/overlay/schema";
+import type { DrawingEntry } from "@ovr/contracts/overlay/drawing";
 
 import { createRingDrawing } from "@tests/overlay/fakes";
 

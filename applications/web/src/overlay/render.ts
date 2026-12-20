@@ -4,13 +4,9 @@ import { renderLabel } from "@/overlay/kinds/label";
 import { renderRing } from "@/overlay/kinds/ring";
 import { computeDrawingAppearance } from "@/overlay/motion";
 import { projectPoint } from "@/overlay/project";
-import type {
-  Drawing,
-  DrawingEntry,
-  DrawingRenderContext,
-  DrawingRenderRequest,
-  PixelPoint,
-} from "@/overlay/schema";
+import type { PixelPoint } from "@ovr/contracts/overlay/schema";
+import type { Drawing, DrawingEntry } from "@ovr/contracts/overlay/drawing";
+import type { DrawingRenderContext, DrawingRenderRequest } from "@/overlay/schema";
 
 function computeDrawingAnchor(drawing: Drawing, request: DrawingRenderRequest): PixelPoint {
   if (drawing.kind === "ring") {
