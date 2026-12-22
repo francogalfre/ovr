@@ -86,7 +86,7 @@ Provider rule: **Users pick Gemini or OpenAI in the app and paste their own key.
 | --- | --- | --- |
 | Voice, video and tool calls | `gemini-live-1` (live), `gpt-live-1.2` (live) | both in use; `gpt-live-1.2` delegates tool work to `gpt-6-luna` |
 | Pointing at objects | `gemini-3.5-flash-lite` and `gpt-6-luna` | in use |
-| Sketches | `gemini-3.5-flash-lite` and `gpt-6-luna` | in use |
+| Sketches | `gemini-3.8-flash` (thinking `low`) with `gemini-3.5-flash-lite` as fallback, and `gpt-6-luna` | in use |
 | Reading manuals and checking steps | Planned, not built | later |
 
 ## Facts that changed
@@ -155,4 +155,6 @@ Each decision has a date. Changing one means writing a new line, not editing the
 - **2026-12-22**: The `sketch` tool draws an object from an idea with the provider's answer model and returns strokes. Like `overlay` and `clear`, it runs in the browser.
 - **2026-12-22**: Agents open and squash merge the pull request of every finished branch once CI is green, without waiting for the maintainer. This replaces the rule that the maintainer approves each pull request first.
 - **2026-12-22**: `applications/web` ships a hand-written service worker emitted by a Vite plugin from the real build output, with a cache name derived from the shell contents. It precaches the build shell, answers only same-origin GET requests for shell files and navigations (network first for HTML with the cached page after 4 seconds, cache first for every other shell file), deletes old caches on activate and never caches provider requests, keys, frames or audio. It registers only in production builds and never reloads the page.
+- **2026-12-22**: Marks are clean thin lines, white by default, with seven optional ink colors, a quiet Umbra outline, no glow and no pulse. This replaces the Signal mark color.
+- **2026-12-22**: One `sketch` call draws up to six things with one answer model request, as SVG path data in a 100 square viewBox, checked against a character whitelist before it reaches the canvas. Gemini tries `gemini-3.8-flash` with thinking `low` and falls back once to `gemini-3.5-flash-lite`, 15 seconds each ([thinking levels](https://aistudio.google.com/docs/thinking), read 2026-12-22). The browser lays the drawings out in a grid inside the visible frame.
 - **2026-12-22**: Marks follow their object with 2D patch tracking in a same-origin module worker (`applications/web/src/tracking`), from the camera frame the pointing request saw. It runs while a session is active and the camera is on. A lost mark fades, never moves to an ambiguous match, and may be asked for again at most three times. Sketches never move, flat surfaces are not tracked, and marks last 30 seconds unless `keep` is set. Augmented reality and mobile are not built.

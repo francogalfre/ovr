@@ -16,7 +16,7 @@ export function selectFrameSize(videoSize: PixelSize, displaySize: PixelSize): P
   return videoSize;
 }
 
-function computeProjectionMetrics(request: ProjectionRequest): ProjectionMetrics {
+export function computeProjectionMetrics(request: ProjectionRequest): ProjectionMetrics {
   const scale = Math.max(
     request.canvasSize.width / request.videoSize.width,
     request.canvasSize.height / request.videoSize.height,
@@ -71,6 +71,21 @@ export function projectRadius(radius: number, request: ProjectionRequest): numbe
   const shorterSideInPixels = Math.min(request.videoSize.width, request.videoSize.height);
 
   return (radius / NORMALIZED_COORDINATE_MAXIMUM) * shorterSideInPixels * metrics.scale;
+}
+
+export function unprojectPoint(pixel: PixelPoint, request: ProjectionRequest): NormalizedPoint {
+  const metrics = computeProjectionMetrics(request);
+  const unmirroredX = request.isMirrored ? request.canvasSize.width - pixel.x : pixel.x;
+  const videoPoint = {
+    x: (unmirroredX - metrics.offsetX) / metrics.scale,
+    y: (pixel.y - metrics.offsetY) / metrics.scale,
+  };
+
+  return normalizedPointFromVideoPoint(videoPoint, request.videoSize);
+}
+
+export function unprojectRadius(radiusInPixels: number, request: ProjectionRequest): number {
+  return radiusInPixels / projectRadius(1, request);
 }
 
 export function videoPointFromNormalizedPoint(

@@ -1,7 +1,7 @@
 import type { RefObject } from "react";
 
 import type { DrawingEntry, DrawingStore, ReferenceFrame } from "@ovr/contracts/overlay/drawing";
-import type { DrawingPalette } from "@/overlay/schema";
+import type { CreatePath, DrawingPalette } from "@/overlay/schema";
 
 export type ProjectionMetrics = {
   scale: number;
@@ -15,6 +15,7 @@ export type DrawingCanvasLoopRequest = {
   drawingStore: DrawingStore;
   isMirrored: boolean;
   palette: DrawingPalette;
+  createPath: CreatePath;
   reducedMotionQuery: MediaQueryList;
 };
 
@@ -34,6 +35,7 @@ export type DrawingSceneRequest = {
   nowInMilliseconds: number;
   prefersReducedMotion: boolean;
   palette: DrawingPalette;
+  createPath: CreatePath;
 };
 
 export type DrawingCanvasProps = {

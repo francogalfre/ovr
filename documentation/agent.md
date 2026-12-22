@@ -19,7 +19,7 @@ In version 1, every tool runs in the browser. Tool names in the code are English
 | tool | what it does |
 | --- | --- |
 | `overlay` | Draws on objects the camera sees: ring, arrow, box and label items, plus free geometry shapes |
-| `sketch` | Draws an object from an idea with the provider's answer model and returns strokes |
+| `sketch` | Draws up to six things from ideas with one answer model request, as SVG line icons |
 | `clear` | Erases marks |
 
 Planned, not built: `next_step`, `check_step`, `read_manual`, `remember`.

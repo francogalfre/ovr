@@ -1,69 +1,91 @@
-import { NORMALIZED_COORDINATE_MAXIMUM } from "@ovr/contracts/overlay/limits";
-import { COORDINATE_MAXIMUM, COORDINATE_MINIMUM } from "@ovr/contracts/point/limits";
-import type { PathFigure } from "@ovr/contracts/overlay/figures";
-import type { NormalizedBox, NormalizedPoint, PixelSize } from "@ovr/contracts/overlay/schema";
-import type { SketchPlacement, SketchStroke } from "@ovr/contracts/sketch/schema";
+import type { SketchFigure } from "@ovr/contracts/overlay/figures";
+import type { PixelPoint } from "@ovr/contracts/overlay/schema";
 
-import type { SketchPlacementRequest } from "@/tools/schema";
+import { LABEL_HEIGHT_IN_PIXELS, SKETCH_LABEL_GAP_IN_PIXELS } from "@/overlay/limits";
+import { projectPoint, unprojectPoint, unprojectRadius } from "@/overlay/project";
+import type { PixelBox, ProjectionRequest } from "@/overlay/schema";
+import { chooseGrid, spreadCenters } from "@/tools/grid";
+import { centerRegionAt, computeFreeArea, selectPlacementRegion } from "@/tools/region";
+import type { Grid, SketchLayout, SketchPlacementRequest } from "@/tools/schema";
 
-const CENTER_SIDE_RATIO = 0.6;
+const LABEL_BAND_IN_PIXELS = LABEL_HEIGHT_IN_PIXELS + 2 * SKETCH_LABEL_GAP_IN_PIXELS;
 
-const EDGE_SIDE_RATIO = 0.38;
+const CELL_FILL_RATIOS = { small: 0.55, medium: 0.8, large: 0.95 } as const;
 
-const PLACEMENT_CENTERS = {
-  center: { x: 500, y: 500 },
-  left: { x: 240, y: 500 },
-  right: { x: 760, y: 500 },
-  top: { x: 500, y: 240 },
-  bottom: { x: 500, y: 700 },
-} as const satisfies Record<SketchPlacement, NormalizedPoint>;
+const SCREEN_SIDE_RATIOS = { small: 0.3, medium: 0.6, large: 0.9 } as const;
 
-export function placeSketch(request: SketchPlacementRequest): PathFigure[] {
-  const region = buildSketchRegion(request.placement, request.frameSize);
+const SPOT_SIDE_RATIO = 0.5;
 
-  return request.strokes.map((stroke) => buildStrokeFigure(stroke, region, request.isMirrored));
-}
+const SPOT_SPACING_RATIO = 1.15;
 
-function buildSketchRegion(placement: SketchPlacement, frameSize: PixelSize): NormalizedBox {
-  const sideRatio = placement === "center" ? CENTER_SIDE_RATIO : EDGE_SIDE_RATIO;
-  const sideInPixels = sideRatio * Math.min(frameSize.width, frameSize.height);
-  const width = (sideInPixels / frameSize.width) * NORMALIZED_COORDINATE_MAXIMUM;
-  const height = (sideInPixels / frameSize.height) * NORMALIZED_COORDINATE_MAXIMUM;
-  const center = PLACEMENT_CENTERS[placement];
-
-  return { x: center.x - width / 2, y: center.y - height / 2, width, height };
-}
-
-function buildStrokeFigure(
-  stroke: SketchStroke,
-  region: NormalizedBox,
-  isMirrored: boolean,
-): PathFigure {
-  const points = stroke.points.map((point) => placePoint(point, region));
-
-  return {
-    kind: "path",
-    points: isMirrored ? points.map(mirrorPoint) : points,
-    closed: stroke.isClosed,
-    smooth: stroke.isSmooth,
-    color: "signal",
-    width: "medium",
+export function placeSketches(request: SketchPlacementRequest): SketchFigure[] {
+  const projection = {
+    videoSize: request.videoSize,
+    canvasSize: request.displaySize,
+    isMirrored: request.isMirrored,
   };
+  const layout = arrangeSketches(request, projection);
+
+  return request.pictures.flatMap((picture, index) => {
+    const center = layout.centers[index];
+
+    if (center === undefined) {
+      return [];
+    }
+
+    const figure: SketchFigure = {
+      kind: "sketch",
+      center: unprojectPoint(center, projection),
+      size: unprojectRadius(layout.sideInPixels, projection),
+      strokes: picture.strokes,
+    };
+
+    if (picture.label !== undefined) {
+      figure.label = picture.label;
+    }
+
+    return [figure];
+  });
 }
 
-function placePoint([x, y]: [number, number], region: NormalizedBox): NormalizedPoint {
-  return {
-    x: region.x + clampRatio(x) * region.width,
-    y: region.y + clampRatio(y) * region.height,
+function arrangeSketches(
+  request: SketchPlacementRequest,
+  projection: ProjectionRequest,
+): SketchLayout {
+  const area = computeFreeArea(request.displaySize);
+  const region = request.at === null ? selectPlacementRegion(request.placement, area) : area;
+  const count = request.pictures.length;
+  const grid = chooseGrid(count, region, LABEL_BAND_IN_PIXELS);
+  const sideInPixels = selectSide(request, grid);
+  const target =
+    request.at === null
+      ? region
+      : centerAtSpot(projectPoint(request.at, projection), grid, sideInPixels, area);
+  const centers = spreadCenters({ count, grid, labelBandInPixels: LABEL_BAND_IN_PIXELS }, target);
+
+  return { sideInPixels, centers };
+}
+
+function selectSide(request: SketchPlacementRequest, grid: Grid): number {
+  const shorterSide = Math.min(request.displaySize.width, request.displaySize.height);
+  const spotRatio = request.at === null ? 1 : SPOT_SIDE_RATIO;
+  const largestSide = shorterSide * SCREEN_SIDE_RATIOS[request.size] * spotRatio;
+  const side = Math.min(grid.cellSideInPixels * CELL_FILL_RATIOS[request.size], largestSide);
+
+  return Math.max(side, 1);
+}
+
+function centerAtSpot(
+  spot: PixelPoint,
+  grid: Grid,
+  sideInPixels: number,
+  area: PixelBox,
+): PixelBox {
+  const cellSide = sideInPixels * SPOT_SPACING_RATIO;
+  const size = {
+    width: grid.columns * cellSide,
+    height: grid.rows * (cellSide + LABEL_BAND_IN_PIXELS),
   };
-}
 
-function clampRatio(coordinate: number): number {
-  const clamped = Math.min(Math.max(coordinate, COORDINATE_MINIMUM), COORDINATE_MAXIMUM);
-
-  return clamped / COORDINATE_MAXIMUM;
-}
-
-function mirrorPoint(point: NormalizedPoint): NormalizedPoint {
-  return { x: NORMALIZED_COORDINATE_MAXIMUM - point.x, y: point.y };
+  return centerRegionAt(spot, size, area);
 }

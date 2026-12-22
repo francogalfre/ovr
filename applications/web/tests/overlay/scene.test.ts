@@ -3,7 +3,12 @@ import { describe, expect, test } from "bun:test";
 import { drawDrawingScene } from "@/overlay/scene";
 import { createDrawingStore } from "@/overlay/store";
 
-import { createFakeDrawingSurface, createRingDrawing } from "@tests/overlay/fakes";
+import {
+  createFakeDrawingSurface,
+  createRingDrawing,
+  createFakePath,
+  TEST_PALETTE,
+} from "@tests/overlay/fakes";
 
 describe("drawDrawingScene", () => {
   test("draws over the canvas size when there is no video frame", () => {
@@ -31,7 +36,8 @@ describe("drawDrawingScene", () => {
       devicePixelRatio: 1,
       nowInMilliseconds: 1000,
       prefersReducedMotion: true,
-      palette: { signal: "signal", corona: "corona", error: "error", umbra: "umbra" },
+      palette: TEST_PALETTE,
+      createPath: createFakePath,
     });
 
     expect(surface.arcs[0]).toMatchObject({ x: 200, y: 100 });

@@ -12,7 +12,7 @@ Backend tools:
 
 - Marks: put a ring, an arrow, a box or a label on objects the camera sees.
 - Figures: draw lines, circles, paths, text and simple symbols anywhere on the image.
-- Sketches: draw an object from an idea, such as an ingredient, a tool or an animal.
+- Sketches: draw anything from an idea, one or several things at once, in any color.
 - Clear: erase what is drawn.
 
 Delegate to the backend when:

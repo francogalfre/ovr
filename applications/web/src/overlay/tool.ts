@@ -67,7 +67,8 @@ export async function handleOverlayToolCall(
     });
 
     const overlayArguments = OverlayArgumentsSchema.parse(toolCall.arguments);
-    const figures = overlayArguments["shapes"] ?? [];
+    const figures = overlayArguments["shapes"]?.figures ?? [];
+    const droppedFigureCount = overlayArguments["shapes"]?.droppedCount ?? 0;
     const targets = collectTargets(overlayArguments.items);
 
     logger.info("overlay.targets", { callId: toolCall.callId, targetCount: targets.length });
@@ -87,6 +88,10 @@ export async function handleOverlayToolCall(
       drawn: batch.drawings.map((drawing) => drawing.id),
       missing: batch.missing,
     };
+
+    if (droppedFigureCount > 0) {
+      output.droppedFigureCount = droppedFigureCount;
+    }
 
     logger.diagnostic("overlay.result", { callId: toolCall.callId, output });
     span.end({ drawnCount: output.drawn.length, missingCount: output.missing.length });

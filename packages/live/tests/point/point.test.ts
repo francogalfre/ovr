@@ -288,7 +288,7 @@ describe("findPoints", () => {
       }),
     );
 
-    expect(error.message).toBe("Gemini answer request failed");
+    expect(error.message).toBe("Gemini answer request failed (network)");
     expect(error.message).not.toContain(API_KEY);
   });
 });

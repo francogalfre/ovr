@@ -11,6 +11,10 @@ export const GEMINI_LIVE_MODEL = "gemini-live-1";
 
 export const GEMINI_ANSWER_MODEL = "gemini-3.5-flash-lite";
 
+export const GEMINI_DETAILED_ANSWER_MODEL = "gemini-3.8-flash";
+
+export const GEMINI_DETAILED_THINKING_LEVEL = "low";
+
 export const GEMINI_LIVE_THINKING_LEVEL = "minimal";
 
 export const GEMINI_VIDEO_MIME_TYPE = "image/jpeg";

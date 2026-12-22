@@ -2,20 +2,22 @@ import { NOOP_LOGGER } from "@ovr/observability/logger";
 import { redactUrl } from "@ovr/observability/redact";
 import type { Span } from "@ovr/observability/schema";
 
-import type { AnswerRequest, AnswerService } from "@ovr/contracts/answer/schema";
+import type { AnswerQuality, AnswerRequest, AnswerService } from "@ovr/contracts/answer/schema";
 import type { JsonObject } from "@ovr/contracts/live/contract";
 import { calculateBase64ByteLength } from "@ovr/contracts/point/size";
 import {
   GEMINI_API_BASE_URL,
   GEMINI_IMAGE_MIME_TYPE,
   GEMINI_ANSWER_MODEL,
+  GEMINI_DETAILED_ANSWER_MODEL,
+  GEMINI_DETAILED_THINKING_LEVEL,
 } from "@ovr/gemini/limits";
 import { describeGeminiFailure } from "@ovr/gemini/services/failure";
 import { GeminiEnvelopeSchema } from "@ovr/gemini/services/schema";
 import type { GeminiEnvelope } from "@ovr/gemini/services/schema";
 
 export const requestGeminiAnswer: AnswerService = async (request) => {
-  const url = buildGeminiUrl();
+  const url = buildGeminiUrl(request.quality);
   const span = startAnswerSpan(request, url);
   const response = await sendAnswerRequest(request, url, span);
 
@@ -35,7 +37,7 @@ function startAnswerSpan(request: AnswerRequest, url: string): Span {
   return logger.span(
     "answer.fetch",
     {
-      model: GEMINI_ANSWER_MODEL,
+      model: selectAnswerModel(request.quality),
       url: redactUrl(url),
       responseName: request.responseName,
       mimeType: request.image === null ? null : GEMINI_IMAGE_MIME_TYPE,
@@ -64,7 +66,8 @@ async function sendAnswerRequest(
       buildAnswerInit(request, abortController.signal),
     );
   } catch {
-    const failure = new Error("Gemini answer request failed");
+    const cause = abortController.signal.aborted ? "timeout" : "network";
+    const failure = new Error(`Gemini answer request failed (${cause})`);
 
     span.fail(failure, { timeoutInMilliseconds: request.timeoutInMilliseconds });
     throw failure;
@@ -102,8 +105,12 @@ async function readAnswerText(response: Response, span: Span): Promise<string> {
   }
 }
 
-function buildGeminiUrl(): string {
-  return `${GEMINI_API_BASE_URL}/${GEMINI_ANSWER_MODEL}:generateContent`;
+function selectAnswerModel(quality: AnswerQuality): string {
+  return quality === "detailed" ? GEMINI_DETAILED_ANSWER_MODEL : GEMINI_ANSWER_MODEL;
+}
+
+function buildGeminiUrl(quality: AnswerQuality): string {
+  return `${GEMINI_API_BASE_URL}/${selectAnswerModel(quality)}:generateContent`;
 }
 
 function buildGeminiBody(request: AnswerRequest): JsonObject {
@@ -117,11 +124,21 @@ function buildGeminiBody(request: AnswerRequest): JsonObject {
 
   return {
     contents: [{ parts }],
-    generationConfig: {
-      responseMimeType: "application/json",
-      responseJsonSchema: request.responseSchema,
-    },
+    generationConfig: buildGenerationConfiguration(request),
   };
+}
+
+function buildGenerationConfiguration(request: AnswerRequest): JsonObject {
+  const configuration = {
+    responseMimeType: "application/json",
+    responseJsonSchema: request.responseSchema,
+  };
+
+  if (request.quality === "fast") {
+    return configuration;
+  }
+
+  return { ...configuration, thinkingConfig: { thinkingLevel: GEMINI_DETAILED_THINKING_LEVEL } };
 }
 
 async function readEnvelope(response: Response): Promise<GeminiEnvelope> {

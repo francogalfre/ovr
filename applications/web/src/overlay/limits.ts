@@ -1,10 +1,8 @@
 export const RING_RADIUS_IN_PIXELS = 34;
 
-export const MARK_STROKE_IN_PIXELS = 3;
+export const MARK_STROKE_IN_PIXELS = 2.5;
 
-export const OUTLINE_WIDTH_IN_PIXELS = 2;
-
-export const GLOW_BLUR_IN_PIXELS = 7;
+export const OUTLINE_WIDTH_IN_PIXELS = 1;
 
 export const ARROW_HEAD_LENGTH_IN_PIXELS = 16;
 
@@ -22,17 +20,21 @@ export const BOX_CORNER_RADIUS_IN_PIXELS = 12;
 
 export const BOX_BRACKET_LENGTH_IN_PIXELS = 26;
 
-export const LABEL_FONT_SIZE_IN_PIXELS = 18;
+export const LABEL_FONT_SIZE_IN_PIXELS = 15;
 
-export const LABEL_FONT = `600 ${LABEL_FONT_SIZE_IN_PIXELS}px "Geist Variable", ui-sans-serif, system-ui, sans-serif`;
+export const LABEL_FONT = `500 ${LABEL_FONT_SIZE_IN_PIXELS}px "Geist Variable", ui-sans-serif, system-ui, sans-serif`;
 
-export const LABEL_PADDING_HORIZONTAL_IN_PIXELS = 10;
+export const LABEL_PADDING_HORIZONTAL_IN_PIXELS = 9;
 
-export const LABEL_HEIGHT_IN_PIXELS = 30;
+export const LABEL_HEIGHT_IN_PIXELS = 24;
 
-export const LABEL_CORNER_RADIUS_IN_PIXELS = 8;
+export const LABEL_OFFSET_ABOVE_POINT_IN_PIXELS = 36;
 
-export const LABEL_OFFSET_ABOVE_POINT_IN_PIXELS = 44;
+export const CANVAS_MARGIN_IN_PIXELS = 6;
+
+export const SKETCH_DASH_LENGTH_IN_VIEW_UNITS = 300;
+
+export const SKETCH_LABEL_GAP_IN_PIXELS = 6;
 
 export const DRAWING_LIFETIME_IN_MILLISECONDS = 30_000;
 
@@ -41,9 +43,5 @@ export const DRAWING_DRAW_IN_IN_MILLISECONDS = 420;
 export const DRAWING_FADE_OUT_IN_MILLISECONDS = 420;
 
 export const DRAWING_ENTRANCE_INITIAL_SCALE = 0.94;
-
-export const RING_PULSE_PERIOD_IN_MILLISECONDS = 1800;
-
-export const RING_PULSE_AMPLITUDE = 0.04;
 
 export const FREEFORM_TARGET = "freeform";

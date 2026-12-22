@@ -36,6 +36,7 @@ function drawLoopScene(
     nowInMilliseconds,
     prefersReducedMotion,
     palette: loop.palette,
+    createPath: loop.createPath,
   });
 }
 
@@ -100,6 +101,7 @@ export function startDrawingCanvasLoop(request: DrawingCanvasLoopRequest): () =>
     drawingStore: request.drawingStore,
     isMirrored: request.isMirrored,
     palette: request.palette,
+    createPath: request.createPath,
     reducedMotionQuery: request.reducedMotionQuery,
     animationFrameId: null,
     expirationTimeoutId: null,

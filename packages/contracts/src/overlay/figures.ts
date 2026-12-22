@@ -1,6 +1,10 @@
 import { z } from "zod";
 
 import {
+  createClampedNumberSchema,
+  createTruncatedTextSchema,
+} from "@ovr/contracts/overlay/bounds";
+import {
   MAXIMUM_FIGURE_COUNT,
   MAXIMUM_FIGURE_LABEL_LENGTH,
   MAXIMUM_FIGURE_RADIUS,
@@ -11,26 +15,14 @@ import {
   MINIMUM_FIGURE_SIZE,
   NORMALIZED_COORDINATE_MAXIMUM,
 } from "@ovr/contracts/overlay/limits";
+import type { NormalizedPoint } from "@ovr/contracts/overlay/schema";
+import type { SketchStroke } from "@ovr/contracts/sketch/schema";
 
-const COORDINATE_MESSAGE = "Coordinates must be between 0 and 1000";
+const coordinateSchema = createClampedNumberSchema(0, NORMALIZED_COORDINATE_MAXIMUM);
 
-const coordinateSchema = z
-  .number()
-  .finite()
-  .min(0, COORDINATE_MESSAGE)
-  .max(NORMALIZED_COORDINATE_MAXIMUM, COORDINATE_MESSAGE);
+const radiusSchema = createClampedNumberSchema(MINIMUM_FIGURE_RADIUS, MAXIMUM_FIGURE_RADIUS);
 
-const radiusSchema = z
-  .number()
-  .finite()
-  .min(MINIMUM_FIGURE_RADIUS, `Radius must be between ${MINIMUM_FIGURE_RADIUS} and 1000`)
-  .max(MAXIMUM_FIGURE_RADIUS, `Radius must be between ${MINIMUM_FIGURE_RADIUS} and 1000`);
-
-const sizeSchema = z
-  .number()
-  .finite()
-  .min(MINIMUM_FIGURE_SIZE, `Size must be between ${MINIMUM_FIGURE_SIZE} and 1000`)
-  .max(MAXIMUM_FIGURE_SIZE, `Size must be between ${MINIMUM_FIGURE_SIZE} and 1000`);
+const sizeSchema = createClampedNumberSchema(MINIMUM_FIGURE_SIZE, MAXIMUM_FIGURE_SIZE);
 
 export const FigurePointSchema = z.object({
   x: coordinateSchema,
@@ -39,7 +31,18 @@ export const FigurePointSchema = z.object({
 
 export type FigurePoint = z.infer<typeof FigurePointSchema>;
 
-export const FigureColorSchema = z.enum(["signal", "corona", "error"]);
+export const FIGURE_COLORS = [
+  "white",
+  "yellow",
+  "orange",
+  "red",
+  "green",
+  "blue",
+  "pink",
+  "brown",
+] as const;
+
+export const FigureColorSchema = z.enum(FIGURE_COLORS);
 
 export type FigureColor = z.infer<typeof FigureColorSchema>;
 
@@ -51,10 +54,12 @@ export const FigureTextSizeSchema = z.enum(["small", "medium", "large"]);
 
 export type FigureTextSize = z.infer<typeof FigureTextSizeSchema>;
 
+const colorSchema = FigureColorSchema.default("white").catch("white");
+
 const figureStyleFields = {
-  color: FigureColorSchema.default("signal"),
-  width: FigureWidthSchema.default("medium"),
-  label: z.string().trim().min(1).max(MAXIMUM_FIGURE_LABEL_LENGTH).optional(),
+  color: colorSchema,
+  width: FigureWidthSchema.default("medium").catch("medium"),
+  label: createTruncatedTextSchema(MAXIMUM_FIGURE_LABEL_LENGTH).optional().catch(undefined),
 };
 
 const compositeFields = {
@@ -65,9 +70,12 @@ const compositeFields = {
 
 const pathFigureSchema = z.object({
   kind: z.literal("path"),
-  points: z.array(FigurePointSchema).min(2).max(MAXIMUM_PATH_POINT_COUNT),
-  closed: z.boolean().default(false),
-  smooth: z.boolean().default(false),
+  points: z
+    .array(FigurePointSchema)
+    .min(2)
+    .transform((points) => points.slice(0, MAXIMUM_PATH_POINT_COUNT)),
+  closed: z.boolean().default(false).catch(false),
+  smooth: z.boolean().default(false).catch(false),
   ...figureStyleFields,
 });
 
@@ -88,9 +96,9 @@ const lineFigureSchema = z.object({
 const textFigureSchema = z.object({
   kind: z.literal("text"),
   at: FigurePointSchema,
-  text: z.string().trim().min(1).max(MAXIMUM_FIGURE_TEXT_LENGTH),
-  size: FigureTextSizeSchema.default("medium"),
-  color: FigureColorSchema.default("signal"),
+  text: createTruncatedTextSchema(MAXIMUM_FIGURE_TEXT_LENGTH),
+  textSize: FigureTextSizeSchema.default("medium").catch("medium"),
+  color: colorSchema,
 });
 
 export const PrimitiveFigureSchema = z.discriminatedUnion("kind", [
@@ -111,14 +119,33 @@ export const CompositeFigureSchema = z.discriminatedUnion("kind", [
 export const FigureSchema = z.union([PrimitiveFigureSchema, CompositeFigureSchema]);
 
 export const FiguresSchema = z
-  .array(FigureSchema)
-  .min(1)
-  .max(MAXIMUM_FIGURE_COUNT, `Draw at most ${MAXIMUM_FIGURE_COUNT} figures per call`);
+  .array(FigureSchema.nullable().catch(null))
+  .transform(keepDrawableFigures);
 
 export type PrimitiveFigure = z.infer<typeof PrimitiveFigureSchema>;
 export type CompositeFigure = z.infer<typeof CompositeFigureSchema>;
-export type Figure = z.infer<typeof FigureSchema>;
+
+export type SketchFigure = {
+  kind: "sketch";
+  center: NormalizedPoint;
+  size: number;
+  strokes: readonly SketchStroke[];
+  label?: string;
+};
+
+export type Figure = PrimitiveFigure | CompositeFigure | SketchFigure;
 export type PathFigure = Extract<PrimitiveFigure, { kind: "path" }>;
 export type CircleFigure = Extract<PrimitiveFigure, { kind: "circle" }>;
 export type LineFigure = Extract<PrimitiveFigure, { kind: "line" }>;
 export type TextFigure = Extract<PrimitiveFigure, { kind: "text" }>;
+
+export type DrawableFigures = {
+  figures: Figure[];
+  droppedCount: number;
+};
+
+function keepDrawableFigures(candidates: (Figure | null)[]): DrawableFigures {
+  const figures = candidates.filter((figure) => figure !== null).slice(0, MAXIMUM_FIGURE_COUNT);
+
+  return { figures, droppedCount: candidates.length - figures.length };
+}

@@ -1,5 +1,6 @@
 import type { Logger } from "@ovr/observability/schema";
 
+import type { FigureColor } from "@ovr/contracts/overlay/figures";
 import type { Drawing, DrawingStore, ReferenceFrame } from "@ovr/contracts/overlay/drawing";
 import type { PixelPoint, PixelSize } from "@ovr/contracts/overlay/schema";
 import type { PointFound, PointResponse } from "@ovr/contracts/point/schema";
@@ -23,20 +24,18 @@ export type ProjectionRequest = {
   isMirrored: boolean;
 };
 
-export type DrawingPalette = {
-  signal: string;
-  corona: string;
-  error: string;
-  umbra: string;
+export type DrawingPalette = Record<FigureColor, string> & {
+  outline: string;
+  backdrop: string;
 };
+
+export type CreatePath = (data: string) => Path2D;
 
 export type DrawingSurface = {
   strokeStyle: string | CanvasGradient | CanvasPattern;
   fillStyle: string | CanvasGradient | CanvasPattern;
   lineWidth: number;
   lineDashOffset: number;
-  shadowBlur: number;
-  shadowColor: string;
   lineCap: CanvasLineCap;
   lineJoin: CanvasLineJoin;
   font: string;
@@ -47,6 +46,8 @@ export type DrawingSurface = {
   restore: () => void;
   beginPath: () => void;
   closePath: () => void;
+  rect: (x: number, y: number, width: number, height: number) => void;
+  clip: () => void;
   moveTo: (x: number, y: number) => void;
   lineTo: (x: number, y: number) => void;
   quadraticCurveTo: (controlX: number, controlY: number, x: number, y: number) => void;
@@ -58,7 +59,7 @@ export type DrawingSurface = {
     endAngle: number,
     counterclockwise?: boolean,
   ) => void;
-  stroke: () => void;
+  stroke: (path?: Path2D) => void;
   fill: () => void;
   setLineDash: (segments: number[]) => void;
   roundRect: (
@@ -86,8 +87,7 @@ export type DrawingRenderContext = {
   projection: ProjectionRequest;
   palette: DrawingPalette;
   progress: number;
-  nowInMilliseconds: number;
-  prefersReducedMotion: boolean;
+  createPath: CreatePath;
 };
 
 export type DrawingAppearance = {
@@ -100,6 +100,7 @@ export type DrawingRenderRequest = {
   surface: DrawingSurface;
   projection: ProjectionRequest;
   palette: DrawingPalette;
+  createPath: CreatePath;
   nowInMilliseconds: number;
   prefersReducedMotion: boolean;
 };
@@ -140,4 +141,9 @@ export type OverlayToolDependencies = {
   captureReference?: () => ReferenceFrame | null;
   findPoints: OverlayPointLookup;
   logger?: Logger;
+};
+
+export type SketchBox = {
+  center: PixelPoint;
+  sideInPixels: number;
 };

@@ -5,13 +5,25 @@
 @theme {
   --color-umbra: #0b0b0f;
   --color-corona: #f4f1ea;
-  --color-signal: #d9ff3f;
   --color-gris: #8b8b95;
   --color-verified: #4be38a;
   --color-wrong: #ff5a4e;
 
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+}
+
+@theme static {
+  --color-ink-white: #ffffff;
+  --color-ink-yellow: #ffd84d;
+  --color-ink-orange: #ff9f45;
+  --color-ink-red: #ff5a4e;
+  --color-ink-green: #5fd38d;
+  --color-ink-blue: #5ab0ff;
+  --color-ink-pink: #ff8fb8;
+  --color-ink-brown: #c08a5b;
+  --color-ink-outline: #0b0b0f73;
+  --color-ink-backdrop: #0b0b0fb3;
 }
 
 html,

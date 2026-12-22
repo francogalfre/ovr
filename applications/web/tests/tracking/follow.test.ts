@@ -27,7 +27,7 @@ const DRAWINGS: readonly Drawing[] = [
       kind: "line",
       from: { x: 300, y: 600 },
       to: { x: 500, y: 700 },
-      color: "signal",
+      color: "white",
       width: "thin",
     },
   ]),

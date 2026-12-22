@@ -31,6 +31,7 @@ function requestPointAnswer(request: PointAnswerRequest): Promise<string> {
   const requestAnswer = selectAnswerService(request.provider);
 
   return requestAnswer({
+    quality: "fast",
     fetch: request.fetch,
     apiKey: request.apiKey,
     prompt: request.prompt,
