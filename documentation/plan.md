@@ -1,6 +1,8 @@
 # Plan
 
-The order of the work. Each step has a goal and a done criterion that can be checked. Read it before starting a new piece of work, and tick a step only when its criterion holds.
+The order of the work. Each step has a goal and a done criterion that can be checked. Read it before starting a new piece of work, and tick a step only when its criterion holds, proved by the code or by a dated line in the documentation.
+
+Direction: each user brings a Gemini or OpenAI key, the browser calls the provider directly, web first, then tracking, then augmented reality.
 
 ## Step 0: scaffold
 
@@ -23,25 +25,29 @@ Goal: press the microphone, ask something about what the webcam sees, hear the a
 
 Done when:
 
-- The Worker creates the live session or issues short lived tokens. The real key never reaches the browser.
-- The browser opens the live session directly, sends audio and one frame per second, and plays the answer.
-- The user can interrupt Ovr by talking.
-- `SOUL.md` is the system instruction.
-- Time from the end of the question to the first word is measured, median and p95, on a real laptop.
-- The live model choice and the real session length are written in [engineering.md](./engineering.md).
+- [x] The user pastes a Gemini or OpenAI key that stays in the browser.
+- [x] The browser opens the live session directly, sends audio and camera video, and plays the answer (both providers in code).
+- [x] `SOUL.md` is part of the system instruction.
+- [x] A real Gemini session works (2026-12-22, voice and pointing).
+- [ ] A real OpenAI session works.
+- [ ] Interrupting Ovr by talking is checked in a real session on both providers.
+- [ ] Time from the end of the question to the first word is measured, median and p95, on a real laptop.
+- [ ] The real session length of each provider is written in [engineering.md](./engineering.md).
 
-## Step 2: marks on the camera
+## Step 2: marks and drawings on the camera
 
-Milestone: [Phase 2 · Marks on the camera](https://github.com/francogalfre/ovr/milestone/3).
+Milestone: [Phase 2 · Marks and AR on the camera](https://github.com/francogalfre/ovr/milestone/3).
 
 Goal: Ovr names an object and a ring appears on it.
 
 Done when:
 
-- The `mark` tool calls the pointing model through the Worker and draws on a canvas over the video.
-- The scene index runs when the microphone is pressed.
-- Marks follow the object with 2D tracking for small movements.
-- A test set of 50 real photos of half assembled furniture and its hardware exists, with the right point marked by hand. Pointing accuracy and time to mark are measured on it.
+- [x] The `overlay` tool asks the provider's pointing model from the browser and draws on a canvas over the video.
+- [x] Marks follow the object with 2D tracking in code, checked with synthetic video.
+- [x] The `sketch` and `diagram` tools draw things and diagrams.
+- [ ] Tracking is checked with a real camera.
+- [ ] The scene index runs when the microphone is pressed.
+- [ ] A test set of 50 real photos of half assembled furniture and its hardware exists, with the right point marked by hand. Pointing accuracy and time to mark are measured on it.
 
 ## Step 3: assemble a piece of furniture end to end
 
@@ -51,30 +57,29 @@ Goal: the 45 second demo video.
 
 Done when:
 
-- A photo of a manual page becomes guide steps.
-- Ovr marks the parts of each step and checks the step before moving on.
-- Recipes and finding objects work with the same tools.
-- The first real video of someone assembling a flat pack piece of furniture with Ovr is recorded.
+- [ ] A photo of a manual page becomes guide steps.
+- [ ] Ovr marks the parts of each step and checks the step before moving on.
+- [ ] Recipes and finding objects work with the same tools.
+- [ ] The first real video of someone assembling a flat pack piece of furniture with Ovr is recorded.
 
-## Step 4: phone camera and first users
+## Step 4: phone, augmented reality and first users
 
-Milestone: [Phase 4 · Phone and first users](https://github.com/francogalfre/ovr/milestone/5).
+Milestone: [Phase 4 · Mobile, Meta Quest and first users](https://github.com/francogalfre/ovr/milestone/5).
 
 Goal: twenty people use it.
 
 Done when:
 
-- The PWA is installable and uses the rear camera on phones.
-- Android uses WebXR anchors instead of 2D marks.
-- A wake word runs in the browser.
-- Twenty people have used it, and what broke is written down.
+- [ ] The installed PWA uses the rear camera on phones.
+- [ ] Android uses WebXR anchors instead of 2D marks.
+- [ ] A wake word runs in the browser.
+- [ ] Twenty people have used it, and what broke is written down.
 
-## Step 5: paid tier
+## Step 5: open it to strangers
 
-Goal: open it to strangers without losing money.
+Goal: people who are not developers can use it.
 
 Done when:
 
-- The paid GPT-Live plan is in use before strangers arrive.
-- Accounts, a free minute limit and a paid plan exist.
-- The iPhone App Clip is decided from how many iPhone users stay without AR.
+- [ ] It is decided whether a key screen is enough or accounts and a paid plan are needed.
+- [ ] The iPhone App Clip is decided from how many iPhone users stay without AR.

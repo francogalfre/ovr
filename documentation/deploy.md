@@ -4,7 +4,7 @@ How to put the PWA and the Worker on Cloudflare's free plan. All of it runs on o
 
 ## One-time setup
 
-Franco does these steps once.
+The maintainer does these steps once.
 
 1. Create a free Cloudflare account at <https://dash.cloudflare.com/sign-up>.
 2. Find the account ID in the Cloudflare dashboard and keep it for step 4.
