@@ -7,7 +7,7 @@ What a session costs on the user's own key. Every price and limit on this page w
 | job | Gemini | OpenAI |
 | --- | --- | --- |
 | Live voice and video | `gemini-live-1` | `gpt-live-1.2`, which delegates tool work to `gpt-6-luna` |
-| Pointing | `gemini-3.5-flash-lite` | `gpt-6-luna` |
+| Pointing and step checks | `gemini-3.5-flash-lite` | `gpt-6-luna` |
 | Sketches with no ready drawing | `gemini-helium`, then `gemini-3.5-flash-lite` as rescue | `gpt-6-luna` |
 
 The ids are in `packages/gemini/src/limits.ts` and `packages/openai/src/limits.ts`. Ready drawings and diagrams make no model request.
@@ -56,6 +56,15 @@ All of these are estimates, chosen to make the arithmetic repeatable.
 - Pointing: Gemini 1,620 input tokens (1,120 for the image, the default in [media resolution](https://aistudio.google.com/docs/media-resolution), plus 500 of prompt) and 200 output. OpenAI 1,500 input and 200 output; the image token rule for `gpt-6-luna` was not found.
 - Sketch: 1,000 input and 2,000 output tokens on both.
 - System instructions, tool definitions, transcripts, retries, the sketch rescue call and Luna reasoning above the output figure are not counted.
+
+## One step check
+
+Estimates, not measured. One `check_step` is one request to the pointing model with one frame: about 1,620 input tokens on Gemini and 1,500 on OpenAI (the frame plus the prompt) and 200 output.
+
+- Gemini: 1,620 x $0.30 / 1M + 200 x $2.50 / 1M = $0.0010. A retried 503 can double it.
+- OpenAI: 1,500 x $0.10 / 1M + 200 x $0.50 / 1M = $0.00025, plus the delegation that calls the tool, $0.00075 with the camera.
+
+Ten checks cost about $0.01 on either provider. The session totals below do not include checks, and the live turn that reads the result is billed as any other turn.
 
 ## Gemini, paid tier
 

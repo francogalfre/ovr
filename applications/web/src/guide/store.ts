@@ -9,6 +9,13 @@ export function createTaskStore(): TaskStore {
   const listeners = new Set<() => void>();
   let current: TaskMachine | null = null;
   let changeCount = 0;
+  let checkCount = 0;
+
+  function notify(): void {
+    for (const listener of listeners) {
+      listener();
+    }
+  }
 
   return {
     getMachine: () => current,
@@ -16,10 +23,19 @@ export function createTaskStore(): TaskStore {
     setMachine: (machine) => {
       current = machine;
       changeCount += 1;
+      notify();
+    },
+    recordFailure: (errorId) => {
+      current = current?.fail(errorId) ?? null;
+      notify();
+    },
+    beginCheck: () => {
+      checkCount += 1;
 
-      for (const listener of listeners) {
-        listener();
-      }
+      const check = checkCount;
+      const change = changeCount;
+
+      return () => check === checkCount && change === changeCount;
     },
     subscribe: (listener) => {
       listeners.add(listener);

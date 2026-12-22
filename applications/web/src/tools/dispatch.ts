@@ -2,11 +2,16 @@ import { CLEAR_TOOL_NAME } from "@ovr/shared/tools/clear";
 import { DIAGRAM_TOOL_NAME } from "@ovr/shared/tools/diagram";
 import { OVERLAY_TOOL_NAME } from "@ovr/shared/tools/overlay";
 import { SKETCH_TOOL_NAME } from "@ovr/shared/tools/sketch";
-import { NEXT_STEP_TOOL_NAME, START_TASK_TOOL_NAME } from "@ovr/shared/tools/task";
+import {
+  CHECK_STEP_TOOL_NAME,
+  NEXT_STEP_TOOL_NAME,
+  START_TASK_TOOL_NAME,
+} from "@ovr/shared/tools/task";
 import type { LiveToolCall, LiveToolOutput } from "@ovr/contracts/live/contract";
 import { NOOP_LOGGER } from "@ovr/observability/logger";
 
 import { answerOverlayToolCall } from "@/overlay/tool";
+import { answerCheckStepToolCall } from "@/tools/check";
 import { answerClearToolCall } from "@/tools/clear";
 import { answerDiagramToolCall } from "@/tools/diagram";
 import type { ToolDependencies } from "@/tools/schema";
@@ -14,7 +19,7 @@ import { answerSketchToolCall } from "@/tools/sketch";
 import { answerNextStepToolCall, answerStartTaskToolCall } from "@/tools/task";
 
 const UNKNOWN_TOOL_MESSAGE =
-  "Unknown tool. Use start_task, next_step, overlay, sketch, diagram or clear.";
+  "Unknown tool. Use start_task, next_step, check_step, overlay, sketch, diagram or clear.";
 
 const TOOL_FAILED_MESSAGE = "The tool failed. Tell the user or try once more.";
 
@@ -50,6 +55,8 @@ async function routeToolCall(
       return answerStartTaskToolCall(toolCall, dependencies);
     case NEXT_STEP_TOOL_NAME:
       return answerNextStepToolCall(toolCall, dependencies);
+    case CHECK_STEP_TOOL_NAME:
+      return answerCheckStepToolCall(toolCall, dependencies);
     default:
       return { error: UNKNOWN_TOOL_MESSAGE };
   }

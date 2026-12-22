@@ -131,3 +131,9 @@ export type CameraDimensions = {
   widthInPixels: number;
   heightInPixels: number;
 };
+
+export type LiveVideoTrack = Pick<MediaStreamTrack, "readyState" | "muted">;
+
+export type LiveVideoSource = {
+  srcObject: { getVideoTracks: () => LiveVideoTrack[] } | MediaProvider | null;
+};
