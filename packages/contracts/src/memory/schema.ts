@@ -1,9 +1,9 @@
 import { z } from "zod";
 
 import {
+  MAXIMUM_PHOTO_ITEM_COUNT,
+  MAXIMUM_PHOTO_NAME_LENGTH,
   MAXIMUM_STEP_THING_COUNT,
-  MAXIMUM_TASK_ITEM_COUNT,
-  MAXIMUM_TASK_NAME_LENGTH,
   MAXIMUM_TASK_SAY_LENGTH,
   MAXIMUM_TASK_STEP_COUNT,
   MAXIMUM_TASK_SUCCESS_LENGTH,
@@ -56,7 +56,7 @@ export const MemoryProfileSchema = z.object({
 
 export const RememberArgumentsSchema = MemoryProfileSchema.extend({ fact: MemoryFactSchema });
 
-const nameSchema = z.string().min(1).max(MAXIMUM_TASK_NAME_LENGTH);
+const nameSchema = z.string().min(1).max(MAXIMUM_PHOTO_NAME_LENGTH);
 
 const storedStepSchema = z.object({
   say: z.string().min(1).max(MAXIMUM_TASK_SAY_LENGTH),
@@ -66,13 +66,14 @@ const storedStepSchema = z.object({
     .max(MAXIMUM_STEP_THING_COUNT),
   errors: z.array(GuideStepErrorSchema),
   ["shapes"]: z.array(FigureSchema).max(MAXIMUM_FIGURE_COUNT).optional(),
+  confidence: z.literal("low").optional(),
 });
 
 export const StoredTaskSchema = z
   .object({
     task: z.object({
       title: z.string().min(1).max(MAXIMUM_TASK_TITLE_LENGTH),
-      items: z.array(nameSchema).max(MAXIMUM_TASK_ITEM_COUNT),
+      items: z.array(nameSchema).max(MAXIMUM_PHOTO_ITEM_COUNT),
       steps: z.array(storedStepSchema).min(1).max(MAXIMUM_TASK_STEP_COUNT),
     }),
     stepIndex: z.number().int().min(0),

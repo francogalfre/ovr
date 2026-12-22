@@ -17,3 +17,7 @@ export const MAXIMUM_TASK_SAY_LENGTH = 160;
 export const MAXIMUM_TASK_NAME_LENGTH = 60;
 
 export const MAXIMUM_TASK_SUCCESS_LENGTH = 160;
+
+export const MAXIMUM_PHOTO_ITEM_COUNT = 40;
+
+export const MAXIMUM_PHOTO_NAME_LENGTH = 100;
