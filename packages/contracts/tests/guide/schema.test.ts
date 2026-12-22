@@ -81,7 +81,15 @@ describe("GuideSchema", () => {
     expect(GuideSchema.safeParse(guide).success).toBe(false);
   });
 
-  const requiredGuideFields = ["id", "version", "title", "language", "parts", "steps"] as const;
+  const requiredGuideFields = [
+    "id",
+    "version",
+    "title",
+    "language",
+    "category",
+    "parts",
+    "steps",
+  ] as const;
 
   for (const field of requiredGuideFields) {
     test(`rejects a guide missing ${field}`, () => {
@@ -120,6 +128,25 @@ describe("GuideSchema", () => {
       expect(GuideSchema.safeParse(guide).success).toBe(false);
     });
   }
+
+  const itemLists = [
+    ["recipe", "ingredients"],
+    ["find", "objects"],
+  ] as const;
+
+  for (const [category, list] of itemLists) {
+    test(`rejects a ${category} guide without ${list}`, () => {
+      const guide = { ...createValidGuide(), category };
+
+      expect(GuideSchema.safeParse(guide).success).toBe(false);
+    });
+  }
+
+  test("rejects a step that names an undeclared part", () => {
+    const guide = withStep({ parts: ["rueda"] });
+
+    expect(GuideSchema.safeParse(guide).success).toBe(false);
+  });
 
   test("rejects a part with a zero count", () => {
     const guide = withPart({ count: 0 });

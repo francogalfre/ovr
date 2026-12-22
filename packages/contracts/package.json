@@ -5,6 +5,9 @@
   "type": "module",
   "exports": {
     "./guide/schema": "./src/guide/schema.ts",
+    "./guide/task": "./src/guide/task.ts",
+    "./guide/limits": "./src/guide/limits.ts",
+    "./guide/examples/*": "./src/guide/examples/*.json",
     "./provider/schema": "./src/provider/schema.ts",
     "./key/schema": "./src/key/schema.ts",
     "./live/contract": "./src/live/contract.ts",

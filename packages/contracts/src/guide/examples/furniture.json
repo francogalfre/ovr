@@ -1,0 +1,72 @@
+{
+  "id": "silla-plana",
+  "version": 1,
+  "title": "Armar una silla",
+  "language": "es",
+  "category": "assembly",
+  "parts": [
+    {
+      "id": "asiento",
+      "label": "asiento de madera",
+      "count": 1
+    },
+    {
+      "id": "pata",
+      "label": "pata de la silla",
+      "count": 4
+    },
+    {
+      "id": "tornillo",
+      "label": "tornillo largo",
+      "count": 8
+    },
+    {
+      "id": "llave",
+      "label": "llave Allen",
+      "count": 1,
+      "emoji": "🔧"
+    }
+  ],
+  "steps": [
+    {
+      "id": "ordenar",
+      "say": "Separá las piezas sobre el piso",
+      "parts": ["asiento", "pata", "tornillo"],
+      "success": "Las piezas están separadas y a la vista",
+      "errors": []
+    },
+    {
+      "id": "patas",
+      "say": "Atornillá las cuatro patas al asiento",
+      "parts": ["pata", "tornillo"],
+      "success": "Las cuatro patas están fijas al asiento",
+      "errors": [
+        {
+          "id": "floja",
+          "looksLike": "Una pata se mueve o queda torcida",
+          "say": "Ajustá más esa pata"
+        }
+      ]
+    },
+    {
+      "id": "apretar",
+      "say": "Apretá todos los tornillos con la llave",
+      "parts": ["llave", "tornillo"],
+      "success": "Ningún tornillo sobresale de la madera",
+      "errors": []
+    },
+    {
+      "id": "parar",
+      "say": "Dá vuelta la silla y probala",
+      "parts": ["asiento"],
+      "success": "La silla queda firme sobre el piso",
+      "errors": [
+        {
+          "id": "cojea",
+          "looksLike": "Una pata no toca el piso",
+          "say": "Aflojá y nivelá esa pata"
+        }
+      ]
+    }
+  ]
+}
