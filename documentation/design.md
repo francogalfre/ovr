@@ -4,7 +4,7 @@ The visual system and the voice. Read it before any UI, copy, image, README or p
 
 ## Idea
 
-Ovr draws on top of reality. The logo, the interface and the marks are the same shape: a ring of light around the thing that matters. Everything else stays quiet so the marks are the loudest thing on the screen.
+Ovr draws on top of reality. The logo, the interface and the marks are the same shape: a ring of light around the thing that matters. Marks and drawings are clean thin lines, white by default.
 
 ## Logo
 
@@ -20,17 +20,30 @@ Never: a tesseract, an eye, a robot, a purple gradient.
 
 | role | name | hex | use |
 | --- | --- | --- | --- |
-| background | Umbra | `#0B0B0F` | Backgrounds, the disc of the logo |
+| background | Umbra | `#0B0B0F` | Backgrounds, the disc of the logo, the outline and label backdrop of marks |
 | text | Corona | `#F4F1EA` | Text, the ring of the logo, primary buttons |
-| mark | Signal | `#D9FF3F` | Only what Ovr draws on the camera. It must read on wood, metal, skin and a kitchen |
 | secondary | Gris | `#8B8B95` | Secondary text, borders |
 | verified | OK | `#4BE38A` | A step that passed its check |
-| wrong | Error | `#FF5A4E` | A step done wrong, a mark on a problem |
+| wrong | Error | `#FF5A4E` | A step done wrong |
+
+Ink is what Ovr draws on the camera:
+
+| ink | hex |
+| --- | --- |
+| white (default) | `#FFFFFF` |
+| yellow | `#FFD84D` |
+| orange | `#FF9F45` |
+| red (also every error mark) | `#FF5A4E` |
+| green | `#5FD38D` |
+| blue | `#5AB0FF` |
+| pink | `#FF8FB8` |
+| brown | `#C08A5B` |
 
 Rules:
 
 - Dark by default. Color is rare.
-- Signal is reserved for marks. No button, link or badge is Signal.
+- Marks are white. Another ink appears when the user asks for it or when a small accent helps recognize a drawing, at most two inks per drawing.
+- Ink colors belong to the camera. No button, link or badge uses them.
 - OK and Error only mean a step result.
 - No purple. It gets lost in real shadows and half the industry uses it.
 
@@ -46,9 +59,11 @@ The tokens live in `applications/web/src/styles/global.css` as Tailwind theme va
 
 - Ring: around an object to touch. Default mark.
 - Arrow: a direction or a movement ("turn this way").
-- Label: a short name next to a mark, the letter of the manual when there is one.
+- Label: a short name next to a mark, the letter of the manual when there is one. A small pill, Umbra at 70 percent, white text (red for an error), weight 500, 15 px.
 - Path: the trajectory of a movement.
-- A mark has a 2 px dark outline so it reads on bright surfaces.
+- Sketch: a minimalist line icon of something the camera does not show, with its name under it. Several sketches sit in an even grid inside the visible frame.
+- Lines are 2.5 px (thin 1.5, thick 4) with round ends and a quiet outline: 1 px of Umbra at 45 percent on each side, so white reads on white.
+- No glow and no pulse. A mark draws in once and fades out.
 - Marks fade out when tracking is lost. They never jump to a wrong place.
 
 ## Interface

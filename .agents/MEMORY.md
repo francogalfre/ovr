@@ -25,6 +25,7 @@ How to write here:
 - 2026-12-20: Overlay freeform drawing: the tool accepts an optional `shapes` list in 0 to 1000 coordinates (path, circle, line, text and ready-made composites) with schema caps in `packages/contracts/src/overlay/figures.ts`; renderers use the Umbra outline, Signal/Corona/Error palette and draw-on motion. Freeform-only calls skip camera capture and pointing. Verified in Chrome with a simulated OpenAI peer (fake camera, loopback WebRTC), not with a real model.
 - 2026-12-22: To test a session without keys, drive Chrome with fake media flags and replace `window.fetch` with a loopback `RTCPeerConnection` that answers as the provider. It covers tools, drawings, camera toggling, reconnect and close for both providers; it says nothing about real model quality or latency.
 - 2026-12-22: Gemini reports an invalid key with HTTP 400 and reason `API_KEY_INVALID`, not 401.
+- 2026-12-22: Sketches are SVG paths, one answer request per call, `detailed` then `fast` (`AnswerRequest.quality`). Canvas tests pass `createFakePath` since Bun has no `Path2D`. The new look and sketch quality are not verified with a real key or in a real browser.
 
 ## Open
 
