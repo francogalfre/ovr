@@ -156,6 +156,28 @@ describe("requestSketch", () => {
     expect(urls).toHaveLength(2);
   });
 
+  test("never starts the fast model after a rejected key", async () => {
+    const urls: string[] = [];
+    const attempt = requestSketch({
+      provider: "gemini",
+      apiKey: TEST_KEY,
+      subjects: ["a cat"],
+      rescueDelayInMilliseconds: 5,
+      fetch: async (url) => {
+        urls.push(url);
+
+        return Response.json(
+          { error: { status: "INVALID_ARGUMENT", details: [{ reason: "API_KEY_INVALID" }] } },
+          { status: 400 },
+        );
+      },
+    });
+
+    await expect(attempt).rejects.toThrow("invalid_api_key");
+    await Bun.sleep(20);
+    expect(urls).toHaveLength(1);
+  });
+
   test("asks openai again after an unreadable answer", async () => {
     let requestCount = 0;
 

@@ -6,8 +6,8 @@ const EMOJI_STYLE_PATTERN = /\uFE0F|[\u{1F3FB}-\u{1F3FF}]/gu;
 
 export function findPicture(drawing: RequestedDrawing, library: PictureLibrary): SketchStroke[] {
   const { emoji, color } = drawing;
-  const picture =
-    emoji === undefined ? undefined : library[emoji.replaceAll(EMOJI_STYLE_PATTERN, "").trim()];
+  const plainEmoji = (emoji ?? "").replaceAll(EMOJI_STYLE_PATTERN, "").trim();
+  const picture = Object.hasOwn(library, plainEmoji) ? library[plainEmoji] : undefined;
 
   if (picture === undefined) {
     return [];

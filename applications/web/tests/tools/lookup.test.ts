@@ -80,6 +80,15 @@ describe("createSketchLookup", () => {
     expect(answer.drawings.map((strokes) => strokes.length)).toEqual([2, 0]);
   });
 
+  test("treats a word that is no emoji as an unknown drawing", async () => {
+    const { bodies, find } = createLookup(answerLettuce);
+
+    const answer = await find([request("constructor", "a lettuce")]);
+
+    expect(answer.drawings).toEqual([[LETTUCE_STROKE]]);
+    expect(bodies).toHaveLength(1);
+  });
+
   test("fails when nothing is ready and the model fails", async () => {
     const { find } = createLookup(() => new Response(null, { status: 500 }));
 
