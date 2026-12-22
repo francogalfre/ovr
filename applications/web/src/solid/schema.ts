@@ -87,6 +87,7 @@ export type SolidSyncRequest = {
   isMirrored: boolean;
   createStage: (onContextLost: () => void) => Promise<Stage>;
   reportFailure: (reason: string) => void;
+  readTimeInMilliseconds: () => number;
 };
 
 export type SolidSync = {
@@ -161,5 +162,5 @@ export type PreparedObjects = {
 export type SyncState = {
   request: SolidSyncRequest;
   stage: Promise<Stage> | null;
-  restartCount: number;
+  restartTimes: number[];
 };

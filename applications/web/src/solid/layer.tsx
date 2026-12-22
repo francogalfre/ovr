@@ -47,6 +47,7 @@ export function SolidLayer(props: SolidLayerProps): ReactElement {
           });
         },
         reportFailure,
+        readTimeInMilliseconds: () => performance.now(),
       });
       const resizeObserver = new ResizeObserver(sync.refresh);
 

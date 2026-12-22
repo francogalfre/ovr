@@ -12,14 +12,22 @@ function createSync(failingStageCount = 0) {
   const drawingStore = createDrawingStore(() => 0);
   const solidStore = createSolidStore();
   const shown: (readonly SolidPlacement[])[] = [];
+  const failures = { isShowBroken: false };
   const stage: Stage & { disposedCount: number } = {
     disposedCount: 0,
-    show: (placements) => shown.push(placements),
+    show: (placements) => {
+      if (failures.isShowBroken) {
+        throw new Error("odd model");
+      }
+
+      shown.push(placements);
+    },
     dispose: () => {
       stage.disposedCount += 1;
     },
   };
   let stageCount = 0;
+  const clock = { nowInMilliseconds: 0 };
   const contextLosses: (() => void)[] = [];
   const sync = startSolidSync({
     drawingStore,
@@ -38,6 +46,7 @@ function createSync(failingStageCount = 0) {
       return stage;
     },
     reportFailure: () => {},
+    readTimeInMilliseconds: () => clock.nowInMilliseconds,
   });
 
   function addSolid(): void {
@@ -62,6 +71,8 @@ function createSync(failingStageCount = 0) {
     stage,
     sync,
     addSolid,
+    failures,
+    clock,
     readStageCount: () => stageCount,
     loseContext: () => contextLosses.at(-1)?.(),
   };
@@ -127,5 +138,34 @@ describe("startSolidSync", () => {
     expect(stage.disposedCount).toBe(1);
     expect(readStageCount()).toBe(2);
     expect(shown.length).toBeGreaterThan(1);
+  });
+
+  test("disposes the stage once when a model cannot be shown", async () => {
+    const { drawingStore, stage, failures, addSolid } = createSync();
+    failures.isShowBroken = true;
+
+    addSolid();
+    await Bun.sleep(0);
+
+    expect(stage.disposedCount).toBe(1);
+    expect(drawingStore.getDrawings()).toEqual([]);
+  });
+
+  test.each([
+    [1_000, 0],
+    [60_000, 1],
+  ])("after four losses %d ms apart keeps %d solids", async (gapInMilliseconds, solidCount) => {
+    const { drawingStore, clock, addSolid, loseContext } = createSync();
+    addSolid();
+    await Bun.sleep(0);
+
+    for (let lossCount = 0; lossCount < 4; lossCount += 1) {
+      clock.nowInMilliseconds += gapInMilliseconds;
+      loseContext();
+    }
+
+    await Bun.sleep(0);
+
+    expect(drawingStore.getDrawings()).toHaveLength(solidCount);
   });
 });
