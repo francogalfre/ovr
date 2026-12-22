@@ -64,3 +64,14 @@ describe("describeMicrophoneFailure", () => {
     expect(MICROPHONE_STATUS_MESSAGES[failure]).not.toBe("");
   });
 });
+
+describe("startMicrophone on an insecure page", () => {
+  test("fails with a message about https instead of crashing", async () => {
+    const error = await startMicrophone({ mediaDevices: undefined }).catch(
+      (thrown: Error) => thrown,
+    );
+
+    expect(error).toBeInstanceOf(Error);
+    expect(error instanceof Error && describeMicrophoneFailure(error)).toBe("insecure");
+  });
+});

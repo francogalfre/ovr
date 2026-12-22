@@ -43,6 +43,7 @@ export async function drawStep(
     drawingStore: guardDrawingStore(
       keepOtherDrawings(dependencies.drawingStore),
       () => dependencies.taskStore.getChangeCount() === changeCount,
+      () => true,
     ),
   };
   const drawing = Promise.all([

@@ -1,6 +1,57 @@
 export type CameraFacing = "user" | "environment";
 
-export type CameraStatus = "starting" | "live" | "denied" | "failed";
+export type CameraStatus = "starting" | "live" | "denied" | "failed" | "missing" | "insecure";
+
+export type CameraChoice = {
+  facing: CameraFacing;
+  deviceId: string | null;
+  isExact: boolean;
+};
+
+export type LabeledCameraTrack = {
+  label: string;
+  getSettings: () => CameraSettings;
+};
+
+export type WatchedCameraTrack = {
+  readonly readyState: string;
+  readonly muted: boolean;
+  addEventListener: (eventName: string, listener: () => void) => void;
+  removeEventListener: (eventName: string, listener: () => void) => void;
+};
+
+export type CameraWatchRequest = {
+  track: WatchedCameraTrack;
+  document: CameraDocument;
+  readTime: () => number;
+  reopen: () => void;
+  giveUp: () => void;
+  reportInterruption: (isInterrupted: boolean) => void;
+};
+
+export type CameraFailureWatchRequest = Pick<CameraWatchRequest, "document" | "reopen">;
+
+export type CameraSettings = {
+  facingMode?: string;
+  deviceId?: string;
+};
+
+export type CameraSelection = {
+  current: CameraChoice;
+  previous: CameraChoice | null;
+  status: CameraStatus;
+  hasSwitchFailed: boolean;
+};
+
+export type CameraSelectionEvent =
+  | { type: "switch"; next: CameraChoice }
+  | { type: "status"; status: CameraStatus }
+  | { type: "dismiss" }
+  | { type: "reopen" };
+
+export type CameraList = {
+  enumerateDevices: () => Promise<readonly { kind: string; deviceId: string }[]>;
+};
 
 export type CameraTrack = {
   stop: () => void;
@@ -16,12 +67,12 @@ export type CameraDevices<Stream extends CameraStream> = {
 
 export type CameraStreamRequest<Stream extends CameraStream> = {
   mediaDevices: CameraDevices<Stream>;
-  facing: CameraFacing;
+  choice: CameraChoice;
 };
 
 export type CameraPreviewRequest<Stream extends CameraStream> = {
-  mediaDevices: CameraDevices<Stream>;
-  facing: CameraFacing;
+  mediaDevices: CameraDevices<Stream> | undefined;
+  choice: CameraChoice;
   showStream: (stream: Stream) => void;
   reportStatus: (status: CameraStatus) => void;
 };
@@ -46,15 +97,15 @@ export type CameraVideoRequest<Track> = {
 };
 
 export type CameraVideoControls = {
-  setCameraEnabled: (isEnabled: boolean) => void;
   recordQuestion: () => void;
+  setSpeaking: (isSpeaking: boolean) => void;
   close: () => void;
 };
 
 export type CameraVideoState = {
   isClosed: boolean;
-  isCameraEnabled: boolean;
   isCameraIdle: boolean;
+  isSpeaking: boolean;
   hasReportedTrack: boolean;
   isTrackShared: boolean;
   timeoutId: number | undefined;

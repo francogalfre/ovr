@@ -1,4 +1,5 @@
 import { describeMicrophoneFailure } from "@/audio/microphone";
+import type { MicrophoneFailure } from "@/audio/schema";
 import type { FailurePattern, SessionFailure } from "@/session/schema";
 
 const FAILURE_PATTERNS: readonly FailurePattern[] = [
@@ -18,6 +19,13 @@ const FAILURE_PATTERNS: readonly FailurePattern[] = [
   },
 ];
 
+const MICROPHONE_FAILURES = {
+  denied: "microphoneDenied",
+  missing: "microphoneMissing",
+  insecure: "insecure",
+  failed: "generic",
+} as const satisfies Record<MicrophoneFailure, SessionFailure>;
+
 export function classifyFailureMessage(message: string): SessionFailure {
   const match = FAILURE_PATTERNS.find((candidate) => candidate.pattern.test(message));
 
@@ -25,5 +33,5 @@ export function classifyFailureMessage(message: string): SessionFailure {
 }
 
 export function classifyMicrophoneError(error: Error): SessionFailure {
-  return describeMicrophoneFailure(error) === "denied" ? "microphoneDenied" : "generic";
+  return MICROPHONE_FAILURES[describeMicrophoneFailure(error)];
 }

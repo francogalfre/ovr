@@ -6,6 +6,7 @@ import type { LiveSessionFactoryOptions } from "@ovr/live/session/factory";
 import type { Logger } from "@ovr/observability/schema";
 import type { InstructionDocuments } from "@ovr/shared/soul/schema";
 
+import type { CameraChoice, CameraDocument, CameraStatus } from "@/camera/schema";
 import type { SessionEvent, SessionState } from "@/session/machine";
 
 export type SessionSettings = {
@@ -28,6 +29,8 @@ export type SessionFailure =
   | "noModelAccess"
   | "limit"
   | "microphoneDenied"
+  | "microphoneMissing"
+  | "insecure"
   | "generic";
 
 export type SessionToolRequest = {
@@ -46,6 +49,9 @@ export type SessionDependencies = {
   answerTool: (request: SessionToolRequest) => Promise<LiveToolOutput>;
   readAudioElement: () => HTMLAudioElement | null;
   clearDrawings: () => void;
+  recordActivity: () => void;
+  watchMicrophone: (track: MediaStreamTrack, onSpeech: () => void) => () => void;
+  showMuted: (isMuted: boolean) => void;
   readTaskContext: () => string | null;
   endTask: () => void;
   dispatch: (event: SessionEvent) => void;
@@ -61,12 +67,17 @@ export type SessionResources = {
   microphoneTrack: MediaStreamTrack | null;
   sourceCameraTrack: MediaStreamTrack | null;
   sessionCameraTrack: MediaStreamTrack | null;
+  isMuted: boolean;
+  stopVoiceWatch: (() => void) | null;
+  redrawStep: (() => void) | null;
 };
 
 export type SessionController = {
   start: (settings: SessionSettings) => Promise<void>;
   stop: () => void;
   shareCamera: (track: MediaStreamTrack | null) => void;
+  setMuted: (isMuted: boolean) => void;
+  redrawStep: () => void;
   dispose: () => void;
 };
 
@@ -82,9 +93,17 @@ export type SessionListenerRequest = {
 
 export type BrowserSessionPorts = Pick<
   SessionDependencies,
-  "dispatch" | "showCaption" | "showFailure" | "readAudioElement"
+  "dispatch" | "showCaption" | "showFailure" | "readAudioElement" | "recordActivity" | "showMuted"
 > & {
   readVideoElement: () => HTMLVideoElement | null;
+  readCameraGeneration: () => number;
+  isCameraStarting: () => boolean;
+};
+
+export type CameraBoundRequest = {
+  toolName: string;
+  camera: Pick<BrowserSessionPorts, "readCameraGeneration" | "isCameraStarting">;
+  answer: (isSameCamera: () => boolean) => Promise<LiveToolOutput>;
 };
 
 export type FailurePattern = {
@@ -94,19 +113,95 @@ export type FailurePattern = {
 
 export type SessionCamera = {
   hasCamera: boolean;
+  canSwitchCamera: boolean;
   isCameraEnabled: boolean;
-  sharedTrack: MediaStreamTrack | null;
+  isCameraInterrupted: boolean;
+  isMirrored: boolean;
+  cameraTrack: MediaStreamTrack | null;
+  cameraChoice: CameraChoice;
+  cameraStatus: CameraStatus;
+  hasSwitchFailed: boolean;
   updateCameraTrack: (track: MediaStreamTrack | null) => void;
+  reportCameraStatus: (status: CameraStatus) => void;
+  switchCamera: () => void;
   toggleCamera: () => void;
+  readCameraGeneration: () => number;
+  isCameraStarting: () => boolean;
 };
 
-export type Session = SessionCamera & {
-  state: SessionState;
-  caption: string;
-  failure: SessionFailure | null;
-  videoElementRef: RefObject<HTMLVideoElement | null>;
-  audioElementRef: RefObject<HTMLAudioElement | null>;
+export type CameraSharingRequest = {
+  track: MediaStreamTrack | null;
+  isCameraEnabled: boolean;
+  isSessionActive: boolean;
+  isSpeaking: boolean;
+  isCameraInterrupted: boolean;
+};
+
+export type CameraSharing = {
+  sharedTrack: MediaStreamTrack | null;
+  isCameraPaused: boolean;
+  recordActivity: () => void;
+};
+
+export type SessionActions = {
   toggleSession: () => void;
+  toggleMute: () => void;
 };
 
-export type ReportingPorts = Pick<BrowserSessionPorts, "dispatch" | "showCaption" | "showFailure">;
+export type SessionActionsRequest = {
+  controller: SessionController;
+  audioElementRef: RefObject<HTMLAudioElement | null>;
+  settings: SessionSettings;
+  isSessionActive: boolean;
+  isMuted: boolean;
+};
+
+export type SessionEffectsRequest = MarkTrackingRequest & {
+  openCameraTrack: MediaStreamTrack | null;
+  controller: SessionController;
+};
+
+export type ScreenWakeLock = {
+  request: (type: "screen") => Promise<ScreenWakeSentinel>;
+};
+
+export type ScreenWakeHolder = {
+  sentinel: ScreenWakeSentinel | null;
+  isPending: boolean;
+  isStopped: boolean;
+};
+
+export type ScreenWakeSentinel = {
+  readonly released: boolean;
+  release: () => Promise<void>;
+};
+
+export type ScreenAwakeRequest = {
+  wakeLock: ScreenWakeLock | undefined;
+  document: CameraDocument;
+  logger: Logger;
+};
+
+export type Session = SessionCamera &
+  Omit<CameraSharing, "recordActivity"> & {
+    state: SessionState;
+    caption: string;
+    failure: SessionFailure | null;
+    isMuted: boolean;
+    videoElementRef: RefObject<HTMLVideoElement | null>;
+    audioElementRef: RefObject<HTMLAudioElement | null>;
+    toggleSession: () => void;
+    toggleMute: () => void;
+    resumeCamera: () => void;
+  };
+
+export type ReportingPorts = Pick<
+  BrowserSessionPorts,
+  | "dispatch"
+  | "showCaption"
+  | "showFailure"
+  | "recordActivity"
+  | "showMuted"
+  | "readCameraGeneration"
+  | "isCameraStarting"
+>;
