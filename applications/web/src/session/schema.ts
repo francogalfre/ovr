@@ -137,6 +137,10 @@ export type SessionActionsRequest = {
   isSessionActive: boolean;
 };
 
+export type SessionEffectsRequest = MarkTrackingRequest & {
+  controller: SessionController;
+};
+
 export type ScreenWakeLock = {
   request: (type: "screen") => Promise<{ release: () => Promise<void> }>;
 };

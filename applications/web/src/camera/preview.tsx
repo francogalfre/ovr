@@ -1,8 +1,7 @@
-import { useEffect } from "react";
 import type { ReactElement, RefObject } from "react";
 
 import type { CameraChoice, CameraStatus } from "@/camera/schema";
-import { openCameraPreview } from "@/camera/session";
+import { useCameraConnection } from "@/camera/connection";
 import { DrawingCanvas } from "@/overlay/canvas";
 import { drawingStore } from "@/overlay/store";
 
@@ -16,40 +15,9 @@ export type CameraPreviewProps = {
 };
 
 export function CameraPreview(props: CameraPreviewProps): ReactElement {
-  const { isEnabled, choice, onTrackChange, onStatusChange, videoElementRef } = props;
+  const { videoElementRef } = props;
 
-  useEffect(
-    function connectCameraToVideo() {
-      const videoElement = videoElementRef.current;
-
-      if (!isEnabled) {
-        onTrackChange(null);
-        return;
-      }
-
-      const closePreview = openCameraPreview({
-        mediaDevices: window.isSecureContext ? navigator.mediaDevices : undefined,
-        choice,
-        showStream: (stream: MediaStream) => {
-          if (videoElement !== null) {
-            videoElement.srcObject = stream;
-          }
-
-          onTrackChange(stream.getVideoTracks()[0] ?? null);
-        },
-        reportStatus: onStatusChange,
-      });
-
-      return () => {
-        closePreview();
-        if (videoElement !== null) {
-          videoElement.srcObject = null;
-        }
-        onTrackChange(null);
-      };
-    },
-    [isEnabled, choice, onTrackChange, onStatusChange, videoElementRef],
-  );
+  useCameraConnection(props);
 
   return (
     <section className="absolute inset-0">

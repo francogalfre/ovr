@@ -1,25 +1,16 @@
 import { createRef, useEffect, useReducer, useState } from "react";
 
 import { useSessionActions } from "@/session/actions";
-import { useScreenAwake } from "@/session/awake";
 import { createBrowserSessionDependencies } from "@/session/browser";
 import { useSessionCamera } from "@/session/camera";
 import { createSessionController } from "@/session/controller";
 import { INITIAL_SESSION_STATE, transitionSession } from "@/session/machine";
 import { useCameraSharing } from "@/session/sharing";
-import { useMarkTracking } from "@/session/tracking";
-import type {
-  ReportingPorts,
-  Session,
-  SessionController,
-  SessionFailure,
-  SessionSettings,
-} from "@/session/schema";
+import { useSessionEffects } from "@/session/effects";
+import type { ReportingPorts, Session, SessionFailure, SessionSettings } from "@/session/schema";
 
 export function useSession(settings: SessionSettings): Session {
-  const [state, dispatch] = useReducer(transitionSession, INITIAL_SESSION_STATE);
-  const [caption, showCaption] = useState("");
-  const [failure, showFailure] = useState<SessionFailure | null>(null);
+  const { state, caption, failure, ...reportPorts } = useSessionReport();
   const isSessionActive = state !== "idle" && state !== "error";
   const camera = useSessionCamera();
   const sharing = useCameraSharing({
@@ -28,16 +19,13 @@ export function useSession(settings: SessionSettings): Session {
     isSessionActive,
   });
   const { controller, videoElementRef, audioElementRef } = useSessionController({
-    dispatch,
-    showCaption,
-    showFailure,
+    ...reportPorts,
     recordActivity: sharing.recordActivity,
     readCameraGeneration: camera.readCameraGeneration,
   });
 
-  useSharedCamera(controller, sharing.sharedTrack);
-  useScreenAwake(isSessionActive);
-  useMarkTracking({
+  useSessionEffects({
+    controller,
     isSessionActive,
     cameraTrack: sharing.sharedTrack,
     settings,
@@ -66,6 +54,14 @@ export function useSession(settings: SessionSettings): Session {
   };
 }
 
+function useSessionReport() {
+  const [state, dispatch] = useReducer(transitionSession, INITIAL_SESSION_STATE);
+  const [caption, showCaption] = useState("");
+  const [failure, showFailure] = useState<SessionFailure | null>(null);
+
+  return { state, dispatch, caption, showCaption, failure, showFailure };
+}
+
 function useSessionController(ports: ReportingPorts) {
   const [videoHandle] = useState(() => createRef<HTMLVideoElement>());
   const [audioHandle] = useState(() => createRef<HTMLAudioElement>());
@@ -87,13 +83,4 @@ function useSessionController(ports: ReportingPorts) {
   );
 
   return { controller, videoElementRef: videoHandle, audioElementRef: audioHandle };
-}
-
-function useSharedCamera(controller: SessionController, track: MediaStreamTrack | null): void {
-  useEffect(
-    function shareCameraWithSession() {
-      controller.shareCamera(track);
-    },
-    [controller, track],
-  );
 }
