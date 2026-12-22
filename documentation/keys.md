@@ -24,7 +24,7 @@ Chosen: A for both providers. The browser calls Gemini and OpenAI directly with 
 - The preflight of `api.openai.com/v1/live/sessions`, `/v1/responses` and `generativelanguage.googleapis.com` allows any origin (checked 2026-12-22). Gemini errors are readable from the browser. OpenAI's 401 for a wrong key carries no allow-origin header, so the browser cannot read it and the app shows a generic connection message that names the key, the credit and the connection.
 - Whether a browser can read OpenAI's successful answer needs a session with a real key. If it cannot, GPT-Live needs approach B: a relay on the Worker that forwards the key and stores nothing.
 - Gemini Live accepts a WebSocket from the browser. Short lived tokens exist to protect a developer's key from the people using an app: https://ai.google.dev/gemini-api/docs/live-api/ephemeral-tokens (read 2026-12-18). Here the key belongs to the person at the keyboard.
-- Gemini's free tier uses the content to improve Google's products. The key screen says free tiers may do this. The full notice before the first session is in [security.md](./security.md#notice-before-the-first-session) and is not built yet.
+- Gemini's free tier uses the content to improve Google's products. The key screen says it before the first session, see [security.md](./security.md#notice-before-the-first-session).
 
 ## Rules for the key
 

@@ -87,6 +87,14 @@ describe("requestGeminiAnswer", () => {
     });
   });
 
+  test("asks Gemini not to keep the request", async () => {
+    const { fetcher, requests } = createFetch(async () => createEnvelope("{}"));
+
+    await requestGeminiAnswer(createRequest(fetcher, { quality: "fast" }));
+
+    expect(JSON.parse(String(requests[0]?.body)).store).toBe(false);
+  });
+
   test("tells a timeout apart from a network failure", async () => {
     const hanging = createFetch(
       (_url, options) =>
