@@ -71,11 +71,12 @@ export const START_TASK_TOOL_DEFINITION: LiveToolDefinition = {
 export const NEXT_STEP_TOOL_DEFINITION: LiveToolDefinition = {
   name: NEXT_STEP_TOOL_NAME,
   description:
-    "Move through the task in progress and get the step to say. Use next only when the user says the step is done or you see it is done, back for the previous step, repeat to draw the current one again and stop to end the task.",
+    "Move through the task in progress and get the step to say. Use next only when the user says the step is done or you see it is, back for the previous step, repeat to draw the current one again and stop to end the task.",
   parameters: {
     type: "object",
     properties: {
       go: { type: "string", enum: [...TASK_MOVES], description: "next by default" },
+      from: { type: "integer", description: "Step number you are on, required for next and back" },
     },
   },
 };

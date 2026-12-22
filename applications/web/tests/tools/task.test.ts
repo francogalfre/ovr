@@ -35,7 +35,8 @@ async function walkSteps(
   }
 
   const go = drawn.length === 0 ? "repeat" : "next";
-  await answerToolCall(createToolCall("next_step", { go }), harness.dependencies);
+  const move = { go, from: drawn.length };
+  await answerToolCall(createToolCall("next_step", move), harness.dependencies);
 
   return walkSteps(harness, count, [...drawn, readTargets(harness)]);
 }
@@ -56,8 +57,14 @@ describe("task tools", () => {
     const harness = createToolHarness();
     await answerToolCall(START, harness.dependencies);
 
-    const second = await answerToolCall(createToolCall("next_step", {}), harness.dependencies);
-    const last = await answerToolCall(createToolCall("next_step", {}), harness.dependencies);
+    const second = await answerToolCall(
+      createToolCall("next_step", { from: 1 }),
+      harness.dependencies,
+    );
+    const last = await answerToolCall(
+      createToolCall("next_step", { from: 2 }),
+      harness.dependencies,
+    );
 
     expect(second).toEqual({
       step: 2,
@@ -72,10 +79,10 @@ describe("task tools", () => {
   test("back returns to the previous step and stop ends the task", async () => {
     const harness = createToolHarness();
     await answerToolCall(START, harness.dependencies);
-    await answerToolCall(createToolCall("next_step", {}), harness.dependencies);
+    await answerToolCall(createToolCall("next_step", { from: 1 }), harness.dependencies);
 
     const back = await answerToolCall(
-      createToolCall("next_step", { go: "back" }),
+      createToolCall("next_step", { go: "back", from: 2 }),
       harness.dependencies,
     );
     const stopped = await answerToolCall(
@@ -104,12 +111,12 @@ describe("task tools", () => {
   test("returns the step when drawing takes too long", async () => {
     const harness = createToolHarness({
       findPoints: () => new Promise(() => {}),
-      waitForDrawingDeadline: async () => {},
+      drawingDeadlineInMilliseconds: 0,
     });
 
     const output = await answerToolCall(START, harness.dependencies);
 
-    expect(output).toMatchObject({ step: 1, drawing: "still drawing" });
+    expect(output).toMatchObject({ step: 1, drawing: expect.stringContaining("may not appear") });
   });
 
   test("answers next_step without a task and rejects an unknown move", async () => {

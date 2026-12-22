@@ -29,7 +29,7 @@ export function createToolHarness(overrides: Partial<ToolDependencies> = {}) {
     readViewport: () => LANDSCAPE_VIEWPORT,
     isMirrored: false,
     taskStore: createTaskStore(),
-    waitForDrawingDeadline: () => new Promise(() => {}),
+    drawingDeadlineInMilliseconds: 60_000,
     ...overrides,
   };
 

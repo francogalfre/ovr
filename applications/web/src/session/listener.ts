@@ -50,9 +50,9 @@ async function replyToToolCall(
 }
 
 function shareTaskContext(toolCall: LiveToolCall, request: SessionListenerRequest): void {
-  if (request.settings.provider !== "openai" || !TASK_TOOL_NAMES.has(toolCall.name)) {
+  if (!TASK_TOOL_NAMES.has(toolCall.name)) {
     return;
   }
 
-  request.liveSession.addContext(request.dependencies.readTaskContext() ?? NO_TASK_CONTEXT);
+  request.liveSession.setResumeContext(request.dependencies.readTaskContext() ?? NO_TASK_CONTEXT);
 }

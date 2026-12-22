@@ -197,15 +197,35 @@ describe("createSessionController with a task", () => {
     });
   }
 
-  test("shares each step with OpenAI as silent context", async () => {
+  test("keeps the step for a new attempt instead of sending it twice", async () => {
     const harness = await playNextStep("openai");
 
-    expect(harness.sessions[0]?.contexts).toEqual([readTask()]);
+    expect(harness.sessions[0]?.resumeContexts).toEqual([readTask()]);
+    expect(harness.sessions[0]?.contexts).toEqual([]);
   });
 
-  test("sends Gemini no extra turn after a step", async () => {
-    const harness = await playNextStep("gemini");
+  test("draws the step again after a new session connects", async () => {
+    const harness = createSessionHarness({}, { readTaskContext: readTask });
 
-    expect(harness.sessions[0]?.contexts).toEqual([]);
+    await createSessionController(harness.dependencies).start(SETTINGS);
+
+    expect(harness.toolRequests.map((request) => request.toolCall)).toEqual([
+      { callId: "restore", name: "next_step", arguments: { go: "repeat" } },
+    ]);
+  });
+
+  test("ends the task when the user stops and keeps it when the provider closes", async () => {
+    let endedCount = 0;
+    const harness = createSessionHarness({}, { endTask: () => (endedCount += 1) });
+    const controller = createSessionController(harness.dependencies);
+    await controller.start(SETTINGS);
+
+    harness.sessions[0]?.close();
+    await controller.start(SETTINGS);
+    controller.dispose();
+
+    expect(endedCount).toBe(0);
+    controller.stop();
+    expect(endedCount).toBe(1);
   });
 });

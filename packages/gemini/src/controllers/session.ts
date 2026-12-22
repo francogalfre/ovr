@@ -19,6 +19,7 @@ export function createGeminiLiveSession(options: GeminiInteractionsOptions): Liv
     setCamera: (track) => changeCamera(runtime, track),
     respondToTool: toolResults.respondToTool,
     addContext: toolResults.addContext,
+    setResumeContext: () => undefined,
     close: () => closeSession(runtime),
     subscribe: runtime.events.subscribe,
   };

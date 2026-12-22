@@ -23,7 +23,7 @@ In version 1, every tool runs in the browser. Tool names in the code are English
 | `diagram` | Draws boxes and arrows with names, laid out by the browser |
 | `clear` | Erases marks |
 | `start_task` | Starts a step by step task from a title, items and 2 to 12 steps the live model writes, and returns step 1 |
-| `next_step` | Moves with `go`: `next` (default), `back`, `repeat` or `stop`, and returns the step to say |
+| `next_step` | Moves with `go`: `next` (default), `back`, `repeat` or `stop`, and returns the step to say. `next` and `back` need `from`, the step the model is on, so a retried call does not skip a step |
 
 Planned, not built: `check_step`, `read_manual`, `remember`.
 
@@ -35,8 +35,11 @@ The model writes the steps once, then the state machine in `packages/shared/src/
 
 - Authored guides are versioned JSON (`GuideSchema`): parts, ingredients or objects, steps with a visual success condition, known errors and optional freeform drawing. Examples live in `packages/contracts/src/guide/examples`. `buildGuideTask` turns a guide into the task the machine runs; nothing in the app loads a guide yet.
 - A task started by the model (`StartTaskArgumentsSchema`) is capped and every line of text is flattened to one line.
-- Starting a step draws its things: a thing with an emoji as a ready picture, a thing without one as a ring on the camera. The marks of the previous step are erased. The answer waits at most 4 seconds for drawing and a failed drawing never blocks the step.
-- The task lives in memory outside the session, until the page reloads. A new session gets it in its instructions; OpenAI also gets each step as silent context. Gemini gets no mid-session text, because an `input` event is a user turn.
+- Starting a step draws its things: a thing with an emoji as a ready picture, a thing without one as a ring on the camera. A failed drawing never blocks the step.
+- A new session gets the task in its instructions, one quoted field per line with quotes and line breaks escaped, labeled as data because the model wrote it. OpenAI also keeps the latest step for its own reconnect attempt. During a live session the tool answer is the only copy.
+- The task lives in memory, never stored. Stopping the session, forgetting the key or changing provider or language clears it. It survives a reconnect and a session that failed or was closed by the provider, and the app draws the step again when the next session connects.
+- A step replaces only the drawings of the previous step, never a diagram or sketch the user asked for. A draw replaced by another move adds nothing.
+- When drawing is still running after 4 seconds, the answer says the mark may not appear and to use `repeat`.
 - Today the step advances when the user says it is done or the model sees it.
 
 Planned for `check_step`:

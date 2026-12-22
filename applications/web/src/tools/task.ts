@@ -16,7 +16,13 @@ const INVALID_MOVE_MESSAGE = "Invalid go. Use next, back, repeat or stop.";
 
 const NO_TASK_MESSAGE = "No task in progress. Call start_task first.";
 
-const NextStepArgumentsSchema = z.object({ go: z.enum(TASK_MOVES).default("next") });
+const STILL_DRAWING_MESSAGE =
+  "The mark may not appear. Do not say it is on screen. If the user cannot see it, call next_step with go repeat.";
+
+const NextStepArgumentsSchema = z.object({
+  go: z.enum(TASK_MOVES).default("next"),
+  from: z.number().int().optional().catch(undefined),
+});
 
 export async function answerStartTaskToolCall(
   toolCall: LiveToolCall,
@@ -46,7 +52,11 @@ export async function answerNextStepToolCall(
     return { error: NO_TASK_MESSAGE };
   }
 
-  const { go } = parsedArguments.data;
+  const { go, from } = parsedArguments.data;
+
+  if ((go === "next" || go === "back") && from !== machine.stepIndex + 1) {
+    return refuseMove(machine);
+  }
 
   if (go === "stop") {
     removeStepDrawings(dependencies.drawingStore);
@@ -58,6 +68,17 @@ export async function answerNextStepToolCall(
   const moves = { next: machine.pass, back: machine.back, repeat: () => machine };
 
   return enterStep(toolCall.callId, moves[go](), dependencies);
+}
+
+function refuseMove(machine: TaskMachine): LiveToolOutput {
+  const step = machine.stepIndex + 1;
+
+  return {
+    error: `Nothing moved. You are on step ${step}: send from ${step} to move.`,
+    step,
+    of: machine.task.steps.length,
+    ...(machine.done ? { finished: true } : { say: machine.current()?.say ?? "" }),
+  };
 }
 
 async function enterStep(
@@ -80,6 +101,6 @@ async function enterStep(
     say: step.say,
     ...(step.success !== undefined && { doneWhen: step.success }),
     ...(missing.length > 0 && { missing }),
-    ...(isStillDrawing && { drawing: "still drawing" }),
+    ...(isStillDrawing && { drawing: STILL_DRAWING_MESSAGE }),
   };
 }

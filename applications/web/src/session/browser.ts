@@ -45,6 +45,7 @@ export function createBrowserSessionDependencies(ports: BrowserSessionPorts): Se
     answerTool: (request) => answerBrowserToolCall(request, ports.readVideoElement()),
     clearDrawings: drawingStore.clearDrawings,
     readTaskContext: () => describeTask(taskStore.getMachine()),
+    endTask: () => taskStore.setMachine(null),
   };
 }
 
@@ -66,10 +67,7 @@ function answerBrowserToolCall(
     readViewport: () => readViewport(videoElement),
     isMirrored: IS_PREVIEW_MIRRORED,
     taskStore,
-    waitForDrawingDeadline: () =>
-      new Promise((resolve) => {
-        window.setTimeout(resolve, DRAWING_DEADLINE_IN_MILLISECONDS);
-      }),
+    drawingDeadlineInMilliseconds: DRAWING_DEADLINE_IN_MILLISECONDS,
     logger,
   });
 }

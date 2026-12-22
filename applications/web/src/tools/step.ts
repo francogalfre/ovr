@@ -37,11 +37,12 @@ export async function drawStep(
     return { missing: [] };
   }
 
+  const entry = dependencies.taskStore.getEntry();
   const stepDependencies = {
     ...dependencies,
     drawingStore: guardDrawingStore(
-      dependencies.drawingStore,
-      () => dependencies.taskStore.getMachine() === machine,
+      keepOtherDrawings(dependencies.drawingStore),
+      () => dependencies.taskStore.getEntry() === entry,
     ),
   };
   const drawing = Promise.all([
@@ -49,9 +50,33 @@ export async function drawStep(
     showPictures(callId, step, stepDependencies),
   ]).then(([unmarked, unshown]) => ({ missing: [...unmarked, ...unshown] }));
 
+  return raceDeadline(drawing, dependencies.drawingDeadlineInMilliseconds);
+}
+
+function keepOtherDrawings(drawingStore: DrawingStore): DrawingStore {
+  return {
+    ...drawingStore,
+    removeDrawing: (id) => {
+      if (id.startsWith(STEP_CALL_PREFIX)) {
+        drawingStore.removeDrawing(id);
+      }
+    },
+  };
+}
+
+function raceDeadline(
+  drawing: Promise<StepDrawingReport>,
+  deadlineInMilliseconds: number,
+): Promise<StepDrawingReport> {
+  const deadline = Promise.withResolvers<StepDrawingReport>();
+  const timeoutId = globalThis.setTimeout(
+    () => deadline.resolve({ isStillDrawing: true, missing: [] }),
+    deadlineInMilliseconds,
+  );
+
   return Promise.race([
-    drawing,
-    dependencies.waitForDrawingDeadline().then(() => ({ isStillDrawing: true, missing: [] })),
+    drawing.finally(() => globalThis.clearTimeout(timeoutId)),
+    deadline.promise,
   ]);
 }
 

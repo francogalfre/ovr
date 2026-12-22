@@ -38,7 +38,7 @@ export type ToolDependencies = OverlayToolDependencies & {
   readViewport: () => Viewport;
   isMirrored: boolean;
   taskStore: TaskStore;
-  waitForDrawingDeadline: () => Promise<void>;
+  drawingDeadlineInMilliseconds: number;
 };
 
 export type StepDrawingReport = {
