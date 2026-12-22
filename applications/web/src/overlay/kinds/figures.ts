@@ -1,9 +1,9 @@
 import type { Figure } from "@ovr/contracts/overlay/figures";
-import { selectFigureColor } from "@/overlay/figures/style";
 import { renderCircle } from "@/overlay/kinds/circle";
-import { renderLabelText } from "@/overlay/kinds/label";
+import { renderLabelAbove } from "@/overlay/kinds/label";
 import { renderLine } from "@/overlay/kinds/line";
 import { renderPath } from "@/overlay/kinds/path";
+import { renderSketch } from "@/overlay/kinds/sketch";
 import { renderComposite } from "@/overlay/kinds/symbol";
 import { renderText } from "@/overlay/kinds/text";
 import { projectPoint } from "@/overlay/project";
@@ -24,6 +24,9 @@ function renderFigureBody(figure: Figure, context: DrawingRenderContext): void {
       return;
     case "text":
       renderText(figure, context);
+      return;
+    case "sketch":
+      renderSketch(figure, context);
       return;
     case "smiley":
     case "checkmark":
@@ -48,6 +51,7 @@ function figureAnchor(figure: Figure, projection: ProjectionRequest): PixelPoint
         projection,
       );
     case "circle":
+    case "sketch":
       return projectPoint(figure.center, projection);
     default:
       return projectPoint(figure.at, projection);
@@ -57,7 +61,7 @@ function figureAnchor(figure: Figure, projection: ProjectionRequest): PixelPoint
 export function renderFigure(figure: Figure, context: DrawingRenderContext): void {
   renderFigureBody(figure, context);
 
-  if (figure.kind === "text" || figure.label === undefined) {
+  if (figure.kind === "text" || figure.kind === "sketch" || figure.label === undefined) {
     return;
   }
 
@@ -67,7 +71,7 @@ export function renderFigure(figure: Figure, context: DrawingRenderContext): voi
     return;
   }
 
-  renderLabelText(anchor, figure.label, selectFigureColor(figure.color, context.palette), context);
+  renderLabelAbove(anchor, figure.label, context.palette.white, context);
 }
 
 export function computeFigureDrawingAnchor(

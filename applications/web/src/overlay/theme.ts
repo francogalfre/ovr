@@ -5,11 +5,19 @@ export function readDrawingPalette(
   readComputedStyle: (element: Element) => CSSStyleDeclaration,
 ): DrawingPalette {
   const computedStyle = readComputedStyle(element);
+  const readInk = (name: string): string =>
+    computedStyle.getPropertyValue(`--color-ink-${name}`).trim();
 
   return {
-    signal: computedStyle.getPropertyValue("--color-signal").trim(),
-    corona: computedStyle.getPropertyValue("--color-corona").trim(),
-    error: computedStyle.getPropertyValue("--color-wrong").trim(),
-    umbra: computedStyle.getPropertyValue("--color-umbra").trim(),
+    white: readInk("white"),
+    yellow: readInk("yellow"),
+    orange: readInk("orange"),
+    red: readInk("red"),
+    green: readInk("green"),
+    blue: readInk("blue"),
+    pink: readInk("pink"),
+    brown: readInk("brown"),
+    outline: readInk("outline"),
+    backdrop: readInk("backdrop"),
   };
 }

@@ -1,4 +1,4 @@
-import { GLOW_BLUR_IN_PIXELS, OUTLINE_WIDTH_IN_PIXELS } from "@/overlay/limits";
+import { OUTLINE_WIDTH_IN_PIXELS } from "@/overlay/limits";
 import type { Drawing } from "@ovr/contracts/overlay/drawing";
 import type { DrawingPalette, DrawingSurface } from "@/overlay/schema";
 
@@ -12,10 +12,10 @@ export type DrawingStrokeRequest = {
 };
 
 export function selectDrawingColor(drawing: Drawing, palette: DrawingPalette): string {
-  return drawing.style === "error" ? palette.error : palette.signal;
+  return drawing.style === "error" ? palette.red : palette.white;
 }
 
-function applyDrawingDash(
+export function applyDrawingDash(
   surface: DrawingSurface,
   pathLengthInPixels: number,
   progress: number,
@@ -37,17 +37,14 @@ export function strokePathWithOutline(request: DrawingStrokeRequest): void {
   surface.lineJoin = "round";
   applyDrawingDash(surface, request.pathLengthInPixels, request.progress);
 
-  surface.strokeStyle = request.palette.umbra;
+  surface.strokeStyle = request.palette.outline;
   surface.lineWidth = request.strokeWidthInPixels + 2 * OUTLINE_WIDTH_IN_PIXELS;
   surface.stroke();
 
   surface.strokeStyle = request.color;
   surface.lineWidth = request.strokeWidthInPixels;
-  surface.shadowColor = request.color;
-  surface.shadowBlur = GLOW_BLUR_IN_PIXELS;
   surface.stroke();
 
-  surface.shadowBlur = 0;
   surface.setLineDash([]);
   surface.lineDashOffset = 0;
 }

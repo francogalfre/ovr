@@ -5,9 +5,8 @@ import {
   DRAWING_ENTRANCE_INITIAL_SCALE,
   DRAWING_FADE_OUT_IN_MILLISECONDS,
   DRAWING_LIFETIME_IN_MILLISECONDS,
-  RING_PULSE_PERIOD_IN_MILLISECONDS,
 } from "@/overlay/limits";
-import { computeDrawingAppearance, computeRingRadiusScale } from "@/overlay/motion";
+import { computeDrawingAppearance } from "@/overlay/motion";
 import type { DrawingEntry } from "@ovr/contracts/overlay/drawing";
 
 import { createRingDrawing } from "@tests/overlay/fakes";
@@ -77,17 +76,5 @@ describe("computeDrawingAppearance", () => {
     expect(
       computeDrawingAppearance(entry, DRAWING_LIFETIME_IN_MILLISECONDS * 5, false).opacity,
     ).toBe(1);
-  });
-});
-
-describe("computeRingRadiusScale", () => {
-  test("pulses gently over a period", () => {
-    expect(computeRingRadiusScale(0, false)).toBe(1);
-    expect(computeRingRadiusScale(RING_PULSE_PERIOD_IN_MILLISECONDS / 4, false)).toBeGreaterThan(1);
-    expect(computeRingRadiusScale(RING_PULSE_PERIOD_IN_MILLISECONDS / 2, false)).toBeCloseTo(1, 5);
-  });
-
-  test("stays still when reduced motion is preferred", () => {
-    expect(computeRingRadiusScale(RING_PULSE_PERIOD_IN_MILLISECONDS / 4, true)).toBe(1);
   });
 });

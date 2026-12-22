@@ -1,10 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import {
-  GLOW_BLUR_IN_PIXELS,
-  MARK_STROKE_IN_PIXELS,
-  OUTLINE_WIDTH_IN_PIXELS,
-} from "@/overlay/limits";
+import { MARK_STROKE_IN_PIXELS, OUTLINE_WIDTH_IN_PIXELS } from "@/overlay/limits";
 import { renderArrow } from "@/overlay/kinds/arrow";
 import { renderBox } from "@/overlay/kinds/box";
 import { renderLabel } from "@/overlay/kinds/label";
@@ -12,7 +8,6 @@ import { renderRing } from "@/overlay/kinds/ring";
 import { renderDrawing } from "@/overlay/render";
 import type { DrawingEntry } from "@ovr/contracts/overlay/drawing";
 import type {
-  DrawingPalette,
   DrawingRenderContext,
   DrawingRenderRequest,
   ProjectionRequest,
@@ -24,15 +19,10 @@ import {
   createFakeDrawingSurface,
   createLabelDrawing,
   createRingDrawing,
+  createFakePath,
+  TEST_PALETTE,
 } from "@tests/overlay/fakes";
 import type { FakeDrawingSurface } from "@tests/overlay/fakes";
-
-const palette: DrawingPalette = {
-  signal: "#signal",
-  corona: "#corona",
-  error: "#error",
-  umbra: "#umbra",
-};
 
 const projection: ProjectionRequest = {
   videoSize: { width: 1920, height: 1080 },
@@ -44,10 +34,9 @@ function createContext(surface: FakeDrawingSurface, progress: number): DrawingRe
   return {
     surface,
     projection,
-    palette,
+    palette: TEST_PALETTE,
     progress,
-    nowInMilliseconds: 0,
-    prefersReducedMotion: true,
+    createPath: createFakePath,
   };
 }
 
@@ -55,26 +44,26 @@ function createRenderRequest(surface: FakeDrawingSurface): DrawingRenderRequest 
   return {
     surface,
     projection,
-    palette,
+    palette: TEST_PALETTE,
+    createPath: createFakePath,
     nowInMilliseconds: 1000,
     prefersReducedMotion: false,
   };
 }
 
 describe("drawing renderers", () => {
-  test("draws a ring with a soft glow, a dark outline and the mark color", () => {
+  test("draws a ring with a quiet outline, the white ink and no glow", () => {
     const surface = createFakeDrawingSurface();
 
     renderRing(createRingDrawing(), createContext(surface, 1));
 
     expect(surface.strokes).toHaveLength(2);
-    expect(surface.strokes[0]?.style).toBe(palette.umbra);
+    expect(surface.strokes[0]?.style).toBe(TEST_PALETTE.outline);
     expect(surface.strokes[0]?.lineWidth).toBe(MARK_STROKE_IN_PIXELS + 2 * OUTLINE_WIDTH_IN_PIXELS);
-    expect(surface.strokes[1]?.style).toBe(palette.signal);
-    expect(surface.strokes[1]?.lineWidth).toBe(MARK_STROKE_IN_PIXELS);
-    expect(surface.strokes[1]?.shadowColor).toBe(palette.signal);
-    expect(surface.strokes[1]?.shadowBlur).toBe(GLOW_BLUR_IN_PIXELS);
-    expect(surface.operations).toContain("arc");
+    expect(surface.strokes[1]?.style).toBe(TEST_PALETTE.white);
+    expect(surface.strokes[1]?.lineWidth).toBe(2.5);
+    expect(surface.strokes.every((stroke) => stroke.shadowBlur === 0)).toBe(true);
+    expect(surface.shadowColor).toBe("");
   });
 
   test("draws a mark progressively with a dash offset", () => {
@@ -93,7 +82,7 @@ describe("drawing renderers", () => {
 
     renderRing(drawing, createContext(surface, 1));
 
-    expect(surface.strokes[1]?.style).toBe(palette.error);
+    expect(surface.strokes[1]?.style).toBe(TEST_PALETTE.red);
   });
 
   test("draws a curved arrow with an arrowhead and outline", () => {
@@ -105,8 +94,8 @@ describe("drawing renderers", () => {
     expect(surface.operations).toContain("quadraticCurveTo");
     expect(surface.operations).toContain("lineTo");
     expect(surface.strokes).toHaveLength(4);
-    expect(surface.strokes[1]?.style).toBe(palette.error);
-    expect(surface.strokes[3]?.style).toBe(palette.error);
+    expect(surface.strokes[1]?.style).toBe(TEST_PALETTE.red);
+    expect(surface.strokes[3]?.style).toBe(TEST_PALETTE.red);
   });
 
   test("draws a box with rounded corner brackets and outline", () => {
@@ -119,8 +108,8 @@ describe("drawing renderers", () => {
     expect(surface.operations).toContain("moveTo");
     expect(surface.operations).toContain("lineTo");
     expect(surface.strokes).toHaveLength(8);
-    expect(surface.strokes[1]?.style).toBe(palette.error);
-    expect(surface.strokes[7]?.style).toBe(palette.error);
+    expect(surface.strokes[1]?.style).toBe(TEST_PALETTE.red);
+    expect(surface.strokes[7]?.style).toBe(TEST_PALETTE.red);
   });
 
   test("draws a label with a readable background and text", () => {
@@ -129,11 +118,22 @@ describe("drawing renderers", () => {
 
     renderLabel(drawing, createContext(surface, 1));
 
-    expect(surface.fills).toEqual([palette.umbra, palette.error]);
+    expect(surface.fills).toEqual([TEST_PALETTE.backdrop]);
     expect(surface.texts).toHaveLength(1);
     expect(surface.texts[0]?.text).toBe("Step 2");
-    expect(surface.texts[0]?.fillStyle).toBe(palette.umbra);
-    expect(surface.font).toBe('600 18px "Geist Variable", ui-sans-serif, system-ui, sans-serif');
+    expect(surface.texts[0]?.fillStyle).toBe(TEST_PALETTE.red);
+    expect(surface.font).toBe('500 15px "Geist Variable", ui-sans-serif, system-ui, sans-serif');
+  });
+});
+
+describe("labels", () => {
+  test("keeps a label near an edge inside the canvas", () => {
+    const surface = createFakeDrawingSurface();
+
+    renderLabel({ ...createLabelDrawing(), point: { x: 0, y: 0 } }, createContext(surface, 1));
+
+    expect(surface.texts[0]?.x).toBeGreaterThan(0);
+    expect(surface.texts[0]?.y).toBeGreaterThan(0);
   });
 });
 

@@ -45,6 +45,7 @@ function createRequest(
   overrides: Partial<AnswerRequest> = {},
 ): AnswerRequest {
   return {
+    quality: "fast",
     fetch: fetcher,
     apiKey: API_KEY,
     prompt: PROMPT,
@@ -75,6 +76,34 @@ async function captureError(promise: Promise<unknown>): Promise<Error> {
 }
 
 describe("requestGeminiAnswer", () => {
+  test("uses the detailed model with low thinking", async () => {
+    const { fetcher, urls, requests } = createFetch(async () => createEnvelope("{}"));
+
+    await requestGeminiAnswer(createRequest(fetcher, { quality: "detailed" }));
+
+    expect(urls[0]).toContain("gemini-3.8-flash:generateContent");
+    expect(JSON.parse(String(requests[0]?.body)).generationConfig.thinkingConfig).toEqual({
+      thinkingLevel: "low",
+    });
+  });
+
+  test("tells a timeout apart from a network failure", async () => {
+    const hanging = createFetch(
+      (_url, options) =>
+        new Promise((_resolve, reject) => {
+          options.signal?.addEventListener("abort", () => reject(new Error("aborted")));
+        }),
+    );
+    const offline = createFetch(async () => {
+      throw new Error("offline");
+    });
+
+    await expect(
+      requestGeminiAnswer(createRequest(hanging.fetcher, { timeoutInMilliseconds: 1 })),
+    ).rejects.toThrow("(timeout)");
+    await expect(requestGeminiAnswer(createRequest(offline.fetcher))).rejects.toThrow("(network)");
+  });
+
   test("sends the image and structured output schema and returns the answer", async () => {
     const answer = JSON.stringify({ found: ["the short screw"] });
     const { fetcher, urls, requests } = createFetch(async () => createEnvelope(answer));
@@ -124,7 +153,7 @@ describe("requestGeminiAnswer", () => {
 
     const error = await captureError(requestGeminiAnswer(createRequest(fetcher)));
 
-    expect(error.message).toBe("Gemini answer request failed");
+    expect(error.message).toBe("Gemini answer request failed (network)");
     expect(error.message).not.toContain(API_KEY);
   });
 
@@ -140,7 +169,7 @@ describe("requestGeminiAnswer", () => {
       requestGeminiAnswer(createRequest(fetcher, { timeoutInMilliseconds: 1 })),
     );
 
-    expect(error.message).toBe("Gemini answer request failed");
+    expect(error.message).toBe("Gemini answer request failed (timeout)");
     expect(error.message).not.toContain(API_KEY);
   });
 

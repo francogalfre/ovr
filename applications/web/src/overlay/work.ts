@@ -17,22 +17,6 @@ function isDrawInActive(
   );
 }
 
-function isPulseActive(
-  entry: DrawingEntry,
-  nowInMilliseconds: number,
-  prefersReducedMotion: boolean,
-): boolean {
-  if (!entry.isVisible || prefersReducedMotion || entry.drawing.kind !== "ring") {
-    return false;
-  }
-
-  if (entry.expiresAtInMilliseconds === null) {
-    return true;
-  }
-
-  return nowInMilliseconds < entry.expiresAtInMilliseconds + DRAWING_FADE_OUT_IN_MILLISECONDS;
-}
-
 function computeExpirationWork(entry: DrawingEntry, nowInMilliseconds: number): DrawingWork {
   if (entry.expiresAtInMilliseconds === null) {
     return { shouldAnimate: false, nextTimeoutInMilliseconds: null };
@@ -70,10 +54,7 @@ export function computeNextDrawingWork(
   let nextTimeoutInMilliseconds: number | null = null;
 
   for (const entry of entries) {
-    if (
-      isDrawInActive(entry, nowInMilliseconds, prefersReducedMotion) ||
-      isPulseActive(entry, nowInMilliseconds, prefersReducedMotion)
-    ) {
+    if (isDrawInActive(entry, nowInMilliseconds, prefersReducedMotion)) {
       shouldAnimate = true;
     }
 

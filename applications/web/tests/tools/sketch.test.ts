@@ -1,30 +1,89 @@
 import { describe, expect, test } from "bun:test";
 
+import { NOOP_LOGGER } from "@ovr/observability/logger";
+
+import { createSketchLookup } from "@/tools/lookup";
 import { answerSketchToolCall } from "@/tools/sketch";
 
-import { createToolCall, createToolHarness } from "@tests/tools/fakes";
+import { createToolCall, createToolHarness, SQUARE_STROKES } from "@tests/tools/fakes";
+
+const SALAD = ["lettuce", "tomato", "onion", "cucumber", "olive", "cheese"];
+
+function createSaladCall() {
+  const drawings = SALAD.map((subject) => ({ subject, label: subject.toUpperCase() }));
+
+  return createToolCall("sketch", { drawings });
+}
 
 describe("answerSketchToolCall", () => {
-  test("adds one figure drawing that stays until cleared", async () => {
-    const harness = createToolHarness();
+  test("draws a salad of six with labels in one model request", async () => {
+    const urls: string[] = [];
+    const answer = JSON.stringify({
+      drawings: SALAD.map((_, index) => ({ index, strokes: SQUARE_STROKES })),
+    });
+    const harness = createToolHarness({
+      findSketch: createSketchLookup(async (url) => {
+        urls.push(url);
 
-    const output = await answerSketchToolCall(
-      createToolCall("sketch", { subject: "half an onion" }),
-      harness.dependencies,
-    );
-    const [entry] = harness.drawingStore.getDrawings();
+        return Response.json({ candidates: [{ content: { parts: [{ text: answer }] } }] });
+      }, NOOP_LOGGER),
+    });
 
-    expect(output).toEqual({ drawn: ["call-1-sketch"], missing: [] });
-    expect(harness.sketchRequests).toMatchObject([{ subject: "half an onion" }]);
-    expect(entry?.drawing.kind).toBe("figure");
-    expect(entry?.expiresAtInMilliseconds).toBeNull();
+    const output = await answerSketchToolCall(createSaladCall(), harness.dependencies);
+    const entries = harness.drawingStore.getDrawings();
+
+    expect(urls).toHaveLength(1);
+    expect(output).toEqual({ drawn: SALAD, missing: [] });
+    expect(entries).toHaveLength(6);
+    expect(entries.every((entry) => entry.expiresAtInMilliseconds === null)).toBe(true);
+    expect(
+      entries.map((entry) =>
+        entry.drawing.kind === "figure" && entry.drawing.figures[0]?.kind === "sketch"
+          ? entry.drawing.figures[0].label
+          : null,
+      ),
+    ).toEqual(SALAD.map((subject) => subject.toUpperCase()));
   });
 
-  test("rejects a missing subject without calling the lookup", async () => {
+  test("draws the rest when one drawing has no stroke and reports extras", async () => {
+    const harness = createToolHarness({
+      findSketch: async () => ({ drawings: [SQUARE_STROKES, [], SQUARE_STROKES] }),
+    });
+    const drawings = [...SALAD, "egg"].map((subject) => ({ subject }));
+
+    const output = await answerSketchToolCall(
+      createToolCall("sketch", { drawings }),
+      harness.dependencies,
+    );
+
+    expect(output).toEqual({
+      drawn: ["lettuce", "onion"],
+      missing: ["tomato", "cucumber", "olive", "cheese", "egg"],
+    });
+  });
+
+  test("accepts loose arguments", async () => {
     const harness = createToolHarness();
 
     const output = await answerSketchToolCall(
-      createToolCall("sketch", { placement: "left" }),
+      createToolCall("sketch", {
+        drawings: ["a cat", { subject: "x".repeat(500), label: 7 }, { label: "nothing" }],
+        placement: "corner",
+        size: "huge",
+        at: { x: 4000, y: -1 },
+      }),
+      harness.dependencies,
+    );
+
+    expect(output).toEqual({ drawn: ["a cat", "x".repeat(120)], missing: [] });
+    expect(harness.sketchRequests).toHaveLength(1);
+  });
+
+  test("rejects a call without any subject without calling the lookup", async () => {
+    const harness = createToolHarness();
+
+    const output = await answerSketchToolCall(
+      createToolCall("sketch", { drawings: [{ label: "x" }] }),
       harness.dependencies,
     );
 
@@ -32,19 +91,25 @@ describe("answerSketchToolCall", () => {
     expect(harness.sketchRequests).toEqual([]);
   });
 
-  test("answers with an error when the lookup fails", async () => {
+  test.each([
+    ["Gemini rate limit reached (rate_limited, status 429)", "rate limit reached"],
+    ["Gemini answer request failed (timeout)", "timeout"],
+    ["OpenAI answer request failed (network)", "network failure"],
+    ["This Gemini key has no access to the model (model_unavailable, status 404)", "no access"],
+    ["Sketch answer is malformed", "unreadable answer"],
+  ])("tells the model the reason of %s", async (message, reason) => {
     const harness = createToolHarness({
       findSketch: async () => {
-        throw new Error("Sketch answer is malformed");
+        throw new Error(message);
       },
     });
 
     const output = await answerSketchToolCall(
-      createToolCall("sketch", { subject: "a cat" }),
+      createToolCall("sketch", { drawings: [{ subject: "a cat" }] }),
       harness.dependencies,
     );
 
-    expect(output).toEqual({ error: "Could not draw the sketch. Tell the user or try once more." });
+    expect(output).toEqual({ error: expect.stringContaining(reason) });
     expect(harness.drawingStore.getDrawings()).toEqual([]);
   });
 });

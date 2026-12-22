@@ -53,7 +53,10 @@ describe("answerToolCall", () => {
 
   test("clears every drawing and reports how many there were", async () => {
     const harness = createToolHarness();
-    await answerToolCall(createToolCall("sketch", { subject: "an onion" }), harness.dependencies);
+    await answerToolCall(
+      createToolCall("sketch", { drawings: [{ subject: "an onion" }] }),
+      harness.dependencies,
+    );
 
     const output = await answerToolCall(createToolCall("clear", {}), harness.dependencies);
 

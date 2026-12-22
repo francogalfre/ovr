@@ -5,9 +5,12 @@ import type {
   LabelDrawing,
   RingDrawing,
 } from "@ovr/contracts/overlay/drawing";
-import type { DrawingSurface } from "@/overlay/schema";
+import type { DrawingPalette, DrawingSurface } from "@/overlay/schema";
+
+const FAKE_PATH_DATA = new WeakMap<Path2D, string>();
 
 export type RecordedStroke = {
+  data: string | null;
   style: string | CanvasGradient | CanvasPattern;
   lineWidth: number;
   shadowBlur: number;
@@ -39,6 +42,8 @@ export type RecordedArc = {
 };
 
 export type FakeDrawingSurface = DrawingSurface & {
+  shadowBlur: number;
+  shadowColor: string;
   strokes: RecordedStroke[];
   fills: Array<string | CanvasGradient | CanvasPattern>;
   texts: RecordedText[];
@@ -54,12 +59,12 @@ export type FakeDrawingSurface = DrawingSurface & {
 export function createFakeDrawingSurface(): FakeDrawingSurface {
   let globalAlpha = 1;
   const surface: FakeDrawingSurface = {
+    shadowBlur: 0,
+    shadowColor: "",
     strokeStyle: "",
     fillStyle: "",
     lineWidth: 1,
     lineDashOffset: 0,
-    shadowBlur: 0,
-    shadowColor: "",
     lineCap: "butt",
     lineJoin: "miter",
     font: "",
@@ -109,8 +114,9 @@ export function createFakeDrawingSurface(): FakeDrawingSurface {
       surface.arcs.push({ x, y, radius, startAngle, endAngle });
       surface.operations.push("arc");
     },
-    stroke() {
+    stroke(path?: Path2D) {
       surface.strokes.push({
+        data: path === undefined ? null : (FAKE_PATH_DATA.get(path) ?? null),
         style: surface.strokeStyle,
         lineWidth: surface.lineWidth,
         shadowBlur: surface.shadowBlur,
@@ -209,4 +215,25 @@ export function createFigureDrawing(figures: FigureDrawing["figures"]): FigureDr
     target: "freeform",
     figures,
   };
+}
+
+export const TEST_PALETTE: DrawingPalette = {
+  white: "#white",
+  yellow: "#yellow",
+  orange: "#orange",
+  red: "#red",
+  green: "#green",
+  blue: "#blue",
+  pink: "#pink",
+  brown: "#brown",
+  outline: "#outline",
+  backdrop: "#backdrop",
+};
+
+export function createFakePath(data: string): Path2D {
+  const path: Path2D = Object.create(null);
+
+  FAKE_PATH_DATA.set(path, data);
+
+  return path;
 }

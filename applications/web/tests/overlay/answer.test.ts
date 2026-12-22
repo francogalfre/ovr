@@ -130,7 +130,7 @@ describe("overlay tool answers", () => {
     expect(harness.capturedWidths).toEqual([]);
   });
 
-  test("answers with the out of range coordinate when a figure has bad points", async () => {
+  test("clamps figures, drops only the invalid ones and tells the model", async () => {
     const harness = createHarness();
 
     const output = await answerOverlayToolCall(
@@ -139,21 +139,18 @@ describe("overlay tool answers", () => {
         name: "overlay",
         arguments: {
           ["shapes"]: [
-            {
-              kind: "circle",
-              center: { x: 1500, y: 500 },
-              radius: 120,
-            },
+            { kind: "circle", center: { x: 1500, y: -4 }, radius: 4000, color: "teal" },
+            { kind: "line", from: { x: 1, y: 1 } },
           ],
         },
       },
       harness.dependencies,
     );
 
-    expect(output).toEqual({
-      error: expect.stringContaining("shapes.0.center.x Coordinates must be between 0 and 1000"),
+    expect(output).toEqual({ drawn: ["call-12-figure-1"], missing: [], droppedFigureCount: 1 });
+    expect(harness.drawingStore.getDrawings()[0]?.drawing).toMatchObject({
+      figures: [{ center: { x: 1000, y: 0 }, radius: 1000, color: "white", width: "medium" }],
     });
-    expect(harness.capturedWidths).toEqual([]);
   });
 
   test("answers with a generic reason when the failure has no message", async () => {

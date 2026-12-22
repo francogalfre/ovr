@@ -2,17 +2,10 @@ import { describe, expect, test } from "bun:test";
 
 import { renderFigure } from "@/overlay/kinds/figures";
 import type { Figure } from "@ovr/contracts/overlay/figures";
-import type { DrawingPalette, DrawingRenderContext, ProjectionRequest } from "@/overlay/schema";
+import type { DrawingRenderContext, ProjectionRequest } from "@/overlay/schema";
 
-import { createFakeDrawingSurface } from "@tests/overlay/fakes";
+import { createFakeDrawingSurface, createFakePath, TEST_PALETTE } from "@tests/overlay/fakes";
 import type { FakeDrawingSurface } from "@tests/overlay/fakes";
-
-const palette: DrawingPalette = {
-  signal: "#signal",
-  corona: "#corona",
-  error: "#error",
-  umbra: "#umbra",
-};
 
 const projection: ProjectionRequest = {
   videoSize: { width: 1920, height: 1080 },
@@ -24,10 +17,9 @@ function createContext(surface: FakeDrawingSurface): DrawingRenderContext {
   return {
     surface,
     projection,
-    palette,
+    palette: TEST_PALETTE,
     progress: 1,
-    nowInMilliseconds: 0,
-    prefersReducedMotion: true,
+    createPath: createFakePath,
   };
 }
 
@@ -50,15 +42,15 @@ describe("freeform figure renderers", () => {
       ],
       closed: false,
       smooth: true,
-      color: "signal",
+      color: "white",
       width: "medium",
     });
 
     expect(surface.operations).toContain("moveTo");
     expect(surface.operations).toContain("quadraticCurveTo");
     expect(surface.strokes).toHaveLength(2);
-    expect(surface.strokes[1]?.style).toBe(palette.signal);
-    expect(surface.strokes[1]?.shadowBlur).toBeGreaterThan(0);
+    expect(surface.strokes[1]?.style).toBe(TEST_PALETTE.white);
+    expect(surface.strokes[1]?.shadowBlur).toBe(0);
   });
 
   test("draws a closed straight path with the requested color and width", () => {
@@ -71,13 +63,13 @@ describe("freeform figure renderers", () => {
       ],
       closed: true,
       smooth: false,
-      color: "corona",
+      color: "yellow",
       width: "thick",
     });
 
     expect(surface.operations).toContain("closePath");
-    expect(surface.strokes[1]?.style).toBe(palette.corona);
-    expect(surface.strokes[1]?.lineWidth).toBe(5);
+    expect(surface.strokes[1]?.style).toBe(TEST_PALETTE.yellow);
+    expect(surface.strokes[1]?.lineWidth).toBe(4);
   });
 
   test("draws a circle with a round radius independent of video aspect", () => {
@@ -85,7 +77,7 @@ describe("freeform figure renderers", () => {
       kind: "circle",
       center: { x: 500, y: 500 },
       radius: 100,
-      color: "signal",
+      color: "white",
       width: "thin",
     });
 
@@ -93,7 +85,7 @@ describe("freeform figure renderers", () => {
     expect(surface.arcs[0]?.x).toBeCloseTo(400, 5);
     expect(surface.arcs[0]?.y).toBeCloseTo(300, 5);
     expect(surface.arcs[0]?.radius).toBeCloseTo(60, 5);
-    expect(surface.strokes[1]?.lineWidth).toBe(2);
+    expect(surface.strokes[1]?.lineWidth).toBe(1.5);
   });
 
   test("draws a line between two points", () => {
@@ -101,7 +93,7 @@ describe("freeform figure renderers", () => {
       kind: "line",
       from: { x: 250, y: 250 },
       to: { x: 750, y: 750 },
-      color: "signal",
+      color: "white",
       width: "medium",
     });
 
@@ -115,15 +107,15 @@ describe("freeform figure renderers", () => {
       kind: "text",
       at: { x: 500, y: 500 },
       text: "add salt",
-      size: "large",
-      color: "corona",
+      textSize: "large",
+      color: "yellow",
     });
 
     expect(surface.texts).toHaveLength(1);
     expect(surface.texts[0]?.text).toBe("add salt");
-    expect(surface.texts[0]?.fillStyle).toBe(palette.corona);
+    expect(surface.texts[0]?.fillStyle).toBe(TEST_PALETTE.yellow);
     expect(surface.strokeTexts).toHaveLength(1);
-    expect(surface.strokeTexts[0]?.strokeStyle).toBe(palette.umbra);
+    expect(surface.strokeTexts[0]?.strokeStyle).toBe(TEST_PALETTE.outline);
     expect(surface.font).toContain("30px");
   });
 
@@ -132,7 +124,7 @@ describe("freeform figure renderers", () => {
       kind: "line",
       from: { x: 100, y: 100 },
       to: { x: 300, y: 300 },
-      color: "signal",
+      color: "white",
       width: "medium",
       label: "olive oil",
     });
@@ -145,7 +137,7 @@ describe("freeform figure renderers", () => {
       kind: "smiley",
       at: { x: 500, y: 500 },
       size: 150,
-      color: "signal",
+      color: "white",
       width: "medium",
     });
 
@@ -160,36 +152,60 @@ describe("freeform figure renderers", () => {
       kind: "checkmark",
       at: { x: 500, y: 500 },
       size: 120,
-      color: "signal",
+      color: "white",
       width: "medium",
     });
     const cross = renderSingle({
       kind: "cross",
       at: { x: 500, y: 500 },
       size: 120,
-      color: "error",
+      color: "red",
       width: "medium",
     });
     const star = renderSingle({
       kind: "star",
       at: { x: 500, y: 500 },
       size: 120,
-      color: "signal",
+      color: "white",
       width: "medium",
     });
     const underline = renderSingle({
       kind: "underline",
       at: { x: 500, y: 500 },
       size: 120,
-      color: "signal",
+      color: "white",
       width: "medium",
     });
 
     expect(checkmark.strokes).toHaveLength(2);
     expect(cross.strokes).toHaveLength(4);
-    expect(cross.strokes[1]?.style).toBe(palette.error);
+    expect(cross.strokes[1]?.style).toBe(TEST_PALETTE.red);
     expect(star.strokes).toHaveLength(2);
     expect(star.operations).toContain("closePath");
     expect(underline.operations).toContain("quadraticCurveTo");
+  });
+
+  test("strokes every sketch outline before any color and sets no shadow", () => {
+    const surface = renderSingle({
+      kind: "sketch",
+      center: { x: 500, y: 500 },
+      size: 400,
+      strokes: [
+        { path: "M0 0 L10 10", color: "white" },
+        { path: "M5 5 L20 5", color: "green" },
+      ],
+      label: "tomato",
+    });
+
+    expect(surface.strokes.map((stroke) => [stroke.data, stroke.style])).toEqual([
+      ["M0 0 L10 10", TEST_PALETTE.outline],
+      ["M5 5 L20 5", TEST_PALETTE.outline],
+      ["M0 0 L10 10", TEST_PALETTE.white],
+      ["M5 5 L20 5", TEST_PALETTE.green],
+    ]);
+    expect(surface.strokes[2]?.lineWidth).toBeCloseTo(2.5 / 2.4);
+    expect(surface.strokes.every((stroke) => stroke.shadowBlur === 0)).toBe(true);
+    expect(surface.texts.map((text) => text.text)).toEqual(["tomato"]);
+    expect(surface.restoreCount).toBe(surface.saveCount);
   });
 });

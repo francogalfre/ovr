@@ -1,6 +1,7 @@
 import type { TextFigure } from "@ovr/contracts/overlay/figures";
 import { selectFigureColor, selectFigureFont } from "@/overlay/figures/style";
-import { OUTLINE_WIDTH_IN_PIXELS } from "@/overlay/limits";
+import { keepInsideCanvas } from "@/overlay/kinds/inside";
+import { LABEL_HEIGHT_IN_PIXELS, OUTLINE_WIDTH_IN_PIXELS } from "@/overlay/limits";
 import { projectPoint } from "@/overlay/project";
 import type { PixelPoint } from "@ovr/contracts/overlay/schema";
 import type { DrawingRenderContext, DrawingSurface } from "@/overlay/schema";
@@ -22,10 +23,14 @@ function paintText(request: PixelTextRequest): void {
   surface.textBaseline = "middle";
   surface.lineJoin = "round";
   surface.lineWidth = OUTLINE_WIDTH_IN_PIXELS * 2;
-  surface.strokeStyle = request.context.palette.umbra;
-  surface.strokeText(request.text, request.point.x, request.point.y);
+  surface.strokeStyle = request.context.palette.outline;
+
+  const size = { width: surface.measureText(request.text).width, height: LABEL_HEIGHT_IN_PIXELS };
+  const inside = keepInsideCanvas(request.point, size, request.context.projection.canvasSize);
+
+  surface.strokeText(request.text, inside.x, inside.y);
   surface.fillStyle = request.color;
-  surface.fillText(request.text, request.point.x, request.point.y);
+  surface.fillText(request.text, inside.x, inside.y);
 }
 
 export function renderText(figure: TextFigure, context: DrawingRenderContext): void {
@@ -34,7 +39,7 @@ export function renderText(figure: TextFigure, context: DrawingRenderContext): v
     context,
     point: projectPoint(figure.at, context.projection),
     text: figure.text,
-    font: selectFigureFont(figure.size),
+    font: selectFigureFont(figure.textSize),
     color: selectFigureColor(figure.color, context.palette),
   });
 }

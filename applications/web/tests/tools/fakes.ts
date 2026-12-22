@@ -1,21 +1,14 @@
 import type { LiveToolCall, JsonObject } from "@ovr/contracts/live/contract";
-import type { SketchAnswer } from "@ovr/contracts/sketch/schema";
 
-import type { SketchLookupRequest, ToolDependencies } from "@/tools/schema";
+import type { SketchLookupRequest, ToolDependencies, Viewport } from "@/tools/schema";
 
 import { createHarness } from "@tests/overlay/harness";
 
-export const SQUARE_SKETCH: SketchAnswer = {
-  strokes: [
-    {
-      points: [
-        [0, 0],
-        [1000, 1000],
-      ],
-      isClosed: true,
-      isSmooth: false,
-    },
-  ],
+export const SQUARE_STROKES = [{ path: "M10 10 H90 V90 H10 Z", color: "white" }] as const;
+
+export const LANDSCAPE_VIEWPORT: Viewport = {
+  videoSize: { width: 1280, height: 720 },
+  displaySize: { width: 1280, height: 720 },
 };
 
 export function createToolCall(name: string, argumentsObject: JsonObject): LiveToolCall {
@@ -30,9 +23,9 @@ export function createToolHarness(overrides: Partial<ToolDependencies> = {}) {
     findSketch: async (request) => {
       sketchRequests.push(request);
 
-      return SQUARE_SKETCH;
+      return { drawings: request.subjects.map(() => SQUARE_STROKES) };
     },
-    readFrameSize: () => ({ width: 1280, height: 720 }),
+    readViewport: () => LANDSCAPE_VIEWPORT,
     isMirrored: false,
     ...overrides,
   };

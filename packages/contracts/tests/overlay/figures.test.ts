@@ -27,8 +27,8 @@ describe("overlay figure schema", () => {
 
     expect(parsed.success).toBe(true);
     expect(parsed.data?.items).toEqual([]);
-    expect(parsed.data?.["shapes"]).toHaveLength(9);
-    expect(parsed.data?.["shapes"]?.[0]).toEqual({
+    expect(parsed.data?.["shapes"]?.figures).toHaveLength(9);
+    expect(parsed.data?.["shapes"]?.figures[0]).toEqual({
       kind: "path",
       points: [
         { x: 100, y: 100 },
@@ -36,64 +36,54 @@ describe("overlay figure schema", () => {
       ],
       closed: false,
       smooth: false,
-      color: "signal",
+      color: "white",
       width: "medium",
     });
   });
 
-  test("rejects coordinates outside the 0 to 1000 range", () => {
-    const parsed = OverlayArgumentsSchema.safeParse({
+  test("clamps coordinates, radius and composite size into range", () => {
+    const parsed = OverlayArgumentsSchema.parse({
       ["shapes"]: [
-        {
-          kind: "path",
-          points: [
-            { x: 1200, y: 100 },
-            { x: 400, y: 300 },
-          ],
-        },
+        { kind: "circle", center: { x: 1200, y: -30 }, radius: 0 },
+        { kind: "star", at: { x: 500, y: 500 }, size: 5000 },
       ],
     });
 
-    expect(parsed.success).toBe(false);
-    expect(parsed.error?.issues[0]?.path.join(".")).toBe("shapes.0.points.0.x");
-    expect(parsed.error?.issues[0]?.message).toBe("Coordinates must be between 0 and 1000");
+    expect(parsed["shapes"]?.figures).toMatchObject([
+      { center: { x: 1000, y: 0 }, radius: 5 },
+      { size: 1000 },
+    ]);
   });
 
-  test("rejects a circle radius outside the allowed range", () => {
-    const parsed = OverlayArgumentsSchema.safeParse({
-      ["shapes"]: [{ kind: "circle", center: { x: 500, y: 500 }, radius: 0 }],
-    });
-
-    expect(parsed.success).toBe(false);
-    expect(parsed.error?.issues[0]?.message).toBe("Radius must be between 5 and 1000");
-  });
-
-  test("caps the number of path points", () => {
-    const parsed = OverlayArgumentsSchema.safeParse({
+  test("truncates long text, labels and point lists", () => {
+    const parsed = OverlayArgumentsSchema.parse({
       ["shapes"]: [
+        { kind: "text", at: { x: 1, y: 1 }, text: "a".repeat(500), textSize: "huge" },
         {
           kind: "path",
-          points: Array.from({ length: MAXIMUM_PATH_POINT_COUNT + 1 }, () => ({
-            x: 500,
-            y: 500,
-          })),
+          label: "b".repeat(500),
+          points: Array.from({ length: MAXIMUM_PATH_POINT_COUNT + 5 }, () => ({ x: 5, y: 5 })),
         },
       ],
     });
+    const [text, path] = parsed["shapes"]?.figures ?? [];
 
-    expect(parsed.success).toBe(false);
+    expect(text).toMatchObject({ text: "a".repeat(60), textSize: "medium" });
+    expect(path).toMatchObject({ label: "b".repeat(40) });
+    expect(path?.kind === "path" ? path.points : []).toHaveLength(MAXIMUM_PATH_POINT_COUNT);
   });
 
-  test("caps the number of figures in one call", () => {
-    const parsed = OverlayArgumentsSchema.safeParse({
-      ["shapes"]: Array.from({ length: MAXIMUM_FIGURE_COUNT + 1 }, () => ({
-        kind: "star",
-        at: { x: 500, y: 500 },
-        size: 100,
-      })),
+  test("drops invalid and extra figures and counts them", () => {
+    const star = { kind: "star", at: { x: 500, y: 500 }, size: 100 };
+    const parsed = OverlayArgumentsSchema.parse({
+      ["shapes"]: [
+        { kind: "sketch" },
+        ...Array.from({ length: MAXIMUM_FIGURE_COUNT + 1 }, () => star),
+      ],
     });
 
-    expect(parsed.success).toBe(false);
+    expect(parsed["shapes"]?.figures).toHaveLength(MAXIMUM_FIGURE_COUNT);
+    expect(parsed["shapes"]?.droppedCount).toBe(2);
   });
 
   test("rejects a call with neither items nor figures", () => {
