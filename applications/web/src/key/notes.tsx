@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 
 import type { Provider } from "@ovr/contracts/provider/schema";
 
-import { selectKeyMessages, selectProviderLinkMessages } from "@/key/messages";
+import { selectKeyMessages, selectPrivacyNote, selectProviderLinkMessages } from "@/key/messages";
 
 export type KeyNotesProps = {
   language: string;
@@ -16,7 +16,7 @@ export function KeyNotes({ language, provider }: KeyNotesProps): ReactElement {
   return (
     <div className="mt-6 flex flex-col gap-2 text-sm text-gris">
       <p>{messages.spendingNote}</p>
-      <p>{messages.freeTierNote}</p>
+      <p>{selectPrivacyNote(messages, provider)}</p>
       <p>
         <a
           href={link.url}

@@ -42,6 +42,7 @@ describe("requestOpenAIAnswer", () => {
     expect(new Headers(requests[0]?.headers).get("authorization")).toBe(`Bearer ${API_KEY}`);
     expect(JSON.parse(String(requests[0]?.body))).toEqual({
       model: "gpt-6-luna",
+      store: false,
       input: [
         {
           role: "user",
