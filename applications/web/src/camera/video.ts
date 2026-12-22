@@ -6,7 +6,6 @@ export function shareCameraVideo<Track>(request: CameraVideoRequest<Track>): Cam
     request.idleTimeoutInMilliseconds ?? CAMERA_IDLE_IN_MILLISECONDS;
   const state: CameraVideoState = {
     isClosed: false,
-    isCameraEnabled: true,
     isCameraIdle: false,
     isSpeaking: false,
     hasReportedTrack: false,
@@ -23,9 +22,6 @@ export function shareCameraVideo<Track>(request: CameraVideoRequest<Track>): Cam
   reportTrackIfNeeded(request, state);
 
   return {
-    setCameraEnabled: (isEnabled: boolean) => {
-      updateCameraEnabled(request, state, idleTimeoutInMilliseconds, isEnabled);
-    },
     recordQuestion: () => {
       updateQuestion(request, state, idleTimeoutInMilliseconds);
     },
@@ -43,9 +39,7 @@ function canShareTrack<Track>(
   request: CameraVideoRequest<Track>,
   state: CameraVideoState,
 ): boolean {
-  return (
-    !state.isClosed && state.isCameraEnabled && !request.document.hidden && !state.isCameraIdle
-  );
+  return !state.isClosed && !request.document.hidden && !state.isCameraIdle;
 }
 
 function reportTrackIfNeeded<Track>(
@@ -94,7 +88,7 @@ function restartIdleTimeout<Track>(
   cancelIdleTimeout(request, state);
   state.isCameraIdle = false;
 
-  const isTimerNeeded = !state.isClosed && state.isCameraEnabled && !state.isSpeaking;
+  const isTimerNeeded = !state.isClosed && !state.isSpeaking;
 
   if (!isTimerNeeded || request.document.hidden) {
     return;
@@ -115,23 +109,6 @@ function updateVisibility<Track>(
     cancelIdleTimeout(request, state);
   } else {
     restartIdleTimeout(request, state, idleTimeoutInMilliseconds);
-  }
-
-  reportTrackIfNeeded(request, state);
-}
-
-function updateCameraEnabled<Track>(
-  request: CameraVideoRequest<Track>,
-  state: CameraVideoState,
-  idleTimeoutInMilliseconds: number,
-  isEnabled: boolean,
-): void {
-  state.isCameraEnabled = isEnabled;
-
-  if (isEnabled) {
-    restartIdleTimeout(request, state, idleTimeoutInMilliseconds);
-  } else {
-    cancelIdleTimeout(request, state);
   }
 
   reportTrackIfNeeded(request, state);

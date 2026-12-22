@@ -27,6 +27,7 @@ export function createSessionController(dependencies: SessionDependencies): Sess
     sessionCameraTrack: null,
     isMuted: false,
     stopVoiceWatch: null,
+    redrawStep: null,
   };
 
   return {
@@ -37,6 +38,7 @@ export function createSessionController(dependencies: SessionDependencies): Sess
     },
     shareCamera: (track) => shareCamera(resources, track),
     setMuted: (isMuted) => muteMicrophone(resources, dependencies, isMuted),
+    redrawStep: () => resources.redrawStep?.(),
     dispose: () => abandonSession(resources, dependencies),
   };
 }
@@ -52,6 +54,7 @@ function releaseSessionResources(resources: SessionResources): void {
   resources.stopVoiceWatch = null;
   resources.microphoneTrack?.stop();
   resources.microphoneTrack = null;
+  resources.redrawStep = null;
 }
 
 function abandonSession(resources: SessionResources, dependencies: SessionDependencies): void {
@@ -147,12 +150,14 @@ async function connectSession(
 
   if (attempt === resources.attempt) {
     dependencies.dispatch("connected");
-    redrawTaskStep(dependencies, {
-      toolCall: { callId: "restore", name: NEXT_STEP_TOOL_NAME, arguments: { go: "repeat" } },
-      settings,
-      sessionId: resources.sessionId,
-      isCurrentSession: () => resources.liveSession === liveSession,
-    });
+    resources.redrawStep = () =>
+      redrawTaskStep(dependencies, {
+        toolCall: { callId: "restore", name: NEXT_STEP_TOOL_NAME, arguments: { go: "repeat" } },
+        settings,
+        sessionId: resources.sessionId,
+        isCurrentSession: () => resources.liveSession === liveSession,
+      });
+    resources.redrawStep();
   }
 }
 

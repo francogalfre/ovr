@@ -52,5 +52,9 @@ function selectCameraNotice(session: Session, language: string): string {
     return selectCameraMessage("switchFailed", language);
   }
 
+  if (session.isCameraInterrupted) {
+    return selectCameraMessage("interrupted", language);
+  }
+
   return selectCameraMessage(session.cameraStatus, language);
 }

@@ -69,6 +69,7 @@ export type SessionResources = {
   sessionCameraTrack: MediaStreamTrack | null;
   isMuted: boolean;
   stopVoiceWatch: (() => void) | null;
+  redrawStep: (() => void) | null;
 };
 
 export type SessionController = {
@@ -76,6 +77,7 @@ export type SessionController = {
   stop: () => void;
   shareCamera: (track: MediaStreamTrack | null) => void;
   setMuted: (isMuted: boolean) => void;
+  redrawStep: () => void;
   dispose: () => void;
 };
 
@@ -155,6 +157,7 @@ export type SessionActionsRequest = {
 };
 
 export type SessionEffectsRequest = MarkTrackingRequest & {
+  openCameraTrack: MediaStreamTrack | null;
   controller: SessionController;
 };
 

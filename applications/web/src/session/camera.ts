@@ -3,7 +3,7 @@ import { useEffect, useReducer, useRef, useState } from "react";
 import { chooseInitialCamera, chooseNextCamera } from "@/camera/choose";
 import { listCameraIds } from "@/camera/devices";
 import { readCameraFacing } from "@/camera/facing";
-import { watchCameraTrack } from "@/camera/recover";
+import { retryWhenVisible, watchCameraTrack } from "@/camera/recover";
 import { SWITCH_FAILURE_NOTICE_IN_MILLISECONDS, TOUCH_DEVICE_QUERY } from "@/camera/limits";
 import { createCameraSelection, reduceCameraSelection } from "@/camera/selection";
 import type { CameraSelectionEvent, CameraStatus } from "@/camera/schema";
@@ -17,6 +17,7 @@ export function useSessionCamera(): SessionCamera {
   const { cameraTrack, selection, dispatch } = state;
   const cameraIds = useCameraIds(cameraTrack);
   const isInterrupted = useCameraRecovery(cameraTrack, dispatch);
+  useFailedCameraRetry(selection.status, dispatch);
   const facing = readCameraFacing(cameraTrack, selection.current.facing);
   useDismissedNotice(selection.hasSwitchFailed, dispatch);
 
@@ -96,7 +97,9 @@ function useCameraRecovery(
       return watchCameraTrack({
         track: cameraTrack,
         document,
+        readTime: () => performance.now(),
         reopen: () => dispatch({ type: "reopen" }),
+        giveUp: () => dispatch({ type: "status", status: "failed" }),
         reportInterruption: (isInterrupted) =>
           setInterruptedTrack(isInterrupted ? cameraTrack : null),
       });
@@ -105,6 +108,20 @@ function useCameraRecovery(
   );
 
   return cameraTrack !== null && interruptedTrack === cameraTrack;
+}
+
+function useFailedCameraRetry(
+  status: CameraStatus,
+  dispatch: (event: CameraSelectionEvent) => void,
+): void {
+  useEffect(
+    function retryFailedCameraOnReturn() {
+      if (status === "failed") {
+        return retryWhenVisible({ document, reopen: () => dispatch({ type: "reopen" }) });
+      }
+    },
+    [status, dispatch],
+  );
 }
 
 function useDismissedNotice(

@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 
+import { isSessionActiveIn } from "@/session/machine";
 import type { SessionState } from "@/session/machine";
 
 export type TalkButtonProps = {
@@ -16,7 +17,6 @@ const RESTING_CLASS_NAME =
 
 export function TalkButton({ state, label, onPress }: TalkButtonProps): ReactElement {
   const isPressed = state === "listening" || state === "speaking";
-  const isSessionActive = state !== "idle" && state !== "error";
 
   return (
     <button
@@ -38,7 +38,7 @@ export function TalkButton({ state, label, onPress }: TalkButtonProps): ReactEle
         focusable="false"
         className="size-7"
       >
-        {isSessionActive ? (
+        {isSessionActiveIn(state) ? (
           <rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" />
         ) : (
           <>

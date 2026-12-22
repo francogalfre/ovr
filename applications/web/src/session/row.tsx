@@ -3,18 +3,18 @@ import type { ReactElement } from "react";
 import type { SessionControlsProps } from "@/session/controls";
 import { FlipButton } from "@/session/flip";
 import { LookButton } from "@/session/look";
+import { isSessionActiveIn } from "@/session/machine";
 import { selectSessionMessages } from "@/session/messages";
 import { MuteButton } from "@/session/mute";
 import { TalkButton } from "@/session/talk";
 
 export function ControlRow(props: SessionControlsProps): ReactElement {
   const messages = selectSessionMessages(props.language);
-  const isMicrophoneLive = props.state !== "idle" && props.state !== "error";
 
   return (
     <div className="grid grid-cols-[3rem_3rem_5rem_3rem_3rem] items-center gap-3 sm:gap-4">
       <span aria-hidden="true" />
-      {isMicrophoneLive ? (
+      {isSessionActiveIn(props.state) ? (
         <MuteButton
           isMuted={props.isMuted}
           label={props.isMuted ? messages.mute.unmute : messages.mute.mute}

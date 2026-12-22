@@ -4,7 +4,7 @@ import { useSessionActions } from "@/session/actions";
 import { createBrowserSessionDependencies } from "@/session/browser";
 import { useSessionCamera } from "@/session/camera";
 import { createSessionController } from "@/session/controller";
-import { INITIAL_SESSION_STATE, transitionSession } from "@/session/machine";
+import { INITIAL_SESSION_STATE, isSessionActiveIn, transitionSession } from "@/session/machine";
 import type { SessionState } from "@/session/machine";
 import { useCameraSharing } from "@/session/sharing";
 import { useSessionEffects } from "@/session/effects";
@@ -19,7 +19,7 @@ import type {
 
 export function useSession(settings: SessionSettings): Session {
   const { state, caption, failure, isMuted, ...reportPorts } = useSessionReport();
-  const isSessionActive = state !== "idle" && state !== "error";
+  const isSessionActive = isSessionActiveIn(state);
   const { camera, sharing } = useLookingCamera(state);
   const { controller, videoElementRef, audioElementRef } = useSessionController({
     ...reportPorts,
@@ -32,6 +32,7 @@ export function useSession(settings: SessionSettings): Session {
     controller,
     isSessionActive,
     cameraTrack: sharing.sharedTrack,
+    openCameraTrack: camera.cameraTrack,
     settings,
     videoElementRef,
   });
@@ -72,7 +73,7 @@ function useLookingCamera(state: SessionState) {
   const sharing = useCameraSharing({
     track: camera.cameraTrack,
     isCameraEnabled: camera.isCameraEnabled,
-    isSessionActive: state !== "idle" && state !== "error",
+    isSessionActive: isSessionActiveIn(state),
     isSpeaking: state === "speaking",
     isCameraInterrupted: camera.isCameraInterrupted,
   });

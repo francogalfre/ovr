@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { watchCameraTrack } from "@/camera/recover";
+import { retryWhenVisible, watchCameraTrack } from "@/camera/recover";
 import { createCameraSelection, reduceCameraSelection } from "@/camera/selection";
 import { openCameraPreview } from "@/camera/session";
 
@@ -31,23 +31,29 @@ function watchFakeTrack() {
   const track = createFakeWatchedTrack();
   const document = createFakeCameraDocument();
   const interruptions: boolean[] = [];
-  const counts = { reopened: 0 };
+  const counts = { reopened: 0, givenUp: 0 };
+  const clock = { now: 0 };
   const stop = watchCameraTrack({
     track,
     document,
+    readTime: () => clock.now,
     reopen: () => {
       counts.reopened += 1;
+    },
+    giveUp: () => {
+      counts.givenUp += 1;
     },
     reportInterruption: (isInterrupted) => interruptions.push(isInterrupted),
   });
 
-  return { track, document, interruptions, counts, stop };
+  return { track, document, interruptions, counts, clock, stop };
 }
 
 describe("watchCameraTrack", () => {
   test("reopens an ended camera only once the page is visible", () => {
-    const { track, document, counts } = watchFakeTrack();
+    const { track, document, counts, clock } = watchFakeTrack();
 
+    clock.now = 60_000;
     document.setHidden(true);
     track.readyState = "ended";
     track.emit("ended");
@@ -56,6 +62,28 @@ describe("watchCameraTrack", () => {
     document.setHidden(false);
     document.setHidden(false);
     expect(counts.reopened).toBe(1);
+  });
+
+  test("gives up on a camera that ends right after it opened", () => {
+    const { track, counts } = watchFakeTrack();
+
+    track.readyState = "ended";
+    track.emit("ended");
+
+    expect(counts).toEqual({ reopened: 0, givenUp: 1 });
+  });
+
+  test("retries a failed camera when the user comes back", () => {
+    const document = createFakeCameraDocument();
+    let reopenedCount = 0;
+    const stop = retryWhenVisible({ document, reopen: () => (reopenedCount += 1) });
+
+    document.setHidden(true);
+    expect(reopenedCount).toBe(0);
+    document.setHidden(false);
+    stop();
+    document.setHidden(false);
+    expect(reopenedCount).toBe(1);
   });
 
   test("reports mute as a temporary interruption and removes its listeners", () => {

@@ -23,9 +23,13 @@ export type WatchedCameraTrack = {
 export type CameraWatchRequest = {
   track: WatchedCameraTrack;
   document: CameraDocument;
+  readTime: () => number;
   reopen: () => void;
+  giveUp: () => void;
   reportInterruption: (isInterrupted: boolean) => void;
 };
+
+export type CameraFailureWatchRequest = Pick<CameraWatchRequest, "document" | "reopen">;
 
 export type CameraSettings = {
   facingMode?: string;
@@ -93,7 +97,6 @@ export type CameraVideoRequest<Track> = {
 };
 
 export type CameraVideoControls = {
-  setCameraEnabled: (isEnabled: boolean) => void;
   recordQuestion: () => void;
   setSpeaking: (isSpeaking: boolean) => void;
   close: () => void;
@@ -101,7 +104,6 @@ export type CameraVideoControls = {
 
 export type CameraVideoState = {
   isClosed: boolean;
-  isCameraEnabled: boolean;
   isCameraIdle: boolean;
   isSpeaking: boolean;
   hasReportedTrack: boolean;

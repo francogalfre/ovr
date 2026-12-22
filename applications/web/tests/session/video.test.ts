@@ -39,16 +39,6 @@ describe("video leaving the device", () => {
     expect(isSendingVideo(track)).toBe(true);
   });
 
-  test("stops when turned off and resumes when turned on", async () => {
-    const { track, video } = await startSharedSession();
-
-    video.setCameraEnabled(false);
-    expect(isSendingVideo(track)).toBe(false);
-
-    video.setCameraEnabled(true);
-    expect(isSendingVideo(track)).toBe(true);
-  });
-
   test("stops after the idle time and resumes on the next question", async () => {
     const { track, timers, video, harness } = await startSharedSession();
 

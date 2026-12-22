@@ -1,9 +1,11 @@
-import type { CameraWatchRequest } from "@/camera/schema";
+import { SHORT_LIVED_TRACK_IN_MILLISECONDS } from "@/camera/limits";
+import type { CameraFailureWatchRequest, CameraWatchRequest } from "@/camera/schema";
 
 const ENDED_STATE = "ended";
 
 export function watchCameraTrack(request: CameraWatchRequest): () => void {
-  const { track, document, reopen, reportInterruption } = request;
+  const { track, document, readTime, reopen, giveUp, reportInterruption } = request;
+  const openedAt = readTime();
   let hasAskedToReopen = false;
 
   function reopenIfEnded(): void {
@@ -12,6 +14,12 @@ export function watchCameraTrack(request: CameraWatchRequest): () => void {
     }
 
     hasAskedToReopen = true;
+
+    if (readTime() - openedAt < SHORT_LIVED_TRACK_IN_MILLISECONDS) {
+      giveUp();
+      return;
+    }
+
     reopen();
   }
 
@@ -36,4 +44,16 @@ export function watchCameraTrack(request: CameraWatchRequest): () => void {
     track.removeEventListener("unmute", handleUnmute);
     document.removeEventListener("visibilitychange", reopenIfEnded);
   };
+}
+
+export function retryWhenVisible({ document, reopen }: CameraFailureWatchRequest): () => void {
+  function reopenIfVisible(): void {
+    if (!document.hidden) {
+      reopen();
+    }
+  }
+
+  document.addEventListener("visibilitychange", reopenIfVisible);
+
+  return () => document.removeEventListener("visibilitychange", reopenIfVisible);
 }

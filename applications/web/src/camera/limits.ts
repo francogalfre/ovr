@@ -6,6 +6,8 @@ export const DEVICE_MISSING_ERROR_NAME = "NotFoundError";
 
 export const SWITCH_FAILURE_NOTICE_IN_MILLISECONDS = 5000;
 
+export const SHORT_LIVED_TRACK_IN_MILLISECONDS = 3000;
+
 export const TOUCH_DEVICE_QUERY = "(pointer: coarse)";
 
 export const CAMERA_IDLE_SECONDS = 120;
