@@ -1,6 +1,7 @@
 import { requestStepCheck } from "@ovr/live/check/check";
 import { createLiveSession } from "@ovr/live/session/factory";
 import { describeTask } from "@ovr/shared/guide/context";
+import { describeMemory } from "@ovr/shared/memory/context";
 import { INSTRUCTION_DOCUMENTS } from "@ovr/shared/soul/documents";
 import type { LiveToolOutput } from "@ovr/contracts/live/contract";
 
@@ -12,6 +13,7 @@ import { debugLogs } from "@/debug/client";
 import { createDebugIdentifier } from "@/debug/identifier";
 import { taskStore } from "@/guide/store";
 import { createLibraryLoader } from "@/library/load";
+import { memoryStore } from "@/memory/client";
 import { selectFrameSize } from "@/overlay/project";
 import { drawingStore } from "@/overlay/store";
 import { createOverlayPointLookup } from "@/overlay/tool";
@@ -62,6 +64,7 @@ export function createBrowserSessionDependencies(ports: BrowserSessionPorts): Se
     watchMicrophone: watchBrowserMicrophone,
     clearDrawings: drawingStore.clearDrawings,
     readTaskContext: () => describeTask(taskStore.getMachine()),
+    readMemoryContext: () => describeMemory(memoryStore.getSnapshot()),
     endTask: () => taskStore.setMachine(null),
   };
 }
@@ -96,6 +99,7 @@ function answerBrowserToolCall(
     objectDeadlineInMilliseconds: OBJECT_DEADLINE_IN_MILLISECONDS,
     isMirrored: videoElement?.dataset["mirrored"] !== "false",
     taskStore,
+    memoryStore,
     drawingDeadlineInMilliseconds: DRAWING_DEADLINE_IN_MILLISECONDS,
     logger,
   });

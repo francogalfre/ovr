@@ -1,7 +1,8 @@
 import type { KeyStore } from "@ovr/contracts/key/schema";
+import type { Provider } from "@ovr/contracts/provider/schema";
 import type { TaskMachine } from "@ovr/shared/guide/schema";
 
-import type { PreferenceStore } from "@/preference/schema";
+import type { LanguageChoice, PreferenceStore } from "@/preference/schema";
 
 export type TaskStore = {
   getMachine: () => TaskMachine | null;
@@ -10,6 +11,12 @@ export type TaskStore = {
   recordFailure: (errorId: string) => void;
   beginCheck: () => () => boolean;
   subscribe: (listener: () => void) => () => void;
+};
+
+export type TaskOwner = {
+  provider: Provider;
+  language: LanguageChoice;
+  apiKey: string | null;
 };
 
 export type TaskOwnerStores = {

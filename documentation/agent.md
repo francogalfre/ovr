@@ -25,8 +25,9 @@ In version 1, every tool runs in the browser. Tool names in the code are English
 | `start_task` | Starts a step by step task from a title, items and 2 to 12 steps the live model writes, and returns step 1 |
 | `next_step` | Moves with `go`: `next` (default), `back`, `repeat` or `stop`, and returns the step to say. `next` and `back` need `from`, the step the model is on, so a retried call does not skip a step |
 | `check_step` | Checks the current step on a fresh frame with one pointing model request. Needs `from`. Only a pass moves on |
+| `remember` | Keeps a short fact the user states, at most 200 characters, with optional `level`, `hand` and `units` |
 
-Planned, not built: `read_manual`, `remember`.
+Planned, not built: `read_manual`.
 
 Three task tools keep the schema small: the model can start any task from its own knowledge, one tool covers every move, and `check_step` calls `pass` or `fail` on the same machine.
 
@@ -38,7 +39,7 @@ The model writes the steps once, then the state machine in `packages/shared/src/
 - A task started by the model (`StartTaskArgumentsSchema`) is capped and every line of text is flattened to one line.
 - Starting a step draws its things: a thing with an emoji as a ready picture, a thing without one as a ring on the camera. A failed drawing never blocks the step.
 - A new session gets the task in its instructions, one quoted field per line with quotes and line breaks escaped, labeled as data because the model wrote it. OpenAI also keeps the latest step for its own reconnect attempt. During a live session the tool answer is the only copy.
-- The task lives in memory, never stored. Stopping the session, forgetting the key or changing provider or language clears it. It survives a reconnect and a session that failed or was closed by the provider, and the app draws the step again when the next session connects.
+- The task lives in memory, and on the device only when the user turns memory on (see Memory). Stopping the session, forgetting the key or changing provider or language clears it. It survives a reconnect and a session that failed or was closed by the provider, and the app draws the step again when the next session connects.
 - A step replaces only the drawings of the previous step, never a diagram or sketch the user asked for. A draw replaced by another move adds nothing.
 - When drawing is still running after 4 seconds, the answer says the mark may not appear and to use `repeat`.
 - A step without a success condition is never checked: the user says when it is done.
@@ -73,11 +74,12 @@ The user only adjusts preferences: language, level, dominant hand, units.
 
 ## Memory
 
-Planned, not built.
-
-- **User memory**: tools they own, experience level, where they left each guide. Local first, on the device. Optional encrypted sync comes with accounts.
-- **Session memory**: short descriptions of objects seen during the session ("the screwdriver was on the table a minute ago"), never photos.
-- **Spatial memory**: comes with native anchors, out of scope for version 1.
+- **Off by default.** Without the switch, profile and facts live in memory until the page is closed and nothing is written. `remember` then answers that it lasts only for this session.
+- **One record** in IndexedDB (`ovr`): profile (level, dominant hand, units), the 20 most recent facts and the task in progress with its step. The language is already a preference. The schema and its versioned migrations live in `packages/contracts/src/memory`; a record that cannot be read is deleted, not trusted.
+- **What `remember` takes.** Only what the user states about themselves or asks to remember. The skill forbids health, documents, passwords and data of other people; that part is an instruction to the model, not a check. Code rejects data URLs, long base64 runs, text shaped like a Gemini or OpenAI key and facts over 200 characters, with a reason. A repeated fact is kept once.
+- **Context.** A new session gets profile and facts in its instructions, each quoted and labeled as data, the same for both providers. A fact remembered or deleted during a session reaches the instructions in the next one.
+- **Task.** Every change is saved. A finished or stopped task is removed. At startup the step is restored through the state machine and drawn again when a session starts. Stopping the session, forgetting the key, or changing provider or language clears it; typing a key after a restart does not.
+- **Spatial memory**: comes with native anchors, out of scope for version 1. Sync between devices comes with accounts.
 
 ## Evals
 

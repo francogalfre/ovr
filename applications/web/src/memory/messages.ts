@@ -1,0 +1,66 @@
+import type { MemoryLanguageMessages } from "@/memory/schema";
+import { detectLanguage } from "@/preference/language";
+import type { LanguageChoice } from "@/preference/schema";
+
+const MESSAGES = {
+  es: {
+    title: "Memoria",
+    remember: "Recordar en este dispositivo",
+    kept: "Guarda tu nivel, mano hábil, unidades, hasta 20 datos y la tarea en curso. Apagarlo lo borra.",
+    failed: "No pude guardar en este dispositivo.",
+    profile: "Perfil",
+    facts: "Datos",
+    task: "Tarea en curso",
+    nothing: "Nada todavía.",
+    level: "Nivel",
+    hand: "Mano hábil",
+    units: "Unidades",
+    values: {
+      beginner: "Principiante",
+      intermediate: "Intermedio",
+      advanced: "Avanzado",
+      left: "Izquierda",
+      right: "Derecha",
+      metric: "Métricas",
+      imperial: "Imperiales",
+    },
+    step: (step: number, count: number) => `Paso ${step} de ${count}`,
+    remove: "Borrar",
+    erase: "Borrar todo",
+    confirm: "Confirmar y borrar todo",
+    erased: "Borra la memoria, las claves y las preferencias.",
+    close: "Cerrar",
+  },
+  en: {
+    title: "Memory",
+    remember: "Remember on this device",
+    kept: "Keeps your level, dominant hand, units, up to 20 facts and the task in progress. Turning it off deletes it.",
+    failed: "I couldn't save on this device.",
+    profile: "Profile",
+    facts: "Facts",
+    task: "Task in progress",
+    nothing: "Nothing yet.",
+    level: "Level",
+    hand: "Dominant hand",
+    units: "Units",
+    values: {
+      beginner: "Beginner",
+      intermediate: "Intermediate",
+      advanced: "Advanced",
+      left: "Left",
+      right: "Right",
+      metric: "Metric",
+      imperial: "Imperial",
+    },
+    step: (step: number, count: number) => `Step ${step} of ${count}`,
+    remove: "Delete",
+    erase: "Delete everything",
+    confirm: "Confirm and delete everything",
+    erased: "Deletes memory, keys and preferences.",
+    close: "Close",
+  },
+} as const satisfies Record<LanguageChoice, MemoryLanguageMessages>;
+
+export function selectMemoryMessages(language: string): MemoryLanguageMessages {
+  return MESSAGES[detectLanguage(language)];
+}

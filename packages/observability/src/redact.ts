@@ -70,6 +70,8 @@ const MEDIA_KEYS = new Set([
   "payload",
 ]);
 
+const PRIVATE_KEYS = new Set(["fact", "facts"]);
+
 const SENSITIVE_QUERY_KEYS = new Set([
   "key",
   "apikey",
@@ -204,6 +206,11 @@ function sanitizeObject(object: LogFields, secrets: readonly string[], depth: nu
 
     if (SECRET_KEYS.has(normalizedKey)) {
       sanitized[key] = REDACTED_SECRET;
+      continue;
+    }
+
+    if (PRIVATE_KEYS.has(normalizedKey)) {
+      sanitized[key] = REDACTED;
       continue;
     }
 

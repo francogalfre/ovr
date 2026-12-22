@@ -25,7 +25,15 @@ Ovr points a camera and a microphone at people's homes. Read this before touchin
 - During a session, camera video and audio go to the selected provider: Google for Gemini or OpenAI for GPT-Live. What each provider may do with them is below.
 - Frames sent for a mark or a check are used for that call and dropped.
 - No analytics tool receives frames, audio or transcripts.
-- Memory keeps short text descriptions, never images.
+- Memory keeps short text, never images, audio, transcripts, provider answers or keys, see below.
+
+## Memory on the device
+
+- Off until the user turns it on. Then one IndexedDB record holds level, dominant hand, units, up to 20 facts of 200 characters and the task in progress with its steps. It is not encrypted: anyone with the browser profile can read it.
+- The memory screen shows it and deletes one fact. Turning memory off deletes the database. "Delete everything" also removes the keys and preferences from `localStorage`, and clears the memory in use and the diagnostic buffer.
+- Facts go to the selected provider in the session instructions. Deleting a fact does not remove it from a session already running or from what a provider already received.
+- Facts are model input from the user: they are quoted as data. The check for keys and images is a pattern match and cannot catch every secret.
+- Facts are never logged: log fields named `fact` or `facts` are redacted. With `?debug=1`, transcripts can still contain what the user said.
 
 ## What each provider does with the data
 

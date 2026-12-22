@@ -1,14 +1,14 @@
-import type { TaskOwnerStores } from "@/guide/schema";
+import type { TaskOwner, TaskOwnerStores } from "@/guide/schema";
 
 export function clearTaskWhenOwnerChanges(stores: TaskOwnerStores): void {
   const { taskStore, keyStore, preferenceStore } = stores;
   let owner = readOwner(stores);
 
   function clearOnChange(): void {
-    const nextOwner = readOwner(stores);
+    const previousOwner = owner;
+    owner = readOwner(stores);
 
-    if (nextOwner !== owner) {
-      owner = nextOwner;
+    if (isReplacedOwner(previousOwner, owner)) {
       taskStore.setMachine(null);
     }
   }
@@ -17,8 +17,15 @@ export function clearTaskWhenOwnerChanges(stores: TaskOwnerStores): void {
   preferenceStore.subscribe(clearOnChange);
 }
 
-function readOwner({ keyStore, preferenceStore }: TaskOwnerStores): string {
+function isReplacedOwner(previous: TaskOwner, next: TaskOwner): boolean {
+  const hasNewSettings = previous.provider !== next.provider || previous.language !== next.language;
+  const hasNewKey = previous.apiKey !== null && previous.apiKey !== next.apiKey;
+
+  return hasNewSettings || hasNewKey;
+}
+
+function readOwner({ keyStore, preferenceStore }: TaskOwnerStores): TaskOwner {
   const provider = preferenceStore.getProvider();
 
-  return JSON.stringify([provider, preferenceStore.getLanguage(), keyStore.getKey(provider)]);
+  return { provider, language: preferenceStore.getLanguage(), apiKey: keyStore.getKey(provider) };
 }

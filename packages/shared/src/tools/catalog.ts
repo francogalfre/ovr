@@ -3,6 +3,7 @@ import { CLEAR_TOOL_DEFINITION } from "@ovr/shared/tools/clear";
 import { DIAGRAM_TOOL_DEFINITION } from "@ovr/shared/tools/diagram";
 import { OBJECT_TOOL_DEFINITION } from "@ovr/shared/tools/object";
 import { OVERLAY_TOOL_DEFINITION } from "@ovr/shared/tools/overlay";
+import { REMEMBER_TOOL_DEFINITION } from "@ovr/shared/tools/remember";
 import { SKETCH_TOOL_DEFINITION } from "@ovr/shared/tools/sketch";
 import {
   CHECK_STEP_TOOL_DEFINITION,
@@ -19,4 +20,5 @@ export const OVR_TOOL_DEFINITIONS: readonly LiveToolDefinition[] = [
   START_TASK_TOOL_DEFINITION,
   NEXT_STEP_TOOL_DEFINITION,
   CHECK_STEP_TOOL_DEFINITION,
+  REMEMBER_TOOL_DEFINITION,
 ];

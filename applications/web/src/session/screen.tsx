@@ -7,6 +7,7 @@ import { debugLogs } from "@/debug/client";
 import { TaskIndicator } from "@/guide/indicator";
 import { taskStore } from "@/guide/store";
 import { keyStore } from "@/key/store";
+import { memoryPorts } from "@/memory/client";
 import type { LanguageChoice } from "@/preference/schema";
 import { SessionDock } from "@/session/dock";
 import { SessionHeader } from "@/session/header";
@@ -51,6 +52,7 @@ export function SessionScreen(props: SessionScreenProps): ReactElement {
         language={language}
         keyStore={keyStore}
         logs={debugLogs}
+        memory={memoryPorts}
         onProviderChange={props.onProviderChange}
         onLanguageChange={props.onLanguageChange}
       />

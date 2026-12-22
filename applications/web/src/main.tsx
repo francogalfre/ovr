@@ -4,6 +4,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { Root } from "@/application/root";
+import { memoryStore } from "@/memory/client";
 import { registerOfflineWorker } from "@/offline/register";
 
 const ROOT_ELEMENT_ID = "root";
@@ -22,5 +23,5 @@ function mountApplication(): void {
   );
 }
 
-mountApplication();
+void memoryStore.restore().then(mountApplication);
 registerOfflineWorker();

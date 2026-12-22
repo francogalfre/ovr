@@ -79,6 +79,7 @@ export function createSessionHarness(
     watchMicrophone: () => () => {},
     showMuted: () => {},
     readTaskContext: () => null,
+    readMemoryContext: () => null,
     endTask: () => {},
     dispatch: (event) => events.push(event),
     showCaption: (caption) => captions.push(caption),
