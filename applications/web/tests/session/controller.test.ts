@@ -24,6 +24,7 @@ describe("createSessionController", () => {
       "clear",
       "start_task",
       "next_step",
+      "check_step",
     ]);
     expect(options?.systemInstruction).toContain("SKILL");
     expect(options?.language).toBe("es-AR");
@@ -174,10 +175,10 @@ function readTask(): string {
   return "# Task in progress";
 }
 
-async function playNextStep(provider: typeof SETTINGS.provider) {
+async function playNextStep(provider: typeof SETTINGS.provider, name = "next_step") {
   const harness = createSessionHarness({}, { readTaskContext: readTask });
   await createSessionController(harness.dependencies).start({ ...SETTINGS, provider });
-  const toolCall = { callId: "call-1", name: "next_step", arguments: {} };
+  const toolCall = { callId: "call-1", name, arguments: {} };
 
   harness.sessions[0]?.play({ type: "toolCall", toolCall });
   await Bun.sleep(0);
@@ -202,6 +203,12 @@ describe("createSessionController with a task", () => {
 
     expect(harness.sessions[0]?.resumeContexts).toEqual([readTask()]);
     expect(harness.sessions[0]?.contexts).toEqual([]);
+  });
+
+  test("keeps the step a check moved to for a new attempt", async () => {
+    const harness = await playNextStep("openai", "check_step");
+
+    expect(harness.sessions[0]?.resumeContexts).toEqual([readTask()]);
   });
 
   test("draws the step again after a new session connects", async () => {

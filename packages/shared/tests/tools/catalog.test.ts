@@ -14,7 +14,15 @@ describe("tool catalog", () => {
   test("offers overlay, sketch, diagram, clear and the task tools with unique names", () => {
     const names = OVR_TOOL_DEFINITIONS.map((tool) => tool.name);
 
-    expect(names).toEqual(["overlay", "sketch", "diagram", "clear", "start_task", "next_step"]);
+    expect(names).toEqual([
+      "overlay",
+      "sketch",
+      "diagram",
+      "clear",
+      "start_task",
+      "next_step",
+      "check_step",
+    ]);
     expect(new Set(names).size).toBe(names.length);
   });
 

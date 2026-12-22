@@ -1,3 +1,4 @@
+import { requestStepCheck } from "@ovr/live/check/check";
 import { createLiveSession } from "@ovr/live/session/factory";
 import { describeTask } from "@ovr/shared/guide/context";
 import { INSTRUCTION_DOCUMENTS } from "@ovr/shared/soul/documents";
@@ -64,6 +65,9 @@ function answerBrowserToolCall(
     captureReference: createReferenceCapture(videoElement),
     findPoints: createOverlayPointLookup(browserFetch, logger),
     findSketch: createSketchLookup({ fetch: browserFetch, logger, loadLibrary }),
+    checkStep: (input) => requestStepCheck({ ...input, fetch: browserFetch, logger }),
+    isCurrentSession: request.isCurrentSession,
+    readCameraSource: () => videoElement?.srcObject ?? null,
     readViewport: () => readViewport(videoElement),
     isMirrored: IS_PREVIEW_MIRRORED,
     taskStore,

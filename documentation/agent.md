@@ -23,10 +23,11 @@ In version 1, every tool runs in the browser. Tool names in the code are English
 | `clear` | Erases marks |
 | `start_task` | Starts a step by step task from a title, items and 2 to 12 steps the live model writes, and returns step 1 |
 | `next_step` | Moves with `go`: `next` (default), `back`, `repeat` or `stop`, and returns the step to say. `next` and `back` need `from`, the step the model is on, so a retried call does not skip a step |
+| `check_step` | Checks the current step on a fresh frame with one pointing model request. Needs `from`. Only a pass moves on |
 
-Planned, not built: `check_step`, `read_manual`, `remember`.
+Planned, not built: `read_manual`, `remember`.
 
-Two task tools keep the schema small: the model can start any task from its own knowledge, and one tool covers every move. `check_step` will be a third tool that calls `pass` or `fail` on the same machine.
+Three task tools keep the schema small: the model can start any task from its own knowledge, one tool covers every move, and `check_step` calls `pass` or `fail` on the same machine.
 
 ## The guide is a state machine
 
@@ -39,13 +40,17 @@ The model writes the steps once, then the state machine in `packages/shared/src/
 - The task lives in memory, never stored. Stopping the session, forgetting the key or changing provider or language clears it. It survives a reconnect and a session that failed or was closed by the provider, and the app draws the step again when the next session connects.
 - A step replaces only the drawings of the previous step, never a diagram or sketch the user asked for. A draw replaced by another move adds nothing.
 - When drawing is still running after 4 seconds, the answer says the mark may not appear and to use `repeat`.
-- Today the step advances when the user says it is done or the model sees it.
+- A step without a success condition is never checked: the user says when it is done.
 
-Planned for `check_step`:
+### Checking a step
 
-- It moves to the next step only when `check_step` passes.
-- When it sees a common error, it stops the user and marks the problem in the error color.
-- When two parts look alike and confidence is low, it asks.
+- The live model calls `check_step` when the user asks if a step is right or says it is done, or when it sees it done.
+- The app takes one fresh frame and sends it with the step's `say`, `success` and known errors, quoted as data. The request lives in `packages/live/src/check`, takes 8 seconds at most and answers `pass`, `fail` or `uncertain`.
+- The rules are in code. A camera that is off, a dark or blank frame, a timeout, a network failure, an unreadable answer and a confidence under 0.7 are all `uncertain`, with a reason the voice can say.
+- Only `pass` calls `pass()` and draws the next step. `fail` keeps the step, records a known error and marks the problem in the error style: a box, or a ring with a label. `uncertain` keeps the step and asks.
+- An answer that arrives after the step, the camera or the session changed, or after a newer check, changes nothing.
+- The error mark goes away when the step moves, is repeated or is checked again.
+- Ovr advises and the user decides: after a `fail` or `uncertain`, `next_step` still works.
 
 This is the part general assistants do not do, and the part a brand pays for.
 

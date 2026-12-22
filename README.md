@@ -29,7 +29,7 @@ Help for physical things lives in text. A manual says "loosen the second screw f
 
 **Ovr** sees through your camera, listens to your voice and answers out loud. When it needs you to look at something, it marks it on the live image: a ring on the right screw, an arrow to the right port, an outline around the right part. It can also draw things and diagrams on the video.
 
-Version one runs in the browser with the computer webcam. Guides that check each step, phones and headsets come later.
+Version one runs in the browser with the computer webcam. Guided tasks can check a step on the camera. Guides from a manual, phones and headsets come later.
 
 ## How it works
 
