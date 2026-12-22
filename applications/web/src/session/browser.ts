@@ -1,4 +1,5 @@
 import { createLiveSession } from "@ovr/live/session/factory";
+import { describeTask } from "@ovr/shared/guide/context";
 import { INSTRUCTION_DOCUMENTS } from "@ovr/shared/soul/documents";
 import type { LiveToolOutput } from "@ovr/contracts/live/contract";
 
@@ -7,6 +8,7 @@ import { watchBrowserMicrophone } from "@/audio/browser";
 import { createBrowserCameraCapture } from "@/camera/browser-capture";
 import { debugLogs } from "@/debug/client";
 import { createDebugIdentifier } from "@/debug/identifier";
+import { taskStore } from "@/guide/store";
 import { createLibraryLoader } from "@/library/load";
 import { selectFrameSize } from "@/overlay/project";
 import { drawingStore } from "@/overlay/store";
@@ -23,6 +25,8 @@ import { answerToolCall } from "@/tools/dispatch";
 import { createSketchLookup } from "@/tools/lookup";
 import type { Viewport } from "@/tools/schema";
 import { createReferenceCapture } from "@/tracking/capture";
+
+const DRAWING_DEADLINE_IN_MILLISECONDS = 4000;
 
 const loadLibrary = createLibraryLoader(browserFetch, debugLogs.logger("sketch"));
 
@@ -50,6 +54,8 @@ export function createBrowserSessionDependencies(ports: BrowserSessionPorts): Se
       }),
     watchMicrophone: watchBrowserMicrophone,
     clearDrawings: drawingStore.clearDrawings,
+    readTaskContext: () => describeTask(taskStore.getMachine()),
+    endTask: () => taskStore.setMachine(null),
   };
 }
 
@@ -71,6 +77,8 @@ function answerBrowserToolCall(
     findSketch: createSketchLookup({ fetch: browserFetch, logger, loadLibrary }),
     readViewport: () => readViewport(videoElement),
     isMirrored: videoElement?.dataset["mirrored"] !== "false",
+    taskStore,
+    drawingDeadlineInMilliseconds: DRAWING_DEADLINE_IN_MILLISECONDS,
     logger,
   });
 }

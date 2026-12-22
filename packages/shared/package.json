@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./guide/*": "./src/guide/*.ts",
     "./soul/*.md": "./src/soul/*.md",
     "./soul/*": "./src/soul/*.ts",
     "./skills/*.md": "./src/skills/*.md",

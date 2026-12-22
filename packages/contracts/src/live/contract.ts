@@ -55,6 +55,7 @@ export type LiveSession = {
   setCamera: (track: MediaStreamTrack | null) => void;
   respondToTool: (callId: string, output: LiveToolOutput) => void;
   addContext: (text: string) => void;
+  setResumeContext: (text: string) => void;
   close: () => void;
   subscribe: (listener: LiveSessionListener) => () => void;
 };

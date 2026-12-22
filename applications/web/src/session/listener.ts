@@ -1,7 +1,11 @@
 import type { LiveSessionListener, LiveToolCall } from "@ovr/contracts/live/contract";
+import { NO_TASK_CONTEXT } from "@ovr/shared/guide/context";
+import { NEXT_STEP_TOOL_NAME, START_TASK_TOOL_NAME } from "@ovr/shared/tools/task";
 
 import { classifyFailureMessage } from "@/session/failure";
 import type { SessionListenerRequest } from "@/session/schema";
+
+const TASK_TOOL_NAMES: ReadonlySet<string> = new Set([START_TASK_TOOL_NAME, NEXT_STEP_TOOL_NAME]);
 
 export function createSessionListener(request: SessionListenerRequest): LiveSessionListener {
   const { dependencies, isCurrentSession } = request;
@@ -48,5 +52,14 @@ async function replyToToolCall(
 
   if (request.isCurrentSession()) {
     request.liveSession.respondToTool(toolCall.callId, output);
+    shareTaskContext(toolCall, request);
   }
+}
+
+function shareTaskContext(toolCall: LiveToolCall, request: SessionListenerRequest): void {
+  if (!TASK_TOOL_NAMES.has(toolCall.name)) {
+    return;
+  }
+
+  request.liveSession.setResumeContext(request.dependencies.readTaskContext() ?? NO_TASK_CONTEXT);
 }

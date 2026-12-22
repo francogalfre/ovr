@@ -114,6 +114,21 @@ describe("createOpenAILiveSession startup", () => {
 });
 
 describe("createOpenAILiveSession reconnect", () => {
+  test("sends only the latest resume context, and only to a new attempt", async () => {
+    const harness = createHarness(peers);
+    const { peer } = await connectHarness(harness);
+    const sentBefore = peer.dataChannel.sent.length;
+    harness.session.setResumeContext("step 1");
+    harness.session.setResumeContext("step 2");
+
+    expect(peer.dataChannel.sent).toHaveLength(sentBefore);
+    peer.fail();
+    const secondPeer = await startPeer(peers, 1);
+
+    expect(secondPeer.dataChannel.sent).toMatchObject([{ content: "step 2" }]);
+    harness.session.close();
+  });
+
   test("reconnects once with the camera and context, then fails", async () => {
     const harness = createHarness(peers);
     const { peer, camera } = await connectHarness(harness);

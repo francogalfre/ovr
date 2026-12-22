@@ -44,7 +44,7 @@ Built: the key screen and key storage, both providers behind one live interface,
 Open:
 
 - A full OpenAI session with a real key is not verified.
-- Guides and step checks are not built.
+- Guides from a manual and step checks are not built.
 - Is a key screen acceptable for the 20 person test, knowing that most people do not have an API key.
 
 What a session costs is in [costs.md](./costs.md).

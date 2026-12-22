@@ -4,6 +4,8 @@ import type { Provider } from "@ovr/contracts/provider/schema";
 
 import { CameraPreview } from "@/camera/preview";
 import { debugLogs } from "@/debug/client";
+import { TaskIndicator } from "@/guide/indicator";
+import { taskStore } from "@/guide/store";
 import { keyStore } from "@/key/store";
 import type { LanguageChoice } from "@/preference/schema";
 import { SessionDock } from "@/session/dock";
@@ -33,6 +35,8 @@ export function SessionScreen(props: SessionScreenProps): ReactElement {
         onStatusChange={session.reportCameraStatus}
         videoElementRef={session.videoElementRef}
       />
+
+      <TaskIndicator store={taskStore} language={language} />
 
       <SessionHeader
         provider={provider}

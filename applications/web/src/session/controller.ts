@@ -1,3 +1,4 @@
+import { NEXT_STEP_TOOL_NAME } from "@ovr/shared/tools/task";
 import { z } from "zod";
 
 import { setMicrophoneMuted } from "@/audio/microphone";
@@ -10,6 +11,7 @@ import type {
   SessionFailure,
   SessionResources,
   SessionSettings,
+  SessionToolRequest,
 } from "@/session/schema";
 
 const ThrownErrorSchema = z.instanceof(Error);
@@ -18,6 +20,7 @@ export function createSessionController(dependencies: SessionDependencies): Sess
   const resources: SessionResources = {
     attempt: 0,
     liveSession: null,
+    sessionId: "",
     unsubscribe: null,
     microphoneTrack: null,
     sourceCameraTrack: null,
@@ -28,7 +31,10 @@ export function createSessionController(dependencies: SessionDependencies): Sess
 
   return {
     start: (settings) => startSession(resources, dependencies, settings),
-    stop: () => stopSession(resources, dependencies),
+    stop: () => {
+      dependencies.endTask();
+      stopSession(resources, dependencies);
+    },
     shareCamera: (track) => shareCamera(resources, track),
     setMuted: (isMuted) => muteMicrophone(resources, dependencies, isMuted),
     dispose: () => abandonSession(resources, dependencies),
@@ -141,6 +147,18 @@ async function connectSession(
 
   if (attempt === resources.attempt) {
     dependencies.dispatch("connected");
+    redrawTaskStep(dependencies, {
+      toolCall: { callId: "restore", name: NEXT_STEP_TOOL_NAME, arguments: { go: "repeat" } },
+      settings,
+      sessionId: resources.sessionId,
+      isCurrentSession: () => resources.liveSession === liveSession,
+    });
+  }
+}
+
+function redrawTaskStep(dependencies: SessionDependencies, request: SessionToolRequest): void {
+  if (dependencies.readTaskContext() !== null) {
+    void dependencies.answerTool(request);
   }
 }
 
@@ -150,9 +168,10 @@ function openSession(
   settings: SessionSettings,
 ): NonNullable<SessionResources["liveSession"]> {
   const sessionId = dependencies.createSessionIdentifier();
+  resources.sessionId = sessionId;
   const logger = dependencies.createLogger(settings, sessionId);
   const liveSession = dependencies.createSession(
-    buildSessionOptions(settings, dependencies.documents, logger),
+    buildSessionOptions(settings, dependencies.documents, logger, dependencies.readTaskContext()),
   );
 
   resources.liveSession = liveSession;

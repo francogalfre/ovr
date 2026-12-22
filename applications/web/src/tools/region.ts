@@ -8,7 +8,7 @@ const NARROW_SCREEN_WIDTH_IN_PIXELS = 640;
 
 const WIDE_HEADER = { insetInPixels: 80, maximumRatio: 0.15 } as const;
 
-const NARROW_HEADER = { insetInPixels: 180, maximumRatio: 0.22 } as const;
+const NARROW_HEADER = { insetInPixels: 140, maximumRatio: 0.2 } as const;
 
 const CONTROLS_INSET_IN_PIXELS = 176;
 

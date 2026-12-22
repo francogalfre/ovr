@@ -1,0 +1,29 @@
+{
+  "id": "carita",
+  "version": 1,
+  "title": "Dibujar una carita",
+  "language": "es",
+  "category": "draw",
+  "steps": [
+    {
+      "id": "dibujar",
+      "say": "Mirá la carita en pantalla",
+      "parts": [],
+      "success": "Se ve una carita sonriente en pantalla",
+      "errors": [],
+      "drawing": {
+        "shapes": [
+          {
+            "kind": "smiley",
+            "at": {
+              "x": 500,
+              "y": 500
+            },
+            "size": 320,
+            "color": "yellow"
+          }
+        ]
+      }
+    }
+  ]
+}

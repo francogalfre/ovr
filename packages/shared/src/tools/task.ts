@@ -1,0 +1,82 @@
+import {
+  MAXIMUM_SAY_WORDS,
+  MAXIMUM_STEP_THING_COUNT,
+  MAXIMUM_TASK_ITEM_COUNT,
+  MAXIMUM_TASK_STEP_COUNT,
+  MINIMUM_TASK_STEP_COUNT,
+} from "@ovr/contracts/guide/limits";
+import type { LiveToolDefinition } from "@ovr/contracts/live/contract";
+
+export const START_TASK_TOOL_NAME = "start_task";
+
+export const NEXT_STEP_TOOL_NAME = "next_step";
+
+export const TASK_MOVES = ["next", "back", "repeat", "stop"] as const;
+
+export const START_TASK_TOOL_DEFINITION: LiveToolDefinition = {
+  name: START_TASK_TOOL_NAME,
+  description:
+    "Start a step by step task such as a recipe or an assembly, from your own knowledge or from what you see. Send every step in order. It replaces the task in progress and returns step 1.",
+  parameters: {
+    type: "object",
+    properties: {
+      title: { type: "string", description: "Short name in the user's language" },
+      items: {
+        type: "array",
+        maxItems: MAXIMUM_TASK_ITEM_COUNT,
+        items: { type: "string" },
+        description: "Ingredients, parts or tools needed",
+      },
+      steps: {
+        type: "array",
+        minItems: MINIMUM_TASK_STEP_COUNT,
+        maxItems: MAXIMUM_TASK_STEP_COUNT,
+        items: {
+          type: "object",
+          properties: {
+            say: {
+              type: "string",
+              description: `The instruction, at most ${MAXIMUM_SAY_WORDS} words`,
+            },
+            success: {
+              type: "string",
+              description: "What the camera shows when the step is done",
+            },
+            draw: {
+              type: "array",
+              maxItems: MAXIMUM_STEP_THING_COUNT,
+              description: "Things this step needs, drawn when the step starts",
+              items: {
+                type: "object",
+                properties: {
+                  name: { type: "string", description: "Short visual name" },
+                  emoji: {
+                    type: "string",
+                    description:
+                      "The exact emoji of the thing, to show a picture. Leave it out to mark the real object on camera",
+                  },
+                },
+                required: ["name"],
+              },
+            },
+          },
+          required: ["say"],
+        },
+      },
+    },
+    required: ["title", "steps"],
+  },
+};
+
+export const NEXT_STEP_TOOL_DEFINITION: LiveToolDefinition = {
+  name: NEXT_STEP_TOOL_NAME,
+  description:
+    "Move through the task in progress and get the step to say. Use next only when the user says the step is done or you see it is, back for the previous step, repeat to draw the current one again and stop to end the task.",
+  parameters: {
+    type: "object",
+    properties: {
+      go: { type: "string", enum: [...TASK_MOVES], description: "next by default" },
+      from: { type: "integer", description: "Step number you are on, required for next and back" },
+    },
+  },
+};
