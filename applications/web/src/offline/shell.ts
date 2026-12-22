@@ -1,6 +1,7 @@
 import type { OfflineRequest, OfflineStrategy } from "@/offline/schema";
 
 const SHELL_CACHE_PREFIX = "ovr-shell-";
+const API_PATH_PREFIX = "/api/";
 
 export function createCacheName(version: string): string {
   return `${SHELL_CACHE_PREFIX}${version}`;
@@ -16,7 +17,7 @@ export function selectOfflineStrategy(
   }
 
   const requestUrl = new URL(request.url);
-  if (requestUrl.origin !== origin) {
+  if (requestUrl.origin !== origin || requestUrl.pathname.startsWith(API_PATH_PREFIX)) {
     return null;
   }
 

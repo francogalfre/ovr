@@ -48,7 +48,7 @@ describe("selectOfflineStrategy", () => {
 
   test("ignores requests that are not in the shell list", () => {
     const apiRequest = selectOfflineStrategy(
-      { url: `${ORIGIN}/api/health`, method: "GET", mode: "cors" },
+      { url: `${ORIGIN}/api/health`, method: "GET", mode: "navigate" },
       ORIGIN,
       SHELL_ASSETS,
     );

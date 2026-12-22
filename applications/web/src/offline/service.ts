@@ -7,6 +7,7 @@ const SHELL_VERSION = "__OVR_SHELL_VERSION__";
 const SHELL_ASSETS: readonly string[] = ["__OVR_SHELL_ASSETS__"];
 const CACHE_NAME = createCacheName(SHELL_VERSION);
 const SHELL_HTML_PATH = "/";
+const NAVIGATION_TIMEOUT_IN_MILLISECONDS = 4000;
 
 self.addEventListener("install", handleInstall);
 self.addEventListener("activate", handleActivate);
@@ -49,16 +50,21 @@ function handleFetch(event: OfflineFetchEvent): void {
 }
 
 async function answerNavigation(request: Request): Promise<Response> {
-  try {
-    return await fetch(request);
-  } catch (networkError) {
-    const cachedResponse = await readCachedResponse(SHELL_HTML_PATH);
-    if (cachedResponse !== undefined) {
-      return cachedResponse;
-    }
+  const cachedPage = await readCachedResponse(SHELL_HTML_PATH);
 
-    throw networkError;
+  if (cachedPage === undefined) {
+    return fetch(request);
   }
+
+  const networkPage = fetch(request).catch(() => cachedPage);
+
+  return Promise.race([networkPage, waitForCachedPage(cachedPage)]);
+}
+
+function waitForCachedPage(cachedPage: Response): Promise<Response> {
+  return new Promise((resolve) => {
+    setTimeout(() => resolve(cachedPage), NAVIGATION_TIMEOUT_IN_MILLISECONDS);
+  });
 }
 
 async function answerShellRequest(request: Request): Promise<Response> {
