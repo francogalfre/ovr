@@ -25,6 +25,7 @@ How to write here:
 - 2026-12-20: Overlay freeform drawing: the tool accepts an optional `shapes` list in 0 to 1000 coordinates (path, circle, line, text and ready-made composites) with schema caps in `packages/contracts/src/overlay/figures.ts`; renderers use the Umbra outline, Signal/Corona/Error palette and draw-on motion. Freeform-only calls skip camera capture and pointing. Verified in Chrome with a simulated OpenAI peer (fake camera, loopback WebRTC), not with a real model.
 - 2026-12-22: To test a session without keys, drive Chrome with fake media flags and replace `window.fetch` with a loopback `RTCPeerConnection` that answers as the provider. It covers tools, drawings, camera toggling, reconnect and close for both providers; it says nothing about real model quality or latency.
 - 2026-12-22: Gemini reports an invalid key with HTTP 400 and reason `API_KEY_INVALID`, not 401.
+- 2026-12-22: To check tracking without keys, feed Chrome a panning video with `--use-file-for-fake-video-capture=<file>.mjpeg` and compare the marks canvas with a colored object in the video. In dev and in the production build under its CSP, marks stayed about 5 px from the object.
 
 ## Open
 

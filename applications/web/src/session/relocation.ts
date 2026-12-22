@@ -2,12 +2,12 @@ import { createBrowserCameraCapture } from "@/camera/browser-capture";
 import { debugLogs } from "@/debug/client";
 import { createOverlayPointLookup } from "@/overlay/tool";
 import { browserFetch } from "@/session/fetch";
-import type { SessionSettings } from "@/session/schema";
+import type { RelocationSettings } from "@/session/schema";
 import { createReferenceCapture } from "@/tracking/capture";
 import { createRelocation } from "@/tracking/relocate";
 
 export function createBrowserRelocation(
-  settings: SessionSettings,
+  settings: RelocationSettings,
   videoElement: HTMLVideoElement,
 ): ReturnType<typeof createRelocation> {
   const logger = debugLogs.logger("overlay");

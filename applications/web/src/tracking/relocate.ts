@@ -43,6 +43,11 @@ async function findRelocation(
   dependencies: RelocationDependencies,
 ): Promise<Relocation | null> {
   const reference = dependencies.captureReference();
+
+  if (reference === null) {
+    return null;
+  }
+
   const image = await dependencies.capture(OVERLAY_CAPTURE_WIDTH_IN_PIXELS);
   const { base64 } = await encodeImage(image);
   const response = await dependencies.findPoints({
@@ -53,7 +58,7 @@ async function findRelocation(
   });
   const placed = placeDrawing(drawing, response.found);
 
-  return placed === null || reference === null ? null : { drawing: placed, reference };
+  return placed === null ? null : { drawing: placed, reference };
 }
 
 export function createRelocation(

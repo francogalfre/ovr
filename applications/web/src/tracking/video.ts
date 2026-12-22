@@ -4,12 +4,15 @@ import { scheduleRepeatingTask } from "@/tracking/timer";
 import { startDrawingTracking } from "@/tracking/tracker";
 
 export function startVideoTracking(request: VideoTrackingRequest): () => void {
-  const captureCanvas = document.createElement("canvas");
+  const captureFrame = createVideoFrameCapture(
+    request.videoElement,
+    document.createElement("canvas"),
+  );
 
   return startDrawingTracking({
     drawingStore: request.drawingStore,
     worker: new Worker(new URL("@/tracking/worker.ts", import.meta.url), { type: "module" }),
-    captureFrame: createVideoFrameCapture(request.videoElement, captureCanvas),
+    captureFrame,
     requestPoint: request.requestPoint,
     schedule: scheduleRepeatingTask,
     nowInMilliseconds: () => performance.now(),

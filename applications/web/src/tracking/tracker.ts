@@ -98,7 +98,7 @@ function handleWorkerMessage(
 async function relocateDrawing(runtime: TrackingRuntime, drawing: Drawing): Promise<void> {
   const relocation = await runtime.requestPoint(drawing);
 
-  if (relocation === null || runtime.isStopped || !runtime.trackedIds.has(drawing.id)) {
+  if (relocation === null || runtime.isStopped || !runtime.lostIds.has(drawing.id)) {
     return;
   }
 
@@ -125,15 +125,13 @@ function captureAndSendFrame(runtime: TrackingRuntime): void {
 
 function releaseAnchoredMarks(runtime: TrackingRuntime): void {
   for (const { drawing, expiresAtInMilliseconds } of runtime.drawingStore.getDrawings()) {
-    if (drawing.kind === "figure" || !runtime.trackedIds.has(drawing.id)) {
+    const isKeptInPlace = expiresAtInMilliseconds === null && !runtime.lostIds.has(drawing.id);
+
+    if (drawing.kind === "figure" || !runtime.trackedIds.has(drawing.id) || isKeptInPlace) {
       continue;
     }
 
-    if (expiresAtInMilliseconds === null) {
-      runtime.drawingStore.updateDrawing(drawing);
-    } else {
-      runtime.drawingStore.removeDrawing(drawing.id);
-    }
+    runtime.drawingStore.removeDrawing(drawing.id);
   }
 }
 

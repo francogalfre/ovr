@@ -133,6 +133,40 @@ describe("startDrawingTracking", () => {
     stopTracking();
   });
 
+  test("ignores a late answer when the mark was already found again", async () => {
+    const relocated = { ...createRingDrawing(), center: { x: 100, y: 200 } };
+    const recovered = { ...createRingDrawing(), center: { x: 700, y: 300 } };
+    const harness = createTrackerHarness({ drawing: relocated, reference: REFERENCE });
+    const stopTracking = harness.start();
+
+    harness.drawingStore.addDrawing(createRingDrawing(), REFERENCE);
+    harness.loseRing();
+    harness.clock.nowInMilliseconds = POINT_RETRY_DELAY_IN_MILLISECONDS;
+    harness.worker.emit({ type: "tracked", updates: [] });
+    harness.worker.emit({
+      type: "tracked",
+      updates: [{ drawingId: "ring-1", drawing: recovered, isVisible: true }],
+    });
+    await Promise.resolve();
+
+    expect(harness.requestedIds).toEqual(["ring-1"]);
+    expect(harness.drawingStore.getDrawings()[0]?.drawing).toEqual(recovered);
+
+    stopTracking();
+  });
+
+  test("drops a kept mark that was lost when tracking stops", () => {
+    const harness = createTrackerHarness();
+    const stopTracking = harness.start();
+
+    harness.drawingStore.addDrawing(createRingDrawing(), REFERENCE);
+    harness.drawingStore.keepDrawing("ring-1");
+    harness.loseRing();
+    stopTracking();
+
+    expect(harness.drawingStore.getDrawings()).toEqual([]);
+  });
+
   test("releases everything and drops anchored marks on teardown", () => {
     const harness = createTrackerHarness();
     const stopTracking = harness.start();
