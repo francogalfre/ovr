@@ -1,12 +1,9 @@
 import { DirectionalLight, HemisphereLight, OrthographicCamera, Scene, WebGLRenderer } from "three";
-import type { Object3D } from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 import type { PixelSize } from "@ovr/contracts/overlay/schema";
 
-import { buildPieceGroup } from "@/solid/mesh";
 import { buildSolidNode, disposeSolidNode } from "@/solid/node";
-import type { SolidPlacement, SolidSource, Stage, StageState } from "@/solid/schema";
+import type { SolidPlacement, Stage, StageEnvironment, StageState } from "@/solid/schema";
 
 const TURN_IN_RADIANS_PER_MILLISECOND = 0.0006;
 
@@ -16,67 +13,103 @@ const CAMERA_DISTANCE_IN_PIXELS = 5000;
 
 const MAXIMUM_PIXEL_RATIO = 2;
 
-export function checkStageSupport(canvas: HTMLCanvasElement): void {
-  const context = canvas.getContext("webgl2");
+const FRAME_INTERVAL_IN_MILLISECONDS = 1000 / 30;
 
-  if (context === null) {
-    throw new Error("WebGL is not available");
-  }
+const FRAME_JITTER_IN_MILLISECONDS = 4;
 
-  context.getExtension("WEBGL_lose_context")?.loseContext();
-}
+const SKY_LIGHT = { intensity: 2, groundBrightness: 0.4 } as const;
 
-export function createStage(
-  container: HTMLElement,
-  reportFailure: (reason: string) => void,
-): Stage {
-  const state = createState(container, reportFailure);
-  const redraw = (): void => render(state);
+const SUN_LIGHT = { intensity: 1.6, direction: [0.5, 1, 0.8] } as const;
 
-  document.addEventListener("visibilitychange", redraw);
-  state.reducedMotion.addEventListener("change", redraw);
-  container.append(state.renderer.domElement);
+export function createStage(container: HTMLElement, environment: StageEnvironment): Stage {
+  const state = createState(environment);
+  const canvas = state.renderer.domElement;
+  const redraw = (): void => invalidate(state);
+  const reportLoss = (event: Event): void => {
+    event.preventDefault();
+    environment.onContextLost();
+  };
+
+  environment.document.addEventListener("visibilitychange", redraw);
+  environment.reducedMotion.addEventListener("change", redraw);
+  canvas.addEventListener("webglcontextlost", reportLoss);
+  container.append(canvas);
 
   return {
     show: (placements, canvasSize) => show(state, placements, canvasSize),
     dispose: () => {
-      document.removeEventListener("visibilitychange", redraw);
-      state.reducedMotion.removeEventListener("change", redraw);
+      environment.document.removeEventListener("visibilitychange", redraw);
+      environment.reducedMotion.removeEventListener("change", redraw);
+      canvas.removeEventListener("webglcontextlost", reportLoss);
       dispose(state);
     },
   };
 }
 
-function createState(container: HTMLElement, reportFailure: (reason: string) => void): StageState {
+function createState(environment: StageEnvironment): StageState {
   const renderer = new WebGLRenderer({ alpha: true, antialias: true });
+
+  renderer.setPixelRatio(Math.min(environment.pixelRatio, MAXIMUM_PIXEL_RATIO));
+  renderer.domElement.className = "size-full";
+
+  return {
+    environment,
+    renderer,
+    scene: buildLitScene(),
+    camera: new OrthographicCamera(),
+    nodes: new Map(),
+    placements: [],
+    animationFrameId: null,
+    drawnAtInMilliseconds: 0,
+    isDirty: false,
+    signature: "",
+    canvasSize: { width: 0, height: 0 },
+  };
+}
+
+function buildLitScene(): Scene {
   const scene = new Scene();
   const sun = new DirectionalLight();
   const sky = new HemisphereLight();
 
-  sky.groundColor.setScalar(0.4);
-  sky.intensity = 2;
-  sun.intensity = 1.6;
-  sun.position.set(0.5, 1, 0.8);
+  sky.groundColor.setScalar(SKY_LIGHT.groundBrightness);
+  sky.intensity = SKY_LIGHT.intensity;
+  sun.intensity = SUN_LIGHT.intensity;
+  sun.position.set(...SUN_LIGHT.direction);
   scene.add(sky, sun);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAXIMUM_PIXEL_RATIO));
-  renderer.domElement.className = "size-full";
 
-  return {
-    renderer,
-    scene,
-    camera: new OrthographicCamera(),
-    loader: new GLTFLoader(),
-    nodes: new Map(),
-    placements: [],
-    readColor: (name) => getComputedStyle(container).getPropertyValue(`--color-ink-${name}`).trim(),
-    reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)"),
-    animationFrameId: null,
-    reportFailure,
-  };
+  return scene;
 }
 
 function show(state: StageState, placements: readonly SolidPlacement[], size: PixelSize): void {
+  const signature = describePlacements(placements, size);
+
+  if (signature === state.signature) {
+    return;
+  }
+
+  state.signature = signature;
   state.placements = placements;
+  resize(state, size);
+  removeStaleNodes(state);
+  addNewNodes(state);
+  invalidate(state);
+}
+
+function describePlacements(placements: readonly SolidPlacement[], size: PixelSize): string {
+  const described = placements.map(({ id, center, sideInPixels, isVisible }) =>
+    [id, center.x, center.y, sideInPixels, isVisible].join(","),
+  );
+
+  return [size.width, size.height, ...described].join(";");
+}
+
+function resize(state: StageState, size: PixelSize): void {
+  if (size.width === state.canvasSize.width && size.height === state.canvasSize.height) {
+    return;
+  }
+
+  state.canvasSize = size;
   state.renderer.setSize(size.width, size.height, false);
   Object.assign(state.camera, {
     left: 0,
@@ -88,100 +121,88 @@ function show(state: StageState, placements: readonly SolidPlacement[], size: Pi
   });
   state.camera.position.z = CAMERA_DISTANCE_IN_PIXELS;
   state.camera.updateProjectionMatrix();
-  removeStaleNodes(state);
-
-  for (const placement of placements) {
-    if (!state.nodes.has(placement.id)) {
-      state.nodes.set(placement.id, null);
-      addNode(state, placement.id, placement.source).catch((error: Error) => {
-        state.reportFailure(error.message);
-      });
-    }
-  }
-
-  render(state);
 }
 
 function removeStaleNodes(state: StageState): void {
   const currentIds = new Set(state.placements.map((placement) => placement.id));
 
   for (const [id, node] of state.nodes) {
-    if (currentIds.has(id)) {
-      continue;
-    }
-
-    state.nodes.delete(id);
-
-    if (node !== null) {
+    if (!currentIds.has(id)) {
+      state.nodes.delete(id);
       disposeSolidNode(node);
     }
   }
 }
 
-async function addNode(state: StageState, id: string, source: SolidSource): Promise<void> {
-  const node = buildSolidNode(await buildModel(state, source));
+function addNewNodes(state: StageState): void {
+  for (const { id, model } of state.placements) {
+    if (!state.nodes.has(id)) {
+      const node = buildSolidNode(model);
 
-  if (!state.nodes.has(id)) {
-    disposeSolidNode(node);
+      state.nodes.set(id, node);
+      state.scene.add(node.anchor);
+    }
+  }
+}
+
+function invalidate(state: StageState): void {
+  state.isDirty = true;
+  scheduleFrame(state);
+}
+
+function scheduleFrame(state: StageState): void {
+  state.animationFrameId ??= requestAnimationFrame((now) => runFrame(state, now));
+}
+
+function runFrame(state: StageState, nowInMilliseconds: number): void {
+  state.animationFrameId = null;
+
+  if (state.environment.document.hidden) {
     return;
   }
 
-  state.nodes.set(id, node);
-  state.scene.add(node.anchor);
-  render(state);
+  const isTurning =
+    !state.environment.reducedMotion.matches &&
+    state.placements.some((placement) => placement.isVisible);
+  const elapsed = nowInMilliseconds - state.drawnAtInMilliseconds;
+  const isDue = elapsed >= FRAME_INTERVAL_IN_MILLISECONDS - FRAME_JITTER_IN_MILLISECONDS;
+
+  if (isDue && (isTurning || state.isDirty)) {
+    draw(state, nowInMilliseconds);
+  }
+
+  if (isTurning || state.isDirty) {
+    scheduleFrame(state);
+  }
 }
 
-async function buildModel(state: StageState, source: SolidSource): Promise<Object3D> {
-  if (source.kind === "pieces") {
-    return buildPieceGroup(source.pieces, state.readColor);
-  }
-
-  const model = await state.loader.loadAsync(`/models/${source.path}.glb`);
-
-  return model.scene;
-}
-
-function render(state: StageState): void {
-  if (state.animationFrameId !== null) {
-    cancelAnimationFrame(state.animationFrameId);
-    state.animationFrameId = null;
-  }
-
-  if (document.hidden) {
-    return;
-  }
-
-  const isMoving = !state.reducedMotion.matches;
-  const turn = isMoving
-    ? performance.now() * TURN_IN_RADIANS_PER_MILLISECOND
-    : RESTING_TURN_IN_RADIANS;
-  const height = state.camera.top;
-  let hasVisibleNode = false;
+function draw(state: StageState, nowInMilliseconds: number): void {
+  const turn = state.environment.reducedMotion.matches
+    ? RESTING_TURN_IN_RADIANS
+    : nowInMilliseconds * TURN_IN_RADIANS_PER_MILLISECOND;
 
   for (const { id, center, sideInPixels, isVisible } of state.placements) {
     const node = state.nodes.get(id);
 
-    if (!node) {
+    if (node === undefined) {
       continue;
     }
 
     node.anchor.visible = isVisible;
-    node.anchor.position.set(center.x, height - center.y, 0);
+    node.anchor.position.set(center.x, state.canvasSize.height - center.y, 0);
     node.anchor.scale.setScalar(sideInPixels);
     node.spin.rotation.y = turn;
-    hasVisibleNode ||= isVisible;
   }
 
   state.renderer.render(state.scene, state.camera);
-
-  if (hasVisibleNode && isMoving) {
-    state.animationFrameId = requestAnimationFrame(() => render(state));
-  }
+  state.drawnAtInMilliseconds = nowInMilliseconds;
+  state.isDirty = false;
 }
 
 function dispose(state: StageState): void {
   if (state.animationFrameId !== null) {
     cancelAnimationFrame(state.animationFrameId);
+    state.animationFrameId = null;
   }
 
   state.placements = [];

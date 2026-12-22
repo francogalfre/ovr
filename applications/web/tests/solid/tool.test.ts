@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { Group } from "three";
 
 import type { ToolDependencies } from "@/tools/schema";
 import { answerToolCall } from "@/tools/dispatch";
@@ -23,20 +24,22 @@ describe("answerObjectToolCall", () => {
     });
 
     expect(await output).toEqual({ shown: ["a tomato"], sketched: [], missing: [], notSeen: [] });
-    expect(harness.dependencies.solidStore.findSolid("call-1-object-1")?.source).toEqual({
-      kind: "model",
-      path: "food/tomato",
-    });
+    expect(harness.dependencies.solidStore.findSolid("call-1-object-1")).toBeDefined();
     expect(harness.sketchRequests).toHaveLength(0);
   });
 
   test("builds an object without a ready model from pieces", async () => {
-    const { harness, output } = show([{ name: "a screwdriver" }]);
+    const sources: string[] = [];
+    const { output } = show([{ name: "a screwdriver" }], {
+      buildSolid: async (source) => {
+        sources.push(source.kind);
+
+        return new Group();
+      },
+    });
 
     expect(await output).toMatchObject({ shown: ["a screwdriver"] });
-    expect(harness.dependencies.solidStore.findSolid("call-1-object-1")?.source.kind).toBe(
-      "pieces",
-    );
+    expect(sources).toEqual(["pieces"]);
   });
 
   test("falls back to a sketch and says why", async () => {
@@ -55,9 +58,10 @@ describe("answerObjectToolCall", () => {
 
   test("sketches everything on a device without 3D", async () => {
     const { output } = show([{ name: "a tomato", emoji: "🍅" }], {
-      prepareSolids: async () => {
-        throw new Error("WebGL is not available");
+      checkSolidSupport: () => {
+        throw new Error("3D does not work on this device");
       },
+      findScene: async () => failingScene(),
     });
 
     expect(await output).toMatchObject({

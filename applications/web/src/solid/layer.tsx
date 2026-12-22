@@ -36,10 +36,15 @@ export function SolidLayer({ videoElementRef, isSessionActive }: SolidLayerProps
           height: videoElementRef.current?.videoHeight ?? 0,
         }),
         isMirrored: IS_PREVIEW_MIRRORED,
-        createStage: async () => {
-          const { createStage } = await import("@/solid/stage");
+        createStage: async (onContextLost) => {
+          const { solidEngine } = await import("@/solid/engine");
 
-          return createStage(container, reportFailure);
+          return solidEngine.createStage(container, {
+            document,
+            pixelRatio: window.devicePixelRatio,
+            reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)"),
+            onContextLost,
+          });
         },
         reportFailure,
       });

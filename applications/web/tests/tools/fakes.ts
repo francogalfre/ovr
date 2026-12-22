@@ -1,3 +1,5 @@
+import { Group } from "three";
+
 import type { LiveToolCall, JsonObject } from "@ovr/contracts/live/contract";
 import type { Piece } from "@ovr/contracts/object/scene";
 
@@ -38,8 +40,10 @@ export function createToolHarness(overrides: Partial<ToolDependencies> = {}) {
     },
     readViewport: () => LANDSCAPE_VIEWPORT,
     findScene: async (request) => ({ objects: request.names.map(() => [BOX_PIECE]) }),
-    prepareSolids: async () => {},
+    checkSolidSupport: () => {},
+    buildSolid: async () => new Group(),
     solidStore: createSolidStore(),
+    objectDeadlineInMilliseconds: 60_000,
     isMirrored: false,
     taskStore: createTaskStore(),
     drawingDeadlineInMilliseconds: 60_000,

@@ -2,6 +2,7 @@ import type { Solid, SolidStore } from "@/solid/schema";
 
 export function createSolidStore(): SolidStore {
   const solidsById = new Map<string, Solid>();
+  let clearCount = 0;
 
   return {
     addSolid: (id, solid) => {
@@ -12,6 +13,10 @@ export function createSolidStore(): SolidStore {
       solidsById.delete(id);
     },
     listSolidIds: () => [...solidsById.keys()],
+    markCleared: () => {
+      clearCount += 1;
+    },
+    readClearCount: () => clearCount,
   };
 }
 

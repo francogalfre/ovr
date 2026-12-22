@@ -5,12 +5,12 @@ import type { ShownObject, ReportRequest } from "@/solid/schema";
 
 export function describeObjects(request: ReportRequest): LiveToolOutput {
   const { objects, reason, skippedNames } = request;
-  const shown = listNames(objects.filter((object) => object.source !== null));
+  const shown = listNames(objects.filter((object) => object.model !== null));
   const sketched = listNames(
-    objects.filter((object) => object.source === null && object.strokes.length > 0),
+    objects.filter((object) => object.model === null && object.strokes.length > 0),
   );
   const missing = listNames(
-    objects.filter((object) => object.source === null && object.strokes.length === 0),
+    objects.filter((object) => object.model === null && object.strokes.length === 0),
   );
 
   if (shown.length === 0 && sketched.length === 0) {

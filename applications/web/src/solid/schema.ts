@@ -1,5 +1,5 @@
-import type { Group, OrthographicCamera, Scene, WebGLRenderer } from "three";
-import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import type { ToolDependencies } from "@/tools/schema";
+import type { Group, Object3D, OrthographicCamera, Scene, WebGLRenderer } from "three";
 
 import type { DrawingStore, ReferenceFrame } from "@ovr/contracts/overlay/drawing";
 import type { NormalizedPoint, PixelPoint, PixelSize } from "@ovr/contracts/overlay/schema";
@@ -15,7 +15,7 @@ export type SolidSource =
 export type SolidAnchor = { kind: "figure" } | { kind: "point"; target: string; sideRatio: number };
 
 export type Solid = {
-  source: SolidSource;
+  model: Object3D;
   anchor: SolidAnchor;
 };
 
@@ -24,6 +24,8 @@ export type SolidStore = {
   findSolid: (id: string) => Solid | null;
   removeSolid: (id: string) => void;
   listSolidIds: () => string[];
+  markCleared: () => void;
+  readClearCount: () => number;
 };
 
 export type SceneLookupRequest = {
@@ -36,13 +38,15 @@ export type SceneLookup = (request: SceneLookupRequest) => Promise<SceneAnswer>;
 
 export type SolidToolPorts = {
   findScene: SceneLookup;
-  prepareSolids: () => Promise<void>;
+  checkSolidSupport: () => void;
+  buildSolid: (source: SolidSource) => Promise<Object3D>;
   solidStore: SolidStore;
+  objectDeadlineInMilliseconds: number;
 };
 
 export type PlannedObject = {
   requested: RequestedObject;
-  source: SolidSource | null;
+  model: Object3D | null;
 };
 
 export type ObjectPlan = {
@@ -54,6 +58,11 @@ export type ShownObject = PlannedObject & {
   strokes: readonly SketchStroke[];
 };
 
+export type Deadline = {
+  limit: <Answer>(work: Promise<Answer>, reserveInMilliseconds: number) => Promise<Answer>;
+  sketchReserveInMilliseconds: number;
+};
+
 export type SolidBox = {
   center: PixelPoint;
   sideInPixels: number;
@@ -61,7 +70,7 @@ export type SolidBox = {
 
 export type SolidPlacement = SolidBox & {
   id: string;
-  source: SolidSource;
+  model: Object3D;
   isVisible: boolean;
 };
 
@@ -76,7 +85,7 @@ export type SolidSyncRequest = {
   readCanvasSize: () => PixelSize;
   readVideoSize: () => PixelSize;
   isMirrored: boolean;
-  createStage: () => Promise<Stage>;
+  createStage: (onContextLost: () => void) => Promise<Stage>;
   reportFailure: (reason: string) => void;
 };
 
@@ -101,7 +110,7 @@ export type AnchoredObject = {
   id: string;
   target: string;
   point: NormalizedPoint;
-  source: SolidSource;
+  model: Object3D;
   text: string;
 };
 
@@ -117,15 +126,40 @@ export type SolidNode = {
   spin: Group;
 };
 
+export type StageEnvironment = {
+  document: Document;
+  pixelRatio: number;
+  reducedMotion: MediaQueryList;
+  onContextLost: () => void;
+};
+
 export type StageState = {
+  environment: StageEnvironment;
   renderer: WebGLRenderer;
   scene: Scene;
   camera: OrthographicCamera;
-  loader: GLTFLoader;
-  nodes: Map<string, SolidNode | null>;
+  nodes: Map<string, SolidNode>;
   placements: readonly SolidPlacement[];
-  readColor: (name: string) => string;
-  reducedMotion: MediaQueryList;
   animationFrameId: number | null;
-  reportFailure: (reason: string) => void;
+  drawnAtInMilliseconds: number;
+  isDirty: boolean;
+  signature: string;
+  canvasSize: PixelSize;
+};
+
+export type BuildPorts = {
+  dependencies: ToolDependencies;
+  deadline: Deadline;
+  failures: string[];
+};
+
+export type PreparedObjects = {
+  objects: ShownObject[];
+  reason: string | null;
+};
+
+export type SyncState = {
+  request: SolidSyncRequest;
+  stage: Promise<Stage> | null;
+  restartCount: number;
 };

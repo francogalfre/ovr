@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { ReactElement, RefObject } from "react";
+import type { ReactElement, ReactNode, RefObject } from "react";
 
 import { selectCameraMessage } from "@/camera/messages";
 import type { CameraStatus } from "@/camera/schema";
@@ -12,6 +12,7 @@ export type CameraPreviewProps = {
   onTrackChange: (track: MediaStreamTrack | null) => void;
   videoElementRef: RefObject<HTMLVideoElement | null>;
   language: string;
+  children?: ReactNode;
 };
 
 export function CameraPreview({
@@ -19,6 +20,7 @@ export function CameraPreview({
   onTrackChange,
   videoElementRef,
   language,
+  children,
 }: CameraPreviewProps): ReactElement {
   const [cameraStatus, setCameraStatus] = useState<CameraStatus>("starting");
 
@@ -64,6 +66,8 @@ export function CameraPreview({
         playsInline
         className="size-full -scale-x-100 object-cover"
       />
+
+      {children}
 
       <DrawingCanvas videoElement={videoElementRef} drawingStore={drawingStore} isMirrored />
 

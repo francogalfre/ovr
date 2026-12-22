@@ -3,16 +3,15 @@ import { OVERLAY_CAPTURE_WIDTH_IN_PIXELS } from "@ovr/contracts/overlay/limits";
 import { normalizedPoint } from "@/overlay/batch";
 import { encodeImage } from "@/overlay/encode";
 import { normalizeTarget } from "@/overlay/targets";
-import type { ShownObject, LocatedObjects } from "@/solid/schema";
+import type { LocatedObjects } from "@/solid/schema";
 import type { ToolDependencies } from "@/tools/schema";
+import type { RequestedObject } from "@ovr/contracts/object/schema";
 
 export async function locateObjectTargets(
-  objects: readonly ShownObject[],
+  objects: readonly RequestedObject[],
   dependencies: ToolDependencies,
 ): Promise<LocatedObjects> {
-  const labels = objects.flatMap(({ requested, source }) =>
-    source === null || requested.target === undefined ? [] : [requested.target],
-  );
+  const labels = objects.flatMap(({ target }) => (target === undefined ? [] : [target]));
 
   if (labels.length === 0) {
     return { points: new Map(), reference: null };

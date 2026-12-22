@@ -1,87 +1,126 @@
 import { findObjectModel } from "@ovr/contracts/object/models";
+import type { Piece } from "@ovr/contracts/object/scene";
 import type { RequestedObject } from "@ovr/contracts/object/schema";
 import { NOOP_LOGGER } from "@ovr/observability/logger";
 
-import type { ObjectPlan, PlannedObject, SolidSource } from "@/solid/schema";
+import { DEADLINE_MESSAGE } from "@/solid/deadline";
+import { UNSUPPORTED_MESSAGE } from "@/solid/support";
+import type { BuildPorts, Deadline, ObjectPlan, PlannedObject, SolidSource } from "@/solid/schema";
 import type { ToolDependencies } from "@/tools/schema";
 
-const EMPTY_SCENE_REASON = "some could not be built from solids";
+const UNBUILT_REASON = "some could not be shown in 3D";
 
-const UNSUPPORTED_REASON = "3D does not work on this device";
+const KNOWN_REASONS = [DEADLINE_MESSAGE, UNSUPPORTED_MESSAGE];
 
 export async function planObjects(
   requested: readonly RequestedObject[],
   dependencies: ToolDependencies,
+  deadline: Deadline,
 ): Promise<ObjectPlan> {
-  const ready = requested.map(planReadyObject);
-  const built = await buildMissingObjects(ready, dependencies);
+  const failures: string[] = [];
 
-  if (built.objects.every((object) => object.source === null)) {
-    return built;
+  if (!isSupported(dependencies, failures)) {
+    const objects = requested.map((object) => ({ requested: object, model: null }));
+
+    return { objects, reason: describeReason(failures) };
   }
 
-  try {
-    await dependencies.prepareSolids();
+  const paths = requested.map(({ emoji }) => findObjectModel(emoji));
+  const names = requested.flatMap(({ name }, index) => (paths[index] === null ? [name] : []));
+  const scenes = requestScenes(names, dependencies, deadline, failures);
+  let sceneCount = 0;
 
-    return built;
-  } catch {
-    return {
-      objects: built.objects.map((object) => ({ requested: object.requested, source: null })),
-      reason: UNSUPPORTED_REASON,
-    };
-  }
+  const objects = await Promise.all(
+    requested.map((object, index): Promise<PlannedObject> => {
+      const path = paths[index] ?? null;
+      const source =
+        path === null
+          ? selectPieces(scenes, sceneCount++)
+          : Promise.resolve<SolidSource>({ kind: "model", path });
+
+      return buildObject(object, source, { dependencies, deadline, failures });
+    }),
+  );
+  const isIncomplete = objects.some((object) => object.model === null);
+
+  return { objects, reason: isIncomplete ? describeReason(failures) : null };
 }
 
-function planReadyObject(requested: RequestedObject): PlannedObject {
-  const path = findObjectModel(requested.emoji);
-  const source: SolidSource | null = path === null ? null : { kind: "model", path };
-
-  return { requested, source };
-}
-
-async function buildMissingObjects(
-  planned: readonly PlannedObject[],
-  dependencies: ToolDependencies,
-): Promise<ObjectPlan> {
-  const names = planned
-    .filter((object) => object.source === null)
-    .map((object) => object.requested.name);
-
-  if (names.length === 0) {
-    return { objects: [...planned], reason: null };
-  }
-
+function isSupported(dependencies: ToolDependencies, failures: string[]): boolean {
   try {
-    return await requestPieces(planned, names, dependencies);
+    dependencies.checkSolidSupport();
+
+    return true;
   } catch (error) {
-    const reason = error instanceof Error ? error.message : EMPTY_SCENE_REASON;
+    reportFailure(error instanceof Error ? error.message : "", dependencies, failures);
 
-    (dependencies.logger ?? NOOP_LOGGER).withScope("object").warn("object.fallback", { reason });
-
-    return { objects: [...planned], reason };
+    return false;
   }
 }
 
-async function requestPieces(
-  planned: readonly PlannedObject[],
+async function requestScenes(
   names: readonly string[],
   dependencies: ToolDependencies,
-): Promise<ObjectPlan> {
+  deadline: Deadline,
+  failures: string[],
+): Promise<readonly (readonly Piece[])[]> {
+  if (names.length === 0) {
+    return [];
+  }
+
   const { provider, apiKey } = dependencies;
-  const answer = await dependencies.findScene({ provider, apiKey, names });
-  const scenes = [...answer.objects];
-  const objects = planned.map((object): PlannedObject => {
-    if (object.source !== null) {
-      return object;
-    }
 
-    const pieces = scenes.shift() ?? [];
+  try {
+    const request = dependencies.findScene({ provider, apiKey, names });
+    const answer = await deadline.limit(request, deadline.sketchReserveInMilliseconds);
 
-    const source: SolidSource | null = pieces.length === 0 ? null : { kind: "pieces", pieces };
+    return answer.objects;
+  } catch (error) {
+    reportFailure(error instanceof Error ? error.message : "", dependencies, failures);
 
-    return { requested: object.requested, source };
-  });
-  const isIncomplete = objects.some((object) => object.source === null);
+    return [];
+  }
+}
 
-  return { objects, reason: isIncomplete ? EMPTY_SCENE_REASON : null };
+async function selectPieces(
+  scenes: Promise<readonly (readonly Piece[])[]>,
+  index: number,
+): Promise<SolidSource | null> {
+  const pieces = (await scenes)[index] ?? [];
+
+  return pieces.length === 0 ? null : { kind: "pieces", pieces };
+}
+
+async function buildObject(
+  requested: RequestedObject,
+  pendingSource: Promise<SolidSource | null>,
+  { dependencies, deadline, failures }: BuildPorts,
+): Promise<PlannedObject> {
+  const source = await pendingSource;
+
+  if (source === null) {
+    return { requested, model: null };
+  }
+
+  try {
+    const build = dependencies.buildSolid(source);
+    const model = await deadline.limit(build, deadline.sketchReserveInMilliseconds);
+
+    return { requested, model };
+  } catch (error) {
+    reportFailure(error instanceof Error ? error.message : "", dependencies, failures);
+
+    return { requested, model: null };
+  }
+}
+
+function reportFailure(message: string, dependencies: ToolDependencies, failures: string[]): void {
+  failures.push(message);
+  (dependencies.logger ?? NOOP_LOGGER)
+    .withScope("object")
+    .warn("object.fallback", { reason: message });
+}
+
+function describeReason(failures: readonly string[]): string {
+  return KNOWN_REASONS.find((reason) => failures.includes(reason)) ?? failures[0] ?? UNBUILT_REASON;
 }

@@ -49,6 +49,8 @@ async function routeToolCall(
     case OBJECT_TOOL_NAME:
       return answerObjectToolCall(toolCall, dependencies);
     case CLEAR_TOOL_NAME:
+      dependencies.solidStore.markCleared();
+
       return answerClearToolCall(dependencies.drawingStore);
     case START_TASK_TOOL_NAME:
       return answerStartTaskToolCall(toolCall, dependencies);

@@ -4,7 +4,13 @@ import { MAXIMUM_OBJECT_LABEL_LENGTH } from "@ovr/contracts/object/schema";
 import type { ObjectArguments } from "@ovr/contracts/object/schema";
 
 import { normalizeTarget } from "@/overlay/targets";
-import type { ShownObject, ShowRequest, AnchoredObject, LocatedObjects } from "@/solid/schema";
+import type {
+  AnchoredObject,
+  LocatedObjects,
+  ShownObject,
+  ShowRequest,
+  Solid,
+} from "@/solid/schema";
 import { removeScreenPictures } from "@/tools/pictures";
 import { placeSketches } from "@/tools/place";
 import type { ToolDependencies } from "@/tools/schema";
@@ -33,19 +39,19 @@ export function showObjects(request: ShowRequest, dependencies: ToolDependencies
 
 function anchorObject(
   id: string,
-  { requested, source }: ShownObject,
+  { requested, model }: ShownObject,
   located: LocatedObjects,
 ): AnchoredObject | null {
   const { target, label, name } = requested;
   const point = target === undefined ? undefined : located.points.get(normalizeTarget(target));
 
-  if (target === undefined || point === undefined || source === null) {
+  if (target === undefined || point === undefined || model === null) {
     return null;
   }
 
   const text = label ?? name.slice(0, MAXIMUM_OBJECT_LABEL_LENGTH);
 
-  return { id, target, point, source, text };
+  return { id, target, point, model, text };
 }
 
 function showOnScreen(
@@ -54,7 +60,7 @@ function showOnScreen(
   dependencies: ToolDependencies,
 ): void {
   const drawable = entries.filter(
-    ({ object }) => object.source !== null || object.strokes.length > 0,
+    ({ object }) => object.model !== null || object.strokes.length > 0,
   );
   const figures = placeSketches({
     pictures: drawable.map(({ object }) => ({
@@ -89,10 +95,6 @@ function addFigure(
   isScreenPicture: boolean,
   dependencies: ToolDependencies,
 ): void {
-  if (object.source !== null) {
-    dependencies.solidStore.addSolid(id, { source: object.source, anchor: { kind: "figure" } });
-  }
-
   dependencies.drawingStore.addDrawing({
     id,
     kind: "figure",
@@ -101,7 +103,20 @@ function addFigure(
     figures: [figure],
     isScreenPicture,
   });
+
+  if (object.model !== null) {
+    addSolidOfDrawing(id, { model: object.model, anchor: { kind: "figure" } }, dependencies);
+  }
+
   dependencies.drawingStore.keepDrawing(id);
+}
+
+function addSolidOfDrawing(id: string, solid: Solid, dependencies: ToolDependencies): void {
+  const isDrawn = dependencies.drawingStore.getDrawings().some((entry) => entry.drawing.id === id);
+
+  if (isDrawn) {
+    dependencies.solidStore.addSolid(id, solid);
+  }
 }
 
 function showAnchored(
@@ -113,14 +128,11 @@ function showAnchored(
 
   removeObjectsAt(anchored, dependencies);
 
-  for (const { id, target, point, source, text } of anchored) {
+  for (const { id, target, point, model, text } of anchored) {
     const drawing: LabelDrawing = { id, kind: "label", style: "normal", target, point, text };
 
-    dependencies.solidStore.addSolid(id, {
-      source,
-      anchor: { kind: "point", target, sideRatio },
-    });
     dependencies.drawingStore.addDrawing(drawing, located.reference);
+    addSolidOfDrawing(id, { model, anchor: { kind: "point", target, sideRatio } }, dependencies);
     dependencies.drawingStore.keepDrawing(id);
   }
 }

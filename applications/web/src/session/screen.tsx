@@ -39,12 +39,12 @@ export function SessionScreen(props: SessionScreenProps): ReactElement {
         onTrackChange={session.updateCameraTrack}
         videoElementRef={session.videoElementRef}
         language={language}
-      />
-
-      <SolidLayer
-        videoElementRef={session.videoElementRef}
-        isSessionActive={isSessionActive(session.state)}
-      />
+      >
+        <SolidLayer
+          videoElementRef={session.videoElementRef}
+          isSessionActive={isSessionActive(session.state)}
+        />
+      </CameraPreview>
 
       <SessionHeader
         provider={provider}

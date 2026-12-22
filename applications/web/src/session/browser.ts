@@ -12,7 +12,7 @@ import { createLibraryLoader } from "@/library/load";
 import { selectFrameSize } from "@/overlay/project";
 import { drawingStore } from "@/overlay/store";
 import { createOverlayPointLookup } from "@/overlay/tool";
-import { createSceneLookup, prepareSolids } from "@/solid/browser";
+import { buildSolid, createSceneLookup, createSupportCheck } from "@/solid/browser";
 import { solidStore } from "@/solid/store";
 import { browserFetch } from "@/session/fetch";
 import { guardDrawingStore } from "@/session/guard";
@@ -29,6 +29,10 @@ import { createReferenceCapture } from "@/tracking/capture";
 const IS_PREVIEW_MIRRORED = true;
 
 const DRAWING_DEADLINE_IN_MILLISECONDS = 4000;
+
+const OBJECT_DEADLINE_IN_MILLISECONDS = 15_000;
+
+const checkSolidSupport = createSupportCheck();
 
 const loadLibrary = createLibraryLoader(browserFetch, debugLogs.logger("sketch"));
 
@@ -68,8 +72,10 @@ function answerBrowserToolCall(
     findSketch: createSketchLookup({ fetch: browserFetch, logger, loadLibrary }),
     readViewport: () => readViewport(videoElement),
     findScene: createSceneLookup(browserFetch, logger),
-    prepareSolids,
+    checkSolidSupport,
+    buildSolid,
     solidStore,
+    objectDeadlineInMilliseconds: OBJECT_DEADLINE_IN_MILLISECONDS,
     isMirrored: IS_PREVIEW_MIRRORED,
     taskStore,
     drawingDeadlineInMilliseconds: DRAWING_DEADLINE_IN_MILLISECONDS,

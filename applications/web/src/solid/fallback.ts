@@ -1,23 +1,25 @@
 import { describeSketchFailure } from "@/tools/reason";
 import type { ToolDependencies } from "@/tools/schema";
-import type { ObjectPlan, ShownObject } from "@/solid/schema";
+import type { Deadline, ObjectPlan, ShownObject } from "@/solid/schema";
 
 export async function sketchUnbuiltObjects(
   plan: ObjectPlan,
   dependencies: ToolDependencies,
+  deadline: Deadline,
 ): Promise<ShownObject[]> {
-  const unbuilt = plan.objects.filter((object) => object.source === null);
-  const strokes = await requestStrokes(unbuilt, dependencies);
+  const unbuilt = plan.objects.filter((object) => object.model === null);
+  const strokes = await requestStrokes(unbuilt, dependencies, deadline);
 
   return plan.objects.map((object) => ({
     ...object,
-    strokes: object.source === null ? (strokes.shift() ?? []) : [],
+    strokes: object.model === null ? (strokes.shift() ?? []) : [],
   }));
 }
 
 async function requestStrokes(
   unbuilt: ObjectPlan["objects"],
   dependencies: ToolDependencies,
+  deadline: Deadline,
 ): Promise<ShownObject["strokes"][]> {
   if (unbuilt.length === 0) {
     return [];
@@ -32,7 +34,8 @@ async function requestStrokes(
   }));
 
   try {
-    const answer = await dependencies.findSketch({ provider, apiKey, drawings });
+    const request = dependencies.findSketch({ provider, apiKey, drawings });
+    const answer = await deadline.limit(request, 0);
 
     return [...answer.drawings];
   } catch (error) {

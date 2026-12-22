@@ -1,49 +1,74 @@
 import { selectFrameSize } from "@/overlay/project";
 import { computeSolidBox } from "@/solid/anchor";
-import type { SolidPlacement, SolidSync, SolidSyncRequest, Stage } from "@/solid/schema";
+import type { SolidPlacement, SolidSync, SolidSyncRequest, Stage, SyncState } from "@/solid/schema";
+
+const MAXIMUM_STAGE_RESTART_COUNT = 3;
 
 export function startSolidSync(request: SolidSyncRequest): SolidSync {
-  let stage: Promise<Stage> | null = null;
-
-  function refresh(): void {
-    const placements = listPlacements(request);
-
-    if (placements.length === 0) {
-      releaseStage();
-      return;
-    }
-
-    stage ??= request.createStage();
-    showPlacements(stage).catch((error: Error) => {
-      request.reportFailure(error.message);
-    });
-  }
-
-  async function showPlacements(current: Promise<Stage>): Promise<void> {
-    const ready = await current;
-
-    if (stage === current) {
-      ready.show(listPlacements(request), request.readCanvasSize());
-    }
-  }
-
-  function releaseStage(): void {
-    void stage?.then((ready) => ready.dispose()).catch(() => request.reportFailure("dispose"));
-    stage = null;
-  }
-
+  const state: SyncState = { request, stage: null, restartCount: 0 };
   const unsubscribe = request.drawingStore.subscribe(() => {
     forgetRemovedSolids(request);
-    refresh();
+    refreshStage(state);
   });
 
   return {
-    refresh,
+    refresh: () => refreshStage(state),
     stop: () => {
       unsubscribe();
-      releaseStage();
+      releaseStage(state);
     },
   };
+}
+
+function refreshStage(state: SyncState): void {
+  const placements = listPlacements(state.request);
+
+  if (placements.length === 0) {
+    state.restartCount = 0;
+    releaseStage(state);
+    return;
+  }
+
+  state.stage ??= state.request.createStage(() => restartStage(state));
+  showPlacements(state, state.stage).catch((error: Error) => {
+    state.stage = null;
+    abandonSolids(state, error.message);
+  });
+}
+
+async function showPlacements(state: SyncState, current: Promise<Stage>): Promise<void> {
+  const ready = await current;
+
+  if (state.stage === current) {
+    ready.show(listPlacements(state.request), state.request.readCanvasSize());
+  }
+}
+
+function restartStage(state: SyncState): void {
+  state.restartCount += 1;
+  state.request.reportFailure("context lost");
+
+  if (state.restartCount > MAXIMUM_STAGE_RESTART_COUNT) {
+    abandonSolids(state, "context lost too often");
+    return;
+  }
+
+  releaseStage(state);
+  refreshStage(state);
+}
+
+function abandonSolids(state: SyncState, reason: string): void {
+  state.request.reportFailure(reason);
+  removeSolidDrawings(state.request);
+}
+
+function releaseStage(state: SyncState): void {
+  const released = state.stage;
+
+  state.stage = null;
+  released
+    ?.then((ready) => ready.dispose())
+    .catch((error: Error) => state.request.reportFailure(error.message));
 }
 
 function forgetRemovedSolids({ drawingStore, solidStore }: SolidSyncRequest): void {
@@ -72,7 +97,7 @@ function listPlacements(request: SolidSyncRequest): SolidPlacement[] {
       return [];
     }
 
-    return [{ ...box, id: entry.drawing.id, source: solid.source, isVisible: entry.isVisible }];
+    return [{ ...box, id: entry.drawing.id, model: solid.model, isVisible: entry.isVisible }];
   });
 }
 

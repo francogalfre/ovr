@@ -4,8 +4,8 @@ import {
   Group,
   Mesh,
   MeshBasicMaterial,
-  MeshStandardMaterial,
   PlaneGeometry,
+  Texture,
   Vector3,
 } from "three";
 import type { Material, Object3D } from "three";
@@ -26,6 +26,8 @@ const SHADOW_TEXTURE_SIZE = 128;
 const SHADOW_OPACITY = 0.4;
 
 export function buildSolidNode(model: Object3D): SolidNode {
+  model.removeFromParent();
+
   const bounds = new Box3().setFromObject(model);
   const size = bounds.getSize(new Vector3());
   const footprint = Math.hypot(size.x, size.z);
@@ -95,8 +97,10 @@ export function disposeSolidNode(node: SolidNode): void {
 }
 
 function disposeMaterial(material: Material): void {
-  if (material instanceof MeshBasicMaterial || material instanceof MeshStandardMaterial) {
-    material.map?.dispose();
+  for (const property of Object.values(material)) {
+    if (property instanceof Texture) {
+      property.dispose();
+    }
   }
 
   material.dispose();

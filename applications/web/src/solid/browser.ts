@@ -1,15 +1,33 @@
+import type { Object3D } from "three";
+
 import type { AnswerFetcher } from "@ovr/contracts/answer/schema";
 import { requestScene } from "@ovr/live/object/object";
 import type { Logger } from "@ovr/observability/schema";
 
-import type { SceneLookup } from "@/solid/schema";
+import type { SceneLookup, SolidSource } from "@/solid/schema";
+import { checkStageSupport } from "@/solid/support";
 
 export function createSceneLookup(fetch: AnswerFetcher, logger: Logger): SceneLookup {
   return (request) => requestScene({ ...request, fetch, logger });
 }
 
-export async function prepareSolids(): Promise<void> {
-  const { checkStageSupport } = await import("@/solid/stage");
+export function createSupportCheck(): () => void {
+  let isSupported = false;
 
-  checkStageSupport(document.createElement("canvas"));
+  return () => {
+    if (!isSupported) {
+      checkStageSupport(document.createElement("canvas"));
+      isSupported = true;
+    }
+  };
+}
+
+export async function buildSolid(source: SolidSource): Promise<Object3D> {
+  const { solidEngine } = await import("@/solid/engine");
+
+  return solidEngine.buildModel(source, readInkColor);
+}
+
+function readInkColor(name: string): string {
+  return getComputedStyle(document.documentElement).getPropertyValue(`--color-ink-${name}`).trim();
 }

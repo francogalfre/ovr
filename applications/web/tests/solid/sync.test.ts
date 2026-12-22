@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { Group } from "three";
 
 import { createDrawingStore } from "@/overlay/store";
 import type { SolidPlacement, Stage } from "@/solid/schema";
@@ -7,7 +8,7 @@ import { removeSolidDrawings, startSolidSync } from "@/solid/sync";
 
 const SIZE = { width: 1280, height: 720 };
 
-function createSync() {
+function createSync(failingStageCount = 0) {
   const drawingStore = createDrawingStore(() => 0);
   const solidStore = createSolidStore();
   const shown: (readonly SolidPlacement[])[] = [];
@@ -18,19 +19,30 @@ function createSync() {
       stage.disposedCount += 1;
     },
   };
+  let stageCount = 0;
+  const contextLosses: (() => void)[] = [];
   const sync = startSolidSync({
     drawingStore,
     solidStore,
     readCanvasSize: () => SIZE,
     readVideoSize: () => SIZE,
     isMirrored: false,
-    createStage: async () => stage,
+    createStage: async (onContextLost) => {
+      stageCount += 1;
+      contextLosses.push(onContextLost);
+
+      if (stageCount <= failingStageCount) {
+        throw new Error("chunk failed to load");
+      }
+
+      return stage;
+    },
     reportFailure: () => {},
   });
 
   function addSolid(): void {
     solidStore.addSolid("one", {
-      source: { kind: "model", path: "food/tomato" },
+      model: new Group(),
       anchor: { kind: "point", target: "board", sideRatio: 0.2 },
     });
     drawingStore.addDrawing({
@@ -43,7 +55,16 @@ function createSync() {
     });
   }
 
-  return { drawingStore, solidStore, shown, stage, sync, addSolid };
+  return {
+    drawingStore,
+    solidStore,
+    shown,
+    stage,
+    sync,
+    addSolid,
+    readStageCount: () => stageCount,
+    loseContext: () => contextLosses.at(-1)?.(),
+  };
 }
 
 describe("startSolidSync", () => {
@@ -79,5 +100,32 @@ describe("startSolidSync", () => {
     removeSolidDrawings({ drawingStore, solidStore });
 
     expect(drawingStore.getDrawings()).toEqual([]);
+  });
+
+  test("tries to create the stage again after a failure", async () => {
+    const { drawingStore, shown, addSolid, readStageCount } = createSync(1);
+
+    addSolid();
+    await Bun.sleep(0);
+    expect(drawingStore.getDrawings()).toEqual([]);
+
+    addSolid();
+    await Bun.sleep(0);
+
+    expect(readStageCount()).toBe(2);
+    expect(shown).not.toEqual([]);
+  });
+
+  test("builds a new stage when the context is lost", async () => {
+    const { stage, shown, addSolid, readStageCount, loseContext } = createSync();
+
+    addSolid();
+    await Bun.sleep(0);
+    loseContext();
+    await Bun.sleep(0);
+
+    expect(stage.disposedCount).toBe(1);
+    expect(readStageCount()).toBe(2);
+    expect(shown.length).toBeGreaterThan(1);
   });
 });
