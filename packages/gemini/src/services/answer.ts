@@ -140,6 +140,7 @@ function buildGeminiBody(request: AnswerRequest): JsonObject {
 
   return {
     contents: [{ parts }],
+    store: false,
     generationConfig: buildGenerationConfiguration(request),
   };
 }

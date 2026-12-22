@@ -9,7 +9,8 @@ export type KeyMessages = {
   geminiLinkText: string;
   openaiLinkText: string;
   spendingNote: string;
-  freeTierNote: string;
+  geminiPrivacyNote: string;
+  openaiPrivacyNote: string;
   rememberLabel: string;
   rememberHint: string;
   submitLabel: string;
@@ -29,8 +30,10 @@ const SPANISH_MESSAGES = {
   geminiLinkText: "Crear una clave en Google AI Studio",
   openaiLinkText: "Crear una clave en OpenAI",
   spendingNote: "Creá una clave solo para Ovr y ponele un límite de gasto.",
-  freeTierNote:
-    "En el plan gratuito, el proveedor puede usar el contenido para mejorar sus productos.",
+  geminiPrivacyNote:
+    "Tu cámara, tu voz y tus textos van directo a Google. En el plan gratuito, Google puede usarlos para mejorar sus productos y puede revisarlos una persona. En el plan pago solo los guarda un tiempo para detectar abusos. No muestres ni digas nada privado. Google pide ser mayor de 18.",
+  openaiPrivacyNote:
+    "Tu cámara, tu voz y tus textos van directo a OpenAI. No entrena con ellos salvo que lo actives, pero puede guardarlos 30 días o más y revisarlos por abuso. La sesión se cobra por minuto.",
   rememberLabel: "Recordar en este dispositivo",
   rememberHint: "Si no lo marcás, se borra al cerrar la pestaña.",
   submitLabel: "Usar esta clave",
@@ -51,7 +54,10 @@ const ENGLISH_MESSAGES = {
   geminiLinkText: "Create a key in Google AI Studio",
   openaiLinkText: "Create a key in OpenAI",
   spendingNote: "Create a key only for Ovr and set a spending limit on it.",
-  freeTierNote: "On the free tier, the provider may use the content to improve its products.",
+  geminiPrivacyNote:
+    "Your camera, voice and text go straight to Google. On the free plan, Google may use them to improve its products and a person may review them. On a paid plan it only keeps them for a while to detect abuse. Do not show or say anything private. Google requires you to be 18 or older.",
+  openaiPrivacyNote:
+    "Your camera, voice and text go straight to OpenAI. It does not train on them unless you opt in, but may keep them 30 days or more and review them for abuse. The session is billed per minute.",
   rememberLabel: "Remember on this device",
   rememberHint: "If you leave it unchecked, it is erased when you close the tab.",
   submitLabel: "Use this key",
@@ -72,6 +78,10 @@ export function selectKeyMessages(language: string): KeyMessages {
 
 export function selectProviderTitle(messages: KeyMessages, provider: Provider): string {
   return provider === "openai" ? messages.openaiTitle : messages.title;
+}
+
+export function selectPrivacyNote(messages: KeyMessages, provider: Provider): string {
+  return provider === "openai" ? messages.openaiPrivacyNote : messages.geminiPrivacyNote;
 }
 
 export type ProviderLinkMessages = {
