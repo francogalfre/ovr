@@ -108,6 +108,8 @@ Text the model reads from the world (a manual photo, a web page found by search)
 - Dependencies are installed with exact versions and `minimumReleaseAge` of seven days (`bunfig.toml`), so a freshly published bad version is not picked up.
 - GitHub Actions are pinned by full commit SHA. Workflows run with `contents: read` unless a job needs more.
 - No workflow runs on `pull_request_target`.
+- The Cloudflare token and account ID are secrets of the GitHub environment `production`, which only `main` can use. Pull request checks never see them. The workflow gives them to the publish step only, and the token reaches one account only, with the permissions listed in [deploy.md](./deploy.md).
+- `main` deploys on every merge, so whoever can change `main` can change what users run, including the code that handles their keys.
 - `.env` files are never committed. `.env.example` lists names only.
 - Agents cannot read `.env` files: `.claude/settings.json` denies it.
 

@@ -37,8 +37,11 @@ How to write here:
 - 2026-12-22: `check_step` is `applications/web/src/tools/check.ts` and `packages/live/src/check`. Its error marks start with `step-check-`, so moving a step removes them. A check is dropped by comparing `taskStore.beginCheck()`, the session, the camera generation and `video.srcObject`.
 - 2026-12-22: `object` (3D) lives in `applications/web/src/solid`, each object anchored to a drawing store entry. Checked in headless Chrome with a simulated Gemini and hand written scenes: what a real model builds from pieces or picks by emoji is unverified, and no frame rate was measured on a phone. The 3D chunk (682 kB, 174 kB gzip) is loaded on first use and not precached.
 - 2026-12-22: `read_photo` is `applications/web/src/tools/photo.ts` and `packages/live/src/photo`. Checked in headless Chrome with a simulated OpenAI peer at 1280x800 and 390x844: a fake camera from a `.y4m` of a page, the request carried a 1920x1080 frame. `toMatchObject` with `expect.stringContaining` in Bun rewrites the received object, so do not use it on a shared constant.
+- 2026-12-22: Deploy is `.github/workflows/deploy.yml` on every merge to `main`; the maintainer setup is in `documentation/deploy.md`. The wrangler login on the maintainer's computer belongs to another account: never deploy, log in or write to Cloudflare from here. `.claude/settings.json` also denies `bunx wrangler deploy --dry-run`; `bun run build` does the dry run. `actionlint` is not installed, use a release binary in a scratch folder.
 
 ## Open
+
+- 2026-12-22: No deploy has run yet. Unverified: the workflows on GitHub, the token roles (especially `Editor` on `ovr` only) and the smoke test against `workers.dev`.
 
 - 2026-12-22: `read_photo` is not tried with a real model or a real photo: accuracy (issue 20 asks 80 percent on a real set), latency, whether `gemini-helium` reads well, whether models keep about 8 words per step and whether the live model asks before replacing a task are unmeasured. The worst case is 25 seconds of reading plus 4 of drawing.
 - 2026-12-22: `check_step` is not tried with a real model: accuracy, latency, whether the live model calls it, and the 0.7 confidence and dark or blank frame thresholds are unmeasured. The worst case on a pass is about 12 seconds (8 of check, 4 drawing the next step); whether either live model waits that long is unknown.
