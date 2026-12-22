@@ -11,6 +11,9 @@ import { SKETCH_PLACEMENTS, SKETCH_SIZES } from "@ovr/contracts/sketch/schema";
 
 export const OBJECT_TOOL_NAME = "object";
 
+const CHOICE_RULE =
+  "Use object when the user asks for 3D, or the volume or another side matters. Use sketch for everything else.";
+
 const COORDINATE_PARAMETERS = {
   type: "number",
   minimum: 0,
@@ -19,8 +22,7 @@ const COORDINATE_PARAMETERS = {
 
 export const OBJECT_TOOL_DEFINITION: LiveToolDefinition = {
   name: OBJECT_TOOL_NAME,
-  description:
-    "Show things in 3D on top of the camera image, such as missing ingredients, a tool or how a part looks. Put every thing of one request in one call. A call without at replaces the previous picture, so send everything that should be visible. A thing with one of the listed emojis appears at once, any other is built from simple solids in a few seconds.",
+  description: `Show things in 3D on top of the camera image. ${CHOICE_RULE} Put every thing of one request in one call. A call without at replaces the previous picture, so send everything that should be visible. A thing with one of the listed emojis appears at once, any other is built from simple solids in a few seconds.`,
   parameters: {
     type: "object",
     properties: {
