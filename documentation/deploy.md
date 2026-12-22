@@ -12,7 +12,7 @@ The maintainer does these steps once, before the first deploy.
 2. Register the account's `workers.dev` subdomain: open **Workers & Pages** and set the subdomain ([workers.dev](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/)). Without it the first deploy stops before uploading anything, see [First deploy](#first-deploy).
 3. Copy the account ID ([where to find it](https://developers.cloudflare.com/fundamentals/account/find-account-and-zone-ids/)).
 4. Create the API token, see [Token permissions](#token-permissions).
-5. Create the GitHub environment `production`: repository **Settings** > **Environments**, with **Deployment branches and tags** set to selected branches and only `main`. This is available on public repositories ([deployment environments](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)).
+5. Create the GitHub environment `production`: repository **Settings** > **Environments**, with **Deployment branches and tags** set to selected branches and only `main`. Without that limit, anyone who can push a branch could use the secrets. This is available on public repositories ([deployment environments](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)).
 6. Add two secrets to that environment, not to the repository:
 
 ```sh
@@ -24,7 +24,9 @@ Both commands ask for the value, so it stays out of the shell history. Delete re
 
 ## Token permissions
 
-Use an account API token (**Manage account** > **Account API tokens**, [account owned tokens](https://developers.cloudflare.com/fundamentals/api/get-started/account-owned-tokens/)), limited to this one account. It needs a Workers role and nothing else ([Workers roles and permissions](https://developers.cloudflare.com/workers/authorization/workers/)):
+The production token was made from the **Edit Cloudflare Workers** template, which grants more than this. Narrow it when it is rotated.
+
+The smallest one is an account API token (**Manage account** > **Account API tokens**, [account owned tokens](https://developers.cloudflare.com/fundamentals/api/get-started/account-owned-tokens/)), limited to this one account, with a Workers role and nothing else ([Workers roles and permissions](https://developers.cloudflare.com/workers/authorization/workers/)):
 
 | when | role | scope | why |
 | --- | --- | --- | --- |
@@ -41,13 +43,13 @@ A push to `main`, or a manual run of **Actions** > **deploy** on `main`, starts 
 
 1. The `check` job runs `.github/workflows/check.yml`, the same checks as a pull request.
 2. The `deploy` job, only for `refs/heads/main` and only if the checks passed, builds and runs `wrangler deploy` with the two environment secrets.
-3. It reads the address from wrangler's output and runs `.github/scripts/smoke.sh` against it: `/api/health` answers, `/` and `/session` return the PWA, `/` carries the content security policy and `/sw.js` is `no-cache`. It retries for about a minute.
+3. It reads the address from wrangler's output and runs `.github/scripts/smoke.sh` against it: `/api/health` answers, and `/`, `/session`, `/sw.js` and the main script are byte for byte the files of this build, with the right content type, the content security policy and `no-cache` on `/sw.js`. An older version still being served fails it. It retries for two minutes or more. It does not see a change that is only in the Worker code.
 
 One deploy runs at a time and a running one is never cancelled. If several merges land meanwhile, only the newest waits ([concurrency](https://docs.github.com/en/actions/concepts/workflows-and-actions/concurrency)).
 
 ### First deploy
 
-The token must have Workers `Admin`. If the account has no `workers.dev` subdomain, wrangler asks to register one, answers no because CI is not interactive, and fails with a link to `https://dash.cloudflare.com/<account-id>/workers/onboarding`. Register it and run the workflow again. A new subdomain can take a few minutes to answer, so a smoke test failure on the first run may only need **Re-run failed jobs**.
+The token must have Workers `Admin`. If the account has no `workers.dev` subdomain, wrangler asks to register one, answers no because CI is not interactive, and fails with a link to `https://dash.cloudflare.com/<account-id>/workers/onboarding`. Register it and run the workflow again. A new subdomain can take a few minutes to answer, so a smoke test failure on the first run may only need **Re-run failed jobs**. Repeating a run stops if `main` moved since, so it cannot publish older code over newer: start a new run on `main` instead.
 
 ## See it
 

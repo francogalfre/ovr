@@ -1,9 +1,10 @@
-# Smoke test of a published site. Usage: bash .github/scripts/smoke.sh <address>
+# Checks that a site serves the files of the local build. Usage: bash .github/scripts/smoke.sh <address>
 set -euo pipefail
 
 address=${1:?address of the site}
-attempts=${SMOKE_ATTEMPTS:-10}
-pause_in_seconds=${SMOKE_PAUSE_IN_SECONDS:-6}
+build=${SMOKE_BUILD:-applications/web/dist}
+attempts=${SMOKE_ATTEMPTS:-15}
+pause_in_seconds=${SMOKE_PAUSE_IN_SECONDS:-8}
 workspace=$(mktemp -d)
 trap 'rm -rf "$workspace"' EXIT
 
@@ -16,29 +17,33 @@ has_header() {
   grep -qiE "^$1: .*$2" "$workspace/headers" || { echo "$3: missing header $1 $2"; return 1; }
 }
 
-has_body() {
-  grep -qF "$1" "$workspace/body" || { echo "$2: body does not contain $1"; return 1; }
+is_built_file() {
+  cmp -s "$workspace/body" "$build/$1" || { echo "$2: not the file of this build"; return 1; }
 }
 
 check_health() {
-  fetch /api/health && has_body '"status":"ok"' /api/health
+  fetch /api/health && grep -qF '"status":"ok"' "$workspace/body"
 }
 
 check_page() {
-  fetch "$1" && has_header content-type text/html "$1" && has_body '<div id="root">' "$1"
+  fetch "$1" && has_header content-type text/html "$1" && is_built_file index.html "$1" &&
+    has_header content-security-policy "default-src 'self'" "$1"
 }
 
 check_worker() {
-  fetch /sw.js && has_header cache-control no-cache /sw.js
+  fetch /sw.js && has_header content-type javascript /sw.js &&
+    has_header cache-control no-cache /sw.js && is_built_file sw.js /sw.js
+}
+
+check_script() {
+  fetch "$script" && has_header content-type javascript "$script" && is_built_file "$script" "$script"
 }
 
 check_site() {
-  check_health &&
-    check_page / &&
-    has_header content-security-policy "default-src 'self'" / &&
-    check_page /session &&
-    check_worker
+  check_health && check_page / && check_page /session && check_worker && check_script
 }
+
+script=$(grep -oE '/assets/[A-Za-z0-9_.-]+\.js' "$build/index.html" | head -n 1)
 
 for attempt in $(seq "$attempts"); do
   if check_site; then
