@@ -1,130 +1,135 @@
-import { normalizedPointFromVideoPoint, videoPointFromNormalizedPoint } from "@/overlay/project";
-import type { NormalizedPoint } from "@ovr/contracts/overlay/schema";
 import type { Drawing } from "@ovr/contracts/overlay/drawing";
-import { TRACKING_PATCH_SIZE_IN_PIXELS, TRACKING_SEARCH_RADIUS_IN_PIXELS } from "@/tracking/limits";
-import { extractGrayPatch, findGrayPatchInFrame, isTrackingMatchConfident } from "@/tracking/match";
+import type { NormalizedPoint, PixelPoint } from "@ovr/contracts/overlay/schema";
+
+import { normalizedPointFromVideoPoint } from "@/overlay/project";
+import { TRACKING_LOST_FRAME_TOLERANCE } from "@/tracking/limits";
+import { locateTemplate } from "@/tracking/locate";
 import type {
   GrayFrame,
-  PatchTemplate,
+  SearchFrames,
+  TrackedDrawing,
   TrackingEngine,
-  TrackingEngineState,
   TrackingRole,
   TrackingUpdate,
 } from "@/tracking/schema";
 import { listDrawingTargets, updateDrawingWithTargets } from "@/tracking/targets";
+import { buildTemplates } from "@/tracking/templates";
 
-function buildTemplates(drawing: Drawing, frame: GrayFrame): PatchTemplate[] | null {
-  const templates: PatchTemplate[] = [];
-  const videoSize = { width: frame.width, height: frame.height };
-
-  for (const target of listDrawingTargets(drawing)) {
-    const center = videoPointFromNormalizedPoint(target.point, videoSize);
-    const patch = extractGrayPatch(frame, center, TRACKING_PATCH_SIZE_IN_PIXELS);
-
-    if (patch === null) {
-      return null;
-    }
-
-    templates.push({
-      targetId: target.id,
-      drawingId: drawing.id,
-      role: target.role,
-      patch,
-      center,
-    });
-  }
-
-  return templates;
+function createTrackedDrawing(drawing: Drawing, reference: GrayFrame | null): TrackedDrawing {
+  return {
+    drawing,
+    templates: reference === null ? null : buildTemplates(drawing, reference),
+    lostFrameCount: 0,
+    isVisible: true,
+  };
 }
 
-function addDrawing(state: TrackingEngineState, drawing: Drawing): void {
-  state.drawings.set(drawing.id, drawing);
-  state.templatesByDrawingId.delete(drawing.id);
-}
-
-function removeDrawing(state: TrackingEngineState, drawingId: string): void {
-  state.drawings.delete(drawingId);
-  state.templatesByDrawingId.delete(drawingId);
-}
-
-function trackTemplates(
-  frame: GrayFrame,
-  templates: readonly PatchTemplate[],
-  trackedPoints: Map<TrackingRole, NormalizedPoint>,
-): boolean {
-  const videoSize = { width: frame.width, height: frame.height };
-  let isVisible = true;
-
-  for (const template of templates) {
-    const match = findGrayPatchInFrame(
-      frame,
-      template.patch,
-      template.center,
-      TRACKING_SEARCH_RADIUS_IN_PIXELS,
-    );
-
-    if (!isTrackingMatchConfident(match.confidence)) {
-      isVisible = false;
-      continue;
-    }
-
-    template.center = match.center;
-    trackedPoints.set(template.role, normalizedPointFromVideoPoint(match.center, videoSize));
-  }
-
-  return isVisible;
-}
-
-function processDrawing(
-  state: TrackingEngineState,
+function moveTargets(
   drawing: Drawing,
-  frame: GrayFrame,
-): TrackingUpdate {
-  let templates = state.templatesByDrawingId.get(drawing.id);
+  trackedPoints: ReadonlyMap<TrackingRole, NormalizedPoint>,
+): Drawing {
+  const targets = listDrawingTargets(drawing);
+  const shifts = targets.flatMap((target) => {
+    const point = trackedPoints.get(target.role);
 
-  if (templates === undefined) {
-    const initializedTemplates = buildTemplates(drawing, frame);
+    return point === undefined
+      ? []
+      : [{ x: point.x - target.point.x, y: point.y - target.point.y }];
+  });
+  const shift = {
+    x: shifts.reduce((sum, delta) => sum + delta.x, 0) / shifts.length,
+    y: shifts.reduce((sum, delta) => sum + delta.y, 0) / shifts.length,
+  };
+  const allPoints = new Map(
+    targets.map((target) => [
+      target.role,
+      trackedPoints.get(target.role) ?? {
+        x: target.point.x + shift.x,
+        y: target.point.y + shift.y,
+      },
+    ]),
+  );
 
-    if (initializedTemplates === null) {
-      return { drawingId: drawing.id, drawing, isVisible: false };
-    }
-
-    templates = initializedTemplates;
-    state.templatesByDrawingId.set(drawing.id, templates);
-  }
-
-  const trackedPoints = new Map<TrackingRole, NormalizedPoint>();
-
-  if (!trackTemplates(frame, templates, trackedPoints)) {
-    return { drawingId: drawing.id, drawing, isVisible: false };
-  }
-
-  const updatedDrawing = updateDrawingWithTargets(drawing, trackedPoints);
-
-  state.drawings.set(drawing.id, updatedDrawing);
-
-  return { drawingId: drawing.id, drawing: updatedDrawing, isVisible: true };
+  return updateDrawingWithTargets(drawing, allPoints);
 }
 
-function processFrame(state: TrackingEngineState, frame: GrayFrame): readonly TrackingUpdate[] {
-  const updates: TrackingUpdate[] = [];
+function markLost(tracked: TrackedDrawing): TrackingUpdate[] {
+  tracked.lostFrameCount += 1;
 
-  for (const drawing of state.drawings.values()) {
-    updates.push(processDrawing(state, drawing, frame));
+  if (!tracked.isVisible || tracked.lostFrameCount < TRACKING_LOST_FRAME_TOLERANCE) {
+    return [];
   }
 
-  return updates;
+  tracked.isVisible = false;
+
+  return [{ drawingId: tracked.drawing.id, drawing: tracked.drawing, isVisible: false }];
+}
+
+function followCenters(
+  tracked: TrackedDrawing,
+  centers: readonly PixelPoint[],
+  frame: GrayFrame,
+): TrackingUpdate[] {
+  const trackedPoints = new Map<TrackingRole, NormalizedPoint>();
+  let hasMoved = false;
+
+  for (const [index, template] of (tracked.templates ?? []).entries()) {
+    const center = centers[index] ?? template.center;
+    const point = { x: center.x + template.offset.x, y: center.y + template.offset.y };
+
+    hasMoved ||= center.x !== template.center.x || center.y !== template.center.y;
+    template.center = center;
+    trackedPoints.set(template.role, normalizedPointFromVideoPoint(point, frame));
+  }
+
+  const hasReturned = !tracked.isVisible;
+
+  tracked.lostFrameCount = 0;
+  tracked.isVisible = true;
+
+  if (!hasMoved && !hasReturned) {
+    return [];
+  }
+
+  tracked.drawing = moveTargets(tracked.drawing, trackedPoints);
+
+  return [{ drawingId: tracked.drawing.id, drawing: tracked.drawing, isVisible: true }];
+}
+
+function processDrawing(tracked: TrackedDrawing, frames: SearchFrames): TrackingUpdate[] {
+  tracked.templates ??= buildTemplates(tracked.drawing, frames.full);
+
+  if (tracked.templates.length === 0) {
+    return [];
+  }
+
+  const centers = tracked.templates.flatMap((template) => {
+    const center = locateTemplate(frames, template);
+
+    return center === null ? [] : [center];
+  });
+
+  if (centers.length < tracked.templates.length) {
+    return markLost(tracked);
+  }
+
+  return followCenters(tracked, centers, frames.full);
 }
 
 export function createTrackingEngine(): TrackingEngine {
-  const state: TrackingEngineState = {
-    drawings: new Map(),
-    templatesByDrawingId: new Map(),
-  };
+  const trackedById = new Map<string, TrackedDrawing>();
 
   return {
-    addDrawing: (drawing: Drawing) => addDrawing(state, drawing),
-    removeDrawing: (drawingId: string) => removeDrawing(state, drawingId),
-    processFrame: (frame: GrayFrame) => processFrame(state, frame),
+    addDrawing: (drawing, reference = null) => {
+      trackedById.set(drawing.id, createTrackedDrawing(drawing, reference));
+    },
+    removeDrawing: (drawingId) => {
+      trackedById.delete(drawingId);
+    },
+    processFrame: (frame) => {
+      const frames: SearchFrames = { full: frame, small: null };
+
+      return [...trackedById.values()].flatMap((tracked) => processDrawing(tracked, frames));
+    },
   };
 }

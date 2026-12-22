@@ -14,6 +14,15 @@ export type SessionSettings = {
   language: string;
 };
 
+export type RelocationSettings = Omit<SessionSettings, "language">;
+
+export type MarkTrackingRequest = {
+  isSessionActive: boolean;
+  cameraTrack: MediaStreamTrack | null;
+  settings: RelocationSettings;
+  videoElementRef: RefObject<HTMLVideoElement | null>;
+};
+
 export type SessionFailure =
   | "invalidKey"
   | "noModelAccess"

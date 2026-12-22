@@ -33,7 +33,6 @@ export function SessionControls({
   const messages = selectSessionMessages(language);
   const isMicrophonePressed = state === "listening" || state === "speaking";
   const isConnecting = state === "connecting";
-  const isStartingDisabled = !isOnline && (state === "idle" || state === "error");
   const captionText = caption === "" ? messages.state[state] : caption;
   const cameraLabel = !isCameraEnabled
     ? messages.camera.disabled
@@ -61,7 +60,6 @@ export function SessionControls({
             aria-label={messages.microphone[state]}
             aria-pressed={isMicrophonePressed}
             aria-busy={isConnecting}
-            disabled={isStartingDisabled}
             onClick={onToggleListening}
             className={microphoneClassName}
           >

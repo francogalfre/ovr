@@ -3,7 +3,12 @@ import {
   DRAWING_FADE_OUT_IN_MILLISECONDS,
   DRAWING_LIFETIME_IN_MILLISECONDS,
 } from "@/overlay/limits";
-import type { Drawing, DrawingEntry, DrawingStore } from "@ovr/contracts/overlay/drawing";
+import type {
+  Drawing,
+  DrawingEntry,
+  DrawingStore,
+  ReferenceFrame,
+} from "@ovr/contracts/overlay/drawing";
 
 function notifyListeners(state: DrawingStoreState): void {
   for (const listener of state.listeners) {
@@ -16,11 +21,31 @@ function setEntries(state: DrawingStoreState, nextEntries: readonly DrawingEntry
   notifyListeners(state);
 }
 
-function replaceDrawing(entry: DrawingEntry, drawing: Drawing): DrawingEntry {
-  return { ...entry, drawing, isVisible: true };
+function changeVisibility(
+  entry: DrawingEntry,
+  isVisible: boolean,
+  nowInMilliseconds: number,
+): DrawingEntry {
+  if (entry.isVisible === isVisible) {
+    return entry;
+  }
+
+  return { ...entry, isVisible, visibilityChangedAtInMilliseconds: nowInMilliseconds };
 }
 
-function addDrawing(state: DrawingStoreState, drawing: Drawing): void {
+function replaceDrawing(
+  entry: DrawingEntry,
+  drawing: Drawing,
+  nowInMilliseconds: number,
+): DrawingEntry {
+  return { ...changeVisibility(entry, true, nowInMilliseconds), drawing };
+}
+
+function addDrawing(
+  state: DrawingStoreState,
+  drawing: Drawing,
+  reference: ReferenceFrame | null,
+): void {
   const createdAtInMilliseconds = state.clock();
   const newEntry: DrawingEntry = {
     drawing,
@@ -30,11 +55,15 @@ function addDrawing(state: DrawingStoreState, drawing: Drawing): void {
   };
   const hasExistingDrawing = state.entries.some((entry) => entry.drawing.id === drawing.id);
 
+  if (reference !== null) {
+    state.referencesById.set(drawing.id, reference);
+  }
+
   if (hasExistingDrawing) {
     setEntries(
       state,
       state.entries.map((entry) =>
-        entry.drawing.id === drawing.id ? replaceDrawing(entry, drawing) : entry,
+        entry.drawing.id === drawing.id ? replaceDrawing(entry, drawing, state.clock()) : entry,
       ),
     );
     return;
@@ -53,7 +82,7 @@ function updateDrawing(state: DrawingStoreState, drawing: Drawing): void {
   setEntries(
     state,
     state.entries.map((entry) =>
-      entry.drawing.id === drawing.id ? replaceDrawing(entry, drawing) : entry,
+      entry.drawing.id === drawing.id ? replaceDrawing(entry, drawing, state.clock()) : entry,
     ),
   );
 }
@@ -68,7 +97,7 @@ function hideDrawing(state: DrawingStoreState, id: string): void {
   setEntries(
     state,
     state.entries.map((entry) =>
-      entry.drawing.id === id ? { ...entry, isVisible: false } : entry,
+      entry.drawing.id === id ? changeVisibility(entry, false, state.clock()) : entry,
     ),
   );
 }
@@ -95,6 +124,7 @@ function removeDrawing(state: DrawingStoreState, id: string): void {
     return;
   }
 
+  state.referencesById.delete(id);
   setEntries(
     state,
     state.entries.filter((entry) => entry.drawing.id !== id),
@@ -106,6 +136,7 @@ function clearDrawings(state: DrawingStoreState): void {
     return;
   }
 
+  state.referencesById.clear();
   setEntries(state, []);
 }
 
@@ -120,7 +151,29 @@ function removeExpiredDrawings(state: DrawingStoreState, nowInMilliseconds: numb
     return;
   }
 
+  forgetExpiredReferences(state, remainingEntries);
   setEntries(state, remainingEntries);
+}
+
+function forgetExpiredReferences(
+  state: DrawingStoreState,
+  remainingEntries: readonly DrawingEntry[],
+): void {
+  const remainingIds = new Set(remainingEntries.map((entry) => entry.drawing.id));
+
+  for (const id of state.referencesById.keys()) {
+    if (!remainingIds.has(id)) {
+      state.referencesById.delete(id);
+    }
+  }
+}
+
+function takeReference(state: DrawingStoreState, id: string): ReferenceFrame | null {
+  const reference = state.referencesById.get(id) ?? null;
+
+  state.referencesById.delete(id);
+
+  return reference;
 }
 
 function subscribe(state: DrawingStoreState, listener: () => void): () => void {
@@ -132,10 +185,17 @@ function subscribe(state: DrawingStoreState, listener: () => void): () => void {
 }
 
 export function createDrawingStore(clock: () => number): DrawingStore {
-  const state: DrawingStoreState = { entries: [], listeners: new Set(), clock };
+  const state: DrawingStoreState = {
+    entries: [],
+    listeners: new Set(),
+    clock,
+    referencesById: new Map(),
+  };
 
   return {
-    addDrawing: (drawing: Drawing) => addDrawing(state, drawing),
+    addDrawing: (drawing: Drawing, reference: ReferenceFrame | null = null) =>
+      addDrawing(state, drawing, reference),
+    takeReference: (id: string) => takeReference(state, id),
     updateDrawing: (drawing: Drawing) => updateDrawing(state, drawing),
     hideDrawing: (id: string) => hideDrawing(state, id),
     keepDrawing: (id: string) => keepDrawing(state, id),

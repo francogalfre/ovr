@@ -218,3 +218,41 @@ describe("overlay tool", () => {
     expect(harness.capturedWidths).toEqual([]);
   });
 });
+
+describe("overlay tool lifetime", () => {
+  const ringCall: LiveToolCall = {
+    callId: "call-1",
+    name: "overlay",
+    arguments: { items: [{ kind: "ring", target: "the screw" }] },
+  };
+
+  test("fades marks after the lifetime unless the user asks to keep them", async () => {
+    const found = [pointFound("the screw", 100, 200)];
+    const fading = createHarness({ found });
+    const kept = createHarness({ found });
+
+    await handleOverlayToolCall(ringCall, fading.dependencies);
+    await handleOverlayToolCall(
+      { ...ringCall, arguments: { ...ringCall.arguments, keep: true } },
+      kept.dependencies,
+    );
+    fading.drawingStore.removeExpiredDrawings(31_000);
+    kept.drawingStore.removeExpiredDrawings(31_000);
+
+    expect(fading.drawingStore.getDrawings()).toHaveLength(0);
+    expect(kept.drawingStore.getDrawings()).toHaveLength(1);
+  });
+
+  test("hands the captured frame to tracking once", async () => {
+    const harness = createHarness({ found: [pointFound("the screw", 100, 200)] });
+    const reference = { width: 1, height: 1, pixels: new Uint8Array(1) };
+
+    await handleOverlayToolCall(ringCall, {
+      ...harness.dependencies,
+      captureReference: () => reference,
+    });
+
+    expect(harness.drawingStore.takeReference("call-1-ring-1")).toBe(reference);
+    expect(harness.drawingStore.takeReference("call-1-ring-1")).toBeNull();
+  });
+});

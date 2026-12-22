@@ -4,10 +4,9 @@ import { createCacheName, findOutdatedCacheNames, selectOfflineStrategy } from "
 declare const self: OfflineWorkerScope;
 
 const SHELL_VERSION = "__OVR_SHELL_VERSION__";
-const SHELL_ASSETS_JSON = "__OVR_SHELL_ASSETS__";
-const SHELL_ASSETS: readonly string[] = JSON.parse(SHELL_ASSETS_JSON);
+const SHELL_ASSETS: readonly string[] = ["__OVR_SHELL_ASSETS__"];
 const CACHE_NAME = createCacheName(SHELL_VERSION);
-const SHELL_HTML_PATH = "/index.html";
+const SHELL_HTML_PATH = "/";
 
 self.addEventListener("install", handleInstall);
 self.addEventListener("activate", handleActivate);

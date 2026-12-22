@@ -37,15 +37,23 @@ export type FigureDrawing = DrawingBase & {
 
 export type Drawing = RingDrawing | ArrowDrawing | BoxDrawing | LabelDrawing | FigureDrawing;
 
+export type ReferenceFrame = {
+  width: number;
+  height: number;
+  pixels: Uint8Array<ArrayBuffer>;
+};
+
 export type DrawingEntry = {
   drawing: Drawing;
   createdAtInMilliseconds: number;
   expiresAtInMilliseconds: number | null;
   isVisible: boolean;
+  visibilityChangedAtInMilliseconds?: number;
 };
 
 export type DrawingStore = {
-  addDrawing: (drawing: Drawing) => void;
+  addDrawing: (drawing: Drawing, reference?: ReferenceFrame | null) => void;
+  takeReference: (id: string) => ReferenceFrame | null;
   updateDrawing: (drawing: Drawing) => void;
   hideDrawing: (id: string) => void;
   keepDrawing: (id: string) => void;

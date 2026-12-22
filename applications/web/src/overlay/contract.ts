@@ -1,6 +1,6 @@
 import type { RefObject } from "react";
 
-import type { DrawingEntry, DrawingStore } from "@ovr/contracts/overlay/drawing";
+import type { DrawingEntry, DrawingStore, ReferenceFrame } from "@ovr/contracts/overlay/drawing";
 import type { DrawingPalette } from "@/overlay/schema";
 
 export type ProjectionMetrics = {
@@ -51,4 +51,5 @@ export type DrawingStoreState = {
   entries: readonly DrawingEntry[];
   listeners: Set<() => void>;
   clock: () => number;
+  referencesById: Map<string, ReferenceFrame>;
 };

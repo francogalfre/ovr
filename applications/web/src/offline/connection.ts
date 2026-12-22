@@ -1,7 +1,7 @@
 import type { ConnectionSource } from "@/offline/schema";
 
 function isBrowserOnline(): boolean {
-  return globalThis.navigator?.onLine ?? true;
+  return navigator.onLine;
 }
 
 function subscribeToConnection(listener: () => void): () => void {

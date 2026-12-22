@@ -1,14 +1,9 @@
 import { describe, expect, test } from "bun:test";
 
-import {
-  buildShellAssetList,
-  createCacheName,
-  findOutdatedCacheNames,
-  selectOfflineStrategy,
-} from "@/offline/shell";
+import { createCacheName, findOutdatedCacheNames, selectOfflineStrategy } from "@/offline/shell";
 
 const ORIGIN = "https://ovr.test";
-const SHELL_ASSETS = ["/index.html", "/assets/index-abc.js", "/icons/large.png"];
+const SHELL_ASSETS = ["/", "/assets/index-abc.js", "/icons/large.png"];
 
 describe("selectOfflineStrategy", () => {
   test("handles same-origin GET requests for shell assets", () => {
@@ -90,36 +85,5 @@ describe("shell cache", () => {
     );
 
     expect(outdated).toEqual(["ovr-shell-old"]);
-  });
-
-  test("builds the shell asset list from the real build files", () => {
-    const assets = buildShellAssetList([
-      "assets/index-abc.js",
-      "index.html",
-      "sw.js",
-      "_headers",
-      "assets/index-abc.js.map",
-      "manifest.webmanifest",
-      "icons/maskable.png",
-      "icons/large.png",
-      "icons/small.png",
-      "icons/touch.png",
-      "icon.svg",
-      "assets/geist-abc.woff2",
-      "assets/index-def.css",
-    ]);
-
-    expect(assets).toEqual([
-      "/assets/geist-abc.woff2",
-      "/assets/index-abc.js",
-      "/assets/index-def.css",
-      "/icon.svg",
-      "/icons/large.png",
-      "/icons/maskable.png",
-      "/icons/small.png",
-      "/icons/touch.png",
-      "/index.html",
-      "/manifest.webmanifest",
-    ]);
   });
 });

@@ -76,18 +76,11 @@ describe("SessionControls", () => {
     expect(markup).not.toContain('disabled=""');
   });
 
-  test("shows the offline message and disables starting a session", () => {
+  test("shows the offline message and still lets the user try", () => {
     const markup = renderControls({ isOnline: false, provider: "openai" });
 
     expect(markup).toContain("Sin conexión. Ovr necesita internet para hablar con OpenAI.");
     expect(markup).toContain('aria-label="Iniciar conversación"');
-    expect(markup).toContain('disabled=""');
-  });
-
-  test("keeps stopping an active session available while offline", () => {
-    const markup = renderControls({ isOnline: false, state: "listening" });
-
-    expect(markup).toContain("Sin conexión. Ovr necesita internet para hablar con Gemini.");
     expect(markup).not.toContain('disabled=""');
   });
 

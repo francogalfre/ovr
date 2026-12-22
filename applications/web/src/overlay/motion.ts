@@ -47,6 +47,22 @@ function computeFadeOpacity(entry: DrawingEntry, nowInMilliseconds: number): num
   return 1 - fadeProgress;
 }
 
+function computeVisibilityOpacity(entry: DrawingEntry, nowInMilliseconds: number): number {
+  const changedAtInMilliseconds = entry.visibilityChangedAtInMilliseconds;
+
+  if (changedAtInMilliseconds === undefined) {
+    return entry.isVisible ? 1 : 0;
+  }
+
+  const progress = clamp(
+    (nowInMilliseconds - changedAtInMilliseconds) / DRAWING_FADE_OUT_IN_MILLISECONDS,
+    0,
+    1,
+  );
+
+  return entry.isVisible ? progress : 1 - progress;
+}
+
 export function computeDrawingAppearance(
   entry: DrawingEntry,
   nowInMilliseconds: number,
@@ -57,7 +73,7 @@ export function computeDrawingAppearance(
   const fadeOpacity = computeFadeOpacity(entry, nowInMilliseconds);
 
   return {
-    opacity: progress * fadeOpacity,
+    opacity: progress * fadeOpacity * computeVisibilityOpacity(entry, nowInMilliseconds),
     scale: DRAWING_ENTRANCE_INITIAL_SCALE + (1 - DRAWING_ENTRANCE_INITIAL_SCALE) * progress,
     progress,
   };

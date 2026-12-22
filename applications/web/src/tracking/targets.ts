@@ -1,5 +1,6 @@
 import type { NormalizedPoint } from "@ovr/contracts/overlay/schema";
 import type { Drawing } from "@ovr/contracts/overlay/drawing";
+import { computeFiguresCenter, moveFiguresTo } from "@/tracking/figures";
 import type { DrawingTarget, TrackingRole } from "@/tracking/schema";
 
 export function listDrawingTargets(drawing: Drawing): DrawingTarget[] {
@@ -31,7 +32,9 @@ export function listDrawingTargets(drawing: Drawing): DrawingTarget[] {
     ];
   }
 
-  return [];
+  const center = computeFiguresCenter(drawing.figures);
+
+  return center === null ? [] : [{ id: `${drawing.id}:center`, role: "center", point: center }];
 }
 
 export function updateDrawingWithTargets(
@@ -86,5 +89,11 @@ export function updateDrawingWithTargets(
     };
   }
 
-  return drawing;
+  const center = trackedPoints.get("center");
+
+  if (center === undefined) {
+    return drawing;
+  }
+
+  return { ...drawing, figures: moveFiguresTo(drawing.figures, center) };
 }

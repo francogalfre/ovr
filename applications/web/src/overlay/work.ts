@@ -33,6 +33,15 @@ function isPulseActive(
   return nowInMilliseconds < entry.expiresAtInMilliseconds + DRAWING_FADE_OUT_IN_MILLISECONDS;
 }
 
+function isVisibilityFading(entry: DrawingEntry, nowInMilliseconds: number): boolean {
+  const changedAtInMilliseconds = entry.visibilityChangedAtInMilliseconds;
+
+  return (
+    changedAtInMilliseconds !== undefined &&
+    nowInMilliseconds < changedAtInMilliseconds + DRAWING_FADE_OUT_IN_MILLISECONDS
+  );
+}
+
 function computeExpirationWork(entry: DrawingEntry, nowInMilliseconds: number): DrawingWork {
   if (entry.expiresAtInMilliseconds === null) {
     return { shouldAnimate: false, nextTimeoutInMilliseconds: null };
@@ -72,7 +81,8 @@ export function computeNextDrawingWork(
   for (const entry of entries) {
     if (
       isDrawInActive(entry, nowInMilliseconds, prefersReducedMotion) ||
-      isPulseActive(entry, nowInMilliseconds, prefersReducedMotion)
+      isPulseActive(entry, nowInMilliseconds, prefersReducedMotion) ||
+      isVisibilityFading(entry, nowInMilliseconds)
     ) {
       shouldAnimate = true;
     }
