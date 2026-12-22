@@ -22,7 +22,8 @@ export type CameraSelection = {
 
 export type CameraSelectionEvent =
   | { type: "switch"; next: CameraChoice }
-  | { type: "status"; status: CameraStatus };
+  | { type: "status"; status: CameraStatus }
+  | { type: "dismiss" };
 
 export type CameraList = {
   enumerateDevices: () => Promise<readonly { kind: string; deviceId: string }[]>;

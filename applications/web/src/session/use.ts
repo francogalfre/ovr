@@ -1,7 +1,6 @@
 import { createRef, useEffect, useReducer, useState } from "react";
 
-import { unlockAudioPlayback } from "@/audio/unlock";
-import { debugLogs } from "@/debug/client";
+import { useSessionActions } from "@/session/actions";
 import { useScreenAwake } from "@/session/awake";
 import { createBrowserSessionDependencies } from "@/session/browser";
 import { useSessionCamera } from "@/session/camera";
@@ -21,7 +20,6 @@ export function useSession(settings: SessionSettings): Session {
   const [state, dispatch] = useReducer(transitionSession, INITIAL_SESSION_STATE);
   const [caption, showCaption] = useState("");
   const [failure, showFailure] = useState<SessionFailure | null>(null);
-  const [isMuted, setIsMuted] = useState(false);
   const isSessionActive = state !== "idle" && state !== "error";
   const camera = useSessionCamera();
   const sharing = useCameraSharing({
@@ -46,21 +44,7 @@ export function useSession(settings: SessionSettings): Session {
     videoElementRef,
   });
 
-  function toggleSession(): void {
-    if (isSessionActive) {
-      controller.stop();
-      return;
-    }
-
-    setIsMuted(false);
-    unlockAudioPlayback(audioElementRef.current, debugLogs.logger("audio"));
-    void controller.start(settings);
-  }
-
-  function toggleMute(): void {
-    controller.setMuted(!isMuted);
-    setIsMuted(!isMuted);
-  }
+  const actions = useSessionActions({ controller, audioElementRef, settings, isSessionActive });
 
   function switchCamera(): void {
     controller.shareCamera(null);
@@ -76,11 +60,9 @@ export function useSession(settings: SessionSettings): Session {
     state,
     caption,
     failure,
-    isMuted,
     videoElementRef,
     audioElementRef,
-    toggleSession,
-    toggleMute,
+    ...actions,
   };
 }
 

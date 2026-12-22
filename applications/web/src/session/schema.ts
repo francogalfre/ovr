@@ -124,6 +124,19 @@ export type CameraSharing = {
   recordActivity: () => void;
 };
 
+export type SessionActions = {
+  isMuted: boolean;
+  toggleSession: () => void;
+  toggleMute: () => void;
+};
+
+export type SessionActionsRequest = {
+  controller: SessionController;
+  audioElementRef: RefObject<HTMLAudioElement | null>;
+  settings: SessionSettings;
+  isSessionActive: boolean;
+};
+
 export type ScreenWakeLock = {
   request: (type: "screen") => Promise<{ release: () => Promise<void> }>;
 };

@@ -2,9 +2,9 @@ import { useEffect, useReducer, useRef, useState } from "react";
 
 import { chooseInitialCamera, chooseNextCamera } from "@/camera/choose";
 import { listCameraIds } from "@/camera/devices";
-import { TOUCH_DEVICE_QUERY } from "@/camera/limits";
+import { SWITCH_FAILURE_NOTICE_IN_MILLISECONDS, TOUCH_DEVICE_QUERY } from "@/camera/limits";
 import { createCameraSelection, reduceCameraSelection } from "@/camera/selection";
-import type { CameraStatus } from "@/camera/schema";
+import type { CameraSelectionEvent, CameraStatus } from "@/camera/schema";
 import { drawingStore } from "@/overlay/store";
 import { dropCameraDrawings } from "@/session/drop";
 import type { SessionCamera } from "@/session/schema";
@@ -18,6 +18,7 @@ export function useSessionCamera(): SessionCamera {
     () => (status: CameraStatus) => dispatch({ type: "status", status }),
   );
   const cameraIds = useCameraIds(cameraTrack);
+  useDismissedNotice(selection.hasSwitchFailed, dispatch);
   const facingMode = cameraTrack?.getSettings().facingMode ?? selection.current.facing;
 
   function switchCamera(): void {
@@ -45,6 +46,27 @@ export function useSessionCamera(): SessionCamera {
     toggleCamera: () => setIsCameraEnabled((isEnabled) => !isEnabled),
     readCameraGeneration: () => generation.current,
   };
+}
+
+function useDismissedNotice(
+  hasSwitchFailed: boolean,
+  dispatch: (event: CameraSelectionEvent) => void,
+): void {
+  useEffect(
+    function hideSwitchFailureAfterAWhile() {
+      if (!hasSwitchFailed) {
+        return;
+      }
+
+      const timerId = window.setTimeout(
+        () => dispatch({ type: "dismiss" }),
+        SWITCH_FAILURE_NOTICE_IN_MILLISECONDS,
+      );
+
+      return () => window.clearTimeout(timerId);
+    },
+    [hasSwitchFailed, dispatch],
+  );
 }
 
 function openingSelection(): ReturnType<typeof createCameraSelection> {

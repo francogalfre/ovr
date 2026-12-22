@@ -4,12 +4,9 @@ import type { Provider } from "@ovr/contracts/provider/schema";
 
 import { OfflineNotice } from "@/offline/notice";
 import { SessionCaption } from "@/session/caption";
-import { FlipButton } from "@/session/flip";
-import { LookButton } from "@/session/look";
 import type { SessionState } from "@/session/machine";
 import { selectSessionMessages } from "@/session/messages";
-import { MuteButton } from "@/session/mute";
-import { TalkButton } from "@/session/talk";
+import { ControlRow } from "@/session/row";
 
 export type SessionControlsProps = {
   state: SessionState;
@@ -34,18 +31,7 @@ export type SessionControlsProps = {
 export function SessionControls(props: SessionControlsProps): ReactElement {
   const messages = selectSessionMessages(props.language);
   const caption = props.caption === "" ? messages.state[props.state] : props.caption;
-  const isMicrophoneLive = props.state !== "idle" && props.state !== "error";
-  const isLooking = props.isCameraEnabled && !props.isCameraPaused;
-  const cameraLabel = !isLooking
-    ? messages.camera.disabled
-    : props.hasCamera
-      ? messages.camera.enabled
-      : messages.camera.unavailable;
-  const notice = props.isMuted
-    ? messages.mute.notice
-    : props.isCameraPaused
-      ? messages.camera.paused
-      : props.notice;
+  const notice = selectNotice(props);
 
   return (
     <section className="pointer-events-none absolute inset-0 flex flex-col justify-end pt-6 pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] sm:pb-6">
@@ -62,36 +48,18 @@ export function SessionControls(props: SessionControlsProps): ReactElement {
         )}
         <SessionCaption text={caption} />
 
-        <div className="grid grid-cols-[3rem_3rem_5rem_3rem_3rem] items-center gap-3 sm:gap-4">
-          <span aria-hidden="true" />
-          {isMicrophoneLive ? (
-            <MuteButton
-              isMuted={props.isMuted}
-              label={props.isMuted ? messages.mute.unmute : messages.mute.mute}
-              onPress={props.onToggleMute}
-            />
-          ) : (
-            <span aria-hidden="true" />
-          )}
-          <TalkButton
-            state={props.state}
-            label={messages.microphone[props.state]}
-            onPress={props.onToggleListening}
-          />
-          <LookButton
-            isLooking={isLooking}
-            label={cameraLabel}
-            onPress={props.isCameraPaused ? props.onResumeCamera : props.onToggleCamera}
-          />
-          {props.canSwitchCamera && props.isCameraEnabled && (
-            <FlipButton
-              isBusy={props.isCameraStarting}
-              label={messages.camera.switch}
-              onPress={props.onSwitchCamera}
-            />
-          )}
-        </div>
+        <ControlRow {...props} />
       </div>
     </section>
   );
+}
+
+function selectNotice(props: SessionControlsProps): string {
+  const messages = selectSessionMessages(props.language);
+
+  if (props.isMuted) {
+    return messages.mute.notice;
+  }
+
+  return props.isCameraPaused ? messages.camera.paused : props.notice;
 }

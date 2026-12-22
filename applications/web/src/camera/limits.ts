@@ -4,6 +4,8 @@ export const IDEAL_FRAME_HEIGHT_IN_PIXELS = 1080;
 export const PERMISSION_DENIED_ERROR_NAME = "NotAllowedError";
 export const DEVICE_MISSING_ERROR_NAME = "NotFoundError";
 
+export const SWITCH_FAILURE_NOTICE_IN_MILLISECONDS = 5000;
+
 export const TOUCH_DEVICE_QUERY = "(pointer: coarse)";
 
 export const CAMERA_IDLE_SECONDS = 60;

@@ -22,6 +22,10 @@ export function reduceCameraSelection(
     };
   }
 
+  if (event.type === "dismiss") {
+    return { ...selection, hasSwitchFailed: false };
+  }
+
   return applyCameraStatus(selection, event.status);
 }
 
