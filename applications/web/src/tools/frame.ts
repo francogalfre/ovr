@@ -1,5 +1,3 @@
-import { OVERLAY_CAPTURE_WIDTH_IN_PIXELS } from "@ovr/contracts/overlay/limits";
-
 import { encodeImage } from "@/overlay/encode";
 import { describeUnreadableFrame } from "@/tools/light";
 import type { CheckFrame, ToolDependencies, UnusableFrame } from "@/tools/schema";
@@ -10,6 +8,7 @@ const PICTURE_FAILED_REASON = "the picture could not be taken";
 
 export async function takeFrame(
   dependencies: ToolDependencies,
+  widthInPixels: number,
 ): Promise<CheckFrame | UnusableFrame> {
   const reference = dependencies.isCameraLive() ? dependencies.captureReference?.() : null;
 
@@ -24,14 +23,14 @@ export async function takeFrame(
   }
 
   try {
-    const picture = await dependencies.capture(OVERLAY_CAPTURE_WIDTH_IN_PIXELS);
+    const picture = await dependencies.capture(widthInPixels);
     const { base64 } = await encodeImage(picture);
 
     return { image: base64, reference };
   } catch (error) {
     const reason = error instanceof Error ? error.message : PICTURE_FAILED_REASON;
 
-    dependencies.logger?.error("check.capture.failed", { reason });
+    dependencies.logger?.error("frame.capture.failed", { reason });
 
     return { reason: PICTURE_FAILED_REASON };
   }

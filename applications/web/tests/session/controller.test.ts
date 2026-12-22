@@ -26,6 +26,7 @@ describe("createSessionController", () => {
       "start_task",
       "next_step",
       "check_step",
+      "read_photo",
       "remember",
     ]);
     expect(options?.systemInstruction).toContain("SKILL");

@@ -41,6 +41,8 @@ export function createToolHarness(overrides: Partial<ToolDependencies> = {}) {
       return { drawings: request.drawings.map(() => SQUARE_STROKES) };
     },
     checkStep: async () => ({ decision: "pass", explanation: "Done" }),
+    readPhoto: async () => ({ outcome: "refused", reason: "unused", advice: "" }),
+    language: "es-AR",
     isCurrentSession: () => true,
     isSameCamera: () => true,
     isCameraLive: () => true,

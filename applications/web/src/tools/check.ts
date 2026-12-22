@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import type { LiveToolCall, LiveToolOutput } from "@ovr/contracts/live/contract";
+import { OVERLAY_CAPTURE_WIDTH_IN_PIXELS } from "@ovr/contracts/overlay/limits";
 import type { GuideStepError } from "@ovr/contracts/guide/schema";
 import type { TaskStep } from "@ovr/contracts/guide/task";
 import type { StepCheck, StepCheckInput } from "@ovr/live/check/schema";
@@ -74,7 +75,7 @@ async function checkOnFrame(
   dependencies: ToolDependencies,
 ): Promise<LiveToolOutput> {
   const isRelevant = watchRelevance(dependencies);
-  const frame = await takeFrame(dependencies);
+  const frame = await takeFrame(dependencies, OVERLAY_CAPTURE_WIDTH_IN_PIXELS);
 
   if ("reason" in frame) {
     return reportUncertain(attempt.machine, frame.reason, "");
