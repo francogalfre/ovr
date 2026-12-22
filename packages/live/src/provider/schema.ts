@@ -1,5 +1,5 @@
-export type DeadlineRequest = {
-  answer: Promise<string>;
+export type DeadlineRequest<Answer> = {
+  answer: Promise<Answer>;
   timeoutInMilliseconds: number;
   timeoutMessage: string;
 };

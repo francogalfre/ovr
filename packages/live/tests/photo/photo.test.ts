@@ -129,7 +129,7 @@ for (const provider of ["gemini", "openai"] as const) {
     test("refuses a step too long to say and a list too long to keep", async () => {
       const longStep = {
         ...MANUAL_ANSWER.steps[0],
-        say: "one two three four five six seven eight nine",
+        say: "word ".repeat(21),
       };
       const items = Array.from({ length: 41 }, () => MANUAL_ANSWER.items.slice(0, 1)).flat();
 
@@ -137,7 +137,7 @@ for (const provider of ["gemini", "openai"] as const) {
       const crowded = await readAnswer(provider, { ...MANUAL_ANSWER, items });
 
       expect(long).toMatchObject({
-        reason: "a step is over 8 words or a name is too long to say",
+        reason: "a step is over 20 words or a name is too long to say",
       });
       expect(crowded).toMatchObject({ reason: "there are more than 40 parts" });
     });
@@ -164,6 +164,30 @@ for (const provider of ["gemini", "openai"] as const) {
 
       expect(reading.outcome).toBe("guide");
       expect(requestCount).toBe(2);
+    });
+
+    test("keeps a page with a nine word step", async () => {
+      const step = {
+        ...MANUAL_ANSWER.steps[0],
+        say: "one two three four five six seven eight nine",
+      };
+
+      const reading = await readAnswer(provider, { ...MANUAL_ANSWER, title: null, steps: [step] });
+
+      expect(reading).toMatchObject({ outcome: "guide", guide: { title: "Task" } });
+    });
+
+    test("tries once more after a malformed answer", async () => {
+      const answers = ["not json", JSON.stringify(RECIPE_ANSWER)];
+
+      const reading = await requestPhotoGuide(
+        createRequest(provider, (url, options) =>
+          answeringPhoto(provider, answers.shift() ?? "")(url, options),
+        ),
+      );
+
+      expect(reading.outcome).toBe("guide");
+      expect(answers).toEqual([]);
     });
 
     test("does not try again with a rejected key", async () => {

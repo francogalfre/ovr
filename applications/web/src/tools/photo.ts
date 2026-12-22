@@ -18,6 +18,12 @@ const STALE_READ_OUTPUT = {
   reason: "The task or the camera changed while reading. Nothing started.",
 };
 
+const TASK_IN_PROGRESS_OUTPUT = {
+  read: "nothing",
+  reason: "A task is in progress and reading would replace it.",
+  advice: "Ask the user. If they agree, call read_photo again with replace true.",
+};
+
 const ReadPhotoArgumentsSchema = z.object({
   goal: z
     .string()
@@ -25,13 +31,20 @@ const ReadPhotoArgumentsSchema = z.object({
     .pipe(z.string().min(1))
     .optional()
     .catch(undefined),
+  replace: z.boolean().catch(false),
 });
 
 export async function answerReadPhotoToolCall(
   toolCall: LiveToolCall,
   dependencies: ToolDependencies,
 ): Promise<LiveToolOutput> {
-  const { goal } = ReadPhotoArgumentsSchema.parse(toolCall.arguments);
+  const { goal, replace } = ReadPhotoArgumentsSchema.parse(toolCall.arguments);
+  const isTaskRunning = dependencies.taskStore.getMachine()?.done === false;
+
+  if (isTaskRunning && !replace) {
+    return TASK_IN_PROGRESS_OUTPUT;
+  }
+
   const isRelevant = watchRelevance(dependencies);
   const frame = await takeFrame(dependencies, PHOTO_CAPTURE_WIDTH_IN_PIXELS);
 

@@ -37,7 +37,7 @@ const stepSchema = z.object({
 export const ModelPhotoSchema = z.object({
   kind: z.enum(PHOTO_KINDS),
   problem: z.enum(PHOTO_PROBLEMS).catch("none"),
-  title: lineSchema.transform((text) => text.slice(0, MAXIMUM_TASK_TITLE_LENGTH)),
+  title: lineSchema.transform((text) => text.slice(0, MAXIMUM_TASK_TITLE_LENGTH)).catch(""),
   grouped: z.boolean().catch(false),
   items: z.array(itemSchema),
   steps: z.array(stepSchema),

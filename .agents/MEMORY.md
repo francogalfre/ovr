@@ -40,8 +40,7 @@ How to write here:
 
 ## Open
 
-- 2026-12-22: `read_photo` is not tried with a real model or a real photo: accuracy (issue 20 asks 80 percent on a real set), latency, whether `gemini-helium` reads well, whether models keep 8 words per step and whether the live model asks before replacing a task are unmeasured.
-
+- 2026-12-22: `read_photo` is not tried with a real model or a real photo: accuracy (issue 20 asks 80 percent on a real set), latency, whether `gemini-helium` reads well, whether models keep about 8 words per step and whether the live model asks before replacing a task are unmeasured. The worst case is 25 seconds of reading plus 4 of drawing.
 - 2026-12-22: `check_step` is not tried with a real model: accuracy, latency, whether the live model calls it, and the 0.7 confidence and dark or blank frame thresholds are unmeasured. The worst case on a pass is about 12 seconds (8 of check, 4 drawing the next step); whether either live model waits that long is unknown.
 - 2026-12-22: Phone web support (rear camera, switch, idle pause, wake lock, ended track, audio unlock) is checked only in emulated headless Chrome (`--use-fake-device-for-media-stream=device-count=2`), never on an iPhone or Android. Fake cameras report no `facingMode`. The second fake camera (`fake_device_1`) is always black: use `device-count=3`. The voice level threshold in `audio/limits.ts` was not tuned on a real microphone, and on iOS the meter depends on the AudioContext resumed by the tap.
 - 2026-12-22: Changing language or provider in the middle of a task clears the task, but the live session keeps talking with its old instructions, and an OpenAI reconnect in that session still sends the old step.

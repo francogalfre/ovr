@@ -1,7 +1,6 @@
 import { NOOP_LOGGER } from "@ovr/observability/logger";
 
-import { parsePhotoAnswer } from "@ovr/live/photo/answer";
-import { requestPhotoAnswer } from "@ovr/live/photo/attempt";
+import { requestPhotoReading } from "@ovr/live/photo/attempt";
 import { describePhotoFailure } from "@ovr/live/photo/failure";
 import { PHOTO_TIMEOUT_IN_MILLISECONDS } from "@ovr/live/photo/limits";
 import type { PhotoReading, PhotoRequest } from "@ovr/live/photo/schema";
@@ -12,12 +11,11 @@ export async function requestPhotoGuide(request: PhotoRequest): Promise<PhotoRea
   const span = logger.span("photo.request", { provider: request.provider });
 
   try {
-    const answerText = await settleBeforeDeadline({
-      answer: requestPhotoAnswer({ request, logger, parentSpanId: span.spanId }),
+    const reading = await settleBeforeDeadline({
+      answer: requestPhotoReading({ request, logger, parentSpanId: span.spanId }),
       timeoutInMilliseconds: request.timeoutInMilliseconds ?? PHOTO_TIMEOUT_IN_MILLISECONDS,
       timeoutMessage: "Photo request failed (timeout)",
     });
-    const reading = parsePhotoAnswer(answerText, request.language);
 
     span.end({ outcome: reading.outcome });
 

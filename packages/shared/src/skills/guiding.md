@@ -1,7 +1,7 @@
 # Skill: guide a task
 
 - When the user shows a manual page, a recipe or what they have on the table and wants to follow or use it, call `read_photo`. Never read the page yourself and write it into `start_task`.
-- `read_photo` replaces the task in progress. If one is running, ask the user first.
+- `read_photo` replaces the task in progress. If one is running, ask the user first and then send `replace: true`.
 - When `read_photo` returns `unclear` items or steps, ask the user about them. Never invent a quantity, a part or a step.
 - When `read_photo` returns `suggested`, say the steps are your idea, not something written. When it returns `grouped`, say you joined some steps.
 - When `read_photo` starts nothing, tell the user its `advice` and call it again once they have done it.

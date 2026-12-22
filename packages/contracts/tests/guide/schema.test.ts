@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
+import { MAXIMUM_SAY_WORDS } from "@ovr/contracts/guide/limits";
 import { GuideSchema } from "@ovr/contracts/guide/schema";
 
 import {
@@ -57,20 +58,20 @@ describe("GuideSchema", () => {
     expect(GuideSchema.safeParse(createValidGuide()).success).toBe(true);
   });
 
-  test("accepts a say line of exactly eight words", () => {
-    const guide = withStep({ say: "Uno dos tres cuatro cinco seis siete ocho" });
+  test("accepts a say line at the word limit", () => {
+    const guide = withStep({ say: "palabra ".repeat(MAXIMUM_SAY_WORDS) });
 
     expect(GuideSchema.safeParse(guide).success).toBe(true);
   });
 
-  test("rejects a say line of nine words", () => {
-    const guide = withStep({ say: "Uno dos tres cuatro cinco seis siete ocho nueve" });
+  test("rejects a say line over the word limit", () => {
+    const guide = withStep({ say: "palabra ".repeat(MAXIMUM_SAY_WORDS + 1) });
 
     expect(GuideSchema.safeParse(guide).success).toBe(false);
   });
 
-  test("rejects an error say line of nine words", () => {
-    const guide = withError({ say: "Uno dos tres cuatro cinco seis siete ocho nueve" });
+  test("rejects an error say line over the word limit", () => {
+    const guide = withError({ say: "palabra ".repeat(MAXIMUM_SAY_WORDS + 1) });
 
     expect(GuideSchema.safeParse(guide).success).toBe(false);
   });

@@ -20,7 +20,7 @@ const STILL_DRAWING_MESSAGE =
   "The mark may not appear. Do not say it is on screen. If the user cannot see it, call next_step with go repeat.";
 
 const UNCLEAR_STEP_MESSAGE =
-  "This step was hard to read in the picture. Ask the user to confirm it. Never fill in what is missing.";
+  "This step or something it uses was hard to read in the picture. Ask the user to confirm it. Never fill in what is missing.";
 
 const NextStepArgumentsSchema = z.object({
   go: z.enum(TASK_MOVES).default("next"),

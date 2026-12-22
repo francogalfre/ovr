@@ -100,6 +100,31 @@ describe("read_photo tool", () => {
     expect(checked).toMatchObject({ check: "none" });
   });
 
+  test("asks before it replaces a running task", async () => {
+    const harness = createPhotoHarness(READING);
+    await answerToolCall(READ, harness.dependencies);
+
+    const refused = await answerToolCall(READ, harness.dependencies);
+    const replaced = await answerToolCall(
+      createToolCall("read_photo", { replace: true }),
+      harness.dependencies,
+    );
+
+    expect(refused).toMatchObject({ read: "nothing", advice: expect.stringContaining("replace") });
+    expect(replaced).toMatchObject({ read: "recipe" });
+    expect(harness.inputs).toHaveLength(2);
+  });
+
+  test("treats a step that uses an unclear ingredient as unclear", async () => {
+    const steps = GUIDE.steps.map((step) => ({ ...step, parts: ["item-2"] }));
+    const harness = createPhotoHarness({ ...READING, guide: { ...GUIDE, steps } });
+
+    const output = await answerToolCall(READ, harness.dependencies);
+
+    expect(output).toMatchObject({ step: 1, unclearStep: expect.any(String) });
+    expect(output).not.toHaveProperty("doneWhen");
+  });
+
   test("starts nothing and passes on why when the picture is refused", async () => {
     const harness = createPhotoHarness({
       outcome: "refused",
