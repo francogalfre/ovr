@@ -1,6 +1,7 @@
 import type { LiveToolDefinition } from "@ovr/contracts/live/contract";
 import { CLEAR_TOOL_DEFINITION } from "@ovr/shared/tools/clear";
 import { DIAGRAM_TOOL_DEFINITION } from "@ovr/shared/tools/diagram";
+import { FIND_TOOL_DEFINITION } from "@ovr/shared/tools/find";
 import { OBJECT_TOOL_DEFINITION } from "@ovr/shared/tools/object";
 import { OVERLAY_TOOL_DEFINITION } from "@ovr/shared/tools/overlay";
 import { READ_PHOTO_TOOL_DEFINITION } from "@ovr/shared/tools/photo";
@@ -13,6 +14,7 @@ import {
 
 export const OVR_TOOL_DEFINITIONS: readonly LiveToolDefinition[] = [
   OVERLAY_TOOL_DEFINITION,
+  FIND_TOOL_DEFINITION,
   SKETCH_TOOL_DEFINITION,
   DIAGRAM_TOOL_DEFINITION,
   OBJECT_TOOL_DEFINITION,

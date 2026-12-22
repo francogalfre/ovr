@@ -19,6 +19,7 @@ describe("createSessionController", () => {
     expect(harness.readClearCount()).toBe(1);
     expect(options?.tools.map((tool) => tool.name)).toEqual([
       "overlay",
+      "find",
       "sketch",
       "diagram",
       "object",

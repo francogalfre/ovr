@@ -1,0 +1,5 @@
+export const MAXIMUM_FIND_THING_COUNT = 3;
+
+export const MAXIMUM_FIND_NAME_LENGTH = 40;
+
+export const MAXIMUM_FIND_DESCRIPTION_LENGTH = 80;

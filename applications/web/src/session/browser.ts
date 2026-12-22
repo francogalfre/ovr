@@ -11,6 +11,7 @@ import { createBrowserCameraCapture } from "@/camera/browser-capture";
 import { isShowingLiveVideo } from "@/camera/live";
 import { debugLogs } from "@/debug/client";
 import { createDebugIdentifier } from "@/debug/identifier";
+import { searchStore } from "@/find/store";
 import { taskStore } from "@/guide/store";
 import { createLibraryLoader } from "@/library/load";
 import { selectFrameSize } from "@/overlay/project";
@@ -34,6 +35,14 @@ import { createReferenceCapture } from "@/tracking/capture";
 const DRAWING_DEADLINE_IN_MILLISECONDS = 4000;
 
 const OBJECT_DEADLINE_IN_MILLISECONDS = 15_000;
+
+const SEARCH_CLOCK = {
+  now: () => performance.now(),
+  wait: (milliseconds: number) =>
+    new Promise<void>((resolve) => {
+      window.setTimeout(resolve, milliseconds);
+    }),
+};
 
 const checkSolidSupport = createSupportCheck();
 
@@ -99,6 +108,9 @@ function answerBrowserToolCall(
     objectDeadlineInMilliseconds: OBJECT_DEADLINE_IN_MILLISECONDS,
     isMirrored: videoElement?.dataset["mirrored"] !== "false",
     taskStore,
+    searchStore,
+    searchClock: SEARCH_CLOCK,
+    isPageHidden: () => document.hidden,
     drawingDeadlineInMilliseconds: DRAWING_DEADLINE_IN_MILLISECONDS,
     logger,
   });

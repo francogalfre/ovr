@@ -1,0 +1,90 @@
+import type { JsonObject, LiveToolOutput } from "@ovr/contracts/live/contract";
+import type { ReferenceFrame } from "@ovr/contracts/overlay/drawing";
+import type { PointFound } from "@ovr/contracts/point/schema";
+
+import { answerToolCall } from "@/tools/dispatch";
+import type { ToolDependencies } from "@/tools/schema";
+
+import { createToolCall, createToolHarness } from "@tests/tools/fakes";
+
+export const FRAME_WIDTH = 640;
+
+export const FRAME_HEIGHT = 368;
+
+const CELL_SIZE = 8;
+
+function readNoise(column: number, row: number): number {
+  const mixed = Math.imul(column + 1013, 374_761_393) ^ Math.imul(row + 733, 668_265_263);
+
+  return (Math.imul(mixed ^ (mixed >>> 13), 1_274_126_177) >>> 0) % 200;
+}
+
+export function createScene(offsetX = 0, offsetY = 0): ReferenceFrame {
+  const pixels = Uint8Array.from({ length: FRAME_WIDTH * FRAME_HEIGHT }, (_, index) => {
+    const x = (index % FRAME_WIDTH) + offsetX;
+    const y = Math.floor(index / FRAME_WIDTH) + offsetY;
+
+    return 30 + readNoise(Math.floor(x / CELL_SIZE), Math.floor(y / CELL_SIZE));
+  });
+
+  return { width: FRAME_WIDTH, height: FRAME_HEIGHT, pixels };
+}
+
+export function createFlatScene(level: number): ReferenceFrame {
+  const pixels = new Uint8Array(FRAME_WIDTH * FRAME_HEIGHT).fill(level);
+
+  return { width: FRAME_WIDTH, height: FRAME_HEIGHT, pixels };
+}
+
+export function seen(label: string, confidence = 0.95): PointFound {
+  return { label, point: [500, 500], confidence };
+}
+
+export type FindWorld = {
+  now: number;
+  frame: () => ReferenceFrame;
+  answer: () => Promise<PointFound[]>;
+  onTick: () => void;
+  sentAt: number[];
+};
+
+export function createFindHarness(overrides: Partial<ToolDependencies> = {}) {
+  const world: FindWorld = {
+    now: 0,
+    frame: () => createScene(),
+    answer: async () => [],
+    onTick: () => {},
+    sentAt: [],
+  };
+  const harness = createToolHarness({
+    readViewport: () => ({
+      videoSize: { width: FRAME_WIDTH, height: FRAME_HEIGHT },
+      displaySize: { width: FRAME_WIDTH, height: FRAME_HEIGHT },
+    }),
+    captureReference: () => world.frame(),
+    capture: async () => {
+      world.sentAt.push(world.now);
+
+      return new Blob([new Uint8Array([1])], { type: "image/jpeg" });
+    },
+    findPoints: async () => ({ found: await world.answer() }),
+    searchClock: {
+      now: () => world.now,
+      wait: async (milliseconds) => {
+        world.now += milliseconds;
+        world.onTick();
+      },
+    },
+    ...overrides,
+  });
+
+  function call(argumentsObject: JsonObject): Promise<LiveToolOutput> {
+    return answerToolCall(createToolCall("find", argumentsObject), harness.dependencies);
+  }
+
+  function find(name = "keys"): Promise<LiveToolOutput> {
+    return call({ things: [{ name }] });
+  }
+
+  return { ...harness, world, call, find };
+}

@@ -18,6 +18,7 @@ In version 1, every tool runs in the browser. Tool names in the code are English
 | tool | what it does |
 | --- | --- |
 | `overlay` | Draws on objects the camera sees: ring, arrow, box, outline and label items, plus free geometry shapes. An outline asks the pointing request for a contour and falls back to a box |
+| `find` | Looks for 1 to 3 things on fresh frames while the user pans, with the pointing model, and marks the first that appears with a ring and its name |
 | `sketch` | Draws up to six things from ideas as line drawings: ready ones by emoji, the rest with one answer model request |
 | `object` | Shows up to six things in 3D: ready models by emoji, the rest built from simple solids by one answer model request, with a sketch as fallback; on screen, on a spot or above a thing the camera sees |
 | `diagram` | Draws boxes and arrows with names, laid out by the browser |
@@ -55,6 +56,16 @@ The model writes the steps once, then the state machine in `packages/shared/src/
 - Ovr advises and the user decides: after a `fail` or `uncertain`, `next_step` still works.
 
 This is the part general assistants do not do, and the part a brand pays for.
+
+### Finding an object
+
+- The live model looks at its own video first and uses `overlay` when the thing is there. Otherwise it asks the user to pan slowly and calls `find` with `things`: 1 to 3 names, each with an optional description.
+- One call searches in `applications/web/src/find`. It sends one pointing request at a time with `findPoints`, at most 6, at least 1.2 seconds apart, none after 8 seconds, and answers by 10 seconds.
+- A frame is sent when it is the first one or the view changed since the last frame sent, compared as block averages of the small gray frame. A dark or blank frame is never sent, and a blurred one waits up to 1.5 seconds for a sharper one. The last frame sent is remembered for a minute across calls for the same things, so a still camera is not asked again.
+- The answer is as old as the request, so the spot is located again on the current frame with the tracking patch. The ring is drawn only if that spot is on screen. If it left, the answer says past which edge; if it cannot be located, only that it was seen. A thing on a flat surface has no patch: its ring is drawn only while the view has not changed.
+- A confidence under 0.7 is not a find: nothing is drawn and the model asks the user.
+- After 3 calls that find nothing for the same things, the answer says to ask the user where it might be.
+- A rate limit, a rejected key or no access to the model ends the search with the reason. `clear`, a newer `find`, the end of the session, a camera that changed, went off or froze and a hidden page end it within 200 ms and nothing is drawn.
 
 ### Reading a photo
 

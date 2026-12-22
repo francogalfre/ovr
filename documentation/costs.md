@@ -66,6 +66,15 @@ Estimates, not measured. One `check_step` is one request to the pointing model w
 
 Ten checks cost about $0.01 on either provider. The session totals below do not include checks, and the live turn that reads the result is billed as any other turn.
 
+## One object search
+
+Estimates from list prices, not measured. One `find` call makes at most 6 pointing requests, and 3 calls for the same things at most 18. A still camera makes 1.
+
+- Gemini: 1 to 6 x $0.0010 = $0.001 to $0.006 per call, at most $0.018 for 3 calls. A retried 503 can double it.
+- OpenAI: 1 to 6 x $0.00025 = $0.00025 to $0.0015 per call, at most $0.0045 for 3 calls, plus one delegation per call, $0.00075 with the camera.
+
+A request still in flight when the call ends is billed. Free tier limits for `gemini-3.5-flash-lite` were not found, so how soon a search meets them is unknown. The session totals below do not include searches.
+
 ## One photo read
 
 Estimates from list prices, not measured. One `read_photo` is one request to the reading model with one frame of up to 1920 pixels wide.

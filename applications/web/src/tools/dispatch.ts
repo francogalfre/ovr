@@ -1,5 +1,6 @@
 import { CLEAR_TOOL_NAME } from "@ovr/shared/tools/clear";
 import { DIAGRAM_TOOL_NAME } from "@ovr/shared/tools/diagram";
+import { FIND_TOOL_NAME } from "@ovr/shared/tools/find";
 import { OBJECT_TOOL_NAME } from "@ovr/shared/tools/object";
 import { OVERLAY_TOOL_NAME } from "@ovr/shared/tools/overlay";
 import { READ_PHOTO_TOOL_NAME } from "@ovr/shared/tools/photo";
@@ -12,6 +13,7 @@ import {
 import type { LiveToolCall, LiveToolOutput } from "@ovr/contracts/live/contract";
 import { NOOP_LOGGER } from "@ovr/observability/logger";
 
+import { answerFindToolCall } from "@/find/tool";
 import { answerOverlayToolCall } from "@/overlay/tool";
 import { answerObjectToolCall } from "@/solid/tool";
 import { answerCheckStepToolCall } from "@/tools/check";
@@ -23,7 +25,7 @@ import { answerSketchToolCall } from "@/tools/sketch";
 import { answerNextStepToolCall, answerStartTaskToolCall } from "@/tools/task";
 
 const UNKNOWN_TOOL_MESSAGE =
-  "Unknown tool. Use start_task, next_step, check_step, read_photo, overlay, sketch, diagram, object or clear.";
+  "Unknown tool. Use start_task, next_step, check_step, read_photo, overlay, find, sketch, diagram, object or clear.";
 
 const TOOL_FAILED_MESSAGE = "The tool failed. Tell the user or try once more.";
 
@@ -49,6 +51,8 @@ async function routeToolCall(
   switch (toolCall.name) {
     case OVERLAY_TOOL_NAME:
       return answerOverlayToolCall(toolCall, dependencies);
+    case FIND_TOOL_NAME:
+      return answerFindToolCall(toolCall, dependencies);
     case SKETCH_TOOL_NAME:
       return answerSketchToolCall(toolCall, dependencies);
     case DIAGRAM_TOOL_NAME:
@@ -57,6 +61,7 @@ async function routeToolCall(
       return answerObjectToolCall(toolCall, dependencies);
     case CLEAR_TOOL_NAME:
       dependencies.solidStore.markCleared();
+      dependencies.searchStore.cancel();
 
       return answerClearToolCall(dependencies.drawingStore);
     case START_TASK_TOOL_NAME:
