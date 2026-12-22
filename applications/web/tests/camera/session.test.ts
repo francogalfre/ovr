@@ -10,6 +10,8 @@ import {
   createRefusingCameraDevices,
 } from "@tests/camera/fakes";
 
+const USER_CAMERA = { facing: "user", deviceId: null, isExact: false } as const;
+
 function waitForPendingPromises(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0));
 }
@@ -22,7 +24,7 @@ describe("openCameraPreview", () => {
 
     openCameraPreview({
       mediaDevices: createGrantingCameraDevices(stream),
-      facing: "user",
+      choice: USER_CAMERA,
       showStream: (shownStream) => shownStreams.push(shownStream),
       reportStatus: (status) => reportedStatuses.push(status),
     });
@@ -38,7 +40,7 @@ describe("openCameraPreview", () => {
 
     const closeCameraPreview = openCameraPreview({
       mediaDevices: createGrantingCameraDevices(stream),
-      facing: "user",
+      choice: USER_CAMERA,
       showStream: () => {},
       reportStatus: () => {},
     });
@@ -55,7 +57,7 @@ describe("openCameraPreview", () => {
 
     const closeCameraPreview = openCameraPreview({
       mediaDevices: createGrantingCameraDevices(stream),
-      facing: "user",
+      choice: USER_CAMERA,
       showStream: (shownStream) => shownStreams.push(shownStream),
       reportStatus: () => {},
     });
@@ -72,7 +74,7 @@ describe("openCameraPreview", () => {
 
     openCameraPreview({
       mediaDevices: createRefusingCameraDevices("NotAllowedError"),
-      facing: "user",
+      choice: USER_CAMERA,
       showStream: () => {},
       reportStatus: (status) => reportedStatuses.push(status),
     });
@@ -80,5 +82,18 @@ describe("openCameraPreview", () => {
     await waitForPendingPromises();
 
     expect(reportedStatuses).toEqual(["starting", "denied"]);
+  });
+
+  test("reports an insecure page instead of throwing", () => {
+    const reportedStatuses: CameraStatus[] = [];
+
+    openCameraPreview({
+      mediaDevices: undefined,
+      choice: USER_CAMERA,
+      showStream: () => {},
+      reportStatus: (status) => reportedStatuses.push(status),
+    });
+
+    expect(reportedStatuses).toEqual(["insecure"]);
   });
 });

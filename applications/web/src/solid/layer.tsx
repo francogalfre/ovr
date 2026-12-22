@@ -6,14 +6,14 @@ import { drawingStore } from "@/overlay/store";
 import { solidStore } from "@/solid/store";
 import { removeSolidDrawings, startSolidSync } from "@/solid/sync";
 
-const IS_PREVIEW_MIRRORED = true;
-
 export type SolidLayerProps = {
   videoElementRef: RefObject<HTMLVideoElement | null>;
   isSessionActive: boolean;
+  isMirrored: boolean;
 };
 
-export function SolidLayer({ videoElementRef, isSessionActive }: SolidLayerProps): ReactElement {
+export function SolidLayer(props: SolidLayerProps): ReactElement {
+  const { videoElementRef, isSessionActive, isMirrored } = props;
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(
@@ -35,7 +35,7 @@ export function SolidLayer({ videoElementRef, isSessionActive }: SolidLayerProps
           width: videoElementRef.current?.videoWidth ?? 0,
           height: videoElementRef.current?.videoHeight ?? 0,
         }),
-        isMirrored: IS_PREVIEW_MIRRORED,
+        isMirrored,
         createStage: async (onContextLost) => {
           const { solidEngine } = await import("@/solid/engine");
 
@@ -57,7 +57,7 @@ export function SolidLayer({ videoElementRef, isSessionActive }: SolidLayerProps
         sync.stop();
       };
     },
-    [videoElementRef],
+    [videoElementRef, isMirrored],
   );
 
   useEffect(

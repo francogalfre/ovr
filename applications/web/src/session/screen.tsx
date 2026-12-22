@@ -7,13 +7,11 @@ import { debugLogs } from "@/debug/client";
 import { TaskIndicator } from "@/guide/indicator";
 import { taskStore } from "@/guide/store";
 import { keyStore } from "@/key/store";
-import { browserConnection } from "@/offline/connection";
-import { useOnline } from "@/offline/use";
 import type { LanguageChoice } from "@/preference/schema";
-import { SessionControls } from "@/session/controls";
+import { SessionDock } from "@/session/dock";
 import { SessionHeader } from "@/session/header";
-import { selectSessionMessages } from "@/session/messages";
-import { isSessionActive, useSession } from "@/session/use";
+import { isSessionActiveIn } from "@/session/machine";
+import { useSession } from "@/session/use";
 import { SolidLayer } from "@/solid/layer";
 
 export type SessionScreenProps = {
@@ -27,24 +25,26 @@ export type SessionScreenProps = {
 export function SessionScreen(props: SessionScreenProps): ReactElement {
   const { provider, apiKey, language } = props;
   const session = useSession({ provider, apiKey, language });
-  const isOnline = useOnline(browserConnection);
-  const messages = selectSessionMessages(language);
-  const caption = session.failure === null ? session.caption : messages.failures[session.failure];
 
   return (
     <main className="relative h-dvh w-full overflow-hidden bg-umbra text-corona">
       <audio ref={session.audioElementRef} autoPlay playsInline className="sr-only" />
       <CameraPreview
         isEnabled={session.isCameraEnabled}
+        isMirrored={session.isMirrored}
+        choice={session.cameraChoice}
         onTrackChange={session.updateCameraTrack}
+        onStatusChange={session.reportCameraStatus}
         videoElementRef={session.videoElementRef}
-        language={language}
       >
         <SolidLayer
           videoElementRef={session.videoElementRef}
-          isSessionActive={isSessionActive(session.state)}
+          isSessionActive={isSessionActiveIn(session.state)}
+          isMirrored={session.isMirrored}
         />
       </CameraPreview>
+
+      <TaskIndicator store={taskStore} language={language} />
 
       <SessionHeader
         provider={provider}
@@ -55,19 +55,7 @@ export function SessionScreen(props: SessionScreenProps): ReactElement {
         onLanguageChange={props.onLanguageChange}
       />
 
-      <TaskIndicator store={taskStore} language={language} />
-
-      <SessionControls
-        state={session.state}
-        caption={caption}
-        isCameraEnabled={session.isCameraEnabled}
-        hasCamera={session.hasCamera}
-        isOnline={isOnline}
-        language={language}
-        provider={provider}
-        onToggleListening={session.toggleSession}
-        onToggleCamera={session.toggleCamera}
-      />
+      <SessionDock session={session} provider={provider} language={language} />
     </main>
   );
 }

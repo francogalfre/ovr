@@ -34,3 +34,24 @@ body {
   color: var(--color-corona);
   font-family: var(--font-sans);
 }
+
+html,
+body {
+  overscroll-behavior: none;
+}
+
+@media (pointer: coarse) {
+  button {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+
+  fieldset label > span {
+    padding-block: 0.75rem;
+  }
+
+  input,
+  textarea {
+    font-size: 1rem;
+  }
+}

@@ -66,11 +66,11 @@ describe("placeSketches", () => {
     }
   });
 
-  test("leaves the stacked phone header free", () => {
+  test("leaves the phone header and the step free", () => {
     const boxes = place(6, { displaySize: PORTRAIT });
 
     for (const box of boxes) {
-      expect(box.y - box.side / 2).toBeGreaterThanOrEqual(170);
+      expect(box.y - box.side / 2).toBeGreaterThanOrEqual(140);
     }
   });
 

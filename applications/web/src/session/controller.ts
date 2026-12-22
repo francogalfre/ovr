@@ -1,6 +1,7 @@
 import { NEXT_STEP_TOOL_NAME } from "@ovr/shared/tools/task";
 import { z } from "zod";
 
+import { setMicrophoneMuted } from "@/audio/microphone";
 import { buildSessionOptions } from "@/session/connect";
 import { classifyFailureMessage, classifyMicrophoneError } from "@/session/failure";
 import { createSessionListener } from "@/session/listener";
@@ -24,6 +25,9 @@ export function createSessionController(dependencies: SessionDependencies): Sess
     microphoneTrack: null,
     sourceCameraTrack: null,
     sessionCameraTrack: null,
+    isMuted: false,
+    stopVoiceWatch: null,
+    redrawStep: null,
   };
 
   return {
@@ -33,7 +37,9 @@ export function createSessionController(dependencies: SessionDependencies): Sess
       stopSession(resources, dependencies);
     },
     shareCamera: (track) => shareCamera(resources, track),
-    dispose: () => abandonSession(resources),
+    setMuted: (isMuted) => muteMicrophone(resources, dependencies, isMuted),
+    redrawStep: () => resources.redrawStep?.(),
+    dispose: () => abandonSession(resources, dependencies),
   };
 }
 
@@ -44,12 +50,16 @@ function releaseSessionResources(resources: SessionResources): void {
   resources.liveSession = null;
   resources.sessionCameraTrack?.stop();
   resources.sessionCameraTrack = null;
+  resources.stopVoiceWatch?.();
+  resources.stopVoiceWatch = null;
   resources.microphoneTrack?.stop();
   resources.microphoneTrack = null;
+  resources.redrawStep = null;
 }
 
-function abandonSession(resources: SessionResources): void {
+function abandonSession(resources: SessionResources, dependencies: SessionDependencies): void {
   resources.attempt += 1;
+  muteMicrophone(resources, dependencies, false);
   releaseSessionResources(resources);
 }
 
@@ -59,7 +69,7 @@ function resetCaption(dependencies: SessionDependencies): void {
 }
 
 function stopSession(resources: SessionResources, dependencies: SessionDependencies): void {
-  abandonSession(resources);
+  abandonSession(resources, dependencies);
   resetCaption(dependencies);
   dependencies.dispatch("stop");
 }
@@ -69,7 +79,7 @@ function failSession(
   dependencies: SessionDependencies,
   failure: SessionFailure,
 ): void {
-  abandonSession(resources);
+  abandonSession(resources, dependencies);
   dependencies.showFailure(failure);
   dependencies.dispatch("error");
 }
@@ -79,7 +89,7 @@ async function startSession(
   dependencies: SessionDependencies,
   settings: SessionSettings,
 ): Promise<void> {
-  abandonSession(resources);
+  abandonSession(resources, dependencies);
 
   const attempt = resources.attempt;
 
@@ -96,6 +106,12 @@ async function startSession(
     }
 
     resources.microphoneTrack = microphoneTrack;
+    setMicrophoneMuted(microphoneTrack, resources.isMuted);
+    resources.stopVoiceWatch = dependencies.watchMicrophone(microphoneTrack, () => {
+      if (!resources.isMuted) {
+        dependencies.recordActivity();
+      }
+    });
     await connectSession(resources, dependencies, settings, microphoneTrack);
   } catch (error) {
     if (attempt === resources.attempt) {
@@ -134,12 +150,14 @@ async function connectSession(
 
   if (attempt === resources.attempt) {
     dependencies.dispatch("connected");
-    redrawTaskStep(dependencies, {
-      toolCall: { callId: "restore", name: NEXT_STEP_TOOL_NAME, arguments: { go: "repeat" } },
-      settings,
-      sessionId: resources.sessionId,
-      isCurrentSession: () => resources.liveSession === liveSession,
-    });
+    resources.redrawStep = () =>
+      redrawTaskStep(dependencies, {
+        toolCall: { callId: "restore", name: NEXT_STEP_TOOL_NAME, arguments: { go: "repeat" } },
+        settings,
+        sessionId: resources.sessionId,
+        isCurrentSession: () => resources.liveSession === liveSession,
+      });
+    resources.redrawStep();
   }
 }
 
@@ -187,4 +205,17 @@ function shareCamera(resources: SessionResources, track: MediaStreamTrack | null
   resources.sessionCameraTrack?.stop();
   resources.sessionCameraTrack = track?.clone() ?? null;
   resources.liveSession.setCamera(resources.sessionCameraTrack);
+}
+
+function muteMicrophone(
+  resources: SessionResources,
+  dependencies: SessionDependencies,
+  isMuted: boolean,
+): void {
+  resources.isMuted = isMuted;
+  dependencies.showMuted(isMuted);
+
+  if (resources.microphoneTrack !== null) {
+    setMicrophoneMuted(resources.microphoneTrack, isMuted);
+  }
 }

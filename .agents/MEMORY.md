@@ -38,6 +38,7 @@ How to write here:
 
 ## Open
 
+- 2026-12-22: Phone web support (rear camera, switch, idle pause, wake lock, ended track, audio unlock) is checked only in emulated headless Chrome (`--use-fake-device-for-media-stream=device-count=2`), never on an iPhone or Android. Fake cameras report no `facingMode`. The second fake camera (`fake_device_1`) is always black: use `device-count=3`. The voice level threshold in `audio/limits.ts` was not tuned on a real microphone, and on iOS the meter depends on the AudioContext resumed by the tap.
 - 2026-12-22: Changing language or provider in the middle of a task clears the task, but the live session keeps talking with its old instructions, and an OpenAI reconnect in that session still sends the old step.
 - 2026-12-22: Tracking is wired (`session/tracking.ts`) but not tried with a real camera: thresholds in `tracking/limits.ts` were tuned on synthetic frames only. It follows translation, not scale or rotation. Turning the camera off removes unkept ring, arrow, box and label marks.
 - 2026-12-22: `start_task` and `next_step` are not tried with a real model: whether it calls them, and advances only when the user says so, is unverified.

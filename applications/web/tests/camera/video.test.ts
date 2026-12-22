@@ -45,23 +45,6 @@ describe("shareCameraVideo", () => {
     expect(reportedTracks).toEqual([track, null, track]);
   });
 
-  test("stops sharing when the user turns the camera off and shares again when turned on", () => {
-    const track = createFakeVideoTrack();
-    const reportedTracks: (FakeVideoTrack | null)[] = [];
-
-    const controls = shareCameraVideo({
-      track,
-      document: createFakeCameraDocument(),
-      timers: createFakeCameraTimers(),
-      reportCameraTrack: (reportedTrack) => reportedTracks.push(reportedTrack),
-    });
-
-    controls.setCameraEnabled(false);
-    controls.setCameraEnabled(true);
-
-    expect(reportedTracks).toEqual([track, null, track]);
-  });
-
   test("stops sharing after the idle time without a question", () => {
     const track = createFakeVideoTrack();
     const timers = createFakeCameraTimers();

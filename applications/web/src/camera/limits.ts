@@ -2,8 +2,15 @@ export const IDEAL_FRAME_WIDTH_IN_PIXELS = 1920;
 export const IDEAL_FRAME_HEIGHT_IN_PIXELS = 1080;
 
 export const PERMISSION_DENIED_ERROR_NAME = "NotAllowedError";
+export const DEVICE_MISSING_ERROR_NAME = "NotFoundError";
 
-export const CAMERA_IDLE_SECONDS = 60;
+export const SWITCH_FAILURE_NOTICE_IN_MILLISECONDS = 5000;
+
+export const SHORT_LIVED_TRACK_IN_MILLISECONDS = 3000;
+
+export const TOUCH_DEVICE_QUERY = "(pointer: coarse)";
+
+export const CAMERA_IDLE_SECONDS = 120;
 export const CAMERA_IDLE_IN_MILLISECONDS = CAMERA_IDLE_SECONDS * 1000;
 
 export const MAXIMUM_JPEG_SIZE_IN_BYTES = 300 * 1024;
