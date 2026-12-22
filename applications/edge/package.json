@@ -8,7 +8,7 @@
     "build": "wrangler deploy --dry-run --outdir dist",
     "check:types": "tsc --project tsconfig.json",
     "test": "bun test ./tests ./evaluation",
-    "deploy": "wrangler deploy"
+    "deploy": "test -n \"$CLOUDFLARE_ACCOUNT_ID\" && wrangler deploy"
   },
   "dependencies": {
     "hono": "5.0.1",
