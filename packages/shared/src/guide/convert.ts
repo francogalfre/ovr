@@ -12,11 +12,15 @@ export function buildGuideTask(guide: Guide): Task {
 }
 
 function buildTaskStep(step: GuideStep, parts: readonly GuidePart[]): TaskStep {
+  const usedParts = step.parts.flatMap((id) => parts.filter((part) => part.id === id));
+  const isUnclear = [step, ...usedParts].some(({ confidence }) => confidence === "low");
+
   return {
     say: step.say,
-    success: step.success,
+    success: isUnclear ? undefined : step.success,
+    confidence: isUnclear ? "low" : undefined,
     errors: step.errors,
-    draw: step.parts.flatMap((id) => parts.filter((part) => part.id === id).map(buildThing)),
+    draw: usedParts.map(buildThing),
     ["shapes"]: step.drawing?.["shapes"],
   };
 }

@@ -66,6 +66,15 @@ Estimates, not measured. One `check_step` is one request to the pointing model w
 
 Ten checks cost about $0.01 on either provider. The session totals below do not include checks, and the live turn that reads the result is billed as any other turn.
 
+## One photo read
+
+Estimates from list prices, not measured. One `read_photo` is one request to the reading model with one frame of up to 1920 pixels wide.
+
+- Gemini, `gemini-helium`: about 1,800 input tokens (1,120 for the image plus the prompt) and 1,500 output with thinking. 1,800 x $1.50 / 1M + 1,500 x $7.50 / 1M = about $0.014. A failed first attempt adds one `gemini-3.5-flash-lite` request, about $0.004.
+- OpenAI, `gpt-6-luna`: assuming 2,500 input tokens and 800 output, 2,500 x $0.10 / 1M + 800 x $0.50 / 1M = about $0.001. The image token rule was not found. A failed first attempt is sent once more.
+
+Drawing step 1 may add one pointing call. The session totals below do not include photo reads.
+
 ## Gemini, paid tier
 
 Per minute, counting each minute once:

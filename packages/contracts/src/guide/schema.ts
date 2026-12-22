@@ -16,6 +16,8 @@ const SaySchema = z
     message: `Say at most ${MAXIMUM_SAY_WORDS} words`,
   });
 
+const ConfidenceSchema = z.literal("low").optional();
+
 export const GuideCategorySchema = z.enum(["assembly", "recipe", "find", "draw", "general"]);
 
 export const GuidePartSchema = z.object({
@@ -23,6 +25,7 @@ export const GuidePartSchema = z.object({
   label: z.string().min(1),
   count: z.number().int().positive(),
   emoji: z.string().min(1).optional(),
+  confidence: ConfidenceSchema,
 });
 
 export const GuideStepErrorSchema = z.object({
@@ -43,6 +46,7 @@ export const GuideStepSchema = z.object({
   success: z.string().min(1),
   errors: z.array(GuideStepErrorSchema),
   drawing: GuideDrawingSchema.optional(),
+  confidence: ConfidenceSchema,
 });
 
 const ITEM_LIST_BY_CATEGORY = {

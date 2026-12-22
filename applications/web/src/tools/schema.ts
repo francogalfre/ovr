@@ -3,6 +3,7 @@ import type { Provider } from "@ovr/contracts/provider/schema";
 import type { AnswerFetcher } from "@ovr/contracts/answer/schema";
 import type { Logger } from "@ovr/observability/schema";
 import type { ProblemRegion, StepCheck, StepCheckInput } from "@ovr/live/check/schema";
+import type { PhotoInput, PhotoReading } from "@ovr/live/photo/schema";
 import type { TaskStep } from "@ovr/contracts/guide/task";
 import type { DrawingStore, ReferenceFrame } from "@ovr/contracts/overlay/drawing";
 import type { TaskMachine } from "@ovr/shared/guide/schema";
@@ -40,10 +41,14 @@ export type Viewport = {
 
 export type StepCheckLookup = (input: StepCheckInput) => Promise<StepCheck>;
 
+export type PhotoLookup = (input: PhotoInput) => Promise<PhotoReading>;
+
 export type ToolDependencies = OverlayToolDependencies &
   SolidToolPorts & {
     findSketch: SketchLookup;
     checkStep: StepCheckLookup;
+    readPhoto: PhotoLookup;
+    language: string;
     isCurrentSession: () => boolean;
     isSameCamera: () => boolean;
     isCameraLive: () => boolean;

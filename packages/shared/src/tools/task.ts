@@ -1,5 +1,5 @@
 import {
-  MAXIMUM_SAY_WORDS,
+  TARGET_SAY_WORDS,
   MAXIMUM_STEP_THING_COUNT,
   MAXIMUM_TASK_ITEM_COUNT,
   MAXIMUM_TASK_STEP_COUNT,
@@ -38,7 +38,7 @@ export const START_TASK_TOOL_DEFINITION: LiveToolDefinition = {
           properties: {
             say: {
               type: "string",
-              description: `The instruction, at most ${MAXIMUM_SAY_WORDS} words`,
+              description: `The instruction, at most ${TARGET_SAY_WORDS} words`,
             },
             success: {
               type: "string",

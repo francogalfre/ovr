@@ -15,6 +15,9 @@
     "./point/format": "./src/point/format.ts",
     "./point/schema": "./src/point/schema.ts",
     "./provider/answer": "./src/provider/answer.ts",
+    "./provider/deadline": "./src/provider/deadline.ts",
+    "./provider/schema": "./src/provider/schema.ts",
+    "./photo/*": "./src/photo/*.ts",
     "./sketch/*": "./src/sketch/*.ts",
     "./check/*": "./src/check/*.ts",
     "./object/*": "./src/object/*.ts"

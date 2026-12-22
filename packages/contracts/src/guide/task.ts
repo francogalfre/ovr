@@ -26,6 +26,7 @@ export type TaskStep = {
   draw: readonly TaskThing[];
   errors: readonly GuideStepError[];
   ["shapes"]?: readonly Figure[] | undefined;
+  confidence?: "low" | undefined;
 };
 
 export type Task = {

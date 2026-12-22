@@ -1,4 +1,5 @@
 import { requestStepCheck } from "@ovr/live/check/check";
+import { requestPhotoGuide } from "@ovr/live/photo/photo";
 import { createLiveSession } from "@ovr/live/session/factory";
 import { describeTask } from "@ovr/shared/guide/context";
 import { INSTRUCTION_DOCUMENTS } from "@ovr/shared/soul/documents";
@@ -84,6 +85,8 @@ function answerBrowserToolCall(
     findPoints: createOverlayPointLookup(browserFetch, logger),
     findSketch: createSketchLookup({ fetch: browserFetch, logger, loadLibrary }),
     checkStep: (input) => requestStepCheck({ ...input, fetch: browserFetch, logger }),
+    readPhoto: (input) => requestPhotoGuide({ ...input, fetch: browserFetch, logger }),
+    language: settings.language,
     isCurrentSession: request.isCurrentSession,
     isSameCamera,
     isCameraLive: () => !isCameraStarting() && isShowingLiveVideo(videoElement),
