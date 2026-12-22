@@ -50,6 +50,7 @@ export type DrawingStore = {
   hideDrawing: (id: string) => void;
   keepDrawing: (id: string) => void;
   removeDrawing: (id: string) => void;
+  clearDrawings: () => void;
   removeExpiredDrawings: (nowInMilliseconds: number) => void;
   getDrawings: () => readonly DrawingEntry[];
   subscribe: (listener: () => void) => () => void;
