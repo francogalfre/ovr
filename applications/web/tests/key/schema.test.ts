@@ -9,6 +9,12 @@ describe("provider API key schemas", () => {
     expect(parsedKey.success ? parsedKey.data : null).toBe("AIzaSyExampleKey");
   });
 
+  test("accepts a Gemini authorization key", () => {
+    const parsedKey = parseApiKey("gemini", "AQ.Ab8ExampleKey");
+
+    expect(parsedKey.success).toBe(true);
+  });
+
   test("accepts an OpenAI key with the sk- prefix", () => {
     const parsedKey = parseApiKey("openai", "sk-example-key");
     expect(parsedKey.success).toBe(true);

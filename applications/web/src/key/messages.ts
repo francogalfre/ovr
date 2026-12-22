@@ -37,7 +37,7 @@ const SPANISH_MESSAGES = {
   forgetLabel: "Olvidar claves",
   emptyError: "Pegá tu clave.",
   spacesError: "La clave no puede tener espacios.",
-  geminiPrefixError: "La clave de Gemini debe empezar con AIza.",
+  geminiPrefixError: "La clave de Gemini debe empezar con AQ. o AIza.",
   openaiPrefixError: "La clave de OpenAI debe empezar con sk-.",
 } as const satisfies KeyMessages;
 
@@ -58,7 +58,7 @@ const ENGLISH_MESSAGES = {
   forgetLabel: "Forget keys",
   emptyError: "Paste your key.",
   spacesError: "The key cannot contain spaces.",
-  geminiPrefixError: "Gemini keys must start with AIza.",
+  geminiPrefixError: "Gemini keys must start with AQ. or AIza.",
   openaiPrefixError: "OpenAI keys must start with sk-.",
 } as const satisfies KeyMessages;
 

@@ -4,12 +4,17 @@ import type { Provider } from "@ovr/contracts/provider/schema";
 
 const API_KEY_PATTERN = /^\S+$/;
 
+const GEMINI_KEY_PREFIXES = ["AQ.", "AIza"] as const;
+
 export const GeminiApiKeySchema = z
   .string()
   .trim()
   .min(1)
   .regex(API_KEY_PATTERN)
-  .refine((key) => key.startsWith("AIza"), "Gemini API key must start with AIza");
+  .refine(
+    (key) => GEMINI_KEY_PREFIXES.some((prefix) => key.startsWith(prefix)),
+    "Gemini API key must start with AQ. or AIza",
+  );
 
 export const OpenAIApiKeySchema = z
   .string()

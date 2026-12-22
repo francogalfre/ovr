@@ -26,6 +26,14 @@ describe("redactText", () => {
     expect(text).toContain(REDACTED_SECRET_VALUE);
   });
 
+  test("removes Gemini authorization keys", () => {
+    const authorizationKey = "AQ.Ab8RN6Kexample_authorization-key1234567890";
+
+    expect(redactText(`key ${authorizationKey} rejected`)).toBe(
+      `key ${REDACTED_SECRET_VALUE} rejected`,
+    );
+  });
+
   test("removes configured secret values even when they have no key shape", () => {
     const text = redactText("request failed for user-secret-value", ["user-secret-value"]);
 
