@@ -34,6 +34,7 @@ function placeDrawing(drawing: Drawing, found: readonly PointFound[]): Drawing |
         : { ...drawing, from: normalizedPoint(target.point), to: normalizedPoint(end.point) };
     }
     case "figure":
+    case "diagram":
       return null;
   }
 }

@@ -11,10 +11,10 @@ const ObjectParametersSchema = z.object({
 });
 
 describe("tool catalog", () => {
-  test("offers overlay, sketch and clear with unique names", () => {
+  test("offers overlay, sketch, diagram and clear with unique names", () => {
     const names = OVR_TOOL_DEFINITIONS.map((tool) => tool.name);
 
-    expect(names).toEqual(["overlay", "sketch", "clear"]);
+    expect(names).toEqual(["overlay", "sketch", "diagram", "clear"]);
     expect(new Set(names).size).toBe(names.length);
   });
 

@@ -1,3 +1,4 @@
+import { renderDiagram } from "@/diagram/render";
 import { computeFigureDrawingAnchor, renderFigureDrawing } from "@/overlay/kinds/figures";
 import { renderArrow } from "@/overlay/kinds/arrow";
 import { renderBox } from "@/overlay/kinds/box";
@@ -6,10 +7,13 @@ import { renderRing } from "@/overlay/kinds/ring";
 import { computeDrawingAppearance } from "@/overlay/motion";
 import { projectPoint } from "@/overlay/project";
 import type { PixelPoint } from "@ovr/contracts/overlay/schema";
-import type { Drawing, DrawingEntry } from "@ovr/contracts/overlay/drawing";
+import type { DiagramDrawing, Drawing, DrawingEntry } from "@ovr/contracts/overlay/drawing";
 import type { DrawingRenderContext, DrawingRenderRequest } from "@/overlay/schema";
 
-function computeDrawingAnchor(drawing: Drawing, request: DrawingRenderRequest): PixelPoint {
+function computeDrawingAnchor(
+  drawing: Exclude<Drawing, { kind: "diagram" }>,
+  request: DrawingRenderRequest,
+): PixelPoint {
   if (drawing.kind === "ring") {
     return projectPoint(drawing.center, request.projection);
   }
@@ -41,7 +45,10 @@ function computeDrawingAnchor(drawing: Drawing, request: DrawingRenderRequest): 
   return projectPoint(drawing.point, request.projection);
 }
 
-function renderDrawingByKind(drawing: Drawing, context: DrawingRenderContext): void {
+function renderDrawingByKind(
+  drawing: Exclude<Drawing, { kind: "diagram" }>,
+  context: DrawingRenderContext,
+): void {
   switch (drawing.kind) {
     case "ring":
       renderRing(drawing, context);
@@ -61,7 +68,32 @@ function renderDrawingByKind(drawing: Drawing, context: DrawingRenderContext): v
   }
 }
 
+function renderDiagramEntry(
+  entry: DrawingEntry,
+  drawing: DiagramDrawing,
+  request: DrawingRenderRequest,
+): void {
+  const elapsedInMilliseconds = request.prefersReducedMotion
+    ? Number.POSITIVE_INFINITY
+    : request.nowInMilliseconds - entry.createdAtInMilliseconds;
+
+  renderDiagram(drawing, elapsedInMilliseconds, {
+    surface: request.surface,
+    projection: request.projection,
+    palette: request.palette,
+    progress: 1,
+    createPath: request.createPath,
+  });
+}
+
 export function renderDrawing(entry: DrawingEntry, request: DrawingRenderRequest): void {
+  const { drawing } = entry;
+
+  if (drawing.kind === "diagram") {
+    renderDiagramEntry(entry, drawing, request);
+    return;
+  }
+
   const appearance = computeDrawingAppearance(
     entry,
     request.nowInMilliseconds,
@@ -72,7 +104,7 @@ export function renderDrawing(entry: DrawingEntry, request: DrawingRenderRequest
     return;
   }
 
-  const anchor = computeDrawingAnchor(entry.drawing, request);
+  const anchor = computeDrawingAnchor(drawing, request);
   const context: DrawingRenderContext = {
     surface: request.surface,
     projection: request.projection,
@@ -86,7 +118,7 @@ export function renderDrawing(entry: DrawingEntry, request: DrawingRenderRequest
   request.surface.translate(anchor.x, anchor.y);
   request.surface.scale(appearance.scale, appearance.scale);
   request.surface.translate(-anchor.x, -anchor.y);
-  renderDrawingByKind(entry.drawing, context);
+  renderDrawingByKind(drawing, context);
   request.surface.restore();
 }
 

@@ -1,3 +1,4 @@
+import { DIAGRAM_DRAW_IN_MILLISECONDS } from "@/diagram/limits";
 import type { DrawingWork } from "@/overlay/contract";
 import {
   DRAWING_DRAW_IN_IN_MILLISECONDS,
@@ -10,10 +11,15 @@ function isDrawInActive(
   nowInMilliseconds: number,
   prefersReducedMotion: boolean,
 ): boolean {
+  const durationInMilliseconds =
+    entry.drawing.kind === "diagram"
+      ? DIAGRAM_DRAW_IN_MILLISECONDS
+      : DRAWING_DRAW_IN_IN_MILLISECONDS;
+
   return (
     entry.isVisible &&
     !prefersReducedMotion &&
-    nowInMilliseconds < entry.createdAtInMilliseconds + DRAWING_DRAW_IN_IN_MILLISECONDS
+    nowInMilliseconds < entry.createdAtInMilliseconds + durationInMilliseconds
   );
 }
 

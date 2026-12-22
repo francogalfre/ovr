@@ -8,7 +8,7 @@ import {
 
 export const DrawingStyleSchema = z.enum(["normal", "error"]);
 
-export const DrawingKindSchema = z.enum(["ring", "arrow", "box", "label", "figure"]);
+export const DrawingKindSchema = z.enum(["ring", "arrow", "box", "label", "figure", "diagram"]);
 
 export type DrawingStyle = z.infer<typeof DrawingStyleSchema>;
 

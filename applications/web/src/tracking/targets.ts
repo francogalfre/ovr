@@ -32,6 +32,10 @@ export function listDrawingTargets(drawing: Drawing): DrawingTarget[] {
     ];
   }
 
+  if (drawing.kind === "diagram") {
+    return [];
+  }
+
   const center = computeFiguresCenter(drawing.figures);
 
   return center === null ? [] : [{ id: `${drawing.id}:center`, role: "center", point: center }];
@@ -91,7 +95,7 @@ export function updateDrawingWithTargets(
 
   const center = trackedPoints.get("center");
 
-  if (center === undefined) {
+  if (center === undefined || drawing.kind === "diagram") {
     return drawing;
   }
 

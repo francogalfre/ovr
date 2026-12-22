@@ -18,7 +18,7 @@ const COORDINATE_PARAMETERS = {
 export const SKETCH_TOOL_DEFINITION: LiveToolDefinition = {
   name: SKETCH_TOOL_NAME,
   description:
-    "Draw anything from an idea on top of the camera image: objects, ingredients, animals, scenes or diagrams. Put every thing of one request in one call, one entry per thing in drawings. It takes a few seconds.",
+    "Draw things you can see from an idea on top of the camera image: objects, ingredients, animals or scenes. Never diagrams, boxes, arrows or text: use the diagram tool. Put every thing of one request in one call, one entry per thing in drawings. A call without at replaces the previous diagram and every sketch not placed with at, so send everything that should be visible. It takes a few seconds.",
   parameters: {
     type: "object",
     properties: {

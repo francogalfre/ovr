@@ -29,6 +29,7 @@ How to write here:
 - 2026-12-22: To check tracking without keys, feed Chrome a panning video with `--use-file-for-fake-video-capture=<file>.mjpeg` and compare the marks canvas with a colored object in the video. In dev and in the production build under its CSP, marks stayed about 5 px from the object.
 - 2026-12-22: Sketches are SVG paths, one answer request per call, `detailed` then `fast` (`AnswerRequest.quality`). Canvas tests pass `createFakePath` since Bun has no `Path2D`. The look was checked in Chrome with strokes written by hand; the quality of what a real model draws is not verified.
 - 2026-12-22: To check tracking without keys, feed Chrome a panning video with `--use-file-for-fake-video-capture=<file>.mjpeg` and compare the marks canvas with a colored object in the video. In dev and in the production build under its CSP, marks stayed about 5 px from the object. With the CPU saturated they lagged up to 57 px and recovered, so measure on a real phone before raising the frame size.
+- 2026-12-22: `diagram` layout is computed at render time and cached per diagram and screen size (`applications/web/src/diagram`). Checked by eye in headless Chrome, not with a real model: that the model picks `diagram` over `sketch` is unverified. Eight detailed boxes on a 390 px wide screen lose their detail text.
 
 ## Open
 

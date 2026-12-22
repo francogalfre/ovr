@@ -17,7 +17,12 @@ describe("createSessionController", () => {
 
     expect(harness.events).toEqual(["start", "connected"]);
     expect(harness.readClearCount()).toBe(1);
-    expect(options?.tools.map((tool) => tool.name)).toEqual(["overlay", "sketch", "clear"]);
+    expect(options?.tools.map((tool) => tool.name)).toEqual([
+      "overlay",
+      "sketch",
+      "diagram",
+      "clear",
+    ]);
     expect(options?.systemInstruction).toContain("SKILL");
     expect(options?.language).toBe("es-AR");
   });
