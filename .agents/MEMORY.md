@@ -33,11 +33,11 @@ How to write here:
 - 2026-12-22: `diagram` layout is computed at render time and cached per diagram and screen size (`applications/web/src/diagram`). Checked by eye in headless Chrome. Eight detailed boxes on a 390 px wide screen lose their detail text.
 - 2026-12-22: Cost figures and provider terms are in `documentation/costs.md` and `security.md`. Gemini Live re-bills the whole context each turn, and Gemini terms restrict consumer use, minors and unpaid use in the EEA, Switzerland and the UK. The maintainer has not decided how the app handles that.
 - 2026-12-22: Google's `generateContent` accepts a top level `store` without the SDK: with an invalid key, `store` gets `API_KEY_INVALID` and an invented field gets `Unknown name`. That trick checks any request field without a real key.
-
 - 2026-12-22: Tasks: `applications/web/src/tools/task.ts` and `step.ts`. Step drawings are the ones whose id starts with `step-`. `check_step` should call `pass` or `fail` on `taskStore.getMachine()`. Gemini `addContext` sends an `input` turn, which may make the model speak: do not use it for silent context.
 
 ## Open
 
+- 2026-12-22: Changing language or provider in the middle of a task clears the task, but the live session keeps talking with its old instructions, and an OpenAI reconnect in that session still sends the old step.
 - 2026-12-22: Tracking is wired (`session/tracking.ts`) but not tried with a real camera: thresholds in `tracking/limits.ts` were tuned on synthetic frames only. It follows translation, not scale or rotation. Turning the camera off removes unkept ring, arrow, box and label marks.
 - 2026-12-22: `start_task` and `next_step` are not tried with a real model: whether it calls them, and advances only when the user says so, is unverified.
 - 2026-12-22: Needs a manual session with a real OpenAI key; CORS preflight is verified, a full session is not. OpenAI's 401 for a well formed but wrong key (`sk-...`) has no allow-origin header, so Chrome reports it as a CORS block; that alone does not mean a valid key fails. Test CORS in a real browser with a well formed key: `Bearer invalid` gets a different, readable 401.

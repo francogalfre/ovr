@@ -37,12 +37,12 @@ export async function drawStep(
     return { missing: [] };
   }
 
-  const entry = dependencies.taskStore.getEntry();
+  const changeCount = dependencies.taskStore.getChangeCount();
   const stepDependencies = {
     ...dependencies,
     drawingStore: guardDrawingStore(
       keepOtherDrawings(dependencies.drawingStore),
-      () => dependencies.taskStore.getEntry() === entry,
+      () => dependencies.taskStore.getChangeCount() === changeCount,
     ),
   };
   const drawing = Promise.all([

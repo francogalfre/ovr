@@ -8,14 +8,14 @@ import { preferenceStore } from "@/preference/store";
 export function createTaskStore(): TaskStore {
   const listeners = new Set<() => void>();
   let current: TaskMachine | null = null;
-  let entry = 0;
+  let changeCount = 0;
 
   return {
     getMachine: () => current,
-    getEntry: () => entry,
+    getChangeCount: () => changeCount,
     setMachine: (machine) => {
       current = machine;
-      entry += 1;
+      changeCount += 1;
 
       for (const listener of listeners) {
         listener();

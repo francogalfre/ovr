@@ -5,7 +5,7 @@ import type { PreferenceStore } from "@/preference/schema";
 
 export type TaskStore = {
   getMachine: () => TaskMachine | null;
-  getEntry: () => number;
+  getChangeCount: () => number;
   setMachine: (machine: TaskMachine | null) => void;
   subscribe: (listener: () => void) => () => void;
 };
