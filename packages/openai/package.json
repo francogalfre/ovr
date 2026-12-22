@@ -4,17 +4,14 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./live/session": "./src/live/session.ts",
-    "./live/events": "./src/live/events.ts",
-    "./live/connection": "./src/live/connection.ts",
-    "./live/limits": "./src/live/limits.ts",
-    "./live/options": "./src/live/options.ts",
-    "./live/transport": "./src/live/transport.ts",
-    "./live/protocol": "./src/live/protocol.ts",
-    "./live/schema": "./src/live/schema.ts",
-    "./point/openai": "./src/point/openai.ts",
-    "./point/model": "./src/point/model.ts",
-    "./point/schema": "./src/point/schema.ts"
+    "./controllers/*": "./src/controllers/*.ts",
+    "./services/*": "./src/services/*.ts",
+    "./tools/*": "./src/tools/*.ts",
+    "./events/*": "./src/events/*.ts",
+    "./peer/*": "./src/peer/*.ts",
+    "./limits": "./src/limits.ts",
+    "./schema": "./src/schema.ts",
+    "./options": "./src/options.ts"
   },
   "scripts": {
     "check:types": "tsc --project tsconfig.json",
