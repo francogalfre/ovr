@@ -74,7 +74,7 @@ The microphone uses tap to start and stop, not push to talk. The user can interr
 ### Guides and checks
 
 8. A photo of a manual page becomes a list of steps with the parts and hardware of each step.
-9. Ovr never jumps a step: it moves on only after the check passes, and says so in a few words ("Listo. Paso 4.").
+9. Ovr never jumps a step: it moves on only after the check passes or the user insists, and says so in a few words ("Listo. Paso 4.").
 10. When a check fails, Ovr stops the user and marks the problem in the error color.
 11. When confidence is low (two similar screws), Ovr asks instead of guessing.
 

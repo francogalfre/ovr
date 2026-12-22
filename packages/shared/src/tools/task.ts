@@ -11,6 +11,8 @@ export const START_TASK_TOOL_NAME = "start_task";
 
 export const NEXT_STEP_TOOL_NAME = "next_step";
 
+export const CHECK_STEP_TOOL_NAME = "check_step";
+
 export const TASK_MOVES = ["next", "back", "repeat", "stop"] as const;
 
 export const START_TASK_TOOL_DEFINITION: LiveToolDefinition = {
@@ -71,12 +73,25 @@ export const START_TASK_TOOL_DEFINITION: LiveToolDefinition = {
 export const NEXT_STEP_TOOL_DEFINITION: LiveToolDefinition = {
   name: NEXT_STEP_TOOL_NAME,
   description:
-    "Move through the task in progress and get the step to say. Use next only when the user says the step is done or you see it is, back for the previous step, repeat to draw the current one again and stop to end the task.",
+    "Move through the task in progress and get the step to say. Use next for a step without doneWhen that is done, or when the user insists after check_step did not pass. Use back for the previous step, repeat to draw the current one again and stop to end the task.",
   parameters: {
     type: "object",
     properties: {
       go: { type: "string", enum: [...TASK_MOVES], description: "next by default" },
       from: { type: "integer", description: "Step number you are on, required for next and back" },
     },
+  },
+};
+
+export const CHECK_STEP_TOOL_DEFINITION: LiveToolDefinition = {
+  name: CHECK_STEP_TOOL_NAME,
+  description:
+    "Check on a fresh camera frame whether the current step is done. Use it when the step has doneWhen and the user asks if it is right, says it is done, or you see it is. A pass moves to the next step by itself.",
+  parameters: {
+    type: "object",
+    properties: {
+      from: { type: "integer", description: "Step number you are on" },
+    },
+    required: ["from"],
   },
 };

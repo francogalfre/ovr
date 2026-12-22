@@ -1,3 +1,4 @@
+import { requestStepCheck } from "@ovr/live/check/check";
 import { createLiveSession } from "@ovr/live/session/factory";
 import { describeTask } from "@ovr/shared/guide/context";
 import { INSTRUCTION_DOCUMENTS } from "@ovr/shared/soul/documents";
@@ -6,6 +7,7 @@ import type { LiveToolOutput } from "@ovr/contracts/live/contract";
 import { startMicrophone } from "@/audio/microphone";
 import { watchBrowserMicrophone } from "@/audio/browser";
 import { createBrowserCameraCapture } from "@/camera/browser-capture";
+import { isShowingLiveVideo } from "@/camera/live";
 import { debugLogs } from "@/debug/client";
 import { createDebugIdentifier } from "@/debug/identifier";
 import { taskStore } from "@/guide/store";
@@ -55,8 +57,7 @@ export function createBrowserSessionDependencies(ports: BrowserSessionPorts): Se
       answerOnLiveCamera({
         toolName: request.toolCall.name,
         camera: ports,
-        answer: (isSameCamera) =>
-          answerBrowserToolCall(request, ports.readVideoElement(), isSameCamera),
+        answer: (isSameCamera) => answerBrowserToolCall(request, ports, isSameCamera),
       }),
     watchMicrophone: watchBrowserMicrophone,
     clearDrawings: drawingStore.clearDrawings,
@@ -67,10 +68,11 @@ export function createBrowserSessionDependencies(ports: BrowserSessionPorts): Se
 
 function answerBrowserToolCall(
   request: SessionToolRequest,
-  videoElement: HTMLVideoElement | null,
+  { readVideoElement, isCameraStarting }: BrowserSessionPorts,
   isSameCamera: () => boolean,
 ): Promise<LiveToolOutput> {
   const { toolCall, settings, sessionId } = request;
+  const videoElement = readVideoElement();
   const logger = debugLogs.logger("overlay").child({ sessionId, callId: toolCall.callId });
 
   return answerToolCall(toolCall, {
@@ -81,6 +83,11 @@ function answerBrowserToolCall(
     captureReference: createReferenceCapture(videoElement),
     findPoints: createOverlayPointLookup(browserFetch, logger),
     findSketch: createSketchLookup({ fetch: browserFetch, logger, loadLibrary }),
+    checkStep: (input) => requestStepCheck({ ...input, fetch: browserFetch, logger }),
+    isCurrentSession: request.isCurrentSession,
+    isSameCamera,
+    isCameraLive: () => !isCameraStarting() && isShowingLiveVideo(videoElement),
+    readCameraSource: () => videoElement?.srcObject ?? null,
     readViewport: () => readViewport(videoElement),
     findScene: createSceneLookup(browserFetch, logger),
     checkSolidSupport,

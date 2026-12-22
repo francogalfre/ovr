@@ -22,6 +22,7 @@ describe("tool catalog", () => {
       "clear",
       "start_task",
       "next_step",
+      "check_step",
     ]);
     expect(new Set(names).size).toBe(names.length);
   });

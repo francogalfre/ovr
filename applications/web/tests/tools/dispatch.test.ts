@@ -11,7 +11,8 @@ describe("answerToolCall", () => {
     const output = await answerToolCall(createToolCall("erase", {}), dependencies);
 
     expect(output).toEqual({
-      error: "Unknown tool. Use start_task, next_step, overlay, sketch, diagram, object or clear.",
+      error:
+        "Unknown tool. Use start_task, next_step, check_step, overlay, sketch, diagram, object or clear.",
     });
   });
 

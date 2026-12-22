@@ -14,7 +14,7 @@ const INVALID_TASK_MESSAGE =
 
 const INVALID_MOVE_MESSAGE = "Invalid go. Use next, back, repeat or stop.";
 
-const NO_TASK_MESSAGE = "No task in progress. Call start_task first.";
+export const NO_TASK_MESSAGE = "No task in progress. Call start_task first.";
 
 const STILL_DRAWING_MESSAGE =
   "The mark may not appear. Do not say it is on screen. If the user cannot see it, call next_step with go repeat.";
@@ -70,7 +70,7 @@ export async function answerNextStepToolCall(
   return enterStep(toolCall.callId, moves[go](), dependencies);
 }
 
-function refuseMove(machine: TaskMachine): LiveToolOutput {
+export function refuseMove(machine: TaskMachine): LiveToolOutput {
   const step = machine.stepIndex + 1;
 
   return {
@@ -81,7 +81,7 @@ function refuseMove(machine: TaskMachine): LiveToolOutput {
   };
 }
 
-async function enterStep(
+export async function enterStep(
   callId: string,
   machine: TaskMachine,
   dependencies: ToolDependencies,

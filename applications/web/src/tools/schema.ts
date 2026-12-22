@@ -2,6 +2,10 @@ import type { NormalizedPoint, PixelPoint, PixelSize } from "@ovr/contracts/over
 import type { Provider } from "@ovr/contracts/provider/schema";
 import type { AnswerFetcher } from "@ovr/contracts/answer/schema";
 import type { Logger } from "@ovr/observability/schema";
+import type { ProblemRegion, StepCheck, StepCheckInput } from "@ovr/live/check/schema";
+import type { TaskStep } from "@ovr/contracts/guide/task";
+import type { DrawingStore, ReferenceFrame } from "@ovr/contracts/overlay/drawing";
+import type { TaskMachine } from "@ovr/shared/guide/schema";
 import type {
   RequestedDrawing,
   SketchAnswer,
@@ -34,9 +38,16 @@ export type Viewport = {
   displaySize: PixelSize;
 };
 
+export type StepCheckLookup = (input: StepCheckInput) => Promise<StepCheck>;
+
 export type ToolDependencies = OverlayToolDependencies &
   SolidToolPorts & {
     findSketch: SketchLookup;
+    checkStep: StepCheckLookup;
+    isCurrentSession: () => boolean;
+    isSameCamera: () => boolean;
+    isCameraLive: () => boolean;
+    readCameraSource: () => MediaProvider | null;
     readViewport: () => Viewport;
     isMirrored: boolean;
     taskStore: TaskStore;
@@ -82,4 +93,30 @@ export type SketchLayout = {
 export type SketchFailureReason = {
   reason: string;
   advice: string;
+};
+
+export type CheckAttempt = {
+  callId: string;
+  machine: TaskMachine;
+  step: TaskStep;
+  success: string;
+};
+
+export type CheckFrame = {
+  image: string;
+  reference: ReferenceFrame;
+};
+
+export type UnusableFrame = {
+  reason: string;
+};
+
+export type ProblemView = Pick<ToolDependencies, "readViewport" | "isMirrored">;
+
+export type ProblemMarkRequest = {
+  drawingStore: DrawingStore;
+  callId: string;
+  region: ProblemRegion;
+  label: string;
+  reference: ReferenceFrame;
 };

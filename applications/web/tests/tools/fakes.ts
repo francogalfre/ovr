@@ -19,6 +19,8 @@ export const BOX_PIECE = {
   color: "gray",
 } as const satisfies Piece;
 
+const CAMERA_SOURCE = new Blob();
+
 export const LANDSCAPE_VIEWPORT: Viewport = {
   videoSize: { width: 1280, height: 720 },
   displaySize: { width: 1280, height: 720 },
@@ -38,6 +40,11 @@ export function createToolHarness(overrides: Partial<ToolDependencies> = {}) {
 
       return { drawings: request.drawings.map(() => SQUARE_STROKES) };
     },
+    checkStep: async () => ({ decision: "pass", explanation: "Done" }),
+    isCurrentSession: () => true,
+    isSameCamera: () => true,
+    isCameraLive: () => true,
+    readCameraSource: () => CAMERA_SOURCE,
     readViewport: () => LANDSCAPE_VIEWPORT,
     findScene: async (request) => ({ objects: request.names.map(() => [BOX_PIECE]) }),
     checkSolidSupport: () => {},
