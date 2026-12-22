@@ -1,0 +1,54 @@
+import type { RefObject } from "react";
+
+import type { DrawingEntry, DrawingStore } from "@ovr/contracts/overlay/drawing";
+import type { DrawingPalette } from "@/overlay/schema";
+
+export type ProjectionMetrics = {
+  scale: number;
+  offsetX: number;
+  offsetY: number;
+};
+
+export type DrawingCanvasLoopRequest = {
+  canvas: HTMLCanvasElement;
+  videoElement: HTMLVideoElement;
+  drawingStore: DrawingStore;
+  isMirrored: boolean;
+  palette: DrawingPalette;
+  reducedMotionQuery: MediaQueryList;
+};
+
+export type DrawingCanvasLoop = DrawingCanvasLoopRequest & {
+  animationFrameId: number | null;
+  expirationTimeoutId: number | null;
+  isStopped: boolean;
+  isDrawing: boolean;
+};
+
+export type DrawingSceneRequest = {
+  canvas: HTMLCanvasElement;
+  videoElement: HTMLVideoElement;
+  entries: readonly DrawingEntry[];
+  isMirrored: boolean;
+  devicePixelRatio: number;
+  nowInMilliseconds: number;
+  prefersReducedMotion: boolean;
+  palette: DrawingPalette;
+};
+
+export type DrawingCanvasProps = {
+  videoElement: RefObject<HTMLVideoElement | null>;
+  drawingStore: DrawingStore;
+  isMirrored: boolean;
+};
+
+export type DrawingWork = {
+  shouldAnimate: boolean;
+  nextTimeoutInMilliseconds: number | null;
+};
+
+export type DrawingStoreState = {
+  entries: readonly DrawingEntry[];
+  listeners: Set<() => void>;
+  clock: () => number;
+};

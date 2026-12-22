@@ -23,6 +23,7 @@ How to write here:
 - 2026-12-18: `bunfig.toml` refuses packages published less than seven days ago. If an install fails on a fresh version, pin the previous one.
 - 2026-12-18: Provider entry points are `createLiveSession({ provider, apiKey, ... })` from `@ovr/live/session/factory` and `findPoints({ provider, fetch, ... })` from `@ovr/live/point/point`. Gemini and OpenAI live and pointing code live in their packages; `SOUL.md` lives in `packages/live/src/session/SOUL.md` and is imported through `@ovr/live/session/soul`.
 - 2026-12-19: Local diagnostics: open the app with `?debug=1` to enable `@ovr/observability` logs (`[gemini]`, `[overlay]`, `[point]` prefixes), the bounded local buffer and JSONL export/copy in the header. Without the flag, logging is a no-op and no transcript or tool text is retained. Redaction lives in `packages/observability/src/redact.ts`; secrets passed to the logger are redacted too. No remote sink is wired.
+- 2026-12-20: Overlay freeform drawing: the tool accepts an optional `shapes` list in 0 to 1000 coordinates (path, circle, line, text and ready-made composites) with schema caps in `overlay/figures/schema.ts`; renderers use the Umbra outline, Signal/Corona/Error palette and draw-on motion. Freeform-only calls skip camera capture and pointing. Verified with fakes and unit tests only, not in a real browser.
 
 ## Open
 

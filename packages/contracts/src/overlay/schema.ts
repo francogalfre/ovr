@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { FiguresSchema } from "@ovr/contracts/overlay/figures";
 import {
   MAXIMUM_OVERLAY_ITEM_COUNT,
   MINIMUM_OVERLAY_ITEM_COUNT,
@@ -7,7 +8,7 @@ import {
 
 export const DrawingStyleSchema = z.enum(["normal", "error"]);
 
-export const DrawingKindSchema = z.enum(["ring", "arrow", "box", "label"]);
+export const DrawingKindSchema = z.enum(["ring", "arrow", "box", "label", "figure"]);
 
 export type DrawingStyle = z.infer<typeof DrawingStyleSchema>;
 
@@ -62,9 +63,27 @@ export const OverlayItemSchema = z.discriminatedUnion("kind", [
   }),
 ]);
 
-export const OverlayArgumentsSchema = z.object({
-  items: z.array(OverlayItemSchema).min(MINIMUM_OVERLAY_ITEM_COUNT).max(MAXIMUM_OVERLAY_ITEM_COUNT),
-});
+export const OverlayArgumentsSchema = z
+  .object({
+    items: z
+      .array(OverlayItemSchema)
+      .min(MINIMUM_OVERLAY_ITEM_COUNT)
+      .max(MAXIMUM_OVERLAY_ITEM_COUNT)
+      .default([]),
+    ["shapes"]: FiguresSchema.optional(),
+  })
+  .superRefine((argumentsWithoutValidation, context) => {
+    const hasItems = argumentsWithoutValidation.items.length > 0;
+    const hasFigures = (argumentsWithoutValidation["shapes"] ?? []).length > 0;
+
+    if (!hasItems && !hasFigures) {
+      context.addIssue({
+        code: "custom",
+        path: ["marks"],
+        message: "Draw at least one item or freeform figure",
+      });
+    }
+  });
 
 export type OverlayItem = z.infer<typeof OverlayItemSchema>;
 export type RingOverlayItem = Extract<OverlayItem, { kind: "ring" }>;

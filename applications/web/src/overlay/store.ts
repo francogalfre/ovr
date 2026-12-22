@@ -1,6 +1,9 @@
-import { DRAWING_FADE_IN_MILLISECONDS, DRAWING_LIFETIME_IN_MILLISECONDS } from "@/overlay/limits";
+import type { DrawingStoreState } from "@/overlay/contract";
+import {
+  DRAWING_FADE_OUT_IN_MILLISECONDS,
+  DRAWING_LIFETIME_IN_MILLISECONDS,
+} from "@/overlay/limits";
 import type { Drawing, DrawingEntry, DrawingStore } from "@ovr/contracts/overlay/drawing";
-import type { DrawingStoreState } from "@/overlay/schema";
 
 function notifyListeners(state: DrawingStoreState): void {
   for (const listener of state.listeners) {
@@ -102,7 +105,7 @@ function removeExpiredDrawings(state: DrawingStoreState, nowInMilliseconds: numb
   const remainingEntries = state.entries.filter(
     (entry) =>
       entry.expiresAtInMilliseconds === null ||
-      nowInMilliseconds < entry.expiresAtInMilliseconds + DRAWING_FADE_IN_MILLISECONDS,
+      nowInMilliseconds < entry.expiresAtInMilliseconds + DRAWING_FADE_OUT_IN_MILLISECONDS,
   );
 
   if (remainingEntries.length === state.entries.length) {

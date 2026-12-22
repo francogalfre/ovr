@@ -22,6 +22,13 @@ describe("overlay tool", () => {
     expect(JSON.stringify(OVERLAY_TOOL_DEFINITION.parameters)).toContain('"maxItems":6');
   });
 
+  test("tells the model it can draw freely with figures in 0 to 1000 coordinates", () => {
+    expect(OVERLAY_TOOL_DEFINITION.description).toContain("Draw anything");
+    expect(OVERLAY_TOOL_DEFINITION.description).toContain("0 to 1000");
+    expect(OVERLAY_TOOL_DEFINITION.description).toContain("smiley");
+    expect(JSON.stringify(OVERLAY_TOOL_DEFINITION.parameters)).toContain('"maxItems":24');
+  });
+
   test("tells the model that arrows need to and labels need text", () => {
     const itemProperties = JSON.stringify(OVERLAY_TOOL_DEFINITION.parameters);
 

@@ -1,5 +1,5 @@
 import type { DrawingEntry } from "@ovr/contracts/overlay/drawing";
-import type { DrawingCanvasLoop, DrawingCanvasLoopRequest } from "@/overlay/schema";
+import type { DrawingCanvasLoop, DrawingCanvasLoopRequest } from "@/overlay/contract";
 import { drawDrawingScene } from "@/overlay/scene";
 import { computeNextDrawingWork } from "@/overlay/work";
 

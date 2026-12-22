@@ -1,3 +1,4 @@
+import type { Figure } from "@ovr/contracts/overlay/figures";
 import type { DrawingStyle, NormalizedBox, NormalizedPoint } from "@ovr/contracts/overlay/schema";
 
 type DrawingBase = {
@@ -29,7 +30,12 @@ export type LabelDrawing = DrawingBase & {
   text: string;
 };
 
-export type Drawing = RingDrawing | ArrowDrawing | BoxDrawing | LabelDrawing;
+export type FigureDrawing = DrawingBase & {
+  kind: "figure";
+  figures: readonly Figure[];
+};
+
+export type Drawing = RingDrawing | ArrowDrawing | BoxDrawing | LabelDrawing | FigureDrawing;
 
 export type DrawingEntry = {
   drawing: Drawing;

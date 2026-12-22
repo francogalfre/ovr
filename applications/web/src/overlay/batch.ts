@@ -11,10 +11,13 @@ import type {
   ArrowDrawing,
   BoxDrawing,
   Drawing,
+  FigureDrawing,
   LabelDrawing,
   RingDrawing,
 } from "@ovr/contracts/overlay/drawing";
+import type { Figure } from "@ovr/contracts/overlay/figures";
 import type { OverlayDrawingBatch } from "@/overlay/schema";
+import { FREEFORM_TARGET } from "@/overlay/limits";
 import { addTarget, normalizeTarget } from "@/overlay/targets";
 import type { Box, Coordinates, PointFound } from "@ovr/contracts/point/schema";
 
@@ -22,14 +25,20 @@ export function buildDrawingBatch(
   toolCallId: string,
   items: readonly OverlayItem[],
   points: ReadonlyMap<string, PointFound>,
+  figures: readonly Figure[],
 ): OverlayDrawingBatch {
-  const drawings = items.flatMap((item, index) => {
+  const itemDrawings = items.flatMap((item, index) => {
     const drawing = buildDrawing(toolCallId, item, index, points);
 
     return drawing === null ? [] : [drawing];
   });
+  const figureDrawings =
+    figures.length === 0 ? [] : [buildFigureDrawing(toolCallId, items.length, figures)];
 
-  return { drawings, missing: missingTargets(items, points) };
+  return {
+    drawings: [...itemDrawings, ...figureDrawings],
+    missing: missingTargets(items, points),
+  };
 }
 
 function missingTargets(
@@ -135,6 +144,20 @@ function buildLabelDrawing(id: string, item: LabelOverlayItem, found: PointFound
     target: item.target,
     point: normalizedPoint(found.point),
     text: item.text,
+  };
+}
+
+function buildFigureDrawing(
+  toolCallId: string,
+  itemCount: number,
+  figures: readonly Figure[],
+): FigureDrawing {
+  return {
+    id: `${toolCallId}-figure-${itemCount + 1}`,
+    kind: "figure",
+    style: "normal",
+    target: FREEFORM_TARGET,
+    figures,
   };
 }
 

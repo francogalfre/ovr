@@ -1,6 +1,7 @@
 import type {
   ArrowDrawing,
   BoxDrawing,
+  FigureDrawing,
   LabelDrawing,
   RingDrawing,
 } from "@ovr/contracts/overlay/drawing";
@@ -9,6 +10,9 @@ import type { DrawingSurface } from "@/overlay/schema";
 export type RecordedStroke = {
   style: string | CanvasGradient | CanvasPattern;
   lineWidth: number;
+  shadowBlur: number;
+  shadowColor: string;
+  lineDashOffset: number;
 };
 
 export type RecordedText = {
@@ -18,10 +22,29 @@ export type RecordedText = {
   fillStyle: string | CanvasGradient | CanvasPattern;
 };
 
+export type RecordedStrokeText = {
+  text: string;
+  x: number;
+  y: number;
+  strokeStyle: string | CanvasGradient | CanvasPattern;
+  lineWidth: number;
+};
+
+export type RecordedArc = {
+  x: number;
+  y: number;
+  radius: number;
+  startAngle: number;
+  endAngle: number;
+};
+
 export type FakeDrawingSurface = DrawingSurface & {
   strokes: RecordedStroke[];
   fills: Array<string | CanvasGradient | CanvasPattern>;
   texts: RecordedText[];
+  strokeTexts: RecordedStrokeText[];
+  arcs: RecordedArc[];
+  lineDashes: number[][];
   operations: string[];
   globalAlphaValues: number[];
   saveCount: number;
@@ -34,6 +57,9 @@ export function createFakeDrawingSurface(): FakeDrawingSurface {
     strokeStyle: "",
     fillStyle: "",
     lineWidth: 1,
+    lineDashOffset: 0,
+    shadowBlur: 0,
+    shadowColor: "",
     lineCap: "butt",
     lineJoin: "miter",
     font: "",
@@ -49,6 +75,9 @@ export function createFakeDrawingSurface(): FakeDrawingSurface {
     strokes: [],
     fills: [],
     texts: [],
+    strokeTexts: [],
+    arcs: [],
+    lineDashes: [],
     operations: [],
     globalAlphaValues: [],
     saveCount: 0,
@@ -76,16 +105,27 @@ export function createFakeDrawingSurface(): FakeDrawingSurface {
     quadraticCurveTo() {
       surface.operations.push("quadraticCurveTo");
     },
-    arc() {
+    arc(x: number, y: number, radius: number, startAngle: number, endAngle: number) {
+      surface.arcs.push({ x, y, radius, startAngle, endAngle });
       surface.operations.push("arc");
     },
     stroke() {
-      surface.strokes.push({ style: surface.strokeStyle, lineWidth: surface.lineWidth });
+      surface.strokes.push({
+        style: surface.strokeStyle,
+        lineWidth: surface.lineWidth,
+        shadowBlur: surface.shadowBlur,
+        shadowColor: surface.shadowColor,
+        lineDashOffset: surface.lineDashOffset,
+      });
       surface.operations.push("stroke");
     },
     fill() {
       surface.fills.push(surface.fillStyle);
       surface.operations.push("fill");
+    },
+    setLineDash(segments: number[]) {
+      surface.lineDashes.push([...segments]);
+      surface.operations.push("setLineDash");
     },
     roundRect() {
       surface.operations.push("roundRect");
@@ -93,6 +133,16 @@ export function createFakeDrawingSurface(): FakeDrawingSurface {
     fillText(text: string, x: number, y: number) {
       surface.texts.push({ text, x, y, fillStyle: surface.fillStyle });
       surface.operations.push("fillText");
+    },
+    strokeText(text: string, x: number, y: number) {
+      surface.strokeTexts.push({
+        text,
+        x,
+        y,
+        strokeStyle: surface.strokeStyle,
+        lineWidth: surface.lineWidth,
+      });
+      surface.operations.push("strokeText");
     },
     measureText(text: string) {
       return { width: text.length * 10 };
@@ -148,5 +198,15 @@ export function createLabelDrawing(): LabelDrawing {
     target: "the dial",
     point: { x: 500, y: 500 },
     text: "Step 2",
+  };
+}
+
+export function createFigureDrawing(figures: FigureDrawing["figures"]): FigureDrawing {
+  return {
+    id: "figure-1",
+    kind: "figure",
+    style: "normal",
+    target: "freeform",
+    figures,
   };
 }

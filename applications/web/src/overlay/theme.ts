@@ -8,6 +8,7 @@ export function readDrawingPalette(
 
   return {
     signal: computedStyle.getPropertyValue("--color-signal").trim(),
+    corona: computedStyle.getPropertyValue("--color-corona").trim(),
     error: computedStyle.getPropertyValue("--color-wrong").trim(),
     umbra: computedStyle.getPropertyValue("--color-umbra").trim(),
   };

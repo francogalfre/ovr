@@ -4,6 +4,22 @@ export const MINIMUM_OVERLAY_ITEM_COUNT = 1;
 
 export const MAXIMUM_OVERLAY_ITEM_COUNT = 6;
 
+export const MAXIMUM_FIGURE_COUNT = 24;
+
+export const MAXIMUM_PATH_POINT_COUNT = 48;
+
+export const MAXIMUM_FIGURE_TEXT_LENGTH = 60;
+
+export const MAXIMUM_FIGURE_LABEL_LENGTH = 40;
+
+export const MINIMUM_FIGURE_RADIUS = 5;
+
+export const MAXIMUM_FIGURE_RADIUS = 1000;
+
+export const MINIMUM_FIGURE_SIZE = 10;
+
+export const MAXIMUM_FIGURE_SIZE = 1000;
+
 export const OVERLAY_CAPTURE_WIDTH_IN_PIXELS = 1280;
 
 export const OVERLAY_OUTPUT = "drawn" as const;

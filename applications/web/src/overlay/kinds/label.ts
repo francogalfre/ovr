@@ -9,16 +9,20 @@ import {
 import { selectDrawingColor } from "@/overlay/paint";
 import { projectPoint } from "@/overlay/project";
 import type { LabelDrawing } from "@ovr/contracts/overlay/drawing";
+import type { PixelPoint } from "@ovr/contracts/overlay/schema";
 import type { DrawingRenderContext } from "@/overlay/schema";
 
-export function renderLabel(drawing: LabelDrawing, context: DrawingRenderContext): void {
+export function renderLabelText(
+  point: PixelPoint,
+  text: string,
+  color: string,
+  context: DrawingRenderContext,
+): void {
   const surface = context.surface;
-  const point = projectPoint(drawing.point, context.projection);
-  const color = selectDrawingColor(drawing, context.palette);
 
   surface.font = LABEL_FONT;
 
-  const textWidth = surface.measureText(drawing.text).width;
+  const textWidth = surface.measureText(text).width;
   const width = textWidth + 2 * LABEL_PADDING_HORIZONTAL_IN_PIXELS;
   const height = LABEL_HEIGHT_IN_PIXELS;
   const left = point.x - width / 2;
@@ -44,5 +48,12 @@ export function renderLabel(drawing: LabelDrawing, context: DrawingRenderContext
   surface.fillStyle = context.palette.umbra;
   surface.textAlign = "center";
   surface.textBaseline = "middle";
-  surface.fillText(drawing.text, left + width / 2, top + height / 2);
+  surface.fillText(text, left + width / 2, top + height / 2);
+}
+
+export function renderLabel(drawing: LabelDrawing, context: DrawingRenderContext): void {
+  const color = selectDrawingColor(drawing, context.palette);
+  const point = projectPoint(drawing.point, context.projection);
+
+  renderLabelText(point, drawing.text, color, context);
 }
