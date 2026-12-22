@@ -28,7 +28,8 @@ How to write here:
 
 ## Open
 
-- 2026-12-22: `applications/web/src/tracking` and `applications/web/src/guide` have no caller in the app: marks stay where they were drawn and do not follow the object. Wiring tracking (#18) comes before augmented reality.
+- 2026-12-22: Tracking is wired (`session/tracking.ts`) but not tried with a real camera: thresholds in `tracking/limits.ts` were tuned on synthetic frames only. It follows translation, not scale or rotation. Turning the camera off removes unkept ring, arrow, box and label marks.
+- 2026-12-22: `applications/web/src/guide` still has no caller in the app.
 - 2026-12-22: Needs a manual session with a real Gemini key and a real OpenAI key; CORS preflight is verified, full sessions are not. OpenAI's 401 for a well formed but wrong key (`sk-...`) has no allow-origin header, so Chrome reports it as a CORS block; that alone does not mean a valid key fails. Test CORS in a real browser with a well formed key: `Bearer invalid` gets a different, readable 401.
 - 2026-12-18: Measure the real live session length before building session resumption. The first plan said about two minutes.
 - 2026-12-19: Overlay failures reach the model as `{ error }` with the real reason (`applications/web/src/overlay/failure.ts`). Malformed Live `function_call` events get an error result instead of being dropped. Pointing requests time out after 15 seconds. Labels match ignoring articles and case (`packages/live/src/point/label.ts`). Not verified against real Gemini: whether the live model retries after a tool error.

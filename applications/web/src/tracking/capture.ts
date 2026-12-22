@@ -2,11 +2,21 @@ import { grayFrameFromImageData } from "@/tracking/gray";
 import { TRACKING_FRAME_WIDTH_IN_PIXELS } from "@/tracking/limits";
 import type { GrayFrame } from "@/tracking/schema";
 
+export function createReferenceCapture(
+  videoElement: HTMLVideoElement | null,
+): () => GrayFrame | null {
+  if (videoElement === null) {
+    return () => null;
+  }
+
+  return () => createVideoFrameCapture(videoElement, document.createElement("canvas"))();
+}
+
 export function createVideoFrameCapture(
   videoElement: HTMLVideoElement,
   canvasElement: HTMLCanvasElement,
 ): () => GrayFrame | null {
-  const context = canvasElement.getContext("2d");
+  const context = canvasElement.getContext("2d", { willReadFrequently: true });
 
   if (context === null) {
     throw new Error("Canvas 2D context unavailable");

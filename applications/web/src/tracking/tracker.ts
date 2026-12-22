@@ -1,21 +1,42 @@
 import type { Drawing } from "@ovr/contracts/overlay/drawing";
+
+import { doesDrawingTrack } from "@/tracking/eligibility";
 import { TRACKING_FRAME_INTERVAL_IN_MILLISECONDS } from "@/tracking/limits";
 import { createPointRetry } from "@/tracking/retry";
 import type {
+  GrayFrame,
   TrackingRuntime,
   TrackingSessionRequest,
+  TrackingUpdate,
   TrackingWorkerResponse,
 } from "@/tracking/schema";
 
-function registerDrawing(runtime: TrackingRuntime, drawing: Drawing): void {
-  runtime.drawingsById.set(drawing.id, drawing);
-  runtime.worker.postMessage({ type: "register", drawing }, {});
+function registerDrawing(
+  runtime: TrackingRuntime,
+  drawing: Drawing,
+  reference: GrayFrame | null,
+): void {
+  runtime.trackedIds.add(drawing.id);
+  runtime.worker.postMessage({ type: "register", drawing, reference }, {});
 }
 
-function unregisterDrawing(runtime: TrackingRuntime, drawingId: string): void {
+function addSeenDrawing(runtime: TrackingRuntime, drawing: Drawing): void {
+  const reference = runtime.drawingStore.takeReference(drawing.id);
+  const isAnchored = drawing.kind === "figure" || reference !== null;
+
+  if (doesDrawingTrack(drawing) && isAnchored) {
+    registerDrawing(runtime, drawing, reference);
+  }
+}
+
+function forgetDrawing(runtime: TrackingRuntime, drawingId: string): void {
   runtime.drawingsById.delete(drawingId);
+  runtime.lostIds.delete(drawingId);
   runtime.pointRetry.forgetDrawing(drawingId);
-  runtime.worker.postMessage({ type: "unregister", drawingId }, {});
+
+  if (runtime.trackedIds.delete(drawingId)) {
+    runtime.worker.postMessage({ type: "unregister", drawingId }, {});
+  }
 }
 
 function syncDrawings(runtime: TrackingRuntime): void {
@@ -24,66 +45,117 @@ function syncDrawings(runtime: TrackingRuntime): void {
 
   for (const drawingId of runtime.drawingsById.keys()) {
     if (!currentIds.has(drawingId)) {
-      unregisterDrawing(runtime, drawingId);
+      forgetDrawing(runtime, drawingId);
     }
   }
 
-  for (const entry of entries) {
-    if (!runtime.drawingsById.has(entry.drawing.id)) {
-      registerDrawing(runtime, entry.drawing);
-      continue;
-    }
+  for (const { drawing } of entries) {
+    const isNew = !runtime.drawingsById.has(drawing.id);
 
-    runtime.drawingsById.set(entry.drawing.id, entry.drawing);
+    runtime.drawingsById.set(drawing.id, drawing);
+
+    if (isNew) {
+      addSeenDrawing(runtime, drawing);
+    }
   }
+}
+
+function applyUpdate(runtime: TrackingRuntime, update: TrackingUpdate): void {
+  if (!runtime.trackedIds.has(update.drawingId)) {
+    return;
+  }
+
+  if (!update.isVisible) {
+    runtime.lostIds.add(update.drawingId);
+    runtime.drawingStore.hideDrawing(update.drawingId);
+    return;
+  }
+
+  runtime.lostIds.delete(update.drawingId);
+  runtime.pointRetry.forgetLoss(update.drawingId);
+  runtime.drawingStore.updateDrawing(update.drawing);
 }
 
 function handleWorkerMessage(
   runtime: TrackingRuntime,
   event: MessageEvent<TrackingWorkerResponse>,
 ): void {
-  const response = event.data;
+  runtime.isFrameInFlight = false;
 
-  if (response.type !== "tracked") {
-    return;
+  for (const update of event.data.updates) {
+    applyUpdate(runtime, update);
   }
 
-  for (const update of response.updates) {
-    if (update.isVisible) {
-      runtime.drawingsById.set(update.drawingId, update.drawing);
-      runtime.drawingStore.updateDrawing(update.drawing);
-      continue;
-    }
-
-    runtime.drawingStore.hideDrawing(update.drawingId);
-
-    const drawing = runtime.drawingsById.get(update.drawingId);
+  for (const drawingId of runtime.lostIds) {
+    const drawing = runtime.drawingsById.get(drawingId);
 
     if (drawing !== undefined) {
-      runtime.pointRetry.requestIfAllowed(drawing);
+      runtime.pointRetry.considerLostDrawing(drawing);
     }
   }
 }
 
+async function relocateDrawing(runtime: TrackingRuntime, drawing: Drawing): Promise<void> {
+  const relocation = await runtime.requestPoint(drawing);
+
+  if (relocation === null || runtime.isStopped || !runtime.trackedIds.has(drawing.id)) {
+    return;
+  }
+
+  runtime.lostIds.delete(drawing.id);
+  runtime.pointRetry.forgetLoss(drawing.id);
+  registerDrawing(runtime, relocation.drawing, relocation.reference);
+  runtime.drawingStore.updateDrawing(relocation.drawing);
+}
+
 function captureAndSendFrame(runtime: TrackingRuntime): void {
+  if (runtime.isFrameInFlight || runtime.trackedIds.size === 0) {
+    return;
+  }
+
   const frame = runtime.captureFrame();
 
   if (frame === null) {
     return;
   }
 
+  runtime.isFrameInFlight = true;
   runtime.worker.postMessage({ type: "frame", frame }, { transfer: [frame.pixels.buffer] });
 }
 
-export function startDrawingTracking(request: TrackingSessionRequest): () => void {
+function releaseAnchoredMarks(runtime: TrackingRuntime): void {
+  for (const { drawing, expiresAtInMilliseconds } of runtime.drawingStore.getDrawings()) {
+    if (drawing.kind === "figure" || !runtime.trackedIds.has(drawing.id)) {
+      continue;
+    }
+
+    if (expiresAtInMilliseconds === null) {
+      runtime.drawingStore.updateDrawing(drawing);
+    } else {
+      runtime.drawingStore.removeDrawing(drawing.id);
+    }
+  }
+}
+
+function createRuntime(request: TrackingSessionRequest): TrackingRuntime {
   const runtime: TrackingRuntime = {
     ...request,
     drawingsById: new Map(),
+    trackedIds: new Set(),
+    lostIds: new Set(),
+    isFrameInFlight: false,
+    isStopped: false,
     pointRetry: createPointRetry({
-      requestPoint: request.requestPoint,
+      requestPoint: (drawing) => relocateDrawing(runtime, drawing),
       nowInMilliseconds: request.nowInMilliseconds,
     }),
   };
+
+  return runtime;
+}
+
+export function startDrawingTracking(request: TrackingSessionRequest): () => void {
+  const runtime = createRuntime(request);
 
   syncDrawings(runtime);
 
@@ -99,9 +171,11 @@ export function startDrawingTracking(request: TrackingSessionRequest): () => voi
   );
 
   return function stopDrawingTracking(): void {
+    runtime.isStopped = true;
     stopSchedule();
     unsubscribe();
     request.worker.removeEventListener("message", handleMessage);
     request.worker.terminate();
+    releaseAnchoredMarks(runtime);
   };
 }
