@@ -48,7 +48,11 @@ export function createBrowserSessionDependencies(ports: BrowserSessionPorts): Se
       startMicrophone({
         mediaDevices: window.isSecureContext ? navigator.mediaDevices : undefined,
       }),
-    createSession: createLiveSession,
+    createSession: (options) => {
+      memoryStore.noteSessionStart();
+
+      return createLiveSession(options);
+    },
     createSessionIdentifier: createDebugIdentifier,
     createLogger: (settings, sessionId) => {
       debugLogs.addSecret(settings.apiKey);
@@ -65,7 +69,7 @@ export function createBrowserSessionDependencies(ports: BrowserSessionPorts): Se
     clearDrawings: drawingStore.clearDrawings,
     readTaskContext: () => describeTask(taskStore.getMachine()),
     readMemoryContext: () => describeMemory(memoryStore.getSnapshot()),
-    endTask: () => taskStore.setMachine(null),
+    endTask: memoryStore.endConversation,
   };
 }
 

@@ -1,10 +1,15 @@
 import type { LiveToolCall, LiveToolOutput } from "@ovr/contracts/live/contract";
 import { RememberArgumentsSchema } from "@ovr/contracts/memory/schema";
 
-import type { MemoryStore } from "@/memory/schema";
+import type { MemoryStore, SaveOutcome } from "@/memory/schema";
 
-const SESSION_ONLY_NOTE =
-  "This lasts only for this session. The user can turn on memory in the settings.";
+const OUTCOME_NOTES = {
+  stored: null,
+  session:
+    "Memory is off, so this lasts only for this session. The user can turn it on in settings.",
+  unavailable: "The memory on this device could not be read, so this lasts only for this session.",
+  failed: "Memory is on but saving failed. This is not saved on the device. Say so.",
+} as const satisfies Record<SaveOutcome, string | null>;
 
 export async function answerRememberToolCall(
   toolCall: LiveToolCall,
@@ -18,7 +23,7 @@ export async function answerRememberToolCall(
     return { error: `Nothing was remembered. ${reason}.` };
   }
 
-  const isStoredOnDevice = await memoryStore.remember(parsedArguments.data);
+  const note = OUTCOME_NOTES[await memoryStore.remember(parsedArguments.data)];
 
-  return isStoredOnDevice ? { remembered: true } : { remembered: true, note: SESSION_ONLY_NOTE };
+  return note === null ? { remembered: true } : { remembered: true, note };
 }

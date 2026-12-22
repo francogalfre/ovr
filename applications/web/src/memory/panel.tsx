@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import type { ReactElement } from "react";
 
+import { MemoryAlert } from "@/memory/alert";
 import { MemoryEraser } from "@/memory/eraser";
 import { selectMemoryMessages } from "@/memory/messages";
 import type { MemoryPorts } from "@/memory/schema";
@@ -10,10 +11,10 @@ import { MemoryToggle } from "@/memory/toggle";
 export type MemoryPanelProps = {
   ports: MemoryPorts;
   language: string;
-  onClose: () => void;
+  onErased: () => void;
 };
 
-export function MemoryPanel({ ports, language, onClose }: MemoryPanelProps): ReactElement {
+export function MemoryPanel({ ports, language, onErased }: MemoryPanelProps): ReactElement {
   const { memoryStore, taskStore } = ports;
   const snapshot = useSyncExternalStore(
     memoryStore.subscribe,
@@ -27,9 +28,10 @@ export function MemoryPanel({ ports, language, onClose }: MemoryPanelProps): Rea
   );
   const messages = selectMemoryMessages(language);
 
-  function eraseAndClose(): void {
-    onClose();
-    void ports.eraseEverything();
+  async function erase(): Promise<void> {
+    if (await ports.eraseEverything()) {
+      onErased();
+    }
   }
 
   return (
@@ -40,18 +42,15 @@ export function MemoryPanel({ ports, language, onClose }: MemoryPanelProps): Rea
         isChecked={snapshot.isPersistent}
         onCheckedChange={(isChecked) => void memoryStore.setPersistent(isChecked)}
       />
-      {snapshot.hasStorageFailed ? (
-        <p role="alert" className="text-sm text-wrong">
-          {messages.failed}
-        </p>
-      ) : null}
+      <MemoryAlert snapshot={snapshot} messages={messages} />
       <StoredMemory
         snapshot={snapshot}
         machine={machine}
         messages={messages}
         onDeleteFact={(fact) => void memoryStore.deleteFact(fact)}
+        onDeleteTask={ports.deleteTask}
       />
-      <MemoryEraser messages={messages} onErase={eraseAndClose} />
+      <MemoryEraser messages={messages} onErase={() => void erase()} />
     </div>
   );
 }

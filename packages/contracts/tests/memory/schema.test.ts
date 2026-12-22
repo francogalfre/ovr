@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { migrateMemoryRecord } from "@ovr/contracts/memory/migrate";
+import { readMemoryRecord } from "@ovr/contracts/memory/migrate";
 import { RememberArgumentsSchema } from "@ovr/contracts/memory/schema";
 
 function readReason(fact: string): string | undefined {
@@ -31,7 +31,7 @@ describe("remember arguments", () => {
   });
 });
 
-describe("memory migration", () => {
+describe("memory reading", () => {
   const migrations = [
     {
       from: 0,
@@ -40,11 +40,29 @@ describe("memory migration", () => {
   ];
 
   test("upgrades an older record before parsing it", () => {
-    expect(migrateMemoryRecord({ version: 0 }, migrations)?.facts).toEqual(["Migrated"]);
+    expect(readMemoryRecord({ version: 0 }, migrations)).toMatchObject({
+      status: "readable",
+      record: { facts: ["Migrated"] },
+    });
   });
 
-  test("drops a version nothing can upgrade", () => {
-    expect(migrateMemoryRecord({ version: 0 })).toBeNull();
-    expect(migrateMemoryRecord("memory", migrations)).toBeNull();
+  test("keeps the parts that parse and drops only the others", () => {
+    const reading = readMemoryRecord({
+      version: 1,
+      profile: { hand: "left", level: "wizard" },
+      facts: ["Has a drill", "sk-abcdefgh12345678", 3],
+      task: { task: { title: "Chair" }, stepIndex: 0 },
+    });
+
+    expect(reading).toEqual({
+      status: "readable",
+      record: { version: 1, profile: { hand: "left" }, facts: ["Has a drill"], task: null },
+    });
+  });
+
+  test("tells a newer record from an unreadable one", () => {
+    expect(readMemoryRecord({ version: 2 })).toEqual({ status: "newer" });
+    expect(readMemoryRecord({ version: 0 })).toEqual({ status: "unreadable" });
+    expect(readMemoryRecord("memory")).toEqual({ status: "unreadable" });
   });
 });

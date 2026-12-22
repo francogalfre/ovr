@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { ReactElement } from "react";
 
 import { MemoryDialog } from "@/memory/dialog";
@@ -12,10 +12,17 @@ export type MemoryButtonProps = {
 
 export function MemoryButton({ ports, language }: MemoryButtonProps): ReactElement {
   const [isOpen, setIsOpen] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  function close(): void {
+    setIsOpen(false);
+    buttonRef.current?.focus();
+  }
 
   return (
     <>
       <button
+        ref={buttonRef}
         type="button"
         aria-haspopup="dialog"
         onClick={() => setIsOpen(true)}
@@ -23,9 +30,7 @@ export function MemoryButton({ ports, language }: MemoryButtonProps): ReactEleme
       >
         {selectMemoryMessages(language).title}
       </button>
-      {isOpen ? (
-        <MemoryDialog ports={ports} language={language} onClose={() => setIsOpen(false)} />
-      ) : null}
+      {isOpen ? <MemoryDialog ports={ports} language={language} onClose={close} /> : null}
     </>
   );
 }

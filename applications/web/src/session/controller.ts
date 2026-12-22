@@ -71,6 +71,7 @@ function resetCaption(dependencies: SessionDependencies): void {
 function stopSession(resources: SessionResources, dependencies: SessionDependencies): void {
   abandonSession(resources, dependencies);
   resetCaption(dependencies);
+  dependencies.clearDrawings();
   dependencies.dispatch("stop");
 }
 

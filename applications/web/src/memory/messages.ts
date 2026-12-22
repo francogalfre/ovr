@@ -8,6 +8,8 @@ const MESSAGES = {
     remember: "Recordar en este dispositivo",
     kept: "Guarda tu nivel, mano hábil, unidades, hasta 20 datos y la tarea en curso. Apagarlo lo borra.",
     failed: "No pude guardar en este dispositivo.",
+    eraseFailed: "No pude borrar lo guardado. No se borró nada más. Se reintenta al abrir la app.",
+    confirmHint: "Tocá de nuevo para borrar todo.",
     profile: "Perfil",
     facts: "Datos",
     task: "Tarea en curso",
@@ -36,6 +38,9 @@ const MESSAGES = {
     remember: "Remember on this device",
     kept: "Keeps your level, dominant hand, units, up to 20 facts and the task in progress. Turning it off deletes it.",
     failed: "I couldn't save on this device.",
+    eraseFailed:
+      "I couldn't delete what was stored. Nothing else was deleted. It is retried at the next start.",
+    confirmHint: "Press again to delete everything.",
     profile: "Profile",
     facts: "Facts",
     task: "Task in progress",

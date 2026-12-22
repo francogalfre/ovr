@@ -1,30 +1,41 @@
 import { MAXIMUM_FACT_COUNT, MEMORY_VERSION } from "@ovr/contracts/memory/limits";
+import { StoredTaskSchema } from "@ovr/contracts/memory/schema";
 import type {
   MemoryFact,
   MemoryRecord,
   RememberArguments,
   StoredTask,
 } from "@ovr/contracts/memory/schema";
-import { StoredTaskSchema } from "@ovr/contracts/memory/schema";
 import type { TaskMachine } from "@ovr/shared/guide/schema";
 
-import type { MemorySnapshot } from "@/memory/schema";
+import type { BuiltRecord, MemorySnapshot } from "@/memory/schema";
 
 export const EMPTY_SNAPSHOT: MemorySnapshot = {
   profile: {},
   facts: [],
   isPersistent: false,
   hasStorageFailed: false,
+  hasEraseFailed: false,
+  hasRestoreFailed: false,
 };
 
 export function addRemembered(
   snapshot: MemorySnapshot,
   { fact, ...profile }: RememberArguments,
-): MemorySnapshot {
+): Pick<MemorySnapshot, "profile" | "facts"> {
   return {
-    ...snapshot,
     profile: { ...snapshot.profile, ...profile },
     facts: addFact(snapshot.facts, fact),
+  };
+}
+
+export function mergeRecord(
+  snapshot: MemorySnapshot,
+  record: MemoryRecord,
+): Pick<MemorySnapshot, "profile" | "facts"> {
+  return {
+    profile: { ...record.profile, ...snapshot.profile },
+    facts: snapshot.facts.reduce(addFact, record.facts),
   };
 }
 
@@ -37,16 +48,16 @@ function addFact(facts: readonly MemoryFact[], fact: MemoryFact): readonly Memor
 export function buildRecord(
   { profile, facts }: MemorySnapshot,
   machine: TaskMachine | null,
-): MemoryRecord {
-  return { version: MEMORY_VERSION, profile, facts: [...facts], task: buildStoredTask(machine) };
-}
+  parkedTask: StoredTask | null,
+): BuiltRecord {
+  const isInProgress = machine !== null && !machine.done;
+  const stored = isInProgress
+    ? StoredTaskSchema.safeParse({ task: machine.task, stepIndex: machine.stepIndex })
+    : null;
+  const task = machine === null ? parkedTask : (stored?.data ?? null);
 
-function buildStoredTask(machine: TaskMachine | null): StoredTask | null {
-  if (machine === null || machine.done) {
-    return null;
-  }
-
-  const { task, stepIndex } = machine;
-
-  return StoredTaskSchema.safeParse({ task, stepIndex }).data ?? null;
+  return {
+    record: { version: MEMORY_VERSION, profile, facts: [...facts], task },
+    isTaskLost: stored !== null && !stored.success,
+  };
 }

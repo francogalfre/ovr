@@ -47,7 +47,7 @@ describe("memory store", () => {
     harness.taskStore.setMachine(walkTo(2));
     await settle();
 
-    expect(isStored).toBe(false);
+    expect(isStored).toBe("session");
     expect(harness.memoryStore.getSnapshot().facts).toEqual(["Tiene un taladro"]);
     expect(await listDatabaseNames(harness.factory)).toEqual([]);
   });
@@ -66,6 +66,8 @@ describe("memory store", () => {
       facts: ["Tiene un taladro"],
       isPersistent: true,
       hasStorageFailed: false,
+      hasEraseFailed: false,
+      hasRestoreFailed: false,
     });
   });
 
@@ -104,8 +106,8 @@ describe("memory store", () => {
     harness.taskStore.setMachine(null);
     await settle();
 
-    expect(finished?.task).toBeNull();
-    expect((await harness.database.load())?.task).toBeNull();
+    expect(finished).toMatchObject({ record: { task: null } });
+    expect(await harness.database.load()).toMatchObject({ record: { task: null } });
   });
 
   test("keeps 20 facts, without duplicates, and deletes one", async () => {

@@ -1,99 +1,65 @@
-import { resume } from "@ovr/shared/guide/machine";
+import { discardStored, restoreMemory, turnMemoryOn } from "@/memory/persistence";
+import { saveMemory } from "@/memory/save";
+import type { MemoryContext, MemoryStore, MemoryStoreRequest } from "@/memory/schema";
+import { addRemembered, EMPTY_SNAPSHOT } from "@/memory/snapshot";
+import { createMemoryState, createWriteQueue } from "@/memory/state";
 
-import type { MemorySnapshot, MemoryStore, MemoryStoreRequest } from "@/memory/schema";
-import { addRemembered, buildRecord, EMPTY_SNAPSHOT } from "@/memory/snapshot";
+export function createMemoryStore(request: MemoryStoreRequest): MemoryStore {
+  const context = createContext(request);
+  const { state, taskStore } = context;
 
-export function createMemoryStore({ database, taskStore }: MemoryStoreRequest): MemoryStore {
-  const listeners = new Set<() => void>();
-  let snapshot = EMPTY_SNAPSHOT;
-  let pending: Promise<void> = Promise.resolve();
-
-  function publish(change: Partial<MemorySnapshot>): void {
-    snapshot = { ...snapshot, ...change };
-
-    for (const listener of listeners) {
-      listener();
-    }
-  }
-
-  function enqueue(write: () => Promise<void>): Promise<void> {
-    pending = pending.then(write).then(
-      () => publish({ hasStorageFailed: false }),
-      () => publish({ hasStorageFailed: true }),
-    );
-
-    return pending;
-  }
-
-  function save(): Promise<void> {
-    return enqueue(async () => {
-      if (snapshot.isPersistent) {
-        await database.update(buildRecord(snapshot, taskStore.getMachine()));
-      }
-    });
-  }
-
-  async function restore(): Promise<void> {
-    await enqueue(async () => {
-      const record = await database.load();
-
-      if (record === null) {
-        return;
-      }
-
-      publish({ profile: record.profile, facts: record.facts, isPersistent: true });
-
-      if (record.task !== null && taskStore.getChangeCount() === 0) {
-        taskStore.setMachine(resume(record.task.task, record.task.stepIndex));
-      }
-    });
-  }
-
-  async function setPersistent(isPersistent: boolean): Promise<void> {
-    publish({ isPersistent });
-
-    await enqueue(() =>
-      isPersistent
-        ? database.create(buildRecord(snapshot, taskStore.getMachine()))
-        : database.remove(),
-    );
-
-    if (isPersistent && snapshot.hasStorageFailed) {
-      publish({ isPersistent: false });
-    }
-  }
-
-  async function erase(): Promise<void> {
-    publish(EMPTY_SNAPSHOT);
-    taskStore.setMachine(null);
-
-    await enqueue(database.remove);
-  }
-
-  taskStore.subscribe(() => void save());
+  taskStore.subscribe(() => {
+    context.parkedTask = null;
+    void saveMemory(context);
+  });
 
   return {
-    getSnapshot: () => snapshot,
-    subscribe: (listener) => {
-      listeners.add(listener);
+    getSnapshot: state.read,
+    subscribe: state.subscribe,
+    restore: () => restoreMemory(context),
+    remember: (remembered) => {
+      state.publish(addRemembered(state.read(), remembered));
 
-      return () => {
-        listeners.delete(listener);
-      };
+      return saveMemory(context);
     },
-    restore,
-    remember: async (remembered) => {
-      publish(addRemembered(snapshot, remembered));
-      await save();
-
-      return snapshot.isPersistent && !snapshot.hasStorageFailed;
+    deleteFact: async (fact) => {
+      state.publish({ facts: state.read().facts.filter((known) => known !== fact) });
+      await saveMemory(context);
     },
-    deleteFact: (fact) => {
-      publish({ facts: snapshot.facts.filter((known) => known !== fact) });
-
-      return save();
+    deleteTask: () => taskStore.setMachine(null),
+    setPersistent: async (isPersistent) => {
+      await (isPersistent ? turnMemoryOn(context) : discardStored(context));
     },
-    setPersistent,
-    erase,
+    erase: () => eraseMemory(context),
+    noteSessionStart: () => {
+      context.isSessionStarted = true;
+    },
+    endConversation: () => {
+      if (!state.read().isPersistent) {
+        taskStore.setMachine(null);
+      }
+    },
   };
+}
+
+function createContext(request: MemoryStoreRequest): MemoryContext {
+  return {
+    ...request,
+    state: createMemoryState(),
+    enqueue: createWriteQueue(),
+    parkedTask: null,
+    isSessionStarted: false,
+  };
+}
+
+async function eraseMemory(context: MemoryContext): Promise<boolean> {
+  const isRemoved = await discardStored(context);
+
+  if (isRemoved) {
+    context.parkedTask = null;
+    context.state.publish(EMPTY_SNAPSHOT);
+    context.taskStore.setMachine(null);
+  }
+
+  return isRemoved;
 }

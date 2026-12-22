@@ -79,11 +79,24 @@ export const StoredTaskSchema = z
   })
   .refine(({ task, stepIndex }) => stepIndex < task.steps.length, "stepIndex is out of range");
 
+const keptProfileSchema = z
+  .object({
+    level: levelSchema.optional().catch(undefined),
+    hand: handSchema.optional().catch(undefined),
+    units: unitsSchema.optional().catch(undefined),
+  })
+  .catch({});
+
+const keptFactsSchema = z
+  .array(MemoryFactSchema.nullable().catch(null))
+  .catch([])
+  .transform((facts) => facts.filter((fact) => fact !== null).slice(-MAXIMUM_FACT_COUNT));
+
 export const MemoryRecordSchema = z.object({
   version: z.literal(MEMORY_VERSION),
-  profile: MemoryProfileSchema,
-  facts: z.array(MemoryFactSchema).max(MAXIMUM_FACT_COUNT),
-  task: StoredTaskSchema.nullable(),
+  profile: keptProfileSchema,
+  facts: keptFactsSchema,
+  task: StoredTaskSchema.nullable().catch(null),
 });
 
 export type MemoryFact = z.infer<typeof MemoryFactSchema>;
@@ -100,3 +113,8 @@ export type MemoryMigration = {
   from: number;
   upgrade: (record: JsonValue) => JsonValue;
 };
+
+export type MemoryReading =
+  | { status: "readable"; record: MemoryRecord }
+  | { status: "newer" }
+  | { status: "unreadable" };

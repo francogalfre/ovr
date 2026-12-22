@@ -11,6 +11,7 @@ export type StoredMemoryProps = {
   machine: TaskMachine | null;
   messages: MemoryLanguageMessages;
   onDeleteFact: (fact: MemoryFact) => void;
+  onDeleteTask: () => void;
 };
 
 export function StoredMemory(props: StoredMemoryProps): ReactElement {
@@ -56,7 +57,7 @@ export function StoredMemory(props: StoredMemoryProps): ReactElement {
         </ul>
       </section>
 
-      <MemoryTask machine={machine} messages={messages} />
+      <MemoryTask machine={machine} messages={messages} onDelete={props.onDeleteTask} />
     </div>
   );
 }

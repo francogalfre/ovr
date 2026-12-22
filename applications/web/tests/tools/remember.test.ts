@@ -23,7 +23,7 @@ describe("remember tool", () => {
 
     expect(output).toMatchObject({
       remembered: true,
-      note: expect.stringContaining("only for this session"),
+      note: expect.stringContaining("Memory is off"),
     });
     expect(harness.memory.memoryStore.getSnapshot().profile).toEqual({ units: "metric" });
   });

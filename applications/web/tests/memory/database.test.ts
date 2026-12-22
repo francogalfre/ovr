@@ -1,34 +1,21 @@
 import { describe, expect, test } from "bun:test";
 
 import { createMemoryDatabase } from "@/memory/database";
-import { DATABASE_NAME, DATABASE_VERSION, OBJECT_STORE_NAME, RECORD_KEY } from "@/memory/limits";
-
-import { createFakeFactory, listDatabaseNames } from "@tests/memory/fakes";
+import {
+  createFakeFactory,
+  holdConnection,
+  holdWrites,
+  listDatabaseNames,
+  putRaw,
+} from "@tests/memory/fakes";
 
 const RECORD = { version: 1, profile: {}, facts: ["Tiene un taladro"], task: null } as const;
-
-function putRaw(factory: IDBFactory, stored: string): Promise<void> {
-  const written = Promise.withResolvers<void>();
-  const openRequest = factory.open(DATABASE_NAME, DATABASE_VERSION);
-
-  openRequest.onupgradeneeded = () => openRequest.result.createObjectStore(OBJECT_STORE_NAME);
-  openRequest.onsuccess = () => {
-    const transaction = openRequest.result.transaction(OBJECT_STORE_NAME, "readwrite");
-    transaction.objectStore(OBJECT_STORE_NAME).put(stored, RECORD_KEY);
-    transaction.oncomplete = () => {
-      openRequest.result.close();
-      written.resolve();
-    };
-  };
-
-  return written.promise;
-}
 
 describe("memory database", () => {
   test("loads nothing and creates nothing on a fresh device", async () => {
     const factory = createFakeFactory();
 
-    expect(await createMemoryDatabase(factory).load()).toBeNull();
+    expect(await createMemoryDatabase(factory).load()).toEqual({ status: "absent" });
     expect(await listDatabaseNames(factory)).toEqual([]);
   });
 
@@ -37,7 +24,10 @@ describe("memory database", () => {
 
     await database.create({ ...RECORD, facts: [...RECORD.facts] });
 
-    expect(await database.load()).toEqual({ ...RECORD, facts: [...RECORD.facts] });
+    expect(await database.load()).toEqual({
+      status: "readable",
+      record: { ...RECORD, facts: [...RECORD.facts] },
+    });
   });
 
   test("does not create the database on update", async () => {
@@ -50,14 +40,52 @@ describe("memory database", () => {
 
   test.each([
     ["not JSON", "{"],
-    ["another shape", '{"version":1}'],
-    ["a newer version", JSON.stringify({ ...RECORD, version: 9 })],
-    ["a key among the facts", JSON.stringify({ ...RECORD, facts: ["sk-abcdefgh12345678"] })],
+    ["another shape", '{"facts":[]}'],
   ])("drops an unreadable record: %s", async (_, stored) => {
     const factory = createFakeFactory();
     await putRaw(factory, stored);
 
-    expect(await createMemoryDatabase(factory).load()).toBeNull();
+    expect(await createMemoryDatabase(factory).load()).toEqual({ status: "absent" });
+    expect(await listDatabaseNames(factory)).toEqual([]);
+  });
+
+  test("never overwrites a record from a newer version", async () => {
+    const factory = createFakeFactory();
+    await putRaw(factory, JSON.stringify({ version: 9 }));
+    const database = createMemoryDatabase(factory);
+
+    expect(await database.load()).toEqual({ status: "newer" });
+    expect(database.create({ ...RECORD, facts: [] })).rejects.toThrow("not written");
+    expect(database.update({ ...RECORD, facts: [] })).rejects.toThrow("not written");
+    expect(await database.load()).toEqual({ status: "newer" });
+  });
+
+  test("gives up on a blocked removal and on a stuck write", async () => {
+    const factory = createFakeFactory();
+    const holder = await holdConnection(factory);
+    const database = createMemoryDatabase(factory, 50);
+    const release = holdWrites(holder);
+
+    expect(database.update({ ...RECORD, facts: [] })).rejects.toThrow("in time");
+    await Bun.sleep(80);
+    release();
+    expect(database.remove()).rejects.toThrow();
+    await Bun.sleep(80);
+    holder.close();
+  });
+
+  test("closes a connection that opens after the deadline", async () => {
+    const factory = createFakeFactory();
+    const holder = await holdConnection(factory);
+    const database = createMemoryDatabase(factory, 30);
+    factory.deleteDatabase("ovr");
+
+    expect(database.load()).rejects.toThrow("in time");
+    await Bun.sleep(60);
+    holder.close();
+    await Bun.sleep(30);
+
+    await database.remove();
     expect(await listDatabaseNames(factory)).toEqual([]);
   });
 });
