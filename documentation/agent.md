@@ -26,8 +26,7 @@ In version 1, every tool runs in the browser. Tool names in the code are English
 | `next_step` | Moves with `go`: `next` (default), `back`, `repeat` or `stop`, and returns the step to say. `next` and `back` need `from`, the step the model is on, so a retried call does not skip a step |
 | `check_step` | Checks the current step on a fresh frame with one pointing model request. Needs `from`. Only a pass moves on |
 | `read_photo` | Reads one fresh frame of a manual page, a recipe or things on a table with one answer model request, and starts it as a task. Takes an optional `goal`, and `replace` when a task is running |
-
-Planned, not built: `remember`.
+| `remember` | Keeps a short fact the user states, at most 200 characters, with optional `level`, `hand` and `units` |
 
 Three task tools keep the schema small: the model can start any task from its own knowledge, one tool covers every move, and `check_step` calls `pass` or `fail` on the same machine.
 
@@ -39,7 +38,7 @@ The model writes the steps once, then the state machine in `packages/shared/src/
 - A task started by the model (`StartTaskArgumentsSchema`) is capped and every line of text is flattened to one line.
 - Starting a step draws its things: a thing with an emoji as a ready picture, a thing without one as a ring on the camera. A failed drawing never blocks the step.
 - A new session gets the task in its instructions, one quoted field per line with quotes and line breaks escaped, labeled as data because the model wrote it. OpenAI also keeps the latest step for its own reconnect attempt. During a live session the tool answer is the only copy.
-- The task lives in memory, never stored. Stopping the session, forgetting the key or changing provider or language clears it. It survives a reconnect and a session that failed or was closed by the provider, and the app draws the step again when the next session connects.
+- The task lives in memory, and on the device only when the user turns memory on (see Memory). Saying stop (`next_step` with `stop`), finishing, deleting it in the memory screen, forgetting the key, or changing provider or language after a session ran with the previous one, clears it. Ending the conversation with the stop button clears it only while memory is off; the drawings go away either way. It survives a reconnect and a session that failed or was closed by the provider, and the app draws the step again when the next session connects.
 - A step replaces only the drawings of the previous step, never a diagram or sketch the user asked for. A draw replaced by another move adds nothing.
 - When drawing is still running after 4 seconds, the answer says the mark may not appear and to use `repeat`.
 - A step without a success condition is never checked: the user says when it is done.
@@ -85,11 +84,17 @@ The user only adjusts preferences: language, level, dominant hand, units.
 
 ## Memory
 
-Planned, not built.
-
-- **User memory**: tools they own, experience level, where they left each guide. Local first, on the device. Optional encrypted sync comes with accounts.
-- **Session memory**: short descriptions of objects seen during the session ("the screwdriver was on the table a minute ago"), never photos.
-- **Spatial memory**: comes with native anchors, out of scope for version 1.
+- **Off by default.** Without the switch, profile and facts live in memory until the page is closed and nothing is written. `remember` then answers that it lasts only for this session.
+- **One record** in IndexedDB (`ovr`): profile (level, dominant hand, units), the 20 most recent facts and the task in progress with its step, including what `read_photo` produces. The language is already a preference. The schema and its versioned migrations live in `packages/contracts/src/memory`.
+- **A bad record.** Profile fields, each fact and the task are read one by one and only what does not parse is dropped. A record with no version Ovr can read is deleted. A record from a newer version is left untouched, memory counts as off, and turning it on says it could not be saved.
+- **Failures.** A stuck request gives up after 4 seconds, so the queue never freezes. Startup waits one second at most; a record that arrives later is still applied, but its task is not put over a session or task that already started: it shows in the memory screen with its delete button and resumes the next time the app opens. If memory was on and reading failed, the screen says so; turning the switch on reads and merges first. No storage alert shows if memory was never turned on.
+- **What `remember` takes.** Only what the user states about themselves or asks to remember. The skill forbids health, documents, passwords and data of other people; that part is an instruction to the model, not a check. Code rejects data URLs, long base64 runs, text shaped like a Gemini or OpenAI key and facts over 200 characters, runs of 13 to 19 digits that pass the Luhn check, and any key the app currently holds (spaces and case ignored), with a reason. A key of another service, or a card number joined to other digits, is not caught. A repeated fact is kept once. The answer says what happened: stored, only for this session, or failed to save although memory is on. Whenever nothing was written it carries `storedOnDevice: false`. If another tab deleted the memory, it turns off in this one and the answer says that.
+- **Context.** A new session gets profile and facts in its instructions, each quoted and labeled as data, the same for both providers. A fact remembered or deleted during a session reaches the instructions in the next one.
+- **Task.** Every change is saved. A finished or stopped task is removed. At startup the step is restored through the state machine, and drawn again when a conversation starts. With memory on, the stop button keeps it, so the user can cut the call and go on later; the memory screen has a button to delete it. Forgetting the key clears it, and so does changing provider or language once a session ran with the previous one; typing a key or choosing on the key screen after a restart does not. A task that does not fit the schema is not stored and the screen says saving failed.
+- **Delete everything** removes the record, then keys and preferences, which ends a running conversation, so nothing erased stays in live instructions. If the removal fails, nothing else is erased, the screen says so and the next start tries again before restoring anything. A deletion blocked by another tab waits 4 seconds before it counts as failed. A browser without IndexedDB, or one that refuses it, has nothing to delete, so keys and preferences are removed all the same. The button shows it is busy and ignores a second press.
+- **A running conversation** keeps the instructions it started with: deleting one fact or the task does not reach it.
+- **Two tabs** are not synced: each writes the whole record it holds, so the last write wins.
+- **Spatial memory**: comes with native anchors, out of scope for version 1. Sync between devices comes with accounts.
 
 ## Evals
 

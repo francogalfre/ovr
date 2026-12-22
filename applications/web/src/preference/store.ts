@@ -40,6 +40,13 @@ export function createPreferenceStore(request: PreferenceStoreRequest): Preferen
       writePreference(storage, LANGUAGE_STORAGE_NAME, nextLanguage);
       notifyListeners(listeners);
     },
+    reset: () => {
+      provider = DEFAULT_PROVIDER;
+      language = detectLanguage(browserLanguage);
+      removePreference(storage, PROVIDER_STORAGE_NAME);
+      removePreference(storage, LANGUAGE_STORAGE_NAME);
+      notifyListeners(listeners);
+    },
     subscribe: (listener) => {
       listeners.add(listener);
 
@@ -66,6 +73,14 @@ function readPreference(storage: PreferenceStorage | null, name: string): string
 function writePreference(storage: PreferenceStorage | null, name: string, value: string): void {
   try {
     storage?.setItem(name, value);
+  } catch {
+    return;
+  }
+}
+
+function removePreference(storage: PreferenceStorage | null, name: string): void {
+  try {
+    storage?.removeItem(name);
   } catch {
     return;
   }

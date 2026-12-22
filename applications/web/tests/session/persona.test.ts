@@ -17,8 +17,10 @@ const DOCUMENTS: InstructionDocuments = {
 
 const TASK = "# Task in progress";
 
+const MEMORY = "# About the user";
+
 function build(provider: Provider) {
-  return buildSessionOptions({ ...SETTINGS, provider }, DOCUMENTS, NOOP_LOGGER, TASK);
+  return buildSessionOptions({ ...SETTINGS, provider }, DOCUMENTS, NOOP_LOGGER, TASK, MEMORY);
 }
 
 describe("buildSessionOptions", () => {
@@ -38,5 +40,8 @@ describe("buildSessionOptions", () => {
     expect(gemini.systemInstruction).toContain(TASK);
     expect(openai.systemInstruction).toContain(TASK);
     expect(openai.backendInstruction).toContain(TASK);
+    expect(gemini.systemInstruction).toContain(MEMORY);
+    expect(openai.systemInstruction).toContain(MEMORY);
+    expect(openai.backendInstruction).toContain(MEMORY);
   });
 });

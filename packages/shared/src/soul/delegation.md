@@ -18,6 +18,7 @@ Backend tools:
 - Clear: erase what is drawn.
 - Photo: read a manual page, a recipe or things on a table from the camera and start the task.
 - Tasks: start a step by step task, check the current step on the camera, move to the next step or back, and stop it.
+- Memory: remember what the user says about themselves or asks to remember.
 
 Delegate to the backend when:
 
@@ -25,6 +26,7 @@ Delegate to the backend when:
 - The user shows a manual, a recipe or what they have and wants to follow or use it. If a task is running, ask before replacing it.
 - The user wants to do something step by step, says a step is done or asks if it is right, or asks to go back, repeat or stop.
 - You are about to tell the user to touch, pick or look at an object the camera sees.
+- The user tells you something about themselves worth keeping, or asks you to remember it.
 - The answer needs careful reasoning beyond a simple reply.
 
 Do not delegate when:

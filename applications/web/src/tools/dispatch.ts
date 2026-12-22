@@ -3,6 +3,7 @@ import { DIAGRAM_TOOL_NAME } from "@ovr/shared/tools/diagram";
 import { OBJECT_TOOL_NAME } from "@ovr/shared/tools/object";
 import { OVERLAY_TOOL_NAME } from "@ovr/shared/tools/overlay";
 import { READ_PHOTO_TOOL_NAME } from "@ovr/shared/tools/photo";
+import { REMEMBER_TOOL_NAME } from "@ovr/shared/tools/remember";
 import { SKETCH_TOOL_NAME } from "@ovr/shared/tools/sketch";
 import {
   CHECK_STEP_TOOL_NAME,
@@ -18,12 +19,13 @@ import { answerCheckStepToolCall } from "@/tools/check";
 import { answerClearToolCall } from "@/tools/clear";
 import { answerDiagramToolCall } from "@/tools/diagram";
 import { answerReadPhotoToolCall } from "@/tools/photo";
+import { answerRememberToolCall } from "@/tools/remember";
 import type { ToolDependencies } from "@/tools/schema";
 import { answerSketchToolCall } from "@/tools/sketch";
 import { answerNextStepToolCall, answerStartTaskToolCall } from "@/tools/task";
 
 const UNKNOWN_TOOL_MESSAGE =
-  "Unknown tool. Use start_task, next_step, check_step, read_photo, overlay, sketch, diagram, object or clear.";
+  "Unknown tool. Use start_task, next_step, check_step, read_photo, overlay, sketch, diagram, object, clear or remember.";
 
 const TOOL_FAILED_MESSAGE = "The tool failed. Tell the user or try once more.";
 
@@ -67,6 +69,8 @@ async function routeToolCall(
       return answerCheckStepToolCall(toolCall, dependencies);
     case READ_PHOTO_TOOL_NAME:
       return answerReadPhotoToolCall(toolCall, dependencies);
+    case REMEMBER_TOOL_NAME:
+      return answerRememberToolCall(toolCall, dependencies);
     default:
       return { error: UNKNOWN_TOOL_MESSAGE };
   }

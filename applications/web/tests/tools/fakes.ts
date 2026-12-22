@@ -55,6 +55,8 @@ export function createToolHarness(overrides: Partial<ToolDependencies> = {}) {
     objectDeadlineInMilliseconds: 60_000,
     isMirrored: false,
     taskStore: createTaskStore(),
+    memoryStore: { remember: async () => "session" },
+    readHeldKeys: () => [],
     drawingDeadlineInMilliseconds: 60_000,
     ...overrides,
   };

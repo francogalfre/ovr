@@ -9,4 +9,5 @@ export type InstructionRequest = {
   language: string;
   documents: InstructionDocuments;
   task?: string | null;
+  memory?: string | null;
 };

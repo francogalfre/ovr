@@ -1,14 +1,12 @@
 import {
+  MAXIMUM_PHOTO_ITEM_COUNT,
+  MAXIMUM_PHOTO_NAME_LENGTH,
   MAXIMUM_SAY_WORDS,
   MAXIMUM_TASK_SAY_LENGTH,
   MAXIMUM_TASK_STEP_COUNT,
 } from "@ovr/contracts/guide/limits";
 import { buildPhotoGuide } from "@ovr/live/photo/guide";
-import {
-  MAXIMUM_PHOTO_ITEM_COUNT,
-  MAXIMUM_PHOTO_NAME_LENGTH,
-  MAXIMUM_UNCLEAR_STEP_SHARE,
-} from "@ovr/live/photo/limits";
+import { MAXIMUM_UNCLEAR_STEP_SHARE } from "@ovr/live/photo/limits";
 import {
   LONG_TEXT_REFUSAL,
   refuseUnreadable,

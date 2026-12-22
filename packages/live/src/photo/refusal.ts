@@ -1,5 +1,8 @@
-import { MAXIMUM_SAY_WORDS, MAXIMUM_TASK_STEP_COUNT } from "@ovr/contracts/guide/limits";
-import { MAXIMUM_PHOTO_ITEM_COUNT } from "@ovr/live/photo/limits";
+import {
+  MAXIMUM_PHOTO_ITEM_COUNT,
+  MAXIMUM_SAY_WORDS,
+  MAXIMUM_TASK_STEP_COUNT,
+} from "@ovr/contracts/guide/limits";
 import type { ModelPhoto, PhotoRefusal } from "@ovr/live/photo/schema";
 
 const PROBLEM_ADVICE = {

@@ -8,6 +8,8 @@ import { KeyForm } from "@/key/form";
 import { selectKeyMessages, selectPrivacyNote, selectProviderTitle } from "@/key/messages";
 import { KeyNotes } from "@/key/notes";
 import { browserConnection } from "@/offline/connection";
+import { MemoryButton } from "@/memory/button";
+import type { MemoryPorts } from "@/memory/schema";
 import { OfflineNotice } from "@/offline/notice";
 import { useOnline } from "@/offline/use";
 import { LanguageControl } from "@/preference/languages";
@@ -16,6 +18,7 @@ import type { LanguageChoice } from "@/preference/schema";
 
 export type KeyScreenProps = {
   store: KeyStore;
+  memory: MemoryPorts;
   language: string;
   provider: Provider;
   onProviderChange: (provider: Provider) => void;
@@ -48,6 +51,10 @@ export function KeyScreen(props: KeyScreenProps): ReactElement {
         <p className="mt-4 text-sm text-gris">{selectPrivacyNote(messages, provider)}</p>
         <KeyForm key={provider} store={store} language={language} provider={provider} />
         <KeyNotes language={language} provider={provider} />
+
+        <div className="mt-6">
+          <MemoryButton ports={props.memory} language={language} />
+        </div>
 
         <KeyBackButton
           store={store}

@@ -17,6 +17,7 @@ import type {
 
 import type { TaskStore } from "@/guide/schema";
 import type { PictureLibraryLoader } from "@/library/schema";
+import type { MemoryStore } from "@/memory/schema";
 import type { OverlayToolDependencies } from "@/overlay/schema";
 import type { SolidToolPorts } from "@/solid/schema";
 
@@ -56,6 +57,8 @@ export type ToolDependencies = OverlayToolDependencies &
     readViewport: () => Viewport;
     isMirrored: boolean;
     taskStore: TaskStore;
+    memoryStore: Pick<MemoryStore, "remember">;
+    readHeldKeys: () => readonly string[];
     drawingDeadlineInMilliseconds: number;
   };
 
@@ -124,4 +127,9 @@ export type ProblemMarkRequest = {
   region: ProblemRegion;
   label: string;
   reference: ReferenceFrame;
+};
+
+export type RememberDependencies = {
+  memoryStore: Pick<MemoryStore, "remember">;
+  readHeldKeys: () => readonly string[];
 };

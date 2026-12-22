@@ -161,3 +161,11 @@ describe("redactError", () => {
     expect(String(redacted.message)).toContain(REDACTED_SECRET_VALUE);
   });
 });
+
+describe("private memory", () => {
+  test("never keeps a remembered fact", () => {
+    const fields = redactFields({ arguments: { fact: "Has a drill" }, facts: ["Has a drill"] });
+
+    expect(JSON.stringify(fields)).not.toContain("drill");
+  });
+});

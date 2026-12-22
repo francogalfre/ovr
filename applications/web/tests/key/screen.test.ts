@@ -6,14 +6,18 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { KeyScreen } from "@/key/screen";
 import { createKeyStore } from "@/key/store";
 
+import { createMemoryHarness } from "@tests/memory/fakes";
+
 const store = createKeyStore();
 const noop = () => undefined;
+const memory = createMemoryHarness().ports;
 
 describe("KeyScreen", () => {
   test("shows the Spanish setup form with a provider selector, password field and Gemini key link", () => {
     const markup = renderToStaticMarkup(
       createElement(KeyScreen, {
         store,
+        memory,
         language: "es-AR",
         provider: "gemini",
         onProviderChange: noop,
@@ -38,6 +42,7 @@ describe("KeyScreen", () => {
     const markup = renderToStaticMarkup(
       createElement(KeyScreen, {
         store: storeWithGemini,
+        memory,
         language: "en-US",
         provider: "openai",
         onProviderChange: noop,
@@ -52,6 +57,7 @@ describe("KeyScreen", () => {
     const markup = renderToStaticMarkup(
       createElement(KeyScreen, {
         store,
+        memory,
         language: "en-US",
         provider: "openai",
         onProviderChange: noop,
