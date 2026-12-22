@@ -22,6 +22,8 @@ describe("createSessionController", () => {
       "sketch",
       "diagram",
       "clear",
+      "start_task",
+      "next_step",
     ]);
     expect(options?.systemInstruction).toContain("SKILL");
     expect(options?.language).toBe("es-AR");
@@ -165,5 +167,45 @@ describe("createSessionController", () => {
 
     expect(harness.events.length).toBe(eventCount);
     expect(harness.microphone.isStopped).toBe(true);
+  });
+});
+
+function readTask(): string {
+  return "# Task in progress";
+}
+
+async function playNextStep(provider: typeof SETTINGS.provider) {
+  const harness = createSessionHarness({}, { readTaskContext: readTask });
+  await createSessionController(harness.dependencies).start({ ...SETTINGS, provider });
+  const toolCall = { callId: "call-1", name: "next_step", arguments: {} };
+
+  harness.sessions[0]?.play({ type: "toolCall", toolCall });
+  await Bun.sleep(0);
+
+  return harness;
+}
+
+describe("createSessionController with a task", () => {
+  for (const provider of ["gemini", "openai"] as const) {
+    test(`gives a new ${provider} session the current step`, async () => {
+      const { createdOptions } = await playNextStep(provider);
+
+      expect(createdOptions[0]?.systemInstruction).toContain(readTask());
+      expect(createdOptions[0]).toMatchObject({
+        backendInstruction: expect.stringContaining(readTask()),
+      });
+    });
+  }
+
+  test("shares each step with OpenAI as silent context", async () => {
+    const harness = await playNextStep("openai");
+
+    expect(harness.sessions[0]?.contexts).toEqual([readTask()]);
+  });
+
+  test("sends Gemini no extra turn after a step", async () => {
+    const harness = await playNextStep("gemini");
+
+    expect(harness.sessions[0]?.contexts).toEqual([]);
   });
 });

@@ -74,6 +74,7 @@ export function createSessionHarness(
     clearDrawings: () => {
       clearCount += 1;
     },
+    readTaskContext: () => null,
     dispatch: (event) => events.push(event),
     showCaption: (caption) => captions.push(caption),
     showFailure: (failure) => failures.push(failure),

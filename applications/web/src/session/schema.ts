@@ -46,6 +46,7 @@ export type SessionDependencies = {
   answerTool: (request: SessionToolRequest) => Promise<LiveToolOutput>;
   readAudioElement: () => HTMLAudioElement | null;
   clearDrawings: () => void;
+  readTaskContext: () => string | null;
   dispatch: (event: SessionEvent) => void;
   showCaption: (caption: string) => void;
   showFailure: (failure: SessionFailure | null) => void;

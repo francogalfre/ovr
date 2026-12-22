@@ -1,0 +1,85 @@
+import { z } from "zod";
+
+import { StartTaskArgumentsSchema } from "@ovr/contracts/guide/task";
+import type { LiveToolCall, LiveToolOutput } from "@ovr/contracts/live/contract";
+import { start } from "@ovr/shared/guide/machine";
+import type { TaskMachine } from "@ovr/shared/guide/schema";
+import { TASK_MOVES } from "@ovr/shared/tools/task";
+
+import type { ToolDependencies } from "@/tools/schema";
+import { drawStep, removeStepDrawings } from "@/tools/step";
+
+const INVALID_TASK_MESSAGE =
+  "Task arguments are invalid. Send a title and 2 to 12 steps, each with say.";
+
+const INVALID_MOVE_MESSAGE = "Invalid go. Use next, back, repeat or stop.";
+
+const NO_TASK_MESSAGE = "No task in progress. Call start_task first.";
+
+const NextStepArgumentsSchema = z.object({ go: z.enum(TASK_MOVES).default("next") });
+
+export async function answerStartTaskToolCall(
+  toolCall: LiveToolCall,
+  dependencies: ToolDependencies,
+): Promise<LiveToolOutput> {
+  const parsedArguments = StartTaskArgumentsSchema.safeParse(toolCall.arguments);
+
+  if (!parsedArguments.success) {
+    return { error: INVALID_TASK_MESSAGE };
+  }
+
+  return enterStep(toolCall.callId, start(parsedArguments.data), dependencies);
+}
+
+export async function answerNextStepToolCall(
+  toolCall: LiveToolCall,
+  dependencies: ToolDependencies,
+): Promise<LiveToolOutput> {
+  const parsedArguments = NextStepArgumentsSchema.safeParse(toolCall.arguments);
+  const machine = dependencies.taskStore.getMachine();
+
+  if (!parsedArguments.success) {
+    return { error: INVALID_MOVE_MESSAGE };
+  }
+
+  if (machine === null) {
+    return { error: NO_TASK_MESSAGE };
+  }
+
+  const { go } = parsedArguments.data;
+
+  if (go === "stop") {
+    removeStepDrawings(dependencies.drawingStore);
+    dependencies.taskStore.setMachine(null);
+
+    return { stopped: machine.task.title };
+  }
+
+  const moves = { next: machine.pass, back: machine.back, repeat: () => machine };
+
+  return enterStep(toolCall.callId, moves[go](), dependencies);
+}
+
+async function enterStep(
+  callId: string,
+  machine: TaskMachine,
+  dependencies: ToolDependencies,
+): Promise<LiveToolOutput> {
+  dependencies.taskStore.setMachine(machine);
+
+  const step = machine.current();
+  const { isStillDrawing, missing } = await drawStep(callId, machine, dependencies);
+
+  if (step === null) {
+    return { finished: true, title: machine.task.title };
+  }
+
+  return {
+    step: machine.stepIndex + 1,
+    of: machine.task.steps.length,
+    say: step.say,
+    ...(step.success !== undefined && { doneWhen: step.success }),
+    ...(missing.length > 0 && { missing }),
+    ...(isStillDrawing && { drawing: "still drawing" }),
+  };
+}

@@ -1,5 +1,6 @@
 import type { LiveToolCall, JsonObject } from "@ovr/contracts/live/contract";
 
+import { createTaskStore } from "@/guide/store";
 import type { SketchLookupRequest, ToolDependencies, Viewport } from "@/tools/schema";
 
 import { createHarness } from "@tests/overlay/harness";
@@ -27,6 +28,8 @@ export function createToolHarness(overrides: Partial<ToolDependencies> = {}) {
     },
     readViewport: () => LANDSCAPE_VIEWPORT,
     isMirrored: false,
+    taskStore: createTaskStore(),
+    waitForDrawingDeadline: () => new Promise(() => {}),
     ...overrides,
   };
 

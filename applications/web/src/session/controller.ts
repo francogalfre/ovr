@@ -139,7 +139,7 @@ function openSession(
   const sessionId = dependencies.createSessionIdentifier();
   const logger = dependencies.createLogger(settings, sessionId);
   const liveSession = dependencies.createSession(
-    buildSessionOptions(settings, dependencies.documents, logger),
+    buildSessionOptions(settings, dependencies.documents, logger, dependencies.readTaskContext()),
   );
 
   resources.liveSession = liveSession;

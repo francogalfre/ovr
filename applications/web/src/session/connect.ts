@@ -14,8 +14,9 @@ export function buildSessionOptions(
   settings: SessionSettings,
   documents: InstructionDocuments,
   logger: Logger,
+  task: string | null,
 ): LiveSessionFactoryOptions {
-  const request = { language: settings.language, documents };
+  const request = { language: settings.language, documents, task };
   const systemInstruction =
     settings.provider === "openai"
       ? buildVoiceInstruction(request)
