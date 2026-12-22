@@ -1,49 +1,54 @@
 name: deploy
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version: 1.4.4
-      - run: bun install --frozen-lockfile
-      - run: bun run lint
-      - run: bun run check:format
-      - run: bun run check:types
-      - run: bun run test
-      - run: bun run build
-      - name: no em dashes
-        run: "! git ls-files -z -- . ':!:.agents/skills' ':!:.claude/skills' ':!:tools' | xargs -0 env LC_ALL=C grep -lP '\\xE2\\x80\\x94'"
-      - name: no files over 300 lines
-        run: |
-          status=0
-          while IFS= read -r -d '' file; do
-            lines=$(wc -l < "$file")
-            if [ "$lines" -gt 300 ]; then echo "$file has $lines lines"; status=1; fi
-          done < <(git ls-files -z -- '*.ts' '*.tsx' '*.css' '*.md' '*.json' '*.jsonc' '*.yml' ':!:.agents/skills' ':!:.claude/skills' ':!:tools' ':!:bun.lock')
-          exit $status
+    uses: ./.github/workflows/check.yml
+
   deploy:
     needs: check
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: production
+      url: ${{ steps.publish.outputs.url }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: a run that is repeated must still be the tip of main
+        if: github.run_attempt > 1
+        run: |
+          tip=$(git ls-remote origin refs/heads/main | cut -f 1)
+          if [ "$tip" != "$GITHUB_SHA" ]; then echo "main moved to $tip, run deploy on main instead"; exit 1; fi
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: 1.4.4
       - run: bun install --frozen-lockfile
-      - run: bunx turbo run deploy --filter=@ovr/edge
+      - run: bunx turbo run build --filter=@ovr/edge
+      - name: publish
+        id: publish
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler.ndjson
+        run: |
+          bunx turbo run deploy --filter=@ovr/edge
+          url=$(bash .github/scripts/address.sh "$WRANGLER_OUTPUT_FILE_PATH")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+      - name: smoke test
+        env:
+          SITE_URL: ${{ steps.publish.outputs.url }}
+        run: bash .github/scripts/smoke.sh "$SITE_URL"
