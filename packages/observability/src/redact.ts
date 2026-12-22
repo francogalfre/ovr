@@ -99,7 +99,7 @@ const SECRET_ASSIGNMENT_PATTERN =
   /((?:["']?(?:api[_-]?key|x-goog-api-key|authorization|cookie|set-cookie|access[_-]?token|refresh[_-]?token|id[_-]?token|token|secret|password)["']?)\s*[:=]\s*["']?)[^"'\s,;}\]&#]+/gi;
 const QUERY_SECRET_PATTERN =
   /([?&](?:key|api[_-]?key|x-goog-api-key|token|access[_-]?token|refresh[_-]?token|id[_-]?token|auth|authorization|secret|password|passwd|signature|sig|code|client[_-]?secret)=)[^&#\s]+/gi;
-const GOOGLE_KEY_PATTERN = /(?:AIza|AQ\.)[0-9A-Za-z_-]{20,}/g;
+const GOOGLE_KEY_PATTERN = /(?:AIza|AQ\.)[0-9A-Za-z_.-]{20,}/g;
 const JWT_PATTERN = /eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g;
 const PREFIXED_KEY_PATTERN = /\b(?:sk|pk)-[A-Za-z0-9_-]{12,}\b/g;
 const JPEG_BASE64_PATTERN = /\/9j\/[A-Za-z0-9+/]{16,}={0,2}/g;
