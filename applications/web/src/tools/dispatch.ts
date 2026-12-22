@@ -1,4 +1,5 @@
 import { CLEAR_TOOL_NAME } from "@ovr/shared/tools/clear";
+import { DIAGRAM_TOOL_NAME } from "@ovr/shared/tools/diagram";
 import { OVERLAY_TOOL_NAME } from "@ovr/shared/tools/overlay";
 import { SKETCH_TOOL_NAME } from "@ovr/shared/tools/sketch";
 import type { LiveToolCall, LiveToolOutput } from "@ovr/contracts/live/contract";
@@ -6,10 +7,11 @@ import { NOOP_LOGGER } from "@ovr/observability/logger";
 
 import { answerOverlayToolCall } from "@/overlay/tool";
 import { answerClearToolCall } from "@/tools/clear";
+import { answerDiagramToolCall } from "@/tools/diagram";
 import type { ToolDependencies } from "@/tools/schema";
 import { answerSketchToolCall } from "@/tools/sketch";
 
-const UNKNOWN_TOOL_MESSAGE = "Unknown tool. Use overlay, sketch or clear.";
+const UNKNOWN_TOOL_MESSAGE = "Unknown tool. Use overlay, sketch, diagram or clear.";
 
 const TOOL_FAILED_MESSAGE = "The tool failed. Tell the user or try once more.";
 
@@ -37,6 +39,8 @@ async function routeToolCall(
       return answerOverlayToolCall(toolCall, dependencies);
     case SKETCH_TOOL_NAME:
       return answerSketchToolCall(toolCall, dependencies);
+    case DIAGRAM_TOOL_NAME:
+      return answerDiagramToolCall(toolCall, dependencies.drawingStore);
     case CLEAR_TOOL_NAME:
       return answerClearToolCall(dependencies.drawingStore);
     default:

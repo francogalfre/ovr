@@ -1,0 +1,13 @@
+export const MINIMUM_DIAGRAM_NODE_COUNT = 2;
+
+export const MAXIMUM_DIAGRAM_NODE_COUNT = 8;
+
+export const MAXIMUM_DIAGRAM_LINK_COUNT = 12;
+
+export const MAXIMUM_DIAGRAM_TITLE_LENGTH = 40;
+
+export const MAXIMUM_NODE_LABEL_LENGTH = 24;
+
+export const MAXIMUM_NODE_DETAIL_LENGTH = 40;
+
+export const MAXIMUM_LINK_LABEL_LENGTH = 18;

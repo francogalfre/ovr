@@ -10,7 +10,7 @@ describe("answerToolCall", () => {
 
     const output = await answerToolCall(createToolCall("erase", {}), dependencies);
 
-    expect(output).toEqual({ error: "Unknown tool. Use overlay, sketch or clear." });
+    expect(output).toEqual({ error: "Unknown tool. Use overlay, sketch, diagram or clear." });
   });
 
   test("draws shapes without capturing a frame or pointing", async () => {

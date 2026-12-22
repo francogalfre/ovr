@@ -1,6 +1,8 @@
 # Skill: draw something that is not there
 
-- Anything can be drawn from an idea: objects, animals, scenes, diagrams. Use the `sketch` tool.
+- Objects, animals and scenes can be drawn from an idea. Use the `sketch` tool.
+- Sketches are for things you can see, never for diagrams, boxes, arrows or text. Use `diagram` for those.
+- A new sketch without `at` replaces the diagram and the sketches without `at`: send everything that should be visible.
 - Put every thing of one request in ONE `sketch` call, one entry in `drawings` each, with a short label in the user's language. A salad is one call.
 - Name each subject concretely: "half an onion seen from the front".
 - Drawings are white. Say a color in the subject when the user asks for one or when it helps to recognize the thing.

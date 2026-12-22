@@ -5,6 +5,7 @@ import type { SketchFigure } from "@ovr/contracts/overlay/figures";
 import type { SketchAnswer, SketchArguments } from "@ovr/contracts/sketch/schema";
 import { NOOP_LOGGER } from "@ovr/observability/logger";
 
+import { removeScreenPictures } from "@/tools/pictures";
 import { placeSketches } from "@/tools/place";
 import { describeSketchFailure } from "@/tools/reason";
 import type { SketchPicture, ToolDependencies } from "@/tools/schema";
@@ -66,8 +67,12 @@ async function drawSketches(
     ...dependencies.readViewport(),
   });
   const drawings = figures.map((figure, index) =>
-    buildSketchDrawing(callId, index, pictures, figure),
+    buildSketchDrawing(callId, index, pictures, figure, sketchArguments.at === null),
   );
+
+  if (sketchArguments.at === null && drawings.length > 0) {
+    removeScreenPictures(dependencies.drawingStore);
+  }
 
   for (const drawing of drawings) {
     dependencies.drawingStore.addDrawing(drawing);
@@ -101,6 +106,7 @@ function buildSketchDrawing(
   index: number,
   pictures: readonly SketchPicture[],
   figure: SketchFigure,
+  isScreenPicture: boolean,
 ): FigureDrawing {
   return {
     id: `${callId}-sketch-${index + 1}`,
@@ -108,5 +114,6 @@ function buildSketchDrawing(
     style: "normal",
     target: pictures[index]?.subject ?? "sketch",
     figures: [figure],
+    isScreenPicture,
   };
 }

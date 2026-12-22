@@ -32,7 +32,7 @@ export const OVERLAY_TOOL_NAME = "overlay";
 export const OVERLAY_TOOL_DEFINITION: LiveToolDefinition = {
   name: OVERLAY_TOOL_NAME,
   description:
-    "Draw anything on the camera image. Use items only for objects the camera sees, with short visual targets such as 'the short screw' or 'the left panel', for rings, arrows, boxes and labels. Use shapes only for plain geometry. For objects, animals, scenes or diagrams from an idea that the camera does not show, use the sketch tool instead. Use the shapes array to draw freely in 0 to 1000 coordinates with path, circle, line and text figures, or the ready-made smiley, checkmark, cross, star and underline figures. Examples: a ring on the screw, an arrow from the screw to the hole, a smiley at 500,500, labels on ingredients. Use one item per mark and say in a few words what each mark draws.",
+    "Draw anything on the camera image. Use items only for objects the camera sees, with short visual targets such as 'the short screw' or 'the left panel', for rings, arrows, boxes and labels. Use shapes only for plain geometry. For objects, animals or scenes from an idea that the camera does not show, use the sketch tool instead. For diagrams use the diagram tool. Use the shapes array to draw freely in 0 to 1000 coordinates with path, circle, line and text figures, or the ready-made smiley, checkmark, cross, star and underline figures. Examples: a ring on the screw, an arrow from the screw to the hole, a smiley at 500,500, labels on ingredients. Use one item per mark and say in a few words what each mark draws.",
   parameters: {
     type: "object",
     properties: {

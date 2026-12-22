@@ -1,3 +1,4 @@
+import diagrammingSkill from "@ovr/shared/skills/diagramming.md?raw";
 import findingSkill from "@ovr/shared/skills/finding.md?raw";
 import guidingSkill from "@ovr/shared/skills/guiding.md?raw";
 import markingSkill from "@ovr/shared/skills/marking.md?raw";
@@ -11,5 +12,5 @@ export const INSTRUCTION_DOCUMENTS: InstructionDocuments = {
   soul,
   backend,
   delegation,
-  skills: [markingSkill, sketchingSkill, findingSkill, guidingSkill],
+  skills: [markingSkill, sketchingSkill, diagrammingSkill, findingSkill, guidingSkill],
 };

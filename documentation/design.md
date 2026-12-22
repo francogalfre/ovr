@@ -62,6 +62,7 @@ The tokens live in `applications/web/src/styles/global.css` as Tailwind theme va
 - Label: a short name next to a mark, the letter of the manual when there is one. A small pill, Umbra at 70 percent, white text (red for an error), weight 500, 15 px.
 - Path: the trajectory of a movement.
 - Sketch: a minimalist line icon of something the camera does not show, with its name under it. Several sketches sit in an even grid inside the visible frame.
+- Diagram: rounded boxes on the label backdrop (Umbra at 70 percent) with a 1 px white border, a white label and a dimmer detail line, so text reads over any camera image. Text is 13 to 18 px and never mirrored. Links are 1.5 px white lines from border to border with one small solid arrowhead: the tip touches the box and the line stops at its base. Link labels sit beside the line and never cover a box. Boxes draw in by layer, then links, in under 900 ms, and reduced motion shows it at once.
 - Lines are 2.5 px (thin 1.5, thick 4) with round ends and a quiet outline: 1 px of Umbra at 45 percent on each side, so white reads on white.
 - No glow and no pulse. A mark draws in once and fades out.
 - Marks fade out when tracking is lost. They never jump to a wrong place.

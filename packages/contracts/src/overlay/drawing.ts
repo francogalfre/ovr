@@ -1,3 +1,4 @@
+import type { Diagram } from "@ovr/contracts/diagram/schema";
 import type { Figure } from "@ovr/contracts/overlay/figures";
 import type { DrawingStyle, NormalizedBox, NormalizedPoint } from "@ovr/contracts/overlay/schema";
 
@@ -33,9 +34,21 @@ export type LabelDrawing = DrawingBase & {
 export type FigureDrawing = DrawingBase & {
   kind: "figure";
   figures: readonly Figure[];
+  isScreenPicture?: boolean;
 };
 
-export type Drawing = RingDrawing | ArrowDrawing | BoxDrawing | LabelDrawing | FigureDrawing;
+export type DiagramDrawing = DrawingBase & {
+  kind: "diagram";
+  diagram: Diagram;
+};
+
+export type Drawing =
+  | RingDrawing
+  | ArrowDrawing
+  | BoxDrawing
+  | LabelDrawing
+  | FigureDrawing
+  | DiagramDrawing;
 
 export type ReferenceFrame = {
   width: number;
