@@ -1,16 +1,16 @@
 import { SketchArgumentsSchema } from "@ovr/contracts/sketch/schema";
 import type { LiveToolCall, LiveToolOutput } from "@ovr/contracts/live/contract";
 import type { FigureDrawing } from "@ovr/contracts/overlay/drawing";
+import type { SketchFigure } from "@ovr/contracts/overlay/figures";
 import type { SketchAnswer, SketchArguments } from "@ovr/contracts/sketch/schema";
 import { NOOP_LOGGER } from "@ovr/observability/logger";
 
-import { placeSketch } from "@/tools/place";
-import type { ToolDependencies } from "@/tools/schema";
+import { placeSketches } from "@/tools/place";
+import { describeSketchFailure } from "@/tools/reason";
+import type { SketchPicture, ToolDependencies } from "@/tools/schema";
 
 const INVALID_ARGUMENTS_MESSAGE =
-  "Sketch arguments are invalid. Send a short subject and an optional placement: center, left, right, top or bottom.";
-
-const SKETCH_FAILED_MESSAGE = "Could not draw the sketch. Tell the user or try once more.";
+  "Sketch arguments are invalid. Send drawings, each with a short subject.";
 
 export async function answerSketchToolCall(
   toolCall: LiveToolCall,
@@ -23,17 +23,30 @@ export async function answerSketchToolCall(
   }
 
   try {
-    return await drawSketch(toolCall.callId, parsedArguments.data, dependencies);
-  } catch {
-    const logger = (dependencies.logger ?? NOOP_LOGGER).withScope("sketch");
-
-    logger.warn("sketch.failed", { callId: toolCall.callId });
-
-    return { error: SKETCH_FAILED_MESSAGE };
+    return await drawSketches(toolCall.callId, parsedArguments.data, dependencies);
+  } catch (error) {
+    return reportSketchFailure(
+      toolCall.callId,
+      error instanceof Error ? error.message : "",
+      dependencies,
+    );
   }
 }
 
-async function drawSketch(
+function reportSketchFailure(
+  callId: string,
+  message: string,
+  dependencies: ToolDependencies,
+): LiveToolOutput {
+  const logger = (dependencies.logger ?? NOOP_LOGGER).withScope("sketch");
+  const { reason, advice } = describeSketchFailure(message);
+
+  logger.warn("sketch.failed", { callId, reason });
+
+  return { error: `Could not draw: ${reason}. ${advice}` };
+}
+
+async function drawSketches(
   callId: string,
   sketchArguments: SketchArguments,
   dependencies: ToolDependencies,
@@ -41,32 +54,59 @@ async function drawSketch(
   const answer = await dependencies.findSketch({
     provider: dependencies.provider,
     apiKey: dependencies.apiKey,
-    subject: sketchArguments.subject,
+    subjects: sketchArguments.drawings.map((drawing) => drawing.subject),
   });
-  const drawing = buildSketchDrawing(callId, sketchArguments, answer, dependencies);
+  const pictures = collectPictures(sketchArguments, answer);
+  const figures = placeSketches({
+    pictures,
+    placement: sketchArguments.placement,
+    at: sketchArguments.at,
+    size: sketchArguments.size,
+    isMirrored: dependencies.isMirrored,
+    ...dependencies.readViewport(),
+  });
+  const drawings = figures.map((figure, index) =>
+    buildSketchDrawing(callId, index, pictures, figure),
+  );
 
-  dependencies.drawingStore.addDrawing(drawing);
-  dependencies.drawingStore.keepDrawing(drawing.id);
+  for (const drawing of drawings) {
+    dependencies.drawingStore.addDrawing(drawing);
+    dependencies.drawingStore.keepDrawing(drawing.id);
+  }
 
-  return { drawn: [drawing.id], missing: [] };
+  return {
+    drawn: drawings.map((drawing) => drawing.target),
+    missing: listMissingSubjects(sketchArguments, answer),
+  };
+}
+
+function collectPictures(sketchArguments: SketchArguments, answer: SketchAnswer): SketchPicture[] {
+  return sketchArguments.drawings.flatMap((drawing, index) => {
+    const strokes = answer.drawings[index] ?? [];
+
+    return strokes.length === 0 ? [] : [{ ...drawing, strokes }];
+  });
+}
+
+function listMissingSubjects(sketchArguments: SketchArguments, answer: SketchAnswer): string[] {
+  const unanswered = sketchArguments.drawings.filter(
+    (_, index) => (answer.drawings[index] ?? []).length === 0,
+  );
+
+  return [...unanswered.map((drawing) => drawing.subject), ...sketchArguments.skippedSubjects];
 }
 
 function buildSketchDrawing(
   callId: string,
-  sketchArguments: SketchArguments,
-  answer: SketchAnswer,
-  dependencies: ToolDependencies,
+  index: number,
+  pictures: readonly SketchPicture[],
+  figure: SketchFigure,
 ): FigureDrawing {
   return {
-    id: `${callId}-sketch`,
+    id: `${callId}-sketch-${index + 1}`,
     kind: "figure",
     style: "normal",
-    target: sketchArguments.subject,
-    figures: placeSketch({
-      strokes: answer.strokes,
-      placement: sketchArguments.placement,
-      frameSize: dependencies.readFrameSize(),
-      isMirrored: dependencies.isMirrored,
-    }),
+    target: pictures[index]?.subject ?? "sketch",
+    figures: [figure],
   };
 }

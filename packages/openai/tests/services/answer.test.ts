@@ -18,6 +18,7 @@ function createRequest(body: string, status = 200) {
   };
   const request: AnswerRequest = {
     fetch: fakeFetch,
+    quality: "fast",
     apiKey: API_KEY,
     prompt: "Is the step done?",
     image: "AQID",

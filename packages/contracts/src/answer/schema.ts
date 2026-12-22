@@ -3,7 +3,10 @@ import type { Logger } from "@ovr/observability/schema";
 
 export type AnswerFetcher = (url: string, options: RequestInit) => Promise<Response>;
 
+export type AnswerQuality = "fast" | "detailed";
+
 export type AnswerRequest = {
+  quality: AnswerQuality;
   fetch: AnswerFetcher;
   apiKey: string;
   prompt: string;

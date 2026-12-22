@@ -17,22 +17,6 @@ function isDrawInActive(
   );
 }
 
-function isPulseActive(
-  entry: DrawingEntry,
-  nowInMilliseconds: number,
-  prefersReducedMotion: boolean,
-): boolean {
-  if (!entry.isVisible || prefersReducedMotion || entry.drawing.kind !== "ring") {
-    return false;
-  }
-
-  if (entry.expiresAtInMilliseconds === null) {
-    return true;
-  }
-
-  return nowInMilliseconds < entry.expiresAtInMilliseconds + DRAWING_FADE_OUT_IN_MILLISECONDS;
-}
-
 function isVisibilityFading(entry: DrawingEntry, nowInMilliseconds: number): boolean {
   const changedAtInMilliseconds = entry.visibilityChangedAtInMilliseconds;
 
@@ -81,7 +65,6 @@ export function computeNextDrawingWork(
   for (const entry of entries) {
     if (
       isDrawInActive(entry, nowInMilliseconds, prefersReducedMotion) ||
-      isPulseActive(entry, nowInMilliseconds, prefersReducedMotion) ||
       isVisibilityFading(entry, nowInMilliseconds)
     ) {
       shouldAnimate = true;

@@ -2,8 +2,8 @@ import { MARK_STROKE_IN_PIXELS } from "@/overlay/limits";
 import type { FigureColor, FigureTextSize, FigureWidth } from "@ovr/contracts/overlay/figures";
 import type { DrawingPalette } from "@/overlay/schema";
 
-const THIN_STROKE_WIDTH_IN_PIXELS = 2;
-const THICK_STROKE_WIDTH_IN_PIXELS = 5;
+const THIN_STROKE_WIDTH_IN_PIXELS = 1.5;
+const THICK_STROKE_WIDTH_IN_PIXELS = 4;
 const SMALL_FONT_SIZE_IN_PIXELS = 16;
 const MEDIUM_FONT_SIZE_IN_PIXELS = 22;
 const LARGE_FONT_SIZE_IN_PIXELS = 30;

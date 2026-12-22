@@ -26,6 +26,7 @@ export function DrawingCanvas(props: DrawingCanvasProps): ReactElement {
         drawingStore: props.drawingStore,
         isMirrored: props.isMirrored,
         palette,
+        createPath: (data) => new Path2D(data),
         reducedMotionQuery,
       });
     },

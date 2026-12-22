@@ -1,27 +1,66 @@
 import type { LiveToolDefinition } from "@ovr/contracts/live/contract";
-import { MAXIMUM_SUBJECT_LENGTH, SKETCH_PLACEMENTS } from "@ovr/contracts/sketch/schema";
+import { NORMALIZED_COORDINATE_MAXIMUM } from "@ovr/contracts/overlay/limits";
+import {
+  MAXIMUM_DRAWING_COUNT,
+  MAXIMUM_SUBJECT_LENGTH,
+  SKETCH_PLACEMENTS,
+  SKETCH_SIZES,
+} from "@ovr/contracts/sketch/schema";
 
 export const SKETCH_TOOL_NAME = "sketch";
+
+const COORDINATE_PARAMETERS = {
+  type: "number",
+  minimum: 0,
+  maximum: NORMALIZED_COORDINATE_MAXIMUM,
+};
 
 export const SKETCH_TOOL_DEFINITION: LiveToolDefinition = {
   name: SKETCH_TOOL_NAME,
   description:
-    "Draw one object from an idea on top of the camera image, such as an onion, a wrench or a cat. Use it when the user asks for a drawing of something the camera does not show. It takes a few seconds.",
+    "Draw anything from an idea on top of the camera image: objects, ingredients, animals, scenes or diagrams. Put every thing of one request in one call, one entry per thing in drawings. It takes a few seconds.",
   parameters: {
     type: "object",
     properties: {
-      subject: {
-        type: "string",
-        maxLength: MAXIMUM_SUBJECT_LENGTH,
-        description:
-          "The object to draw and how it is seen, such as 'half an onion from the front'",
+      drawings: {
+        type: "array",
+        minItems: 1,
+        maxItems: MAXIMUM_DRAWING_COUNT,
+        items: {
+          type: "object",
+          properties: {
+            subject: {
+              type: "string",
+              maxLength: MAXIMUM_SUBJECT_LENGTH,
+              description:
+                "What to draw, how it is seen and its color when it matters, such as 'half a red onion from the front'",
+            },
+            label: {
+              type: "string",
+              description: "Short name written under the drawing, in the user's language",
+            },
+          },
+          required: ["subject"],
+        },
       },
       placement: {
         type: "string",
         enum: [...SKETCH_PLACEMENTS],
-        description: "Where the drawing goes on the image, center by default",
+        description: "Part of the screen for the drawings, center by default",
+      },
+      at: {
+        type: "object",
+        properties: { x: COORDINATE_PARAMETERS, y: COORDINATE_PARAMETERS },
+        required: ["x", "y"],
+        description:
+          "Center the drawings on this spot of the camera image, from 0 to 1000. Use it for a spot the user points at. It wins over placement",
+      },
+      size: {
+        type: "string",
+        enum: [...SKETCH_SIZES],
+        description: "Size of the drawings, medium by default",
       },
     },
-    required: ["subject"],
+    required: ["drawings"],
   },
 };

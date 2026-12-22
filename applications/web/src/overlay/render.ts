@@ -78,8 +78,7 @@ export function renderDrawing(entry: DrawingEntry, request: DrawingRenderRequest
     projection: request.projection,
     palette: request.palette,
     progress: appearance.progress,
-    nowInMilliseconds: request.nowInMilliseconds,
-    prefersReducedMotion: request.prefersReducedMotion,
+    createPath: request.createPath,
   };
 
   request.surface.save();

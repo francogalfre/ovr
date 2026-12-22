@@ -1,64 +1,99 @@
 import { describe, expect, test } from "bun:test";
 
-import { placeSketch } from "@/tools/place";
+import { projectPoint, projectRadius } from "@/overlay/project";
+import { placeSketches } from "@/tools/place";
 import type { SketchPlacementRequest } from "@/tools/schema";
 
-const FRAME_SIZE = { width: 1280, height: 720 };
+import { SQUARE_STROKES } from "@tests/tools/fakes";
 
-function place(overrides: Partial<SketchPlacementRequest> = {}) {
-  return placeSketch({
-    strokes: [
-      {
-        points: [
-          [-50, 0],
-          [1000, 2000],
-        ],
-        isClosed: true,
-        isSmooth: true,
-      },
-    ],
+const VIDEO_SIZE = { width: 1280, height: 720 };
+
+const LANDSCAPE = { width: 1280, height: 720 };
+
+const PORTRAIT = { width: 390, height: 844 };
+
+function place(count: number, overrides: Partial<SketchPlacementRequest> = {}) {
+  const request: SketchPlacementRequest = {
+    pictures: Array.from({ length: count }, (_, index) => ({
+      subject: `thing ${index}`,
+      label: undefined,
+      strokes: SQUARE_STROKES,
+    })),
     placement: "center",
-    frameSize: FRAME_SIZE,
+    at: null,
+    size: "medium",
+    videoSize: VIDEO_SIZE,
+    displaySize: LANDSCAPE,
     isMirrored: false,
     ...overrides,
-  });
-}
-
-function measureOnScreen(points: readonly { x: number; y: number }[]) {
-  const [first, second] = points;
-
-  return {
-    width: (((second?.x ?? 0) - (first?.x ?? 0)) / 1000) * FRAME_SIZE.width,
-    height: (((second?.y ?? 0) - (first?.y ?? 0)) / 1000) * FRAME_SIZE.height,
   };
+  const projection = {
+    videoSize: request.videoSize,
+    canvasSize: request.displaySize,
+    isMirrored: request.isMirrored,
+  };
+
+  return placeSketches(request).map((figure) => {
+    const center = projectPoint(figure.center, projection);
+    const side = projectRadius(figure.size, projection);
+
+    return { x: center.x, y: center.y, side };
+  });
 }
 
-describe("placeSketch", () => {
-  test("clamps the square and keeps it square at 60 percent in the center", () => {
-    const [figure] = place();
-    const size = measureOnScreen(figure?.points ?? []);
+describe("placeSketches", () => {
+  test.each([
+    ["landscape", LANDSCAPE, false],
+    ["portrait", PORTRAIT, false],
+    ["mirrored portrait", PORTRAIT, true],
+    ["mirrored landscape", LANDSCAPE, true],
+  ])("keeps six drawings visible and apart in %s", (_, displaySize, isMirrored) => {
+    const boxes = place(6, { displaySize, isMirrored });
 
-    expect(size.width).toBeCloseTo(432);
-    expect(size.height).toBeCloseTo(432);
-    expect(figure?.points[0]).toEqual({ x: 331.25, y: 200 });
-    expect(figure).toMatchObject({ kind: "path", closed: true, smooth: true });
+    expect(boxes).toHaveLength(6);
+
+    for (const [index, box] of boxes.entries()) {
+      expect(box.x - box.side / 2).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.side / 2).toBeLessThanOrEqual(displaySize.width);
+      expect(box.y - box.side / 2).toBeGreaterThanOrEqual(0);
+      expect(box.y + box.side / 2).toBeLessThan(displaySize.height - 150);
+
+      for (const other of boxes.slice(index + 1)) {
+        const gap = Math.max(Math.abs(other.x - box.x), Math.abs(other.y - box.y));
+
+        expect(gap).toBeGreaterThanOrEqual(box.side);
+      }
+    }
   });
 
-  test("uses a 38 percent square for a side placement", () => {
-    const [figure] = place({ placement: "left" });
-    const size = measureOnScreen(figure?.points ?? []);
-    const [first] = figure?.points ?? [];
+  test("leaves the stacked phone header free", () => {
+    const boxes = place(6, { displaySize: PORTRAIT });
 
-    expect(size.width).toBeCloseTo(273.6);
-    expect(size.height).toBeCloseTo(273.6);
-    expect(first?.x).toBeLessThan(240);
+    for (const box of boxes) {
+      expect(box.y - box.side / 2).toBeGreaterThanOrEqual(170);
+    }
   });
 
-  test("flips horizontally for a mirrored preview so the screen shows it as drawn", () => {
-    const [plain] = place({ placement: "right" });
-    const [mirrored] = place({ placement: "right", isMirrored: true });
+  test("keeps left on the left of the screen with a mirrored camera", () => {
+    const [box] = place(1, { placement: "left", isMirrored: true });
 
-    expect(mirrored?.points[0]?.x).toBeCloseTo(1000 - (plain?.points[0]?.x ?? 0));
-    expect(mirrored?.points[0]?.y).toBe(plain?.points[0]?.y ?? 0);
+    expect(box?.x).toBeLessThan(LANDSCAPE.width / 2);
+  });
+
+  test("grows with the requested size", () => {
+    const [small] = place(1, { size: "small" });
+    const [large] = place(1, { size: "large" });
+
+    expect(large?.side).toBeGreaterThan(small?.side ?? 0);
+  });
+
+  test("centers on a spot and stays on screen at an edge", () => {
+    const [inside] = place(1, { at: { x: 300, y: 400 } });
+    const [edge] = place(1, { at: { x: 1000, y: 1000 }, placement: "left" });
+
+    expect(inside?.x).toBeCloseTo(384);
+    expect(edge?.x).toBeGreaterThan(LANDSCAPE.width / 2);
+    expect((edge?.x ?? 0) + (edge?.side ?? 0) / 2).toBeLessThanOrEqual(LANDSCAPE.width);
+    expect((edge?.y ?? 0) + (edge?.side ?? 0) / 2).toBeLessThanOrEqual(LANDSCAPE.height);
   });
 });

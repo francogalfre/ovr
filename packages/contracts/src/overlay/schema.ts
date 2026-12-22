@@ -75,13 +75,13 @@ export const OverlayArgumentsSchema = z
   })
   .superRefine((argumentsWithoutValidation, context) => {
     const hasItems = argumentsWithoutValidation.items.length > 0;
-    const hasFigures = (argumentsWithoutValidation["shapes"] ?? []).length > 0;
+    const hasFigures = (argumentsWithoutValidation["shapes"]?.figures.length ?? 0) > 0;
 
     if (!hasItems && !hasFigures) {
       context.addIssue({
         code: "custom",
         path: ["marks"],
-        message: "Draw at least one item or freeform figure",
+        message: "Draw at least one item or one valid freeform figure",
       });
     }
   });
@@ -96,4 +96,5 @@ export type OverlayArguments = z.infer<typeof OverlayArgumentsSchema>;
 export type OverlayOutput = {
   drawn: string[];
   missing: string[];
+  droppedFigureCount?: number;
 };

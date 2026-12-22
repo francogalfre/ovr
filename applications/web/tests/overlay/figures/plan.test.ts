@@ -1,18 +1,11 @@
 import { describe, expect, test } from "bun:test";
 
 import { renderDrawingEntries } from "@/overlay/render";
-import type { DrawingPalette, DrawingRenderRequest, ProjectionRequest } from "@/overlay/schema";
+import type { DrawingRenderRequest, ProjectionRequest } from "@/overlay/schema";
 import { handleOverlayToolCall } from "@/overlay/tool";
 
-import { createFakeDrawingSurface } from "@tests/overlay/fakes";
+import { createFakeDrawingSurface, createFakePath, TEST_PALETTE } from "@tests/overlay/fakes";
 import { createHarness, pointFound } from "@tests/overlay/harness";
-
-const palette: DrawingPalette = {
-  signal: "#signal",
-  corona: "#corona",
-  error: "#error",
-  umbra: "#umbra",
-};
 
 const projection: ProjectionRequest = {
   videoSize: { width: 1920, height: 1080 },
@@ -45,15 +38,15 @@ describe("freeform drawing plan", () => {
               kind: "smiley",
               at: { x: 500, y: 500 },
               size: 140,
-              color: "signal",
+              color: "white",
               width: "medium",
             },
             {
               kind: "text",
               at: { x: 500, y: 800 },
               text: "dinner",
-              size: "large",
-              color: "corona",
+              textSize: "large",
+              color: "yellow",
             },
           ],
         },
@@ -72,7 +65,8 @@ describe("freeform drawing plan", () => {
     const request: DrawingRenderRequest = {
       surface,
       projection,
-      palette,
+      palette: TEST_PALETTE,
+      createPath: createFakePath,
       nowInMilliseconds: 1000,
       prefersReducedMotion: true,
     };
@@ -99,7 +93,7 @@ describe("freeform drawing plan", () => {
               kind: "circle",
               center: { x: 500, y: 500 },
               radius: 120,
-              color: "signal",
+              color: "white",
               width: "medium",
             },
           ],

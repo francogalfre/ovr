@@ -40,6 +40,7 @@ export function drawDrawingScene(request: DrawingSceneRequest): void {
     surface: context,
     projection: buildProjection(request, displaySize),
     palette: request.palette,
+    createPath: request.createPath,
     nowInMilliseconds: request.nowInMilliseconds,
     prefersReducedMotion: request.prefersReducedMotion,
   };

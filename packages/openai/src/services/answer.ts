@@ -70,7 +70,9 @@ async function fetchWithTimeout(request: AnswerRequest): Promise<Response> {
       signal: abortController.signal,
     });
   } catch (error) {
-    throw new Error("OpenAI answer request failed", { cause: error });
+    const cause = abortController.signal.aborted ? "timeout" : "network";
+
+    throw new Error(`OpenAI answer request failed (${cause})`, { cause: error });
   } finally {
     globalThis.clearTimeout(timeoutId);
   }
