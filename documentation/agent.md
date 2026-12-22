@@ -17,7 +17,7 @@ In version 1, every tool runs in the browser. Tool names in the code are English
 
 | tool | what it does |
 | --- | --- |
-| `overlay` | Draws on objects the camera sees: ring, arrow, box and label items, plus free geometry shapes |
+| `overlay` | Draws on objects the camera sees: ring, arrow, box, outline and label items, plus free geometry shapes. An outline asks the pointing request for a contour and falls back to a box |
 | `sketch` | Draws up to six things from ideas as line drawings: ready ones by emoji, the rest with one answer model request |
 | `diagram` | Draws boxes and arrows with names, laid out by the browser |
 | `clear` | Erases marks |

@@ -15,6 +15,7 @@ export type DrawingTarget = {
   id: string;
   role: TrackingRole;
   point: NormalizedPoint;
+  patchPoints?: readonly NormalizedPoint[];
 };
 
 export type PatchTemplate = {
