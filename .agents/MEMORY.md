@@ -30,6 +30,7 @@ How to write here:
 - 2026-12-22: In a real Gemini session the live model chose `diagram` and `sketch` with `emoji` and inks on its own; tools answered in 26 ms or less. Speech recognition heard "RAG" as "RAC" and drew an EGR engine diagram first. In the exported diagnostics, `sketch.partial` and `sketch.rescue` show when the drawing model failed or was slow. `gemini-helium` may move or be renamed: a 404 shows up as `sketch.rescue`.
 - 2026-12-22: To check tracking without keys, feed Chrome a panning video with `--use-file-for-fake-video-capture=<file>.mjpeg` and compare the marks canvas with a colored object in the video. In dev and in the production build under its CSP, marks stayed about 5 px from the object. With the CPU saturated they lagged up to 57 px and recovered, so measure on a real phone before raising the frame size.
 - 2026-12-22: `diagram` layout is computed at render time and cached per diagram and screen size (`applications/web/src/diagram`). Checked by eye in headless Chrome. Eight detailed boxes on a 390 px wide screen lose their detail text.
+- 2026-12-22: `object` (3D) lives in `applications/web/src/solid`, each object anchored to a drawing store entry. Checked in headless Chrome with a simulated Gemini and hand written scenes: what a real model builds from pieces or picks by emoji is unverified, and no frame rate was measured on a phone. The 3D chunk (682 kB, 174 kB gzip) is loaded on first use and not precached.
 
 ## Open
 

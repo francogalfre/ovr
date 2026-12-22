@@ -127,4 +127,5 @@ export type StageState = {
   readColor: (name: string) => string;
   reducedMotion: MediaQueryList;
   animationFrameId: number | null;
+  reportFailure: (reason: string) => void;
 };

@@ -24,6 +24,9 @@ export function SolidLayer({ videoElementRef, isSessionActive }: SolidLayerProps
         return;
       }
 
+      const reportFailure = (reason: string): void => {
+        debugLogs.logger("overlay").warn("object.stage", { reason });
+      };
       const sync = startSolidSync({
         drawingStore,
         solidStore,
@@ -36,9 +39,9 @@ export function SolidLayer({ videoElementRef, isSessionActive }: SolidLayerProps
         createStage: async () => {
           const { createStage } = await import("@/solid/stage");
 
-          return createStage(container);
+          return createStage(container, reportFailure);
         },
-        reportFailure: (reason) => debugLogs.logger("overlay").warn("object.stage", { reason }),
+        reportFailure,
       });
       const resizeObserver = new ResizeObserver(sync.refresh);
 

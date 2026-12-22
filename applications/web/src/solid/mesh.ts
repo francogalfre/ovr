@@ -70,9 +70,7 @@ function buildGeometry(piece: Piece): BufferGeometry {
 
 function buildExtrudedPath(path: string, depth: number): BufferGeometry {
   const markup = `<svg xmlns="http://www.w3.org/2000/svg"><path d="${path}"/></svg>`;
-  const outlines = new SVGLoader()
-    .parse(markup)
-    .paths.flatMap((parsed) => SVGLoader["createShapes"](parsed));
+  const outlines = new SVGLoader().parse(markup).paths.flatMap((parsed) => parsed["toShapes"]());
   const geometry = new ExtrudeGeometry(outlines, {
     depth,
     bevelEnabled: false,

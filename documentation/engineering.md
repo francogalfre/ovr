@@ -34,6 +34,7 @@ browser (applications/web)                    edge (applications/edge)
 | Web app | Vite 8, React 19 with the React Compiler, Tailwind CSS 4 |
 | Edge | Cloudflare Workers, Hono, Wrangler |
 | Validation | Zod 4 at every boundary |
+| 3D | Three.js 0.187, loaded on the first 3D object; CC0 GLB models from our own origin |
 | Model access | `fetch`, WebRTC and WebSocket, without a provider SDK. Gemini requests use `v1beta` |
 | Lint and format | Oxlint with warnings as errors and the vendored anti-slop plugin, Oxfmt |
 | Tests | `bun test` |
@@ -87,6 +88,7 @@ Provider rule: **Users pick Gemini or OpenAI in the app and paste their own key.
 | Voice, video and tool calls | `gemini-live-1` (live), `gpt-live-1.2` (live) | both in use; `gpt-live-1.2` delegates tool work to `gpt-6-luna` |
 | Pointing at objects | `gemini-3.5-flash-lite` and `gpt-6-luna` | in use |
 | Sketches without a ready drawing | `gemini-helium` (thinking `low`) with `gemini-3.5-flash-lite` as rescue, and `gpt-6-luna` | in use |
+| 3D objects without a ready model | `gemini-helium` (thinking `low`) and `gpt-6-luna`, as a JSON scene of simple solids | in use |
 | Common things and diagrams | None: ready drawings in `applications/web/public/pictures.json`, diagrams laid out in the browser | in use |
 | Reading manuals and checking steps | Planned, not built | later |
 
@@ -164,3 +166,4 @@ Each decision has a date. Changing one means writing a new line, not editing the
 - **2026-12-22**: Common things are drawn from a library of 1,173 OpenMoji line drawings (CC BY-SA 4.0, credited in the README), found by the emoji the live model sends. No model request, no cost. `tools/pictures/build.ts` generates the file; it stays under the OpenMoji license.
 - **2026-12-22**: Anything else goes to `gemini-helium` with thinking `low`. This replaces `gemini-3.8-flash`, which took 80 seconds or failed as overloaded in every measured attempt. Measured on a free key on this date: `gemini-helium` drew one thing in 2.1 to 3.5 seconds and six in 6.4 to 10.1 seconds, with the best strokes of the five setups compared; `gemini-3.5-flash-lite` took 1.1 to 3 seconds for one with clearly worse strokes. The fast model starts when the first one fails or after 8 seconds, and the first good answer wins. A Gemini request that answers 503 is sent once more after half a second.
 - **2026-12-22**: A diagram takes an optional `placement`, the side of the screen where the user points. If that side is too narrow to show the detail of each box, it uses the whole screen.
+- **2026-12-22**: The `object` tool shows 1 to 6 things in 3D. A ready model is picked by emoji from 48 CC0 Kenney models in `applications/web/public/models`; anything else is a JSON scene of simple solids (box, sphere, cylinder, cone, lathe, extruded path) from the answer model, validated by Zod with caps on count, points and size, and never executed as code. A failed scene becomes a sketch and the model is told why. `applications/web/src/solid` draws them with Three.js in one transparent canvas that is loaded on first use and disposed when nothing is left. Each object is anchored to an entry of the drawing store, so `clear`, picture replacement and 2D tracking apply without new code. The 3D chunk and the models are not precached by the service worker.

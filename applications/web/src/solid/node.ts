@@ -13,6 +13,10 @@ import type { SolidNode } from "@/solid/schema";
 
 const VIEW_TILT_IN_RADIANS = 0.42;
 
+const FLAT_VIEW_TILT_IN_RADIANS = 0.85;
+
+const FLAT_HEIGHT_RATIO = 0.25;
+
 const FILL_RATIO = 0.92;
 
 const SHADOW_SPREAD = 1.15;
@@ -25,8 +29,9 @@ export function buildSolidNode(model: Object3D): SolidNode {
   const bounds = new Box3().setFromObject(model);
   const size = bounds.getSize(new Vector3());
   const footprint = Math.hypot(size.x, size.z);
-  const height =
-    size.y * Math.cos(VIEW_TILT_IN_RADIANS) + footprint * Math.sin(VIEW_TILT_IN_RADIANS);
+  const isFlat = size.y < FLAT_HEIGHT_RATIO * Math.max(size.x, size.z);
+  const tiltAngle = isFlat ? FLAT_VIEW_TILT_IN_RADIANS : VIEW_TILT_IN_RADIANS;
+  const height = size.y * Math.cos(tiltAngle) + footprint * Math.sin(tiltAngle);
   const scale = FILL_RATIO / Math.max(footprint, height);
   const fitted = new Group();
 
@@ -41,7 +46,7 @@ export function buildSolidNode(model: Object3D): SolidNode {
 
   shadow.position.y = (-size.y * scale) / 2;
   spin.add(fitted);
-  tilt.rotation.x = VIEW_TILT_IN_RADIANS;
+  tilt.rotation.x = tiltAngle;
   tilt.add(shadow, spin);
   anchor.add(tilt);
 

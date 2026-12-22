@@ -63,6 +63,7 @@ The tokens live in `applications/web/src/styles/global.css` as Tailwind theme va
 - Path: the trajectory of a movement.
 - Sketch: a minimalist line icon of something the camera does not show, with its name under it. Several sketches sit in an even grid inside the visible frame.
 - Diagram: rounded boxes on the label backdrop (Umbra at 70 percent) with a 1 px white border, a white label and a dimmer detail line, so text reads over any camera image. Text is 13 to 18 px and never mirrored. Links are 1.5 px white lines from border to border with one small solid arrowhead: the tip touches the box and the line stops at its base. Link labels sit beside the line and never cover a box. Boxes draw in by layer, then links, in under 900 ms, and reduced motion shows it at once.
+- 3D object: low poly solids in their real colors under one soft light, seen slightly from above (more for flat things), with a soft contact shadow and a turn of about ten seconds. Its label is the sketch label. No glow. Reduced motion holds it still.
 - Lines are 2.5 px (thin 1.5, thick 4) with round ends and a quiet outline: 1 px of Umbra at 45 percent on each side, so white reads on white.
 - No glow and no pulse. A mark draws in once and fades out.
 - Marks fade out when tracking is lost. They never jump to a wrong place.

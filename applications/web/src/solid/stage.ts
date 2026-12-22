@@ -26,8 +26,11 @@ export function checkStageSupport(canvas: HTMLCanvasElement): void {
   context.getExtension("WEBGL_lose_context")?.loseContext();
 }
 
-export function createStage(container: HTMLElement): Stage {
-  const state = createState(container);
+export function createStage(
+  container: HTMLElement,
+  reportFailure: (reason: string) => void,
+): Stage {
+  const state = createState(container, reportFailure);
   const redraw = (): void => render(state);
 
   document.addEventListener("visibilitychange", redraw);
@@ -44,7 +47,7 @@ export function createStage(container: HTMLElement): Stage {
   };
 }
 
-function createState(container: HTMLElement): StageState {
+function createState(container: HTMLElement, reportFailure: (reason: string) => void): StageState {
   const renderer = new WebGLRenderer({ alpha: true, antialias: true });
   const scene = new Scene();
   const sun = new DirectionalLight();
@@ -68,6 +71,7 @@ function createState(container: HTMLElement): StageState {
     readColor: (name) => getComputedStyle(container).getPropertyValue(`--color-ink-${name}`).trim(),
     reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)"),
     animationFrameId: null,
+    reportFailure,
   };
 }
 
@@ -89,7 +93,9 @@ function show(state: StageState, placements: readonly SolidPlacement[], size: Pi
   for (const placement of placements) {
     if (!state.nodes.has(placement.id)) {
       state.nodes.set(placement.id, null);
-      void addNode(state, placement.id, placement.source);
+      addNode(state, placement.id, placement.source).catch((error: Error) => {
+        state.reportFailure(error.message);
+      });
     }
   }
 

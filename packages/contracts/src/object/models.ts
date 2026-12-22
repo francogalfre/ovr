@@ -30,7 +30,6 @@ export const OBJECT_MODELS = {
   "🥩": "food/steak",
   "🐟": "food/fish",
   "🌭": "food/hotdog",
-  "🧂": "food/salt",
   "🍯": "food/honey",
   "🥫": "food/can",
   "🫗": "food/oil",
