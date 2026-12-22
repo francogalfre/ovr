@@ -45,6 +45,7 @@
         "@ovr/contracts": "workspace:*",
         "@ovr/live": "workspace:*",
         "@ovr/observability": "workspace:*",
+        "@ovr/shared": "workspace:*",
         "react": "19.3.1",
         "react-dom": "19.3.1",
         "zod": "4.6.7",
@@ -90,8 +91,6 @@
       "devDependencies": {
         "@ovr/configuration": "workspace:*",
         "@types/bun": "1.4.5",
-        "@types/react": "19.3.3",
-        "vite": "8.4.2",
       },
     },
     "packages/live": {
@@ -128,6 +127,19 @@
       "devDependencies": {
         "@ovr/configuration": "workspace:*",
         "@types/bun": "1.4.5",
+      },
+    },
+    "packages/shared": {
+      "name": "@ovr/shared",
+      "version": "0.0.0",
+      "dependencies": {
+        "@ovr/contracts": "workspace:*",
+      },
+      "devDependencies": {
+        "@ovr/configuration": "workspace:*",
+        "@types/bun": "1.4.5",
+        "vite": "8.4.2",
+        "zod": "4.6.7",
       },
     },
   },
@@ -319,6 +331,8 @@
     "@ovr/observability": ["@ovr/observability@workspace:packages/observability"],
 
     "@ovr/openai": ["@ovr/openai@workspace:packages/openai"],
+
+    "@ovr/shared": ["@ovr/shared@workspace:packages/shared"],
 
     "@ovr/web": ["@ovr/web@workspace:applications/web"],
 
