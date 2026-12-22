@@ -8,6 +8,7 @@ import {
   MAXIMUM_NODE_LABEL_LENGTH,
   MINIMUM_DIAGRAM_NODE_COUNT,
 } from "@ovr/contracts/diagram/limits";
+import { SKETCH_PLACEMENTS } from "@ovr/contracts/sketch/schema";
 
 export const DIAGRAM_TOOL_NAME = "diagram";
 
@@ -22,6 +23,12 @@ export const DIAGRAM_TOOL_DEFINITION: LiveToolDefinition = {
         type: "string",
         maxLength: MAXIMUM_DIAGRAM_TITLE_LENGTH,
         description: "Short title in the user's language",
+      },
+      placement: {
+        type: "string",
+        enum: [...SKETCH_PLACEMENTS],
+        description:
+          "Side of the screen, center by default. When the user points at a spot, the side where the finger is",
       },
       nodes: {
         type: "array",
