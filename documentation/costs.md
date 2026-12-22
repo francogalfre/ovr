@@ -59,7 +59,7 @@ All of these are estimates, chosen to make the arithmetic repeatable.
 
 ## One step check
 
-Estimates, not measured. One `check_step` is one request to the pointing model with one frame: about 1,620 input tokens (the frame plus 500 of prompt) and 200 output.
+Estimates, not measured. One `check_step` is one request to the pointing model with one frame: about 1,620 input tokens on Gemini and 1,500 on OpenAI (the frame plus the prompt) and 200 output.
 
 - Gemini: 1,620 x $0.30 / 1M + 200 x $2.50 / 1M = $0.0010. A retried 503 can double it.
 - OpenAI: 1,500 x $0.10 / 1M + 200 x $0.50 / 1M = $0.00025, plus the delegation that calls the tool, $0.00075 with the camera.

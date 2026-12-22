@@ -30,6 +30,8 @@ export function createToolHarness(overrides: Partial<ToolDependencies> = {}) {
     },
     checkStep: async () => ({ decision: "pass", explanation: "Done" }),
     isCurrentSession: () => true,
+    isSameCamera: () => true,
+    isCameraLive: () => true,
     readCameraSource: () => CAMERA_SOURCE,
     readViewport: () => LANDSCAPE_VIEWPORT,
     isMirrored: false,

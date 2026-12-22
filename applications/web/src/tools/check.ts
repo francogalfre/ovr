@@ -3,17 +3,13 @@ import { z } from "zod";
 import type { LiveToolCall, LiveToolOutput } from "@ovr/contracts/live/contract";
 import type { GuideStepError } from "@ovr/contracts/guide/schema";
 import type { TaskStep } from "@ovr/contracts/guide/task";
-import { OVERLAY_CAPTURE_WIDTH_IN_PIXELS } from "@ovr/contracts/overlay/limits";
 import type { StepCheck, StepCheckInput } from "@ovr/live/check/schema";
 import type { TaskMachine } from "@ovr/shared/guide/schema";
 
-import { encodeImage } from "@/overlay/encode";
-import { describeUnreadableFrame } from "@/tools/light";
-import { markProblem, removeCheckMarks } from "@/tools/mark";
+import { takeFrame } from "@/tools/frame";
+import { isProblemVisible, markProblem, removeCheckMarks } from "@/tools/mark";
 import type { CheckAttempt, CheckFrame, ToolDependencies } from "@/tools/schema";
 import { enterStep, NO_TASK_MESSAGE, refuseMove } from "@/tools/task";
-
-const CAMERA_OFF_REASON = "the camera is off or not ready";
 
 const NO_CONDITION_REASON = "this step has nothing to check on camera";
 
@@ -22,6 +18,9 @@ const NO_CONDITION_ADVICE = "Ask the user if it is done. If so, call next_step."
 const UNCERTAIN_ADVICE = "Do not move on. Ask the user, or ask for a better view.";
 
 const FAIL_ADVICE = "Not done. Say what is wrong and how to fix it.";
+
+const UNMARKED_FAIL_ADVICE =
+  "Not done, and nothing is marked on screen. Say what is wrong, where it is and how to fix it.";
 
 const STALE_CHECK_OUTPUT = {
   check: "discarded",
@@ -42,7 +41,7 @@ export async function answerCheckStepToolCall(
     return { error: NO_TASK_MESSAGE };
   }
 
-  const from = CheckArgumentsSchema.safeParse(toolCall.arguments).data?.from;
+  const from = CheckArgumentsSchema.parse(toolCall.arguments).from;
 
   if (from !== machine.stepIndex + 1) {
     return refuseMove(machine);
@@ -97,30 +96,8 @@ function watchRelevance(dependencies: ToolDependencies): () => boolean {
   return () =>
     isLatestCheck() &&
     dependencies.isCurrentSession() &&
+    dependencies.isSameCamera() &&
     dependencies.readCameraSource() === cameraSource;
-}
-
-async function takeFrame(dependencies: ToolDependencies): Promise<CheckFrame | { reason: string }> {
-  const reference = dependencies.captureReference?.() ?? null;
-
-  if (reference === null) {
-    return { reason: CAMERA_OFF_REASON };
-  }
-
-  const unreadableReason = describeUnreadableFrame(reference);
-
-  if (unreadableReason !== null) {
-    return { reason: unreadableReason };
-  }
-
-  try {
-    const picture = await dependencies.capture(OVERLAY_CAPTURE_WIDTH_IN_PIXELS);
-    const { base64 } = await encodeImage(picture);
-
-    return { image: base64, reference };
-  } catch {
-    return { reason: CAMERA_OFF_REASON };
-  }
 }
 
 function buildCheckInput(
@@ -158,27 +135,27 @@ function keepStep(
   check: Extract<StepCheck, { decision: "fail" }>,
   { callId, machine, step }: CheckAttempt,
   { reference }: CheckFrame,
-  { taskStore, drawingStore }: ToolDependencies,
+  dependencies: ToolDependencies,
 ): LiveToolOutput {
-  const { errorId, region, explanation } = check;
+  const { errorId, region, label, explanation } = check;
   const known = findKnownError(step, errorId);
 
   if (known !== null) {
-    taskStore.recordFailure(known.id);
+    dependencies.taskStore.recordFailure(known.id);
   }
 
-  if (region !== null) {
-    const label = check.label || (known?.say ?? "");
+  const isMarked = region !== null && isProblemVisible(region, dependencies);
 
-    markProblem({ drawingStore, callId, region, label, reference });
+  if (isMarked) {
+    markProblem({ drawingStore: dependencies.drawingStore, callId, region, label, reference });
   }
 
   return {
     check: check.decision,
     step: machine.stepIndex + 1,
     explanation,
-    marked: region !== null,
-    advice: FAIL_ADVICE,
+    marked: isMarked,
+    advice: isMarked ? FAIL_ADVICE : UNMARKED_FAIL_ADVICE,
     ...(known !== null && { errorId: known.id, fix: known.say }),
   };
 }

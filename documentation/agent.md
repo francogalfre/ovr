@@ -46,8 +46,8 @@ The model writes the steps once, then the state machine in `packages/shared/src/
 
 - The live model calls `check_step` when the user asks if a step is right or says it is done, or when it sees it done.
 - The app takes one fresh frame and sends it with the step's `say`, `success` and known errors, quoted as data. The request lives in `packages/live/src/check`, takes 8 seconds at most and answers `pass`, `fail` or `uncertain`.
-- The rules are in code. A camera that is off, a dark or blank frame, a timeout, a network failure, an unreadable answer and a confidence under 0.7 are all `uncertain`, with a reason the voice can say.
-- Only `pass` calls `pass()` and draws the next step. `fail` keeps the step, records a known error and marks the problem in the error style: a box, or a ring with a label. `uncertain` keeps the step and asks.
+- The rules are in code. A camera that is off, starting or frozen, a dark or blank frame, a timeout, a network failure, an unreadable answer and a confidence under 0.7 are all `uncertain`, with a reason the voice can say.
+- Only `pass` calls `pass()` and draws the next step. `fail` keeps the step, records a known error and marks the problem in the error style: a box, or a ring with a label. `uncertain` keeps the step and asks. A problem outside the visible part of the frame is not drawn, and the tool answer says so.
 - An answer that arrives after the step, the camera or the session changed, or after a newer check, changes nothing.
 - The error mark goes away when the step moves, is repeated or is checked again.
 - Ovr advises and the user decides: after a `fail` or `uncertain`, `next_step` still works.

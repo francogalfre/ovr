@@ -1,7 +1,10 @@
 import type { Drawing, DrawingStore } from "@ovr/contracts/overlay/drawing";
+import type { NormalizedPoint } from "@ovr/contracts/overlay/schema";
+import type { ProblemRegion } from "@ovr/live/check/schema";
 
 import { normalizedBox, normalizedPoint } from "@/overlay/batch";
-import type { ProblemMarkRequest } from "@/tools/schema";
+import { projectPoint } from "@/overlay/project";
+import type { ProblemMarkRequest, ProblemView } from "@/tools/schema";
 
 const CHECK_MARK_PREFIX = "step-check-";
 
@@ -15,6 +18,17 @@ export function removeCheckMarks(drawingStore: DrawingStore): void {
   }
 }
 
+export function isProblemVisible(
+  region: ProblemRegion,
+  { readViewport, isMirrored }: ProblemView,
+): boolean {
+  const { displaySize, videoSize } = readViewport();
+  const projection = { canvasSize: displaySize, videoSize, isMirrored };
+  const { x, y } = projectPoint(findRegionCenter(region), projection);
+
+  return x >= 0 && x <= displaySize.width && y >= 0 && y <= displaySize.height;
+}
+
 export function markProblem(request: ProblemMarkRequest): void {
   const { drawingStore, reference } = request;
 
@@ -22,6 +36,16 @@ export function markProblem(request: ProblemMarkRequest): void {
     drawingStore.addDrawing(drawing, reference);
     drawingStore.keepDrawing(drawing.id);
   }
+}
+
+function findRegionCenter(region: ProblemRegion): NormalizedPoint {
+  if (region.kind === "point") {
+    return normalizedPoint(region.point);
+  }
+
+  const { x, y, width, height } = normalizedBox(region.box);
+
+  return { x: x + width / 2, y: y + height / 2 };
 }
 
 function buildProblemDrawings({ callId, region, label }: ProblemMarkRequest): Drawing[] {

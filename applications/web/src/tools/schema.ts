@@ -43,6 +43,8 @@ export type ToolDependencies = OverlayToolDependencies & {
   findSketch: SketchLookup;
   checkStep: StepCheckLookup;
   isCurrentSession: () => boolean;
+  isSameCamera: () => boolean;
+  isCameraLive: () => boolean;
   readCameraSource: () => MediaProvider | null;
   readViewport: () => Viewport;
   isMirrored: boolean;
@@ -102,6 +104,12 @@ export type CheckFrame = {
   image: string;
   reference: ReferenceFrame;
 };
+
+export type UnusableFrame = {
+  reason: string;
+};
+
+export type ProblemView = Pick<ToolDependencies, "readViewport" | "isMirrored">;
 
 export type ProblemMarkRequest = {
   drawingStore: DrawingStore;

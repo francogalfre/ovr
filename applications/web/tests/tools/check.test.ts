@@ -196,15 +196,64 @@ describe("check_step tool", () => {
     expect(readStepIndex(harness)).toBe(1);
   });
 
-  test.each(["step", "session", "camera"])(
+  test("does not ask the model when the camera shows a frozen picture", async () => {
+    let requestCount = 0;
+    const harness = createCheckHarness(FAILURE, {
+      isCameraLive: () => false,
+      checkStep: async () => {
+        requestCount += 1;
+
+        return FAILURE;
+      },
+    });
+
+    const output = await answerToolCall(CHECK, harness.dependencies);
+
+    expect(output).toMatchObject({ reason: "the camera is off or not ready" });
+    expect(requestCount).toBe(0);
+  });
+
+  test("does not blame the camera when the picture cannot be prepared", async () => {
+    const harness = createCheckHarness(FAILURE, {
+      capture: async () => {
+        throw new Error("The camera frame is larger than 300 KB.");
+      },
+    });
+
+    const output = await answerToolCall(CHECK, harness.dependencies);
+
+    expect(output).toMatchObject({ check: "uncertain", reason: "the picture could not be taken" });
+  });
+
+  test("says nothing is marked when the problem is outside the visible part", async () => {
+    const harness = createCheckHarness(
+      { ...FAILURE, region: { kind: "point", point: [500, 100] } },
+      {
+        readViewport: () => ({
+          videoSize: { width: 1280, height: 720 },
+          displaySize: { width: 390, height: 844 },
+        }),
+      },
+    );
+
+    const output = await answerToolCall(CHECK, harness.dependencies);
+
+    expect(output).toMatchObject({ check: "fail", marked: false });
+    expect(output).toMatchObject({ advice: expect.stringContaining("nothing is marked") });
+    expect(readIds(harness)).toEqual([]);
+  });
+
+  test.each(["step", "session", "camera", "switch"])(
     "changes nothing when the %s changes before the answer",
     async (change) => {
       const { pending, started, checkStep } = createPendingCheck();
       let isCurrent = true;
+      let isSameCamera = true;
       let cameraSource = new Blob();
       const harness = createCheckHarness(FAILURE, {
         checkStep,
         isCurrentSession: () => isCurrent,
+        isSameCamera: () => isSameCamera,
         readCameraSource: () => cameraSource,
       });
       const answer = answerToolCall(CHECK, harness.dependencies);
@@ -215,6 +264,7 @@ describe("check_step tool", () => {
       }
 
       isCurrent = change !== "session";
+      isSameCamera = change !== "switch";
       cameraSource = change === "camera" ? new Blob() : cameraSource;
       pending.resolve({ decision: "pass", explanation: "" });
 
