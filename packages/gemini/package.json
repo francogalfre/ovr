@@ -4,19 +4,14 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./live/session": "./src/live/session.ts",
-    "./live/interactions": "./src/live/interactions.ts",
-    "./live/interactions/*": "./src/live/interactions/*.ts",
-    "./live/schema": "./src/live/schema.ts",
-    "./live/limits": "./src/live/limits.ts",
-    "./live/events": "./src/live/events.ts",
-    "./live/runtime": "./src/live/runtime.ts",
-    "./live/audio/*": "./src/live/audio/*.ts",
-    "./live/video/*": "./src/live/video/*.ts",
-    "./point/gemini": "./src/point/gemini.ts",
-    "./point/model": "./src/point/model.ts",
-    "./point/schema": "./src/point/schema.ts",
-    "./point/limits": "./src/point/limits.ts"
+    "./controllers/*": "./src/controllers/*.ts",
+    "./services/*": "./src/services/*.ts",
+    "./tools/*": "./src/tools/*.ts",
+    "./events/*": "./src/events/*.ts",
+    "./peer/*": "./src/peer/*.ts",
+    "./video/*": "./src/video/*.ts",
+    "./limits": "./src/limits.ts",
+    "./options": "./src/options.ts"
   },
   "scripts": {
     "check:types": "tsc --project tsconfig.json",
@@ -29,8 +24,6 @@
   },
   "devDependencies": {
     "@ovr/configuration": "workspace:*",
-    "@types/bun": "1.4.5",
-    "@types/react": "19.3.3",
-    "vite": "8.4.2"
+    "@types/bun": "1.4.5"
   }
 }

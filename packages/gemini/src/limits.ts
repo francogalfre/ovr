@@ -1,0 +1,20 @@
+export const GEMINI_API_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models";
+
+export const GEMINI_INTERACTIONS_URL =
+  "https://generativelanguage.googleapis.com/v1beta/interactions";
+
+export const GEMINI_WEBRTC_TIMEOUT_IN_MILLISECONDS = 30_000;
+
+export const GEMINI_DETACH_TIMEOUT_IN_MILLISECONDS = 2_000;
+
+export const GEMINI_LIVE_MODEL = "gemini-live-1";
+
+export const GEMINI_ANSWER_MODEL = "gemini-3.5-flash-lite";
+
+export const GEMINI_LIVE_THINKING_LEVEL = "minimal";
+
+export const GEMINI_VIDEO_MIME_TYPE = "image/jpeg";
+
+export const GEMINI_IMAGE_MIME_TYPE = "image/jpeg";
+
+export const GEMINI_VIDEO_FRAME_INTERVAL_IN_MILLISECONDS = 1000;
