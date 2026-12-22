@@ -10,6 +10,7 @@ import { encodeImage } from "@/overlay/encode";
 import type {
   DrawingAddition,
   LocatedTargets,
+  OverlayLookupRequest,
   OverlayCapture,
   OverlayCaptureResult,
   OverlayPointLookup,
@@ -17,7 +18,12 @@ import type {
 } from "@/overlay/schema";
 import { OverlayArgumentsSchema } from "@ovr/contracts/overlay/schema";
 import type { OverlayOutput } from "@ovr/contracts/overlay/schema";
-import { chunkTargets, collectTargets, normalizeTarget } from "@/overlay/targets";
+import {
+  chunkTargets,
+  collectOutlineTargets,
+  collectTargets,
+  normalizeTarget,
+} from "@/overlay/targets";
 import { findPoints } from "@ovr/live/point/point";
 import type { PointFetcher, PointFound } from "@ovr/contracts/point/schema";
 
@@ -73,7 +79,8 @@ export async function handleOverlayToolCall(
 
     logger.info("overlay.targets", { callId: toolCall.callId, targetCount: targets.length });
 
-    const { points, reference } = await locateTargets(targets, dependencies, span);
+    const lookup = { targets, outlineTargets: collectOutlineTargets(overlayArguments.items) };
+    const { points, reference } = await locateTargets(lookup, dependencies, span);
     const batch = buildDrawingBatch(toolCall.callId, overlayArguments.items, points, figures);
 
     const addition = {
@@ -104,17 +111,17 @@ export async function handleOverlayToolCall(
 }
 
 async function locateTargets(
-  targets: readonly string[],
+  lookup: OverlayLookupRequest,
   dependencies: OverlayToolDependencies,
   parentSpan: Span,
 ): Promise<LocatedTargets> {
-  if (targets.length === 0) {
+  if (lookup.targets.length === 0) {
     return { points: new Map(), reference: null };
   }
 
   const reference = dependencies.captureReference?.() ?? null;
   const image = await captureImage(dependencies.capture, parentSpan);
-  const points = await findOverlayPoints(targets, image.base64, dependencies, parentSpan);
+  const points = await findOverlayPoints(lookup, image.base64, dependencies, parentSpan);
 
   return { points, reference };
 }
@@ -141,11 +148,12 @@ async function captureImage(
 }
 
 async function findOverlayPoints(
-  targets: readonly string[],
+  lookup: OverlayLookupRequest,
   image: string,
   dependencies: OverlayToolDependencies,
   parentSpan: Span,
 ): Promise<Map<string, PointFound>> {
+  const { targets, outlineTargets } = lookup;
   const span = parentSpan.span("overlay.points", { targetCount: targets.length });
 
   const parentSpanReference = span.spanId === null ? {} : { parentSpanId: span.spanId };
@@ -160,6 +168,7 @@ async function findOverlayPoints(
           apiKey: dependencies.apiKey,
           image,
           labels,
+          ...selectOutlineLabels(labels, outlineTargets),
           ...parentSpanReference,
         }),
       ),
@@ -179,6 +188,15 @@ async function findOverlayPoints(
     span.fail(error instanceof Error ? error : new Error("Could not find points for the overlay"));
     throw error;
   }
+}
+
+function selectOutlineLabels(
+  labels: readonly string[],
+  outlineTargets: ReadonlySet<string>,
+): { outlineLabels?: string[] } {
+  const outlineLabels = labels.filter((label) => outlineTargets.has(normalizeTarget(label)));
+
+  return outlineLabels.length === 0 ? {} : { outlineLabels };
 }
 
 function addDrawings(addition: DrawingAddition, store: DrawingStore, parentSpan: Span): void {

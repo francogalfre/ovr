@@ -47,6 +47,8 @@ export const ServerEventSchema = z.discriminatedUnion("event_type", [
     name: z.string().min(1),
     arguments: JsonObjectSchema.default({}),
   }),
+  z.object({ event_type: z.literal("step.start") }),
+  z.object({ event_type: z.literal("step.stop") }),
   z.object({ event_type: z.literal("interaction.requires_reconnection") }),
   z.object({
     event_type: z.literal("interaction.status_update"),
