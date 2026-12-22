@@ -94,7 +94,7 @@ The user picks Gemini or OpenAI in the app and pastes their own key. Neither pro
 | Free tier for live | yes: 5 requests per minute, 65,000 tokens per minute, 20 requests per day ([rate limits](https://aistudio.google.com/docs/rate-limits)) | not found |
 | Data use | free: used to improve products, with human review. Paid: not used for that ([terms](https://aistudio.google.com/docs/terms)) | not used for training unless you opt in ([data controls](https://developers.openai.com/api/docs/guides/your-data)) |
 
-Common things and diagrams need no model: ready drawings in `applications/web/public/pictures.json`, diagrams laid out in the browser. Step checks use the pointing model. Reading manuals is planned, not built.
+Common things and diagrams need no model: ready drawings in `applications/web/public/pictures.json`, diagrams laid out in the browser. Step checks use the pointing model. Reading a photo uses the drawing model.
 
 Full prices, session estimates and billing rules are in [costs.md](./costs.md). Data terms are in [security.md](./security.md).
 
