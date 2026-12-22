@@ -6,6 +6,7 @@ import { startMicrophone } from "@/audio/microphone";
 import { createBrowserCameraCapture } from "@/camera/browser-capture";
 import { debugLogs } from "@/debug/client";
 import { createDebugIdentifier } from "@/debug/identifier";
+import { createLibraryLoader } from "@/library/load";
 import { selectFrameSize } from "@/overlay/project";
 import { drawingStore } from "@/overlay/store";
 import { createOverlayPointLookup } from "@/overlay/tool";
@@ -22,6 +23,8 @@ import type { Viewport } from "@/tools/schema";
 import { createReferenceCapture } from "@/tracking/capture";
 
 const IS_PREVIEW_MIRRORED = true;
+
+const loadLibrary = createLibraryLoader(browserFetch, debugLogs.logger("sketch"));
 
 export function createBrowserSessionDependencies(ports: BrowserSessionPorts): SessionDependencies {
   return {
@@ -54,7 +57,7 @@ function answerBrowserToolCall(
     capture: createBrowserCameraCapture(videoElement),
     captureReference: createReferenceCapture(videoElement),
     findPoints: createOverlayPointLookup(browserFetch, logger),
-    findSketch: createSketchLookup(browserFetch, logger),
+    findSketch: createSketchLookup({ fetch: browserFetch, logger, loadLibrary }),
     readViewport: () => readViewport(videoElement),
     isMirrored: IS_PREVIEW_MIRRORED,
     logger,

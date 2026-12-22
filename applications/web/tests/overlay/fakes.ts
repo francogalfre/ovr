@@ -131,7 +131,7 @@ export function createFakeDrawingSurface(): FakeDrawingSurface {
       });
       surface.operations.push("stroke");
     },
-    fill() {
+    fill(_path?: Path2D) {
       surface.fills.push(surface.fillStyle);
       surface.operations.push("fill");
     },

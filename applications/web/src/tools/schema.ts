@@ -1,18 +1,28 @@
 import type { NormalizedPoint, PixelPoint, PixelSize } from "@ovr/contracts/overlay/schema";
 import type { Provider } from "@ovr/contracts/provider/schema";
+import type { AnswerFetcher } from "@ovr/contracts/answer/schema";
+import type { Logger } from "@ovr/observability/schema";
 import type {
+  RequestedDrawing,
   SketchAnswer,
   SketchPlacement,
   SketchSize,
   SketchStroke,
 } from "@ovr/contracts/sketch/schema";
 
+import type { PictureLibraryLoader } from "@/library/schema";
 import type { OverlayToolDependencies } from "@/overlay/schema";
 
 export type SketchLookupRequest = {
   provider: Provider;
   apiKey: string;
-  subjects: readonly string[];
+  drawings: readonly RequestedDrawing[];
+};
+
+export type SketchLookupPorts = {
+  fetch: AnswerFetcher;
+  logger: Logger;
+  loadLibrary: PictureLibraryLoader;
 };
 
 export type SketchLookup = (request: SketchLookupRequest) => Promise<SketchAnswer>;

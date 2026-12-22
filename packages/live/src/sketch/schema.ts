@@ -10,6 +10,7 @@ export type SketchRequest = {
   apiKey: string;
   fetch: AnswerFetcher;
   subjects: readonly string[];
+  rescueDelayInMilliseconds?: number | undefined;
   logger?: Logger | undefined;
   parentSpanId?: string | null | undefined;
 };

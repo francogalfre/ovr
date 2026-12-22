@@ -23,7 +23,7 @@ export function createToolHarness(overrides: Partial<ToolDependencies> = {}) {
     findSketch: async (request) => {
       sketchRequests.push(request);
 
-      return { drawings: request.subjects.map(() => SQUARE_STROKES) };
+      return { drawings: request.drawings.map(() => SQUARE_STROKES) };
     },
     readViewport: () => LANDSCAPE_VIEWPORT,
     isMirrored: false,

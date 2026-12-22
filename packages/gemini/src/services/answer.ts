@@ -11,6 +11,8 @@ import {
   GEMINI_ANSWER_MODEL,
   GEMINI_DETAILED_ANSWER_MODEL,
   GEMINI_DETAILED_THINKING_LEVEL,
+  GEMINI_OVERLOADED_STATUS,
+  GEMINI_OVERLOAD_RETRY_DELAY_IN_MILLISECONDS,
 } from "@ovr/gemini/limits";
 import { describeGeminiFailure } from "@ovr/gemini/services/failure";
 import { GeminiEnvelopeSchema } from "@ovr/gemini/services/schema";
@@ -19,7 +21,7 @@ import type { GeminiEnvelope } from "@ovr/gemini/services/schema";
 export const requestGeminiAnswer: AnswerService = async (request) => {
   const url = buildGeminiUrl(request.quality);
   const span = startAnswerSpan(request, url);
-  const response = await sendAnswerRequest(request, url, span);
+  const response = await sendWithRetry(request, url, span);
 
   if (!response.ok) {
     const failure = new Error(await describeGeminiFailure(response));
@@ -46,6 +48,20 @@ function startAnswerSpan(request: AnswerRequest, url: string): Span {
     },
     request.parentSpanId ?? null,
   );
+}
+
+async function sendWithRetry(request: AnswerRequest, url: string, span: Span): Promise<Response> {
+  const response = await sendAnswerRequest(request, url, span);
+
+  if (response.status !== GEMINI_OVERLOADED_STATUS) {
+    return response;
+  }
+
+  await new Promise((resolve) => {
+    globalThis.setTimeout(resolve, GEMINI_OVERLOAD_RETRY_DELAY_IN_MILLISECONDS);
+  });
+
+  return sendAnswerRequest(request, url, span);
 }
 
 async function sendAnswerRequest(
