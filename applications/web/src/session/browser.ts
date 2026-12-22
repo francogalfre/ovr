@@ -10,6 +10,8 @@ import { createLibraryLoader } from "@/library/load";
 import { selectFrameSize } from "@/overlay/project";
 import { drawingStore } from "@/overlay/store";
 import { createOverlayPointLookup } from "@/overlay/tool";
+import { createSceneLookup, prepareSolids } from "@/solid/browser";
+import { solidStore } from "@/solid/store";
 import { browserFetch } from "@/session/fetch";
 import { guardDrawingStore } from "@/session/guard";
 import type {
@@ -59,6 +61,9 @@ function answerBrowserToolCall(
     findPoints: createOverlayPointLookup(browserFetch, logger),
     findSketch: createSketchLookup({ fetch: browserFetch, logger, loadLibrary }),
     readViewport: () => readViewport(videoElement),
+    findScene: createSceneLookup(browserFetch, logger),
+    prepareSolids,
+    solidStore,
     isMirrored: IS_PREVIEW_MIRRORED,
     logger,
   });

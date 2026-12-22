@@ -1,10 +1,20 @@
 import type { LiveToolCall, JsonObject } from "@ovr/contracts/live/contract";
+import type { Piece } from "@ovr/contracts/object/scene";
 
+import { createSolidStore } from "@/solid/store";
 import type { SketchLookupRequest, ToolDependencies, Viewport } from "@/tools/schema";
 
 import { createHarness } from "@tests/overlay/harness";
 
 export const SQUARE_STROKES = [{ path: "M10 10 H90 V90 H10 Z", color: "white" }] as const;
+
+export const BOX_PIECE = {
+  solid: "box",
+  position: [0, 0, 0],
+  rotation: [0, 0, 0],
+  size: [10, 10, 10],
+  color: "gray",
+} as const satisfies Piece;
 
 export const LANDSCAPE_VIEWPORT: Viewport = {
   videoSize: { width: 1280, height: 720 },
@@ -26,6 +36,9 @@ export function createToolHarness(overrides: Partial<ToolDependencies> = {}) {
       return { drawings: request.drawings.map(() => SQUARE_STROKES) };
     },
     readViewport: () => LANDSCAPE_VIEWPORT,
+    findScene: async (request) => ({ objects: request.names.map(() => [BOX_PIECE]) }),
+    prepareSolids: async () => {},
+    solidStore: createSolidStore(),
     isMirrored: false,
     ...overrides,
   };

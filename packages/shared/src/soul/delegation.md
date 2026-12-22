@@ -13,6 +13,7 @@ Backend tools:
 - Marks: put a ring, an arrow, a box or a label on objects the camera sees.
 - Figures: draw lines, circles, paths, text and simple symbols anywhere on the image.
 - Sketches: draw things you can see from an idea, one or several at once, in any color.
+- 3D objects: show ingredients, tools and parts in 3D, on screen or above a thing the camera sees.
 - Diagrams: named boxes and arrows for how something works, steps or comparisons.
 - Clear: erase what is drawn.
 

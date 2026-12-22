@@ -21,6 +21,7 @@ describe("createSessionController", () => {
       "overlay",
       "sketch",
       "diagram",
+      "object",
       "clear",
     ]);
     expect(options?.systemInstruction).toContain("SKILL");

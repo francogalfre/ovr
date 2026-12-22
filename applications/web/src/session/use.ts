@@ -4,6 +4,7 @@ import { createBrowserSessionDependencies } from "@/session/browser";
 import { useSessionCamera } from "@/session/camera";
 import { createSessionController } from "@/session/controller";
 import { INITIAL_SESSION_STATE, transitionSession } from "@/session/machine";
+import type { SessionState } from "@/session/machine";
 import { useMarkTracking } from "@/session/tracking";
 import type {
   ReportingPorts,
@@ -12,6 +13,10 @@ import type {
   SessionFailure,
   SessionSettings,
 } from "@/session/schema";
+
+export function isSessionActive(state: SessionState): boolean {
+  return state !== "idle" && state !== "error";
+}
 
 export function useSession(settings: SessionSettings): Session {
   const [state, dispatch] = useReducer(transitionSession, INITIAL_SESSION_STATE);
@@ -26,7 +31,7 @@ export function useSession(settings: SessionSettings): Session {
 
   useSharedCamera(controller, camera.sharedTrack);
   useMarkTracking({
-    isSessionActive: state !== "idle" && state !== "error",
+    isSessionActive: isSessionActive(state),
     cameraTrack: camera.sharedTrack,
     settings,
     videoElementRef,

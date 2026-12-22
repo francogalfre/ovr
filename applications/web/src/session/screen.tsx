@@ -11,7 +11,8 @@ import type { LanguageChoice } from "@/preference/schema";
 import { SessionControls } from "@/session/controls";
 import { SessionHeader } from "@/session/header";
 import { selectSessionMessages } from "@/session/messages";
-import { useSession } from "@/session/use";
+import { isSessionActive, useSession } from "@/session/use";
+import { SolidLayer } from "@/solid/layer";
 
 export type SessionScreenProps = {
   provider: Provider;
@@ -36,6 +37,11 @@ export function SessionScreen(props: SessionScreenProps): ReactElement {
         onTrackChange={session.updateCameraTrack}
         videoElementRef={session.videoElementRef}
         language={language}
+      />
+
+      <SolidLayer
+        videoElementRef={session.videoElementRef}
+        isSessionActive={isSessionActive(session.state)}
       />
 
       <SessionHeader

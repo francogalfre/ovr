@@ -12,6 +12,7 @@ import type {
 
 import type { PictureLibraryLoader } from "@/library/schema";
 import type { OverlayToolDependencies } from "@/overlay/schema";
+import type { SolidToolPorts } from "@/solid/schema";
 
 export type SketchLookupRequest = {
   provider: Provider;
@@ -32,11 +33,12 @@ export type Viewport = {
   displaySize: PixelSize;
 };
 
-export type ToolDependencies = OverlayToolDependencies & {
-  findSketch: SketchLookup;
-  readViewport: () => Viewport;
-  isMirrored: boolean;
-};
+export type ToolDependencies = OverlayToolDependencies &
+  SolidToolPorts & {
+    findSketch: SketchLookup;
+    readViewport: () => Viewport;
+    isMirrored: boolean;
+  };
 
 export type SketchPicture = {
   subject: string;

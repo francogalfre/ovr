@@ -1,0 +1,69 @@
+import { useEffect, useRef } from "react";
+import type { ReactElement, RefObject } from "react";
+
+import { debugLogs } from "@/debug/client";
+import { drawingStore } from "@/overlay/store";
+import { solidStore } from "@/solid/store";
+import { removeSolidDrawings, startSolidSync } from "@/solid/sync";
+
+const IS_PREVIEW_MIRRORED = true;
+
+export type SolidLayerProps = {
+  videoElementRef: RefObject<HTMLVideoElement | null>;
+  isSessionActive: boolean;
+};
+
+export function SolidLayer({ videoElementRef, isSessionActive }: SolidLayerProps): ReactElement {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(
+    function drawSolidsOverCamera() {
+      const container = containerRef.current;
+
+      if (container === null) {
+        return;
+      }
+
+      const sync = startSolidSync({
+        drawingStore,
+        solidStore,
+        readCanvasSize: () => ({ width: container.clientWidth, height: container.clientHeight }),
+        readVideoSize: () => ({
+          width: videoElementRef.current?.videoWidth ?? 0,
+          height: videoElementRef.current?.videoHeight ?? 0,
+        }),
+        isMirrored: IS_PREVIEW_MIRRORED,
+        createStage: async () => {
+          const { createStage } = await import("@/solid/stage");
+
+          return createStage(container);
+        },
+        reportFailure: (reason) => debugLogs.logger("overlay").warn("object.stage", { reason }),
+      });
+      const resizeObserver = new ResizeObserver(sync.refresh);
+
+      resizeObserver.observe(container);
+
+      return () => {
+        resizeObserver.disconnect();
+        sync.stop();
+      };
+    },
+    [videoElementRef],
+  );
+
+  useEffect(
+    function removeSolidsWhenSessionEnds() {
+      if (!isSessionActive) {
+        return;
+      }
+
+      return () => removeSolidDrawings({ drawingStore, solidStore });
+    },
+    [isSessionActive],
+  );
+
+  return (
+    <div ref={containerRef} aria-hidden="true" className="pointer-events-none absolute inset-0" />
+  );
+}
