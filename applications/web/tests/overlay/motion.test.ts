@@ -52,7 +52,7 @@ describe("computeDrawingAppearance", () => {
     });
   });
 
-  test("fades the drawing after eight seconds", () => {
+  test("fades the drawing after its lifetime", () => {
     const entry = createEntry(DRAWING_LIFETIME_IN_MILLISECONDS);
     const beforeFade = computeDrawingAppearance(entry, DRAWING_LIFETIME_IN_MILLISECONDS, false);
     const duringFade = computeDrawingAppearance(
@@ -89,5 +89,21 @@ describe("computeRingRadiusScale", () => {
 
   test("stays still when reduced motion is preferred", () => {
     expect(computeRingRadiusScale(RING_PULSE_PERIOD_IN_MILLISECONDS / 4, true)).toBe(1);
+  });
+});
+
+describe("visibility fade", () => {
+  test("fades a hidden mark out and a recovered one back in", () => {
+    const hidden = {
+      ...createEntry(null),
+      isVisible: false,
+      visibilityChangedAtInMilliseconds: 1000,
+    };
+    const shown = { ...hidden, isVisible: true };
+    const halfway = 1000 + DRAWING_FADE_OUT_IN_MILLISECONDS / 2;
+
+    expect(computeDrawingAppearance(hidden, halfway, false).opacity).toBeCloseTo(0.5, 5);
+    expect(computeDrawingAppearance(shown, halfway, false).opacity).toBeCloseTo(0.5, 5);
+    expect(computeDrawingAppearance(hidden, 5000, false).opacity).toBe(0);
   });
 });
