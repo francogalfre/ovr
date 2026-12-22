@@ -10,8 +10,8 @@ import {
   FakeMediaStream,
   FakePeerConnection,
   FakeVideoFrames,
-} from "@tests/controllers/session/fake-peer";
-import type { FakePeerOptions } from "@tests/controllers/session/fake-peer";
+} from "@tests/controllers/session/peer";
+import type { FakePeerOptions } from "@tests/controllers/session/peer";
 
 const originalMediaStreamDescriptor = Object.getOwnPropertyDescriptor(globalThis, "MediaStream");
 const originalPeerConnectionDescriptor = Object.getOwnPropertyDescriptor(
