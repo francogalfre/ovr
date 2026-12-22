@@ -92,7 +92,7 @@ describe("overlay diagnostics wiring", () => {
         "overlay.capture",
         "overlay.points",
         "point.request",
-        "point.fetch",
+        "answer.fetch",
         "overlay.store",
         "overlay.drawings",
         "overlay.result",
@@ -107,10 +107,9 @@ describe("overlay diagnostics wiring", () => {
     expect(serialized).not.toContain("inlineData");
     expect(serialized).not.toContain("candidates");
 
-    const pointFetch = findSpan(records, "point.fetch", "end");
+    const pointFetch = findSpan(records, "answer.fetch", "end");
     expect(pointFetch?.fields).toMatchObject({
       model: "gemini-3.5-flash-lite",
-      labels: ["the screw"],
       mimeType: "image/jpeg",
       frameSizeInBytes: 3,
       status: 200,
@@ -129,7 +128,7 @@ describe("overlay diagnostics wiring", () => {
     const overlayCaptureStart = findSpan(records, "overlay.capture", "start");
     const overlayPointsStart = findSpan(records, "overlay.points", "start");
     const pointRequestStart = findSpan(records, "point.request", "start");
-    const pointFetchStart = findSpan(records, "point.fetch", "start");
+    const pointFetchStart = findSpan(records, "answer.fetch", "start");
     expect(overlayCaptureStart?.parentSpanId).toBe(overlayToolStart?.spanId);
     expect(overlayPointsStart?.parentSpanId).toBe(overlayToolStart?.spanId);
     expect(overlayStore?.parentSpanId).toBe(overlayToolStart?.spanId);
@@ -209,14 +208,14 @@ describe("overlay diagnostics wiring", () => {
     const records = buffer.getRecords();
     const serialized = JSON.stringify(records);
 
-    expect(output).toEqual({ error: "Gemini pointing request failed with status 401" });
+    expect(output).toEqual({ error: "Gemini rejected the API key (invalid_api_key, status 401)" });
     expect(serialized).not.toContain(API_KEY);
     expect(serialized).not.toContain("AQID");
-    expect(findSpan(records, "point.fetch", "end")).toMatchObject({
+    expect(findSpan(records, "answer.fetch", "end")).toMatchObject({
       status: "error",
       fields: {
         status: 401,
-        error: { message: "Gemini pointing request failed with status 401" },
+        error: { message: "Gemini rejected the API key (invalid_api_key, status 401)" },
       },
     });
     expect(findSpan(records, "overlay.tool", "end")).toMatchObject({ status: "error" });

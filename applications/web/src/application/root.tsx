@@ -1,17 +1,18 @@
-import { useState } from "react";
 import type { ReactElement } from "react";
-
-import type { Provider } from "@ovr/contracts/provider/schema";
 
 import { KeyScreen } from "@/key/screen";
 import { keyStore } from "@/key/store";
 import { useKey } from "@/key/use";
+import { buildLanguageTag } from "@/preference/language";
+import { preferenceStore } from "@/preference/store";
+import { useLanguage, useProvider } from "@/preference/use";
 import { SessionScreen } from "@/session/screen";
 
 export function Root(): ReactElement {
-  const [provider, setProvider] = useState<Provider>("gemini");
+  const provider = useProvider(preferenceStore);
+  const languageChoice = useLanguage(preferenceStore);
   const apiKey = useKey(keyStore, provider);
-  const language = navigator.language;
+  const language = buildLanguageTag(languageChoice, navigator.language);
 
   if (apiKey === null) {
     return (
@@ -19,10 +20,20 @@ export function Root(): ReactElement {
         store={keyStore}
         language={language}
         provider={provider}
-        onProviderChange={setProvider}
+        onProviderChange={preferenceStore.saveProvider}
+        onLanguageChange={preferenceStore.saveLanguage}
       />
     );
   }
 
-  return <SessionScreen apiKey={apiKey} provider={provider} language={language} />;
+  return (
+    <SessionScreen
+      key={provider}
+      apiKey={apiKey}
+      provider={provider}
+      language={language}
+      onProviderChange={preferenceStore.saveProvider}
+      onLanguageChange={preferenceStore.saveLanguage}
+    />
+  );
 }

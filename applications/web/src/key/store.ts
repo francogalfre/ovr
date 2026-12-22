@@ -9,6 +9,8 @@ import type {
 import { ProviderSchema } from "@ovr/contracts/provider/schema";
 import type { Provider } from "@ovr/contracts/provider/schema";
 
+import { findBrowserStorage } from "@/browser/storage";
+
 export function createKeyStore(storage: KeyStorage | null = null): KeyStore {
   let currentKeys = {
     gemini: readStoredKey(storage, "gemini"),
@@ -111,15 +113,6 @@ function clearStoredKey(storage: KeyStorage | null, provider: Provider): void {
 function notifyListeners(listeners: Set<() => void>): void {
   for (const listener of listeners) {
     listener();
-  }
-}
-
-function findBrowserStorage(): KeyStorage | null {
-  try {
-    const browserStorage: Storage | undefined = globalThis.localStorage;
-    return browserStorage ?? null;
-  } catch {
-    return null;
   }
 }
 

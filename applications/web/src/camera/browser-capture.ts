@@ -1,10 +1,13 @@
 import { capture } from "@/camera/capture";
 import type { OverlayCapture } from "@/overlay/schema";
 
+const CAMERA_OFF_MESSAGE =
+  "The camera is off, so objects cannot be marked. Ask the user to turn it on, or use shapes or sketch.";
+
 export function createBrowserCameraCapture(videoElement: HTMLVideoElement | null): OverlayCapture {
   return async function captureCameraFrame(widthInPixels) {
     if (videoElement === null || videoElement.videoWidth === 0) {
-      throw new Error("Camera is not available");
+      throw new Error(CAMERA_OFF_MESSAGE);
     }
 
     return capture(widthInPixels, {

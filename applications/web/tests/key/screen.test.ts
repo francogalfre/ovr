@@ -17,6 +17,7 @@ describe("KeyScreen", () => {
         language: "es-AR",
         provider: "gemini",
         onProviderChange: noop,
+        onLanguageChange: noop,
       }),
     );
     expect(markup).toContain('type="password"');
@@ -25,6 +26,26 @@ describe("KeyScreen", () => {
     expect(markup).toContain('value="openai"');
     expect(markup).toContain("Recordar en este dispositivo");
     expect(markup).toContain("mejorar sus productos");
+    expect(markup).toContain('type="radio"');
+    expect(markup).not.toContain("<select");
+    expect(markup).not.toContain("Volver a");
+  });
+
+  test("offers a way back to the provider that has a key", () => {
+    const storeWithGemini = createKeyStore();
+    storeWithGemini.saveKey({ provider: "gemini", apiKey: "AIzaSyStored", shouldRemember: false });
+
+    const markup = renderToStaticMarkup(
+      createElement(KeyScreen, {
+        store: storeWithGemini,
+        language: "en-US",
+        provider: "openai",
+        onProviderChange: noop,
+        onLanguageChange: noop,
+      }),
+    );
+
+    expect(markup).toContain("Back to Gemini");
   });
 
   test("shows the OpenAI key setup when OpenAI is selected", () => {
@@ -34,6 +55,7 @@ describe("KeyScreen", () => {
         language: "en-US",
         provider: "openai",
         onProviderChange: noop,
+        onLanguageChange: noop,
       }),
     );
     expect(markup).toContain("Your OpenAI key");

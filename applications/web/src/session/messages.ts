@@ -1,4 +1,5 @@
 import type { SessionState } from "@/session/machine";
+import type { SessionFailure } from "@/session/schema";
 
 type SessionMessages = {
   microphone: Record<SessionState, string>;
@@ -8,8 +9,7 @@ type SessionMessages = {
     disabled: string;
     unavailable: string;
   };
-  connectionError: string;
-  microphoneError: string;
+  failures: Record<SessionFailure, string>;
 };
 
 const SPANISH_MESSAGES = {
@@ -22,9 +22,9 @@ const SPANISH_MESSAGES = {
   },
   state: {
     idle: "Tocá el micrófono para hablar.",
-    connecting: "Conectando con Gemini.",
+    connecting: "Conectando.",
     listening: "Te escucho.",
-    speaking: "Gemini está hablando.",
+    speaking: "Ovr está hablando.",
     error: "Revisá la conexión e intentá de nuevo.",
   },
   camera: {
@@ -32,8 +32,13 @@ const SPANISH_MESSAGES = {
     disabled: "Compartir cámara",
     unavailable: "Cámara no disponible",
   },
-  connectionError: "No pude conectar. Revisá tu clave y conexión.",
-  microphoneError: "Permití el acceso al micrófono e intentá de nuevo.",
+  failures: {
+    invalidKey: "La clave no es válida. Olvidala y pegá una nueva.",
+    noModelAccess: "Tu clave no tiene acceso al modelo. Revisá tu cuenta o cambiá de proveedor.",
+    limit: "Sin cupo o sin crédito. Esperá un momento o revisá tu plan.",
+    microphoneDenied: "Permití el acceso al micrófono e intentá de nuevo.",
+    generic: "No pude conectar. Revisá tu clave, tu saldo y tu conexión.",
+  },
 } as const satisfies SessionMessages;
 
 const ENGLISH_MESSAGES = {
@@ -46,9 +51,9 @@ const ENGLISH_MESSAGES = {
   },
   state: {
     idle: "Tap the microphone to talk.",
-    connecting: "Connecting to Gemini.",
+    connecting: "Connecting.",
     listening: "I'm listening.",
-    speaking: "Gemini is speaking.",
+    speaking: "Ovr is speaking.",
     error: "Check the connection and try again.",
   },
   camera: {
@@ -56,8 +61,13 @@ const ENGLISH_MESSAGES = {
     disabled: "Share camera",
     unavailable: "Camera unavailable",
   },
-  connectionError: "Couldn't connect. Check your key and connection.",
-  microphoneError: "Allow microphone access and try again.",
+  failures: {
+    invalidKey: "The key is not valid. Forget it and paste a new one.",
+    noModelAccess: "Your key has no access to the model. Check your account or switch provider.",
+    limit: "Rate limit or no credit left. Wait a moment or check your plan.",
+    microphoneDenied: "Allow microphone access and try again.",
+    generic: "Couldn't connect. Check your key, your credit and your connection.",
+  },
 } as const satisfies SessionMessages;
 
 export function selectSessionMessages(language: string): SessionMessages {

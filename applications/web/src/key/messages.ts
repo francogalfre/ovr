@@ -5,9 +5,7 @@ export type KeyMessages = {
   openaiTitle: string;
   introduction: string;
   label: string;
-  providerLabel: string;
-  geminiProviderLabel: string;
-  openaiProviderLabel: string;
+  backLabel: string;
   geminiLinkText: string;
   openaiLinkText: string;
   spendingNote: string;
@@ -27,19 +25,17 @@ const SPANISH_MESSAGES = {
   openaiTitle: "Tu clave de OpenAI",
   introduction: "Ovr usa tu propia clave. Queda en este navegador y solo la recibe el proveedor.",
   label: "Clave de API",
-  providerLabel: "Proveedor",
-  geminiProviderLabel: "Gemini",
-  openaiProviderLabel: "OpenAI",
+  backLabel: "Volver a",
   geminiLinkText: "Crear una clave en Google AI Studio",
   openaiLinkText: "Crear una clave en OpenAI",
-  spendingNote: "Crea una clave solo para Ovr y ponle un limite de gasto.",
+  spendingNote: "Creá una clave solo para Ovr y ponele un límite de gasto.",
   freeTierNote:
     "En el plan gratuito, el proveedor puede usar el contenido para mejorar sus productos.",
   rememberLabel: "Recordar en este dispositivo",
-  rememberHint: "Si no la marcas, se borra al cerrar la pestana.",
+  rememberHint: "Si no lo marcás, se borra al cerrar la pestaña.",
   submitLabel: "Usar esta clave",
   forgetLabel: "Olvidar claves",
-  emptyError: "Pega tu clave.",
+  emptyError: "Pegá tu clave.",
   spacesError: "La clave no puede tener espacios.",
   geminiPrefixError: "La clave de Gemini debe empezar con AIza.",
   openaiPrefixError: "La clave de OpenAI debe empezar con sk-.",
@@ -51,9 +47,7 @@ const ENGLISH_MESSAGES = {
   introduction:
     "Ovr uses your own key. It stays in this browser and only the provider receives it.",
   label: "API key",
-  providerLabel: "Provider",
-  geminiProviderLabel: "Gemini",
-  openaiProviderLabel: "OpenAI",
+  backLabel: "Back to",
   geminiLinkText: "Create a key in Google AI Studio",
   openaiLinkText: "Create a key in OpenAI",
   spendingNote: "Create a key only for Ovr and set a spending limit on it.",

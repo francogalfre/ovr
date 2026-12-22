@@ -16,6 +16,7 @@
     "@ovr/contracts": "workspace:*",
     "@ovr/live": "workspace:*",
     "@ovr/observability": "workspace:*",
+    "@ovr/shared": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zod": "4.6.7"

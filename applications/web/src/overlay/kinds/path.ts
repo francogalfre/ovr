@@ -1,5 +1,6 @@
 import type { PathFigure } from "@ovr/contracts/overlay/figures";
 import { selectFigureColor, selectFigureStrokeWidth } from "@/overlay/figures/style";
+import { traceCurve } from "@/overlay/kinds/curve";
 import { strokePathWithOutline } from "@/overlay/paint";
 import { projectPoint } from "@/overlay/project";
 import type { PixelPoint } from "@ovr/contracts/overlay/schema";
@@ -15,57 +16,29 @@ export type PixelPolylineRequest = {
   strokeWidthInPixels: number;
 };
 
-function midpoint(first: PixelPoint, second: PixelPoint): PixelPoint {
-  return { x: (first.x + second.x) / 2, y: (first.y + second.y) / 2 };
-}
-
 function tracePolyline(request: PixelPolylineRequest): void {
-  const surface = request.surface;
-  const firstPoint = request.points[0];
-
-  if (firstPoint === undefined) {
-    return;
-  }
-
-  surface.moveTo(firstPoint.x, firstPoint.y);
-
   if (request.isSmooth) {
-    traceSmoothPolyline(request);
+    traceCurve(request);
   } else {
     traceStraightPolyline(request);
   }
 
   if (request.isClosed) {
-    surface.closePath();
+    request.surface.closePath();
   }
 }
 
 function traceStraightPolyline(request: PixelPolylineRequest): void {
-  for (const point of request.points.slice(1)) {
+  const [firstPoint, ...remainingPoints] = request.points;
+
+  if (firstPoint === undefined) {
+    return;
+  }
+
+  request.surface.moveTo(firstPoint.x, firstPoint.y);
+
+  for (const point of remainingPoints) {
     request.surface.lineTo(point.x, point.y);
-  }
-}
-
-function traceSmoothPolyline(request: PixelPolylineRequest): void {
-  const lastIndex = request.points.length - 1;
-
-  for (let index = 1; index < lastIndex; index += 1) {
-    const point = request.points[index];
-    const nextPoint = request.points[index + 1];
-
-    if (point === undefined || nextPoint === undefined) {
-      continue;
-    }
-
-    const nextMidpoint = midpoint(point, nextPoint);
-
-    request.surface.quadraticCurveTo(point.x, point.y, nextMidpoint.x, nextMidpoint.y);
-  }
-
-  const lastPoint = request.points[lastIndex];
-
-  if (lastPoint !== undefined) {
-    request.surface.lineTo(lastPoint.x, lastPoint.y);
   }
 }
 

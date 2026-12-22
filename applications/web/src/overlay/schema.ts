@@ -1,7 +1,7 @@
 import type { Logger } from "@ovr/observability/schema";
 
 import type { Drawing, DrawingStore } from "@ovr/contracts/overlay/drawing";
-import type { PixelSize } from "@ovr/contracts/overlay/schema";
+import type { PixelPoint, PixelSize } from "@ovr/contracts/overlay/schema";
 import type { PointResponse } from "@ovr/contracts/point/schema";
 import type { Provider } from "@ovr/contracts/provider/schema";
 
@@ -73,6 +73,12 @@ export type DrawingSurface = {
   measureText: (text: string) => { width: number };
   translate: (x: number, y: number) => void;
   scale: (x: number, y: number) => void;
+};
+
+export type CurveRequest = {
+  surface: DrawingSurface;
+  points: readonly PixelPoint[];
+  isClosed: boolean;
 };
 
 export type DrawingRenderContext = {

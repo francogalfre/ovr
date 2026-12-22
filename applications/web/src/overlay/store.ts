@@ -101,6 +101,14 @@ function removeDrawing(state: DrawingStoreState, id: string): void {
   );
 }
 
+function clearDrawings(state: DrawingStoreState): void {
+  if (state.entries.length === 0) {
+    return;
+  }
+
+  setEntries(state, []);
+}
+
 function removeExpiredDrawings(state: DrawingStoreState, nowInMilliseconds: number): void {
   const remainingEntries = state.entries.filter(
     (entry) =>
@@ -132,6 +140,7 @@ export function createDrawingStore(clock: () => number): DrawingStore {
     hideDrawing: (id: string) => hideDrawing(state, id),
     keepDrawing: (id: string) => keepDrawing(state, id),
     removeDrawing: (id: string) => removeDrawing(state, id),
+    clearDrawings: () => clearDrawings(state),
     removeExpiredDrawings: (nowInMilliseconds: number) =>
       removeExpiredDrawings(state, nowInMilliseconds),
     getDrawings: () => state.entries,

@@ -112,6 +112,7 @@ export function startDrawingCanvasLoop(request: DrawingCanvasLoopRequest): () =>
 
   resizeObserver.observe(request.canvas);
   request.videoElement.addEventListener("loadedmetadata", handleInput);
+  request.videoElement.addEventListener("emptied", handleInput);
   window.addEventListener("resize", handleInput);
   request.reducedMotionQuery.addEventListener("change", handleInput);
   requestDraw(loop);
@@ -123,6 +124,7 @@ export function startDrawingCanvasLoop(request: DrawingCanvasLoopRequest): () =>
     resizeObserver.disconnect();
     unsubscribe();
     request.videoElement.removeEventListener("loadedmetadata", handleInput);
+    request.videoElement.removeEventListener("emptied", handleInput);
     window.removeEventListener("resize", handleInput);
     request.reducedMotionQuery.removeEventListener("change", handleInput);
   };

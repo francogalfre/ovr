@@ -40,7 +40,7 @@ describe("SessionControls", () => {
 
     expect(markup).toContain('aria-label="Cancelar conexión"');
     expect(markup).not.toContain('disabled=""');
-    expect(markup).toContain("Conectando con Gemini.");
+    expect(markup).toContain("Conectando.");
   });
 
   test("shows listening state as pressed and renders the live caption", () => {
@@ -60,7 +60,7 @@ describe("SessionControls", () => {
 
     expect(markup).toContain('aria-label="Terminar conversación"');
     expect(markup).toContain('aria-pressed="true"');
-    expect(markup).toContain("Gemini está hablando.");
+    expect(markup).toContain("Ovr está hablando.");
   });
 
   test("shows error state as retryable", () => {

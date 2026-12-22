@@ -8,6 +8,14 @@ import type {
 } from "@ovr/contracts/overlay/schema";
 import type { PixelBox, ProjectionRequest } from "@/overlay/schema";
 
+export function selectFrameSize(videoSize: PixelSize, displaySize: PixelSize): PixelSize {
+  if (videoSize.width === 0 || videoSize.height === 0) {
+    return displaySize;
+  }
+
+  return videoSize;
+}
+
 function computeProjectionMetrics(request: ProjectionRequest): ProjectionMetrics {
   const scale = Math.max(
     request.canvasSize.width / request.videoSize.width,

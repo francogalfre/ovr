@@ -1,0 +1,149 @@
+import { describe, expect, test } from "bun:test";
+
+import { createSessionController } from "@/session/controller";
+
+import { createFakeTrack, createSessionHarness, SETTINGS } from "@tests/session/fakes";
+
+const TOOL_CALL = { callId: "call-1", name: "clear", arguments: {} };
+
+describe("createSessionController", () => {
+  test("connects with every tool and the direct instruction for Gemini", async () => {
+    const harness = createSessionHarness();
+
+    await createSessionController(harness.dependencies).start(SETTINGS);
+    const [options] = harness.createdOptions;
+
+    expect(harness.events).toEqual(["start", "connected"]);
+    expect(harness.readClearCount()).toBe(1);
+    expect(options?.tools.map((tool) => tool.name)).toEqual(["overlay", "sketch", "clear"]);
+    expect(options?.systemInstruction).toContain("SKILL");
+    expect(options?.language).toBe("es-AR");
+  });
+
+  test("gives OpenAI a voice instruction and a backend instruction", async () => {
+    const harness = createSessionHarness();
+
+    await createSessionController(harness.dependencies).start({ ...SETTINGS, provider: "openai" });
+    const [options] = harness.createdOptions;
+
+    expect(options?.systemInstruction).toContain("DELEGATION");
+    expect(options?.systemInstruction).not.toContain("SKILL");
+    expect(options).toMatchObject({ backendInstruction: expect.stringContaining("BACKEND") });
+  });
+
+  test("answers tool calls on the current session", async () => {
+    const harness = createSessionHarness();
+    await createSessionController(harness.dependencies).start(SETTINGS);
+
+    harness.sessions[0]?.play({ type: "toolCall", toolCall: TOOL_CALL });
+    await Bun.sleep(0);
+
+    expect(harness.sessions[0]?.toolResponses).toEqual([
+      { callId: "call-1", output: { drawn: [] } },
+    ]);
+  });
+
+  test("drops a tool answer that arrives after the session stopped", async () => {
+    const harness = createSessionHarness();
+    const controller = createSessionController(harness.dependencies);
+    await controller.start(SETTINGS);
+
+    harness.sessions[0]?.play({ type: "toolCall", toolCall: TOOL_CALL });
+    controller.stop();
+    await Bun.sleep(0);
+
+    expect(harness.sessions[0]?.toolResponses).toEqual([]);
+    expect(harness.toolRequests[0]?.isCurrentSession()).toBe(false);
+  });
+
+  test("ignores events from a stopped session", async () => {
+    const harness = createSessionHarness();
+    const controller = createSessionController(harness.dependencies);
+    await controller.start(SETTINGS);
+    controller.stop();
+    const eventCount = harness.events.length;
+
+    harness.sessions[0]?.play({ type: "speakingStarted" });
+
+    expect(harness.events.length).toBe(eventCount);
+    expect(harness.microphone.isStopped).toBe(true);
+  });
+
+  test("releases a microphone granted after the user cancelled", async () => {
+    const harness = createSessionHarness();
+    const controller = createSessionController(harness.dependencies);
+
+    const starting = controller.start(SETTINGS);
+    controller.stop();
+    await starting;
+
+    expect(harness.microphone.isStopped).toBe(true);
+    expect(harness.sessions).toEqual([]);
+  });
+
+  test("reports a classified failure once and releases the session", async () => {
+    const harness = createSessionHarness({
+      connectError: { message: "OpenAI Live setup failed (401)" },
+    });
+
+    await createSessionController(harness.dependencies).start(SETTINGS);
+
+    expect(harness.failures.at(-1)).toBe("invalidKey");
+    expect(harness.events).toEqual(["start", "error"]);
+    expect(harness.microphone.isStopped).toBe(true);
+  });
+
+  test("keeps the failure the session emitted during connect", async () => {
+    const harness = createSessionHarness({
+      connectEvents: [{ type: "error", error: { message: "You exceeded your current quota" } }],
+    });
+
+    await createSessionController(harness.dependencies).start(SETTINGS);
+
+    expect(harness.failures.at(-1)).toBe("limit");
+    expect(harness.events).toEqual(["start", "error"]);
+  });
+
+  test("asks for the microphone when access is denied", async () => {
+    const denied = Object.assign(new Error("Permission denied"), { name: "NotAllowedError" });
+    const harness = createSessionHarness(
+      {},
+      {
+        startMicrophone: async () => {
+          throw denied;
+        },
+      },
+    );
+
+    await createSessionController(harness.dependencies).start(SETTINGS);
+
+    expect(harness.failures.at(-1)).toBe("microphoneDenied");
+  });
+
+  test("shares a clone of the camera and replaces it when the camera changes", async () => {
+    const harness = createSessionHarness();
+    const controller = createSessionController(harness.dependencies);
+    const camera = createFakeTrack();
+    controller.shareCamera(camera);
+    await controller.start(SETTINGS);
+
+    controller.shareCamera(null);
+
+    expect(harness.sessions[0]?.connects[0]?.camera).toBe(camera.clones[0] ?? null);
+    expect(camera.clones[0]?.isStopped).toBe(true);
+    expect(camera.isStopped).toBe(false);
+    expect(harness.sessions[0]?.cameraTracks).toEqual([null]);
+  });
+
+  test("disposes without reporting new state", async () => {
+    const harness = createSessionHarness();
+    const controller = createSessionController(harness.dependencies);
+    await controller.start(SETTINGS);
+    const eventCount = harness.events.length;
+
+    controller.dispose();
+
+    expect(harness.events.length).toBe(eventCount);
+    expect(harness.microphone.isStopped).toBe(true);
+  });
+});

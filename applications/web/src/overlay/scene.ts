@@ -1,18 +1,19 @@
+import type { PixelSize } from "@ovr/contracts/overlay/schema";
 import type { DrawingSceneRequest } from "@/overlay/contract";
+import { selectFrameSize } from "@/overlay/project";
 import { renderDrawingEntries } from "@/overlay/render";
 import type { DrawingRenderRequest, ProjectionRequest } from "@/overlay/schema";
 import { resizeCanvasSurface } from "@/overlay/surface";
 
-function buildProjection(request: DrawingSceneRequest): ProjectionRequest {
+function buildProjection(request: DrawingSceneRequest, displaySize: PixelSize): ProjectionRequest {
+  const videoSize = {
+    width: request.videoElement.videoWidth,
+    height: request.videoElement.videoHeight,
+  };
+
   return {
-    videoSize: {
-      width: request.videoElement.videoWidth,
-      height: request.videoElement.videoHeight,
-    },
-    canvasSize: {
-      width: request.canvas.clientWidth,
-      height: request.canvas.clientHeight,
-    },
+    videoSize: selectFrameSize(videoSize, displaySize),
+    canvasSize: displaySize,
     isMirrored: request.isMirrored,
   };
 }
@@ -35,15 +36,9 @@ export function drawDrawingScene(request: DrawingSceneRequest): void {
   context.setTransform(request.devicePixelRatio, 0, 0, request.devicePixelRatio, 0, 0);
   context.clearRect(0, 0, displaySize.width, displaySize.height);
 
-  const videoElement = request.videoElement;
-
-  if (videoElement.videoWidth === 0 || videoElement.videoHeight === 0) {
-    return;
-  }
-
   const renderRequest: DrawingRenderRequest = {
     surface: context,
-    projection: buildProjection(request),
+    projection: buildProjection(request, displaySize),
     palette: request.palette,
     nowInMilliseconds: request.nowInMilliseconds,
     prefersReducedMotion: request.prefersReducedMotion,

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import type { LiveToolCall } from "@ovr/contracts/live/contract";
-import { OVERLAY_TOOL_DEFINITION } from "@ovr/contracts/overlay/definition";
+import { OVERLAY_TOOL_DEFINITION } from "@ovr/shared/tools/overlay";
 import { OVERLAY_CAPTURE_WIDTH_IN_PIXELS } from "@ovr/contracts/overlay/limits";
 import type { OverlayToolDependencies } from "@/overlay/schema";
 import { createDrawingStore } from "@/overlay/store";

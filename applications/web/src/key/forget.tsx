@@ -26,7 +26,7 @@ export function KeyForgetButton({
     <button
       type="button"
       onClick={store.forgetKey}
-      className="pointer-events-auto text-sm text-gris underline underline-offset-4 hover:text-corona focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-corona"
+      className="pointer-events-auto rounded-full border border-gris/50 bg-umbra px-4 py-2 text-sm text-gris hover:text-corona focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-corona"
     >
       {messages.forgetLabel}
     </button>
