@@ -14,7 +14,8 @@ export function buildGuideTask(guide: Guide): Task {
 function buildTaskStep(step: GuideStep, parts: readonly GuidePart[]): TaskStep {
   return {
     say: step.say,
-    success: step.success,
+    success: step.confidence === "low" ? undefined : step.success,
+    confidence: step.confidence,
     errors: step.errors,
     draw: step.parts.flatMap((id) => parts.filter((part) => part.id === id).map(buildThing)),
     ["shapes"]: step.drawing?.["shapes"],

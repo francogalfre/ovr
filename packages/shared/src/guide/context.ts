@@ -17,6 +17,7 @@ export function describeTask(machine: TaskMachine | null): string | null {
     items.length === 0 ? null : `Items: ${items.map(quote).join(", ")}`,
     `Current step ${machine.stepIndex + 1} of ${steps.length}: ${quote(step.say)}`,
     step.success === undefined ? null : `Done when: ${quote(step.success)}`,
+    step.confidence === "low" ? "This step was hard to read. Ask the user, do not guess." : null,
     "Do not start it again. Continue from this step.",
   ];
 

@@ -5,6 +5,7 @@ import {
   NEXT_STEP_TOOL_NAME,
   START_TASK_TOOL_NAME,
 } from "@ovr/shared/tools/task";
+import { READ_PHOTO_TOOL_NAME } from "@ovr/shared/tools/photo";
 
 import { classifyFailureMessage } from "@/session/failure";
 import type { SessionListenerRequest } from "@/session/schema";
@@ -13,6 +14,7 @@ const TASK_TOOL_NAMES: ReadonlySet<string> = new Set([
   START_TASK_TOOL_NAME,
   NEXT_STEP_TOOL_NAME,
   CHECK_STEP_TOOL_NAME,
+  READ_PHOTO_TOOL_NAME,
 ]);
 
 export function createSessionListener(request: SessionListenerRequest): LiveSessionListener {

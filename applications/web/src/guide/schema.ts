@@ -9,6 +9,7 @@ export type TaskStore = {
   setMachine: (machine: TaskMachine | null) => void;
   recordFailure: (errorId: string) => void;
   beginCheck: () => () => boolean;
+  beginRead: () => () => boolean;
   subscribe: (listener: () => void) => () => void;
 };
 

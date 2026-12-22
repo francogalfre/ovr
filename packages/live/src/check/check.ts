@@ -8,6 +8,7 @@ import { buildCheckPrompt } from "@ovr/live/check/prompt";
 import { describeCheckFailure } from "@ovr/live/check/reason";
 import type { StepCheck, StepCheckRequest } from "@ovr/live/check/schema";
 import { selectAnswerService } from "@ovr/live/provider/answer";
+import { settleBeforeDeadline } from "@ovr/live/provider/deadline";
 
 export async function requestStepCheck(request: StepCheckRequest): Promise<StepCheck> {
   const logger = (request.logger ?? NOOP_LOGGER).withScope("check");
@@ -39,11 +40,6 @@ async function requestBeforeDeadline(
   parentSpanId: string | null,
 ): Promise<string> {
   const timeoutInMilliseconds = request.timeoutInMilliseconds ?? CHECK_TIMEOUT_IN_MILLISECONDS;
-  const deadline = Promise.withResolvers<never>();
-  const timeoutId = globalThis.setTimeout(
-    () => deadline.reject(new Error("Step check request failed (timeout)")),
-    timeoutInMilliseconds,
-  );
   const requestAnswer = selectAnswerService(request.provider);
   const answer = requestAnswer({
     quality: "fast",
@@ -58,5 +54,9 @@ async function requestBeforeDeadline(
     parentSpanId,
   });
 
-  return Promise.race([answer, deadline.promise]).finally(() => globalThis.clearTimeout(timeoutId));
+  return settleBeforeDeadline({
+    answer,
+    timeoutInMilliseconds,
+    timeoutMessage: "Step check request failed (timeout)",
+  });
 }

@@ -19,6 +19,9 @@ export const NO_TASK_MESSAGE = "No task in progress. Call start_task first.";
 const STILL_DRAWING_MESSAGE =
   "The mark may not appear. Do not say it is on screen. If the user cannot see it, call next_step with go repeat.";
 
+const UNCLEAR_STEP_MESSAGE =
+  "This step was hard to read in the picture. Ask the user to confirm it. Never fill in what is missing.";
+
 const NextStepArgumentsSchema = z.object({
   go: z.enum(TASK_MOVES).default("next"),
   from: z.number().int().optional().catch(undefined),
@@ -100,6 +103,7 @@ export async function enterStep(
     of: machine.task.steps.length,
     say: step.say,
     ...(step.success !== undefined && { doneWhen: step.success }),
+    ...(step.confidence === "low" && { unclearStep: UNCLEAR_STEP_MESSAGE }),
     ...(missing.length > 0 && { missing }),
     ...(isStillDrawing && { drawing: STILL_DRAWING_MESSAGE }),
   };

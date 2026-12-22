@@ -5,11 +5,25 @@ import type { TaskStore } from "@/guide/schema";
 import { keyStore } from "@/key/store";
 import { preferenceStore } from "@/preference/store";
 
+function createAttemptCounter(readChangeCount: () => number): () => () => boolean {
+  let attemptCount = 0;
+
+  return () => {
+    attemptCount += 1;
+
+    const attempt = attemptCount;
+    const change = readChangeCount();
+
+    return () => attempt === attemptCount && change === readChangeCount();
+  };
+}
+
 export function createTaskStore(): TaskStore {
   const listeners = new Set<() => void>();
   let current: TaskMachine | null = null;
   let changeCount = 0;
-  let checkCount = 0;
+  const beginCheckAttempt = createAttemptCounter(() => changeCount);
+  const beginReadAttempt = createAttemptCounter(() => changeCount);
 
   function notify(): void {
     for (const listener of listeners) {
@@ -29,14 +43,8 @@ export function createTaskStore(): TaskStore {
       current = current?.fail(errorId) ?? null;
       notify();
     },
-    beginCheck: () => {
-      checkCount += 1;
-
-      const check = checkCount;
-      const change = changeCount;
-
-      return () => check === checkCount && change === changeCount;
-    },
+    beginCheck: beginCheckAttempt,
+    beginRead: beginReadAttempt,
     subscribe: (listener) => {
       listeners.add(listener);
 

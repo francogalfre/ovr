@@ -1,0 +1,3 @@
+export const PHOTO_CAPTURE_WIDTH_IN_PIXELS = 1920;
+
+export const MAXIMUM_PHOTO_GOAL_LENGTH = 200;

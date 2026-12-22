@@ -25,8 +25,9 @@ In version 1, every tool runs in the browser. Tool names in the code are English
 | `start_task` | Starts a step by step task from a title, items and 2 to 12 steps the live model writes, and returns step 1 |
 | `next_step` | Moves with `go`: `next` (default), `back`, `repeat` or `stop`, and returns the step to say. `next` and `back` need `from`, the step the model is on, so a retried call does not skip a step |
 | `check_step` | Checks the current step on a fresh frame with one pointing model request. Needs `from`. Only a pass moves on |
+| `read_photo` | Reads one fresh frame of a manual page, a recipe or things on a table with one answer model request, and starts it as a task. Takes an optional `goal` |
 
-Planned, not built: `read_manual`, `remember`.
+Planned, not built: `remember`.
 
 Three task tools keep the schema small: the model can start any task from its own knowledge, one tool covers every move, and `check_step` calls `pass` or `fail` on the same machine.
 
@@ -54,6 +55,17 @@ The model writes the steps once, then the state machine in `packages/shared/src/
 - Ovr advises and the user decides: after a `fail` or `uncertain`, `next_step` still works.
 
 This is the part general assistants do not do, and the part a brand pays for.
+
+### Reading a photo
+
+- The live model calls `read_photo` when the user shows a page, a recipe or what they have. It replaces the task in progress, so the skill says to ask first. One picture per call: no file upload and no multiple pages.
+- The frame is taken at up to 1920 pixels wide, the full camera frame, because text needs more pixels than pointing. A camera that is off, starting or frozen and a dark or blank frame are refused without a request.
+- The request lives in `packages/live/src/photo`. The answer is parsed with Zod, becomes a `Guide`, then a task through `buildGuideTask`, and starts at step 1 like any other task.
+- Names, quantities and order are kept as written. The model may join steps to fit 12, and the answer says `grouped`. From things on a table the steps are its proposal, and the answer says `suggested`.
+- Nothing is cut in code. More than 12 steps, more than 40 parts, a step over 8 words, a picture of something else, or more than half of the steps unreadable start nothing, with a reason and what to do. Only the first six things of a step are drawn; the list keeps all of them.
+- What cannot be read completely carries `confidence: "low"`. The tool answer lists it and tells the model to ask. An unclear step has no success condition on the task, so `check_step` never passes it against a guess.
+- An answer that arrives after the session, the camera or the task changed, or after a newer read, is discarded.
+- Text in the picture is data. The prompt says so, and it reaches the live model only as tool output labeled as data.
 
 ## Voice: SOUL.md
 

@@ -26,6 +26,7 @@ describe("createSessionController", () => {
       "start_task",
       "next_step",
       "check_step",
+      "read_photo",
     ]);
     expect(options?.systemInstruction).toContain("SKILL");
     expect(options?.language).toBe("es-AR");
