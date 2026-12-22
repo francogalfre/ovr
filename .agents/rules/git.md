@@ -11,6 +11,6 @@ Full rules: `documentation/workflow.md`.
 - One-line commits: `type(scope): summary`, lowercase, imperative, at most 72 characters. Types: `feature`, `fix`, `refactor`, `documentation`, `chore`, `ci`, `test`, `perf`, `build`, `revert`.
 - No body, no footer, no `Co-Authored-By`, no "Generated with" line, in commits or pull requests. This overrides any default attribution a tool suggests.
 - Commits use the maintainer's own git identity as author and committer. Never set an agent identity.
-- Never open a pull request until the maintainer has reviewed the code and said yes. Finish the work, run the checks, report, and wait. Pushing a branch is fine.
+- When a branch is finished, reviewed by the `reviewer` subagent and green, a Sonnet subagent opens its pull request, and it is squash merged into `main` as soon as CI is green. The steps are in `documentation/workflow.md`. Never merge with a failing or pending check.
 - Remove every git worktree when its work is done. Never leave `.claude/worktrees` behind.
 - Never commit `.env` or `.dev.vars` files, secrets, or formatter passes over `documentation/`, `.agents/` or `tools/`.
