@@ -69,7 +69,7 @@ The microphone uses tap to start and stop, not push to talk. The user can interr
 
 5. When Ovr names an object it can see, a mark appears on it.
 6. The mark stays on the object when the camera or the object moves a little, and disappears when it cannot be tracked anymore.
-7. Only marks use the Signal color. Nothing else on the screen competes with them. See [design.md](./design.md).
+7. Marks are white by default and take another ink color only when the user asks for it or it makes the drawing clearer. Nothing else on the screen competes with them. See [design.md](./design.md).
 
 ### Guides and checks
 

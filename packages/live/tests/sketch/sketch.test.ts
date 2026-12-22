@@ -113,9 +113,49 @@ describe("requestSketch", () => {
     expect(requestCount).toBe(2);
   });
 
+  test.each<[Provider, number]>([
+    ["gemini", 401],
+    ["openai", 401],
+    ["openai", 429],
+  ])("asks %s only once after status %d", async (provider, status) => {
+    let requestCount = 0;
+
+    const request = requestSketch({
+      provider,
+      apiKey: TEST_KEY,
+      subjects: ["a cat"],
+      fetch: async () => {
+        requestCount += 1;
+
+        return new Response(null, { status });
+      },
+    });
+
+    await expect(request).rejects.toThrow();
+    expect(requestCount).toBe(1);
+  });
+
+  test("asks openai again after an unreadable answer", async () => {
+    let requestCount = 0;
+
+    const answer = await requestSketch({
+      provider: "openai",
+      apiKey: TEST_KEY,
+      subjects: ["a cat"],
+      fetch: async () => {
+        requestCount += 1;
+
+        return buildEnvelope("openai", requestCount === 1 ? "not json" : SKETCH_ANSWER);
+      },
+    });
+
+    expect(answer.drawings).toHaveLength(1);
+    expect(requestCount).toBe(2);
+  });
+
   test("rejects an answer with nothing to draw", async () => {
     const request = sketch(["a wrench"], JSON.stringify({ drawings: [] }));
 
-    await expect(request).rejects.toThrow("Sketch answer is malformed");
+    await expect(request).rejects.toThrow("Sketch answer has no drawable strokes");
   });
 });

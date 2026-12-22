@@ -71,6 +71,7 @@ export const OverlayArgumentsSchema = z
       .max(MAXIMUM_OVERLAY_ITEM_COUNT)
       .default([]),
     ["shapes"]: FiguresSchema.optional(),
+    keep: z.boolean().optional(),
   })
   .superRefine((argumentsWithoutValidation, context) => {
     const hasItems = argumentsWithoutValidation.items.length > 0;

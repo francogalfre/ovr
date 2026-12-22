@@ -36,6 +36,11 @@ export const OVERLAY_TOOL_DEFINITION: LiveToolDefinition = {
   parameters: {
     type: "object",
     properties: {
+      keep: {
+        type: "boolean",
+        description:
+          "Set to true only when the user asks to keep the marks. They stay until clear instead of fading after 30 seconds.",
+      },
       items: {
         type: "array",
         minItems: MINIMUM_OVERLAY_ITEM_COUNT,

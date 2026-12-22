@@ -1,4 +1,5 @@
 import type { AnswerQuality } from "@ovr/contracts/answer/schema";
+import type { Provider } from "@ovr/contracts/provider/schema";
 import type { SketchAnswer } from "@ovr/contracts/sketch/schema";
 import { NOOP_LOGGER } from "@ovr/observability/logger";
 
@@ -9,6 +10,10 @@ import { buildSketchPrompt } from "@ovr/live/sketch/prompt";
 import type { SketchAttempt, SketchRequest } from "@ovr/live/sketch/schema";
 
 const SKETCH_TIMEOUT_IN_MILLISECONDS = 15_000;
+
+const REJECTED_KEY_MARKER = "invalid_api_key";
+
+const UNREADABLE_ANSWER_MARKERS = ["malformed", "no drawable strokes", "has no answer"] as const;
 
 export async function requestSketch(request: SketchRequest): Promise<SketchAnswer> {
   const logger = (request.logger ?? NOOP_LOGGER).withScope("sketch");
@@ -34,12 +39,26 @@ async function requestWithFallback(attempt: SketchAttempt): Promise<SketchAnswer
   try {
     return await requestQuality(attempt, "detailed");
   } catch (error) {
-    attempt.logger.warn("sketch.fallback", {
-      reason: error instanceof Error ? error.message : "Sketch request failed",
-    });
+    const reason = error instanceof Error ? error.message : "Sketch request failed";
+
+    if (!canSecondAttemptHelp(attempt.request.provider, reason)) {
+      throw error;
+    }
+
+    attempt.logger.warn("sketch.fallback", { reason });
 
     return requestQuality(attempt, "fast");
   }
+}
+
+function canSecondAttemptHelp(provider: Provider, reason: string): boolean {
+  if (reason.includes(REJECTED_KEY_MARKER)) {
+    return false;
+  }
+
+  return (
+    provider === "gemini" || UNREADABLE_ANSWER_MARKERS.some((marker) => reason.includes(marker))
+  );
 }
 
 async function requestQuality(

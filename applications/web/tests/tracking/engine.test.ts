@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { createTrackingEngine } from "@/tracking/engine";
+import { TRACKING_LOST_FRAME_TOLERANCE } from "@/tracking/limits";
 
 import { createBoxDrawing, createRingDrawing } from "@tests/overlay/fakes";
 import {
@@ -32,9 +33,7 @@ describe("tracking engine", () => {
       offsetY: 0,
       seed: 1,
     });
-    const initialUpdate = engine.processFrame(originalFrame)[0];
-
-    expect(initialUpdate?.isVisible).toBe(true);
+    expect(engine.processFrame(originalFrame)).toEqual([]);
 
     const shiftedFrame = createTexturedFrame({
       width,
@@ -59,9 +58,11 @@ describe("tracking engine", () => {
       1000 / height + 0.001,
     );
 
-    const missingUpdate = engine.processFrame(createFlatFrame(width, height, 120))[0];
+    const missingUpdates = Array.from({ length: TRACKING_LOST_FRAME_TOLERANCE }).flatMap(() =>
+      engine.processFrame(createFlatFrame(width, height, 120)),
+    );
 
-    expect(missingUpdate?.isVisible).toBe(false);
+    expect(missingUpdates[0]?.isVisible).toBe(false);
   });
 
   test("moves a box with its tracked center and keeps its size", () => {

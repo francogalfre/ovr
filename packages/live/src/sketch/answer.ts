@@ -10,7 +10,7 @@ export function parseSketchAnswer(answerText: string, drawingCount: number): Ske
   );
 
   if (drawings.every((strokes) => strokes.length === 0)) {
-    throw new Error("Sketch answer is malformed: nothing can be drawn");
+    throw new Error("Sketch answer has no drawable strokes");
   }
 
   return { drawings };

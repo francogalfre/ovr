@@ -62,10 +62,6 @@ function renderDrawingByKind(drawing: Drawing, context: DrawingRenderContext): v
 }
 
 export function renderDrawing(entry: DrawingEntry, request: DrawingRenderRequest): void {
-  if (!entry.isVisible) {
-    return;
-  }
-
   const appearance = computeDrawingAppearance(
     entry,
     request.nowInMilliseconds,

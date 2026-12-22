@@ -101,6 +101,12 @@ export function createFakeDrawingSurface(): FakeDrawingSurface {
     closePath() {
       surface.operations.push("closePath");
     },
+    rect() {
+      surface.operations.push("rect");
+    },
+    clip() {
+      surface.operations.push("clip");
+    },
     moveTo() {
       surface.operations.push("moveTo");
     },

@@ -12,7 +12,8 @@ export function guardDrawingStore(
 
   return {
     ...drawingStore,
-    addDrawing: (drawing) => whenCurrent(() => drawingStore.addDrawing(drawing)),
+    addDrawing: (drawing, reference) =>
+      whenCurrent(() => drawingStore.addDrawing(drawing, reference)),
     keepDrawing: (id) => whenCurrent(() => drawingStore.keepDrawing(id)),
     clearDrawings: () => whenCurrent(drawingStore.clearDrawings),
   };

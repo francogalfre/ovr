@@ -6,7 +6,10 @@ import { buildDrawingBatch } from "@/overlay/batch";
 import { describeOverlayFailure, OverlayFailureSchema } from "@/overlay/failure";
 import { OVERLAY_CAPTURE_WIDTH_IN_PIXELS } from "@ovr/contracts/overlay/limits";
 import type { Drawing, DrawingStore } from "@ovr/contracts/overlay/drawing";
+import { encodeImage } from "@/overlay/encode";
 import type {
+  DrawingAddition,
+  LocatedTargets,
   OverlayCapture,
   OverlayCaptureResult,
   OverlayPointLookup,
@@ -70,10 +73,16 @@ export async function handleOverlayToolCall(
 
     logger.info("overlay.targets", { callId: toolCall.callId, targetCount: targets.length });
 
-    const points = await locateTargets(targets, dependencies, span);
+    const { points, reference } = await locateTargets(targets, dependencies, span);
     const batch = buildDrawingBatch(toolCall.callId, overlayArguments.items, points, figures);
 
-    addDrawings(batch.drawings, dependencies.drawingStore, span);
+    const addition = {
+      drawings: batch.drawings,
+      reference,
+      shouldKeep: overlayArguments.keep === true,
+    };
+
+    addDrawings(addition, dependencies.drawingStore, span);
 
     const output: OverlayOutput = {
       drawn: batch.drawings.map((drawing) => drawing.id),
@@ -98,14 +107,16 @@ async function locateTargets(
   targets: readonly string[],
   dependencies: OverlayToolDependencies,
   parentSpan: Span,
-): Promise<Map<string, PointFound>> {
+): Promise<LocatedTargets> {
   if (targets.length === 0) {
-    return new Map();
+    return { points: new Map(), reference: null };
   }
 
+  const reference = dependencies.captureReference?.() ?? null;
   const image = await captureImage(dependencies.capture, parentSpan);
+  const points = await findOverlayPoints(targets, image.base64, dependencies, parentSpan);
 
-  return findOverlayPoints(targets, image.base64, dependencies, parentSpan);
+  return { points, reference };
 }
 
 async function captureImage(
@@ -118,17 +129,7 @@ async function captureImage(
 
   try {
     const image = await capture(OVERLAY_CAPTURE_WIDTH_IN_PIXELS);
-    const bytes = new Uint8Array(await image.arrayBuffer());
-    let binary = "";
-
-    for (const byte of bytes) {
-      binary += String.fromCharCode(byte);
-    }
-
-    const result: OverlayCaptureResult = {
-      base64: btoa(binary),
-      sizeInBytes: bytes.byteLength,
-    };
+    const result = await encodeImage(image);
 
     span.end({ mimeType: image.type, sizeInBytes: result.sizeInBytes });
 
@@ -180,12 +181,13 @@ async function findOverlayPoints(
   }
 }
 
-function addDrawings(drawings: readonly Drawing[], store: DrawingStore, parentSpan: Span): void {
+function addDrawings(addition: DrawingAddition, store: DrawingStore, parentSpan: Span): void {
+  const { drawings } = addition;
   const span = parentSpan.span("overlay.store", { count: drawings.length });
 
   try {
     for (const drawing of drawings) {
-      store.addDrawing(drawing);
+      addDrawing(drawing, addition, store);
     }
 
     span.end({
@@ -203,5 +205,13 @@ function addDrawings(drawings: readonly Drawing[], store: DrawingStore, parentSp
   } catch (error) {
     span.fail(error instanceof Error ? error : new Error("Could not add the drawings"));
     throw error;
+  }
+}
+
+function addDrawing(drawing: Drawing, addition: DrawingAddition, store: DrawingStore): void {
+  store.addDrawing(drawing, addition.reference);
+
+  if (addition.shouldKeep) {
+    store.keepDrawing(drawing.id);
   }
 }

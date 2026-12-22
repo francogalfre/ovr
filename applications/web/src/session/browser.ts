@@ -9,6 +9,7 @@ import { createDebugIdentifier } from "@/debug/identifier";
 import { selectFrameSize } from "@/overlay/project";
 import { drawingStore } from "@/overlay/store";
 import { createOverlayPointLookup } from "@/overlay/tool";
+import { browserFetch } from "@/session/fetch";
 import { guardDrawingStore } from "@/session/guard";
 import type {
   BrowserSessionPorts,
@@ -18,6 +19,7 @@ import type {
 import { answerToolCall } from "@/tools/dispatch";
 import { createSketchLookup } from "@/tools/lookup";
 import type { Viewport } from "@/tools/schema";
+import { createReferenceCapture } from "@/tracking/capture";
 
 const IS_PREVIEW_MIRRORED = true;
 
@@ -50,16 +52,13 @@ function answerBrowserToolCall(
     apiKey: settings.apiKey,
     drawingStore: guardDrawingStore(drawingStore, request.isCurrentSession),
     capture: createBrowserCameraCapture(videoElement),
+    captureReference: createReferenceCapture(videoElement),
     findPoints: createOverlayPointLookup(browserFetch, logger),
     findSketch: createSketchLookup(browserFetch, logger),
     readViewport: () => readViewport(videoElement),
     isMirrored: IS_PREVIEW_MIRRORED,
     logger,
   });
-}
-
-function browserFetch(url: string, options: RequestInit): Promise<Response> {
-  return fetch(url, options);
 }
 
 function readViewport(videoElement: HTMLVideoElement | null): Viewport {

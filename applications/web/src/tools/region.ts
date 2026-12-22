@@ -4,11 +4,13 @@ import type { PixelBox } from "@/overlay/schema";
 
 const SIDE_INSET_IN_PIXELS = 16;
 
-const HEADER_INSET_IN_PIXELS = 80;
+const NARROW_SCREEN_WIDTH_IN_PIXELS = 640;
+
+const WIDE_HEADER = { insetInPixels: 80, maximumRatio: 0.15 } as const;
+
+const NARROW_HEADER = { insetInPixels: 180, maximumRatio: 0.22 } as const;
 
 const CONTROLS_INSET_IN_PIXELS = 176;
-
-const MAXIMUM_HEADER_RATIO = 0.15;
 
 const MAXIMUM_CONTROLS_RATIO = 0.3;
 
@@ -21,7 +23,8 @@ const PLACEMENT_FRACTIONS = {
 } as const satisfies Record<SketchPlacement, PixelBox>;
 
 export function computeFreeArea(displaySize: PixelSize): PixelBox {
-  const top = Math.min(HEADER_INSET_IN_PIXELS, displaySize.height * MAXIMUM_HEADER_RATIO);
+  const header = displaySize.width < NARROW_SCREEN_WIDTH_IN_PIXELS ? NARROW_HEADER : WIDE_HEADER;
+  const top = Math.min(header.insetInPixels, displaySize.height * header.maximumRatio);
   const bottom = Math.min(CONTROLS_INSET_IN_PIXELS, displaySize.height * MAXIMUM_CONTROLS_RATIO);
 
   return {

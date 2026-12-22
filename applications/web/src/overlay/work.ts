@@ -17,6 +17,15 @@ function isDrawInActive(
   );
 }
 
+function isVisibilityFading(entry: DrawingEntry, nowInMilliseconds: number): boolean {
+  const changedAtInMilliseconds = entry.visibilityChangedAtInMilliseconds;
+
+  return (
+    changedAtInMilliseconds !== undefined &&
+    nowInMilliseconds < changedAtInMilliseconds + DRAWING_FADE_OUT_IN_MILLISECONDS
+  );
+}
+
 function computeExpirationWork(entry: DrawingEntry, nowInMilliseconds: number): DrawingWork {
   if (entry.expiresAtInMilliseconds === null) {
     return { shouldAnimate: false, nextTimeoutInMilliseconds: null };
@@ -54,7 +63,10 @@ export function computeNextDrawingWork(
   let nextTimeoutInMilliseconds: number | null = null;
 
   for (const entry of entries) {
-    if (isDrawInActive(entry, nowInMilliseconds, prefersReducedMotion)) {
+    if (
+      isDrawInActive(entry, nowInMilliseconds, prefersReducedMotion) ||
+      isVisibilityFading(entry, nowInMilliseconds)
+    ) {
       shouldAnimate = true;
     }
 

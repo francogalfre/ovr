@@ -66,6 +66,14 @@ describe("placeSketches", () => {
     }
   });
 
+  test("leaves the stacked phone header free", () => {
+    const boxes = place(6, { displaySize: PORTRAIT });
+
+    for (const box of boxes) {
+      expect(box.y - box.side / 2).toBeGreaterThanOrEqual(170);
+    }
+  });
+
   test("keeps left on the left of the screen with a mirrored camera", () => {
     const [box] = place(1, { placement: "left", isMirrored: true });
 

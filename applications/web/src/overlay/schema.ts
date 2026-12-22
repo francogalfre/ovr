@@ -1,9 +1,9 @@
 import type { Logger } from "@ovr/observability/schema";
 
 import type { FigureColor } from "@ovr/contracts/overlay/figures";
-import type { Drawing, DrawingStore } from "@ovr/contracts/overlay/drawing";
+import type { Drawing, DrawingStore, ReferenceFrame } from "@ovr/contracts/overlay/drawing";
 import type { PixelPoint, PixelSize } from "@ovr/contracts/overlay/schema";
-import type { PointResponse } from "@ovr/contracts/point/schema";
+import type { PointFound, PointResponse } from "@ovr/contracts/point/schema";
 import type { Provider } from "@ovr/contracts/provider/schema";
 
 export type OverlayDrawingBatch = {
@@ -46,6 +46,8 @@ export type DrawingSurface = {
   restore: () => void;
   beginPath: () => void;
   closePath: () => void;
+  rect: (x: number, y: number, width: number, height: number) => void;
+  clip: () => void;
   moveTo: (x: number, y: number) => void;
   lineTo: (x: number, y: number) => void;
   quadraticCurveTo: (controlX: number, controlY: number, x: number, y: number) => void;
@@ -120,11 +122,23 @@ export type OverlayPointRequest = {
 
 export type OverlayPointLookup = (request: OverlayPointRequest) => Promise<PointResponse>;
 
+export type LocatedTargets = {
+  points: Map<string, PointFound>;
+  reference: ReferenceFrame | null;
+};
+
+export type DrawingAddition = {
+  drawings: readonly Drawing[];
+  reference: ReferenceFrame | null;
+  shouldKeep: boolean;
+};
+
 export type OverlayToolDependencies = {
   provider: Provider;
   apiKey: string;
   drawingStore: DrawingStore;
   capture: OverlayCapture;
+  captureReference?: () => ReferenceFrame | null;
   findPoints: OverlayPointLookup;
   logger?: Logger;
 };

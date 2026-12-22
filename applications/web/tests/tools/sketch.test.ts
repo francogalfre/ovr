@@ -97,6 +97,7 @@ describe("answerSketchToolCall", () => {
     ["OpenAI answer request failed (network)", "network failure"],
     ["This Gemini key has no access to the model (model_unavailable, status 404)", "no access"],
     ["Sketch answer is malformed", "unreadable answer"],
+    ["Sketch answer has no drawable strokes", "the drawing came back empty"],
   ])("tells the model the reason of %s", async (message, reason) => {
     const harness = createToolHarness({
       findSketch: async () => {

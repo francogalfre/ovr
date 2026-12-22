@@ -26,10 +26,12 @@ How to write here:
 - 2026-12-22: To test a session without keys, drive Chrome with fake media flags and replace `window.fetch` with a loopback `RTCPeerConnection` that answers as the provider. It covers tools, drawings, camera toggling, reconnect and close for both providers; it says nothing about real model quality or latency.
 - 2026-12-22: Gemini reports an invalid key with HTTP 400 and reason `API_KEY_INVALID`, not 401.
 - 2026-12-22: Sketches are SVG paths, one answer request per call, `detailed` then `fast` (`AnswerRequest.quality`). Canvas tests pass `createFakePath` since Bun has no `Path2D`. The new look and sketch quality are not verified with a real key or in a real browser.
+- 2026-12-22: To check tracking without keys, feed Chrome a panning video with `--use-file-for-fake-video-capture=<file>.mjpeg` and compare the marks canvas with a colored object in the video. In dev and in the production build under its CSP, marks stayed about 5 px from the object.
 
 ## Open
 
-- 2026-12-22: `applications/web/src/tracking` and `applications/web/src/guide` have no caller in the app: marks stay where they were drawn and do not follow the object. Wiring tracking (#18) comes before augmented reality.
+- 2026-12-22: Tracking is wired (`session/tracking.ts`) but not tried with a real camera: thresholds in `tracking/limits.ts` were tuned on synthetic frames only. It follows translation, not scale or rotation. Turning the camera off removes unkept ring, arrow, box and label marks.
+- 2026-12-22: `applications/web/src/guide` still has no caller in the app.
 - 2026-12-22: Needs a manual session with a real Gemini key and a real OpenAI key; CORS preflight is verified, full sessions are not. OpenAI's 401 for a well formed but wrong key (`sk-...`) has no allow-origin header, so Chrome reports it as a CORS block; that alone does not mean a valid key fails. Test CORS in a real browser with a well formed key: `Bearer invalid` gets a different, readable 401.
 - 2026-12-18: Measure the real live session length before building session resumption. The first plan said about two minutes.
 - 2026-12-19: Overlay failures reach the model as `{ error }` with the real reason (`applications/web/src/overlay/failure.ts`). Malformed Live `function_call` events get an error result instead of being dropped. Pointing requests time out after 15 seconds. Labels match ignoring articles and case (`packages/live/src/point/label.ts`). Not verified against real Gemini: whether the live model retries after a tool error.

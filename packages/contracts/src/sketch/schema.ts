@@ -5,12 +5,11 @@ import {
   createTruncatedTextSchema,
 } from "@ovr/contracts/overlay/bounds";
 import { FigureColorSchema } from "@ovr/contracts/overlay/figures";
-import {
-  MAXIMUM_FIGURE_LABEL_LENGTH,
-  NORMALIZED_COORDINATE_MAXIMUM,
-} from "@ovr/contracts/overlay/limits";
+import { NORMALIZED_COORDINATE_MAXIMUM } from "@ovr/contracts/overlay/limits";
 
 export const MAXIMUM_SUBJECT_LENGTH = 120;
+
+export const MAXIMUM_SKETCH_LABEL_LENGTH = 20;
 
 export const MAXIMUM_DRAWING_COUNT = 6;
 
@@ -52,7 +51,7 @@ export type SketchAnswer = {
 
 const subjectSchema = createTruncatedTextSchema(MAXIMUM_SUBJECT_LENGTH);
 
-const labelSchema = createTruncatedTextSchema(MAXIMUM_FIGURE_LABEL_LENGTH)
+const labelSchema = createTruncatedTextSchema(MAXIMUM_SKETCH_LABEL_LENGTH)
   .optional()
   .catch(undefined);
 

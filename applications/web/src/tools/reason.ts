@@ -19,6 +19,11 @@ const SKETCH_REASONS = [
     advice: "Check the connection and try once more.",
   },
   { marker: "malformed", reason: "unreadable answer", advice: "Try once more." },
+  {
+    marker: "no drawable strokes",
+    reason: "the drawing came back empty",
+    advice: "Try once more, describing the object more simply.",
+  },
   { marker: "has no answer", reason: "unreadable answer", advice: "Try once more." },
 ] as const;
 

@@ -137,3 +137,39 @@ export function createFakeScheduler(): FakeScheduler {
 
   return scheduler;
 }
+
+const NOISE_CELL_IN_PIXELS = 7;
+
+function hashValue(x: number, y: number): number {
+  const mixed = Math.imul(x, 374761393) ^ Math.imul(y, 668265263);
+  const scrambled = Math.imul(mixed ^ (mixed >>> 13), 1274126177);
+
+  return ((scrambled ^ (scrambled >>> 16)) >>> 0) % 256;
+}
+
+function blend(start: number, end: number, ratio: number): number {
+  return start + (end - start) * ratio;
+}
+
+function noiseValue(x: number, y: number): number {
+  const column = Math.floor(x / NOISE_CELL_IN_PIXELS);
+  const row = Math.floor(y / NOISE_CELL_IN_PIXELS);
+  const horizontal = x / NOISE_CELL_IN_PIXELS - column;
+  const vertical = y / NOISE_CELL_IN_PIXELS - row;
+  const top = blend(hashValue(column, row), hashValue(column + 1, row), horizontal);
+  const bottom = blend(hashValue(column, row + 1), hashValue(column + 1, row + 1), horizontal);
+
+  return Math.round(blend(top, bottom, vertical));
+}
+
+export function createNoiseFrame(offsetX: number, offsetY: number): GrayFrame {
+  const width = 640;
+  const height = 360;
+  const pixels = new Uint8Array(width * height);
+
+  for (let index = 0; index < pixels.length; index += 1) {
+    pixels[index] = noiseValue((index % width) - offsetX, Math.floor(index / width) - offsetY);
+  }
+
+  return { width, height, pixels };
+}

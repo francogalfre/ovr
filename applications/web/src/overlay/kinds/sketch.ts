@@ -11,7 +11,22 @@ import {
 } from "@/overlay/limits";
 import { applyDrawingDash } from "@/overlay/paint";
 import { projectPoint, projectRadius } from "@/overlay/project";
-import type { DrawingRenderContext, SketchBox } from "@/overlay/schema";
+import type { DrawingRenderContext, DrawingSurface, SketchBox } from "@/overlay/schema";
+
+const CLIP_MARGIN_IN_VIEW_UNITS = 5;
+
+function clipToViewBox(surface: DrawingSurface): void {
+  const sideInViewUnits = SKETCH_VIEW_BOX_SIZE + 2 * CLIP_MARGIN_IN_VIEW_UNITS;
+
+  surface.beginPath();
+  surface.rect(
+    -CLIP_MARGIN_IN_VIEW_UNITS,
+    -CLIP_MARGIN_IN_VIEW_UNITS,
+    sideInViewUnits,
+    sideInViewUnits,
+  );
+  surface.clip();
+}
 
 function strokePicture(figure: SketchFigure, box: SketchBox, context: DrawingRenderContext): void {
   const surface = context.surface;
@@ -24,6 +39,7 @@ function strokePicture(figure: SketchFigure, box: SketchBox, context: DrawingRen
   surface.save();
   surface.translate(box.center.x - box.sideInPixels / 2, box.center.y - box.sideInPixels / 2);
   surface.scale(scale, scale);
+  clipToViewBox(surface);
   surface.lineCap = "round";
   surface.lineJoin = "round";
   applyDrawingDash(surface, SKETCH_DASH_LENGTH_IN_VIEW_UNITS, context.progress);
