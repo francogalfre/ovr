@@ -191,6 +191,12 @@ describe("memory failures", () => {
     expect(slow.taskStore.getMachine()).toBeNull();
     expect(slow.memoryStore.getSnapshot().parkedTask?.stepIndex).toBe(1);
     expect(await source.database.load()).toMatchObject({ record: { task: { stepIndex: 1 } } });
+
+    slow.memoryStore.deleteTask();
+    await Bun.sleep(60);
+
+    expect(slow.memoryStore.getSnapshot().parkedTask).toBeNull();
+    expect(await source.database.load()).toMatchObject({ record: { task: null } });
   });
 
   test("ending a conversation keeps the task only while memory is on", async () => {
