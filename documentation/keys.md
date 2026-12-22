@@ -1,12 +1,14 @@
 # Own key and hosting
 
-Approved on 2026-12-18. It replaces the earlier decisions that Ovr runs on its own keys and that the real key lives only in the Worker.
+Approved on 2026-12-18 and updated on 2026-12-22. It replaces the earlier decisions that Ovr runs on its own keys and that the real key lives only in the Worker.
 
 ## Intent
 
 Ovr is open source and early. Each person brings their own model API key, so the project pays nothing per session and needs no accounts, limits or budget code.
 
 ## Approaches
+
+The options weighed on 2026-12-18.
 
 | approach | what it is | gains | costs |
 | --- | --- | --- | --- |
@@ -22,7 +24,7 @@ Chosen: A for both providers. The browser calls Gemini and OpenAI directly with 
 - The preflight of `api.openai.com/v1/live/sessions`, `/v1/responses` and `generativelanguage.googleapis.com` allows any origin (checked 2026-12-22). Gemini errors are readable from the browser. OpenAI's 401 for a wrong key carries no allow-origin header, so the browser cannot read it and the app shows a generic connection message that names the key, the credit and the connection.
 - Whether a browser can read OpenAI's successful answer needs a session with a real key. If it cannot, GPT-Live needs approach B: a relay on the Worker that forwards the key and stores nothing.
 - Gemini Live accepts a WebSocket from the browser. Short lived tokens exist to protect a developer's key from the people using an app: https://ai.google.dev/gemini-api/docs/live-api/ephemeral-tokens (read 2026-12-18). Here the key belongs to the person at the keyboard.
-- Gemini's free tier uses the content to improve Google's products. The app must say so before the first session.
+- Gemini's free tier uses the content to improve Google's products. The key screen says it before the first session, see [security.md](./security.md#notice-before-the-first-session).
 
 ## Rules for the key
 
@@ -35,27 +37,14 @@ Chosen: A for both providers. The browser calls Gemini and OpenAI directly with 
 
 Chosen: Cloudflare Workers. Static files are free and unlimited, the free plan allows 100,000 requests per day, and the Worker serves the built PWA. See [deploy.md](./deploy.md).
 
-## What changes
+## Built and open
 
-| issue | change |
-| --- | --- |
-| #4 deploy | Kept, without Worker secrets |
-| #5 spike | Uses the tester's own keys |
-| #6 session endpoint | Not built; only needed if a real OpenAI session fails on CORS |
-| #7 limits and invite code | Not needed for the BYOK prototype; update the issue separately |
-| #8 live adapter | Both providers behind one interface, plus a key screen |
-| #15 pointing endpoint | Becomes a browser module that calls the model with the user's key |
-| #27, #28 cost and twenty users | Shrink to privacy wording and feedback |
+Built: the key screen and key storage, both providers behind one live interface, pointing and sketching from the browser. `applications/edge` only serves the app's static files.
 
-`applications/edge` only serves the app static files. Guides, drawing, tracking and the test sets do not change.
+Open:
 
-## Order
-
-1. Key screen and key storage, with tests.
-2. Live adapter with Gemini and OpenAI, then microphone, camera and session screen (issues 8 to 11).
-3. Pointing from the browser and the overlay tool (issues 14 to 16). Preflight is verified; test a full call with a real key.
-4. Guides and step checks (issues 19 to 22).
-
-## Open questions
-
+- A full OpenAI session with a real key is not verified.
+- Guides and step checks are not built.
 - Is a key screen acceptable for the 20 person test, knowing that most people do not have an API key.
+
+What a session costs is in [costs.md](./costs.md).

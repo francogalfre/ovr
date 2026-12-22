@@ -16,8 +16,8 @@ Include what you found, how to reproduce it and what an attacker could do with i
 
 ## Privacy
 
-- Each user brings their own model key. Gemini sends it from the browser to Google. A future GPT-Live relay forwards the key to OpenAI once and never logs or stores it.
-- Camera video and audio go to Google during a session, and to OpenAI with GPT-Live.
-- On the Gemini free tier, Google uses content to improve its products ([Gemini pricing](https://aistudio.google.com/docs/pricing)).
+- Each user brings their own model key. It stays in the browser and is sent only to Google for Gemini or to OpenAI for OpenAI. There is no relay.
+- Camera video and audio go to the chosen provider during a session.
+- On the Gemini free tier, Google uses content to improve its products and people may review it ([Gemini terms](https://aistudio.google.com/docs/terms)).
 
-How we protect these is described in [documentation/security.md](./documentation/security.md).
+Each provider's terms and how we protect these are described in [documentation/security.md](./documentation/security.md).
