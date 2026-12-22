@@ -29,6 +29,8 @@ Franco does these steps once.
 
 The deploy is manual only for now. Deploying on every push to `main` comes after Phase 1 works.
 
+The build emits `sw.js` with a versioned cache of the shell assets. The page is cached as `/`, because Cloudflare redirects `/index.html` and a redirected answer cannot open the app offline. With a connection the page always comes from the network. A new worker takes over, and removes the old cache, once every open tab of the app is closed. `_headers` keeps `/sw.js` and the HTML revalidating while hashed assets under `/assets/*` are immutable.
+
 ## Local check
 
 ```sh

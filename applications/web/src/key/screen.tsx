@@ -7,6 +7,9 @@ import { KeyBackButton } from "@/key/back";
 import { KeyForm } from "@/key/form";
 import { selectKeyMessages, selectProviderTitle } from "@/key/messages";
 import { KeyNotes } from "@/key/notes";
+import { browserConnection } from "@/offline/connection";
+import { OfflineNotice } from "@/offline/notice";
+import { useOnline } from "@/offline/use";
 import { LanguageControl } from "@/preference/languages";
 import { ProviderControl } from "@/preference/providers";
 import type { LanguageChoice } from "@/preference/schema";
@@ -21,6 +24,7 @@ export type KeyScreenProps = {
 
 export function KeyScreen(props: KeyScreenProps): ReactElement {
   const { store, language, provider, onProviderChange, onLanguageChange } = props;
+  const isOnline = useOnline(browserConnection);
   const messages = selectKeyMessages(language);
   return (
     <main className="flex min-h-dvh items-center justify-center bg-umbra p-6 text-corona">
@@ -28,6 +32,9 @@ export function KeyScreen(props: KeyScreenProps): ReactElement {
         <div className="mb-8 flex items-center justify-between gap-4">
           <img src="/icon.svg" alt="Ovr" className="size-9" />
           <LanguageControl language={language} onLanguageChange={onLanguageChange} />
+        </div>
+        <div className="mb-6 empty:hidden">
+          <OfflineNotice isOnline={isOnline} language={language} provider={provider} />
         </div>
         <h1 className="text-2xl font-medium">{selectProviderTitle(messages, provider)}</h1>
         <p className="mt-3 mb-8 text-gris">{messages.introduction}</p>

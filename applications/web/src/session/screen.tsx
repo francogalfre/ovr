@@ -5,6 +5,8 @@ import type { Provider } from "@ovr/contracts/provider/schema";
 import { CameraPreview } from "@/camera/preview";
 import { debugLogs } from "@/debug/client";
 import { keyStore } from "@/key/store";
+import { browserConnection } from "@/offline/connection";
+import { useOnline } from "@/offline/use";
 import type { LanguageChoice } from "@/preference/schema";
 import { SessionControls } from "@/session/controls";
 import { SessionHeader } from "@/session/header";
@@ -22,6 +24,7 @@ export type SessionScreenProps = {
 export function SessionScreen(props: SessionScreenProps): ReactElement {
   const { provider, apiKey, language } = props;
   const session = useSession({ provider, apiKey, language });
+  const isOnline = useOnline(browserConnection);
   const messages = selectSessionMessages(language);
   const caption = session.failure === null ? session.caption : messages.failures[session.failure];
 
@@ -49,7 +52,9 @@ export function SessionScreen(props: SessionScreenProps): ReactElement {
         caption={caption}
         isCameraEnabled={session.isCameraEnabled}
         hasCamera={session.hasCamera}
+        isOnline={isOnline}
         language={language}
+        provider={provider}
         onToggleListening={session.toggleSession}
         onToggleCamera={session.toggleCamera}
       />

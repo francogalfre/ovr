@@ -13,7 +13,9 @@ function renderControls(overrides: Partial<SessionControlsProps> = {}): string {
       caption: "",
       isCameraEnabled: false,
       hasCamera: true,
+      isOnline: true,
       language: "es-AR",
+      provider: "gemini",
       onToggleListening: () => {},
       onToggleCamera: () => {},
       ...overrides,
@@ -71,6 +73,14 @@ describe("SessionControls", () => {
 
     expect(markup).toContain('aria-label="Intentar de nuevo"');
     expect(markup).toContain("Permití el acceso al micrófono e intentá de nuevo.");
+    expect(markup).not.toContain('disabled=""');
+  });
+
+  test("shows the offline message and still lets the user try", () => {
+    const markup = renderControls({ isOnline: false, provider: "openai" });
+
+    expect(markup).toContain("Sin conexión. Ovr necesita internet para hablar con OpenAI.");
+    expect(markup).toContain('aria-label="Iniciar conversación"');
     expect(markup).not.toContain('disabled=""');
   });
 

@@ -1,5 +1,8 @@
 import type { ReactElement } from "react";
 
+import type { Provider } from "@ovr/contracts/provider/schema";
+
+import { OfflineNotice } from "@/offline/notice";
 import { SessionCaption } from "@/session/caption";
 import type { SessionState } from "@/session/machine";
 import { selectSessionMessages } from "@/session/messages";
@@ -9,7 +12,9 @@ export type SessionControlsProps = {
   caption: string;
   isCameraEnabled: boolean;
   hasCamera: boolean;
+  isOnline: boolean;
   language: string;
+  provider: Provider;
   onToggleListening: () => void;
   onToggleCamera: () => void;
 };
@@ -19,7 +24,9 @@ export function SessionControls({
   caption,
   isCameraEnabled,
   hasCamera,
+  isOnline,
   language,
+  provider,
   onToggleListening,
   onToggleCamera,
 }: SessionControlsProps): ReactElement {
@@ -42,6 +49,7 @@ export function SessionControls({
   return (
     <section className="pointer-events-none absolute inset-0 flex flex-col justify-end p-6">
       <div className="pointer-events-auto mx-auto flex w-full max-w-xl flex-col items-center gap-4">
+        <OfflineNotice isOnline={isOnline} language={language} provider={provider} />
         <SessionCaption text={captionText} />
 
         <div className="grid grid-cols-[3rem_5rem_3rem] items-center gap-4">
