@@ -21,8 +21,7 @@ Run from the repository root.
 
 1. Install Bun 1.4.
 2. `bun install`. The `prepare` script runs `lefthook install`, which sets up the git hooks.
-3. Copy `applications/edge/.dev.vars.example` to `applications/edge/.dev.vars` and fill it. See [environment.md](./environment.md).
-4. `bun run dev`, then open the web app and allow the camera.
+3. `bun run dev`, then open `http://localhost:5173`, paste your own Gemini or OpenAI key and allow the camera. No environment variables are needed, see [environment.md](./environment.md).
 
 ## Git hooks
 

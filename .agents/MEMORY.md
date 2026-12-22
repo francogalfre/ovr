@@ -31,6 +31,7 @@ How to write here:
 - 2026-12-22: To check tracking without keys, feed Chrome a panning video with `--use-file-for-fake-video-capture=<file>.mjpeg` and compare the marks canvas with a colored object in the video. In dev and in the production build under its CSP, marks stayed about 5 px from the object. With the CPU saturated they lagged up to 57 px and recovered, so measure on a real phone before raising the frame size.
 - 2026-12-22: The `outline` mark was checked in headless Chrome with a contour computed by the fake model. No real model has been watched returning contours; if marks often arrive as boxes, check the contour rules in `packages/live/src/point/outline.ts`.
 - 2026-12-22: `diagram` layout is computed at render time and cached per diagram and screen size (`applications/web/src/diagram`). Checked by eye in headless Chrome. Eight detailed boxes on a 390 px wide screen lose their detail text.
+- 2026-12-22: Cost figures and provider terms are in `documentation/costs.md` and `security.md`. Gemini Live re-bills the whole context each turn, and Gemini terms restrict consumer use, minors and unpaid use in the EEA, Switzerland and the UK. The maintainer has not decided how the app handles that.
 
 - 2026-12-22: Tasks: `applications/web/src/tools/task.ts` and `step.ts`. Step drawings are the ones whose id starts with `step-`. `check_step` should call `pass` or `fail` on `taskStore.getMachine()`. Gemini `addContext` sends an `input` turn, which may make the model speak: do not use it for silent context.
 

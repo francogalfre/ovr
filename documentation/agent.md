@@ -6,11 +6,10 @@ This file is about the product agent. The rules for coding agents working on thi
 
 ## The flow of one question
 
-1. The user presses the microphone. In that same moment the browser takes a good quality frame and opens the live session with the selected provider, Gemini or OpenAI, directly with the user's own key.
-2. While the user talks, the browser sends that frame to the pointing model directly. This is the scene index: when the question ends, the point is often already there.
-3. The live model listens to the audio and receives video at one frame per second. It answers by voice and calls tools when it needs them.
-4. When it calls `overlay`, the browser takes a fresh high resolution frame, asks the pointing model for the point, and draws the mark and tracks it on every frame.
-5. Tools do not block the voice. Ovr keeps talking while the mark is computed.
+1. The user presses the microphone. The browser opens the live session with the selected provider, Gemini or OpenAI, directly with the user's own key.
+2. The live model listens to the audio and receives the camera video (Gemini gets about one frame per second). It answers by voice and calls tools when it needs them.
+3. When it calls `overlay`, the browser takes a fresh high resolution frame, asks the pointing model for the point, and draws the mark and tracks it on every frame.
+4. Tools do not block the voice. Ovr keeps talking while the mark is computed.
 
 ## Tools
 
@@ -52,7 +51,7 @@ This is the part general assistants do not do, and the part a brand pays for.
 
 ## Voice: SOUL.md
 
-One identity serves both providers. `packages/shared/src/soul/SOUL.md` defines how Ovr talks and behaves. It is ours, not the user's: versioned in the repository and covered by evals before it changes. Instruction builders in `packages/shared/src/soul` send it to each provider; skills live in `packages/shared/src/skills`.
+One identity serves both providers. `packages/shared/src/soul/SOUL.md` defines how Ovr talks and behaves. It is ours, not the user's: versioned in the repository and, once evals exist, covered by them before it changes. Instruction builders in `packages/shared/src/soul` send it to each provider; skills live in `packages/shared/src/skills`.
 
 - Gemini (`gemini-live-1`) runs everything in one live model with `SOUL.md` plus skills.
 - GPT-Live 1.2 (`gpt-live-1.2`) is the voice and delegates tool work to a Responses model (`gpt-6-luna`): the voice gets `SOUL.md` plus `delegation.md`, and the backend gets `backend.md` plus skills.
@@ -68,13 +67,15 @@ The user only adjusts preferences: language, level, dominant hand, units.
 
 ## Memory
 
+Planned, not built.
+
 - **User memory**: tools they own, experience level, where they left each guide. Local first, on the device. Optional encrypted sync comes with accounts.
 - **Session memory**: short descriptions of objects seen during the session ("the screwdriver was on the table a minute ago"), never photos.
 - **Spatial memory**: comes with native anchors, out of scope for version 1.
 
 ## Evals
 
-From the first mark on, every change to pointing, the soul or a tool is measured:
+Planned: there is no photo set yet. Once there is, every change to pointing, the soul or a tool is measured:
 
 - A fixed set of real photos with the correct point marked by hand. Metric: share of marks that land on the right part.
 - Time to first word and time to mark, median and p95.
