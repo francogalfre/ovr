@@ -22,12 +22,24 @@ In version 1, every tool runs in the browser. Tool names in the code are English
 | `sketch` | Draws up to six things from ideas as line drawings: ready ones by emoji, the rest with one answer model request |
 | `diagram` | Draws boxes and arrows with names, laid out by the browser |
 | `clear` | Erases marks |
+| `start_task` | Starts a step by step task from a title, items and 2 to 12 steps the live model writes, and returns step 1 |
+| `next_step` | Moves with `go`: `next` (default), `back`, `repeat` or `stop`, and returns the step to say |
 
-Planned, not built: `next_step`, `check_step`, `read_manual`, `remember`.
+Planned, not built: `check_step`, `read_manual`, `remember`.
+
+Two task tools keep the schema small: the model can start any task from its own knowledge, and one tool covers every move. `check_step` will be a third tool that calls `pass` or `fail` on the same machine.
 
 ## The guide is a state machine
 
-Every guide is versioned JSON: steps, the parts and hardware of each step, the success condition and the common errors. The agent never improvises the order.
+The model writes the steps once, then the state machine in `packages/shared/src/guide` keeps the order: `start`, `current`, `pass`, `fail`, `back`, `done`. The model cannot jump to a step.
+
+- Authored guides are versioned JSON (`GuideSchema`): parts, ingredients or objects, steps with a visual success condition, known errors and optional freeform drawing. Examples live in `packages/contracts/src/guide/examples`. `buildGuideTask` turns a guide into the task the machine runs; nothing in the app loads a guide yet.
+- A task started by the model (`StartTaskArgumentsSchema`) is capped and every line of text is flattened to one line.
+- Starting a step draws its things: a thing with an emoji as a ready picture, a thing without one as a ring on the camera. The marks of the previous step are erased. The answer waits at most 4 seconds for drawing and a failed drawing never blocks the step.
+- The task lives in memory outside the session, until the page reloads. A new session gets it in its instructions; OpenAI also gets each step as silent context. Gemini gets no mid-session text, because an `input` event is a user turn.
+- Today the step advances when the user says it is done or the model sees it.
+
+Planned for `check_step`:
 
 - It moves to the next step only when `check_step` passes.
 - When it sees a common error, it stops the user and marks the problem in the error color.

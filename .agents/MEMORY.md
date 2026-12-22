@@ -31,10 +31,12 @@ How to write here:
 - 2026-12-22: To check tracking without keys, feed Chrome a panning video with `--use-file-for-fake-video-capture=<file>.mjpeg` and compare the marks canvas with a colored object in the video. In dev and in the production build under its CSP, marks stayed about 5 px from the object. With the CPU saturated they lagged up to 57 px and recovered, so measure on a real phone before raising the frame size.
 - 2026-12-22: `diagram` layout is computed at render time and cached per diagram and screen size (`applications/web/src/diagram`). Checked by eye in headless Chrome. Eight detailed boxes on a 390 px wide screen lose their detail text.
 
+- 2026-12-22: Tasks: `applications/web/src/tools/task.ts` and `step.ts`. Step drawings are the ones whose id starts with `step-`. `check_step` should call `pass` or `fail` on `taskStore.getMachine()`. Gemini `addContext` sends an `input` turn, which may make the model speak: do not use it for silent context.
+
 ## Open
 
 - 2026-12-22: Tracking is wired (`session/tracking.ts`) but not tried with a real camera: thresholds in `tracking/limits.ts` were tuned on synthetic frames only. It follows translation, not scale or rotation. Turning the camera off removes unkept ring, arrow, box and label marks.
-- 2026-12-22: `applications/web/src/guide` still has no caller in the app.
+- 2026-12-22: `start_task` and `next_step` are not tried with a real model: whether it calls them, and advances only when the user says so, is unverified.
 - 2026-12-22: Needs a manual session with a real OpenAI key; CORS preflight is verified, a full session is not. OpenAI's 401 for a well formed but wrong key (`sk-...`) has no allow-origin header, so Chrome reports it as a CORS block; that alone does not mean a valid key fails. Test CORS in a real browser with a well formed key: `Bearer invalid` gets a different, readable 401.
 - 2026-12-18: Measure the real live session length before building session resumption. The first plan said about two minutes.
 - 2026-12-19: Overlay failures reach the model as `{ error }` with the real reason (`applications/web/src/overlay/failure.ts`). Malformed Live `function_call` events get an error result instead of being dropped. Pointing requests time out after 15 seconds. Labels match ignoring articles and case (`packages/live/src/point/label.ts`). Not verified against real Gemini: whether the live model retries after a tool error.
