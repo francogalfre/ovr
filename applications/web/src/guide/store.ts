@@ -57,4 +57,8 @@ export function createTaskStore(): TaskStore {
 
 export const taskStore = createTaskStore();
 
-clearTaskWhenOwnerChanges({ taskStore, keyStore, preferenceStore });
+export const taskOwnership = clearTaskWhenOwnerChanges({
+  taskStore,
+  keyStore,
+  preferenceStore,
+});

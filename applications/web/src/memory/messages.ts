@@ -9,6 +9,8 @@ const MESSAGES = {
     kept: "Guarda tu nivel, mano hábil, unidades, hasta 20 datos y la tarea en curso. Apagarlo lo borra.",
     failed: "No pude guardar en este dispositivo.",
     eraseFailed: "No pude borrar lo guardado. No se borró nada más. Se reintenta al abrir la app.",
+    unread: "No pude leer lo guardado en este dispositivo. Para reintentar, activá la opción.",
+    erasing: "Borrando…",
     confirmHint: "Tocá de nuevo para borrar todo.",
     profile: "Perfil",
     facts: "Datos",
@@ -40,6 +42,8 @@ const MESSAGES = {
     failed: "I couldn't save on this device.",
     eraseFailed:
       "I couldn't delete what was stored. Nothing else was deleted. It is retried at the next start.",
+    unread: "I couldn't read what was stored on this device. Turn the option on to try again.",
+    erasing: "Deleting…",
     confirmHint: "Press again to delete everything.",
     profile: "Profile",
     facts: "Facts",

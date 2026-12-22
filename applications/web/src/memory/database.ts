@@ -3,7 +3,7 @@ import type { MemoryRecord } from "@ovr/contracts/memory/schema";
 
 import { openMemoryDatabase } from "@/memory/connection";
 import { withDeadline } from "@/memory/deadline";
-import { DATABASE_NAME, DEADLINE_IN_MILLISECONDS } from "@/memory/limits";
+import { DATABASE_NAME, DEADLINE_IN_MILLISECONDS, REFUSED_STORAGE_ERRORS } from "@/memory/limits";
 import { parseStored, putRecord, readStored } from "@/memory/record";
 import type { ConnectionRequest, MemoryDatabase, MemoryLoad } from "@/memory/schema";
 
@@ -25,7 +25,12 @@ export function createMemoryDatabase(
       await writeRecord(connect(true), record);
     },
     update: async (record) => writeRecord(connect(false), record),
-    remove: async () => removeDatabase(connect(false)),
+    remove: async () => {
+      if (factory !== undefined) {
+        await removeDatabase(connect(false));
+      }
+    },
+    exists: async () => hasDatabase(connect(false)),
   };
 }
 
@@ -66,15 +71,28 @@ async function writeRecord(request: ConnectionRequest, record: MemoryRecord): Pr
   return true;
 }
 
-function removeDatabase(request: ConnectionRequest): Promise<void> {
+async function removeDatabase(request: ConnectionRequest): Promise<void> {
+  try {
+    await deleteDatabase(request);
+  } catch (error) {
+    if (!(error instanceof Error && REFUSED_STORAGE_ERRORS.includes(error.name))) {
+      throw error;
+    }
+  }
+}
+
+async function deleteDatabase(request: ConnectionRequest): Promise<void> {
   const deleteRequest = request.factory.deleteDatabase(DATABASE_NAME);
   const removal = Promise.withResolvers<void>();
 
   deleteRequest.addEventListener("success", () => removal.resolve());
   deleteRequest.addEventListener("error", () => removal.reject(deleteRequest.error));
-  deleteRequest.addEventListener("blocked", () =>
-    removal.reject(new Error("The database is blocked by another tab")),
-  );
 
-  return withDeadline(removal.promise, request.deadlineInMilliseconds);
+  await withDeadline(removal.promise, request.deadlineInMilliseconds);
+}
+
+async function hasDatabase(request: ConnectionRequest): Promise<boolean> {
+  const databases = await withDeadline(request.factory.databases(), request.deadlineInMilliseconds);
+
+  return databases.some((database) => database.name === DATABASE_NAME);
 }

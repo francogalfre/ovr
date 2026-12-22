@@ -25,3 +25,7 @@ export type TaskOwnerStores = {
   keyStore: KeyStore;
   preferenceStore: PreferenceStore;
 };
+
+export type TaskOwnership = {
+  noteSessionStart: () => void;
+};

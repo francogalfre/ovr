@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { readMemoryRecord } from "@ovr/contracts/memory/migrate";
-import { RememberArgumentsSchema } from "@ovr/contracts/memory/schema";
+import { MemoryFactSchema, RememberArgumentsSchema } from "@ovr/contracts/memory/schema";
 
 function readReason(fact: string): string | undefined {
   return RememberArgumentsSchema.safeParse({ fact }).error?.issues[0]?.message;
@@ -64,5 +64,27 @@ describe("memory reading", () => {
     expect(readMemoryRecord({ version: 2 })).toEqual({ status: "newer" });
     expect(readMemoryRecord({ version: 0 })).toEqual({ status: "unreadable" });
     expect(readMemoryRecord("memory")).toEqual({ status: "unreadable" });
+  });
+});
+
+describe("card numbers", () => {
+  test("rejects runs of 13 to 19 digits that pass the Luhn check", () => {
+    const rejected = ["4111111111111111", "4111 1111 1111 1111", "3782-822463-10005"];
+
+    expect(rejected.map((fact) => MemoryFactSchema.safeParse(fact).success)).toEqual([
+      false,
+      false,
+      false,
+    ]);
+  });
+
+  test("keeps other numbers", () => {
+    const kept = ["4111 1111 1111 1112", "Mide 120 por 80", "Llamar al 1144445555"];
+
+    expect(kept.map((fact) => MemoryFactSchema.safeParse(fact).success)).toEqual([
+      true,
+      true,
+      true,
+    ]);
   });
 });

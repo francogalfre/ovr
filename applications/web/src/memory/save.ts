@@ -1,4 +1,4 @@
-import type { MemoryContext, SaveOutcome } from "@/memory/schema";
+import type { MemoryContext, MemorySnapshot, SaveOutcome } from "@/memory/schema";
 import { buildRecord } from "@/memory/snapshot";
 
 export async function saveMemory(context: MemoryContext): Promise<SaveOutcome> {
@@ -21,19 +21,27 @@ async function writeSnapshot(context: MemoryContext): Promise<SaveOutcome> {
   const snapshot = state.read();
 
   if (!snapshot.isPersistent) {
-    return snapshot.hasRestoreFailed ? "unavailable" : "session";
+    return describeOff(snapshot);
   }
 
-  const { record, isTaskLost } = buildRecord(snapshot, taskStore.getMachine(), context.parkedTask);
+  const { record, isTaskLost } = buildRecord(snapshot, taskStore.getMachine());
   const isWritten = await database.update(record);
 
   if (!isWritten) {
-    state.publish({ isPersistent: false });
+    state.publish({ isPersistent: false, isDeletedElsewhere: true });
 
-    return "session";
+    return "deleted";
   }
 
   state.publish({ hasStorageFailed: isTaskLost });
 
   return "stored";
+}
+
+function describeOff({ isDeletedElsewhere, hasRestoreFailed }: MemorySnapshot): SaveOutcome {
+  if (isDeletedElsewhere) {
+    return "deleted";
+  }
+
+  return hasRestoreFailed ? "unavailable" : "session";
 }

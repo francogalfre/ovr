@@ -12,7 +12,8 @@ import { createBrowserCameraCapture } from "@/camera/browser-capture";
 import { isShowingLiveVideo } from "@/camera/live";
 import { debugLogs } from "@/debug/client";
 import { createDebugIdentifier } from "@/debug/identifier";
-import { taskStore } from "@/guide/store";
+import { taskOwnership, taskStore } from "@/guide/store";
+import { readHeldKeys } from "@/key/held";
 import { createLibraryLoader } from "@/library/load";
 import { memoryStore } from "@/memory/client";
 import { selectFrameSize } from "@/overlay/project";
@@ -51,6 +52,7 @@ export function createBrowserSessionDependencies(ports: BrowserSessionPorts): Se
       }),
     createSession: (options) => {
       memoryStore.noteSessionStart();
+      taskOwnership.noteSessionStart();
 
       return createLiveSession(options);
     },
@@ -107,6 +109,7 @@ function answerBrowserToolCall(
     isMirrored: videoElement?.dataset["mirrored"] !== "false",
     taskStore,
     memoryStore,
+    readHeldKeys,
     drawingDeadlineInMilliseconds: DRAWING_DEADLINE_IN_MILLISECONDS,
     logger,
   });

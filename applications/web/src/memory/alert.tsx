@@ -8,13 +8,26 @@ export type MemoryAlertProps = {
 };
 
 export function MemoryAlert({ snapshot, messages }: MemoryAlertProps): ReactElement | null {
-  if (!snapshot.hasStorageFailed && !snapshot.hasEraseFailed) {
-    return null;
-  }
+  const failure = selectFailure(snapshot, messages);
 
-  return (
+  return failure === null ? null : (
     <p role="alert" className="text-sm text-wrong">
-      {snapshot.hasEraseFailed ? messages.eraseFailed : messages.failed}
+      {failure}
     </p>
   );
+}
+
+function selectFailure(
+  { hasEraseFailed, hasStorageFailed, isSavedMemoryUnread }: MemorySnapshot,
+  messages: MemoryLanguageMessages,
+): string | null {
+  if (hasEraseFailed) {
+    return messages.eraseFailed;
+  }
+
+  if (hasStorageFailed) {
+    return messages.failed;
+  }
+
+  return isSavedMemoryUnread ? messages.unread : null;
 }

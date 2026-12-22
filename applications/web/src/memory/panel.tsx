@@ -39,7 +39,7 @@ export function MemoryPanel({ ports, language, onErased }: MemoryPanelProps): Re
       <MemoryToggle
         label={messages.remember}
         hint={messages.kept}
-        isChecked={snapshot.isPersistent}
+        isChecked={snapshot.isPersistent || snapshot.isTurningOn}
         onCheckedChange={(isChecked) => void memoryStore.setPersistent(isChecked)}
       />
       <MemoryAlert snapshot={snapshot} messages={messages} />
@@ -50,7 +50,7 @@ export function MemoryPanel({ ports, language, onErased }: MemoryPanelProps): Re
         onDeleteFact={(fact) => void memoryStore.deleteFact(fact)}
         onDeleteTask={ports.deleteTask}
       />
-      <MemoryEraser messages={messages} onErase={() => void erase()} />
+      <MemoryEraser messages={messages} isBusy={snapshot.isErasing} onErase={() => void erase()} />
     </div>
   );
 }

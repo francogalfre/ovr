@@ -1,51 +1,71 @@
 import { withDeadline } from "@/memory/deadline";
-import { DATABASE_NAME, DATABASE_VERSION, OBJECT_STORE_NAME } from "@/memory/limits";
-import type { ConnectionRequest } from "@/memory/schema";
+import {
+  BLOCKED_MESSAGE,
+  DATABASE_NAME,
+  DATABASE_VERSION,
+  OBJECT_STORE_NAME,
+} from "@/memory/limits";
+import type { ConnectionRequest, OpenAttempt } from "@/memory/schema";
 
 export function openMemoryDatabase(request: ConnectionRequest): Promise<IDBDatabase | null> {
-  const { factory, shouldCreate, deadlineInMilliseconds } = request;
-  const connection = Promise.withResolvers<IDBDatabase | null>();
-  const openRequest = factory.open(DATABASE_NAME, DATABASE_VERSION);
-  let isAbsent = false;
-  let isAbandoned = false;
+  const attempt: OpenAttempt = {
+    openRequest: request.factory.open(DATABASE_NAME, DATABASE_VERSION),
+    connection: Promise.withResolvers<IDBDatabase | null>(),
+    isAbsent: false,
+    isAbandoned: false,
+  };
+
+  watchUpgrade(attempt, request.shouldCreate);
+  watchOutcome(attempt);
+
+  return withDeadline(attempt.connection.promise, request.deadlineInMilliseconds).catch(
+    (error: Error) => {
+      attempt.isAbandoned = true;
+      throw error;
+    },
+  );
+}
+
+function watchUpgrade(attempt: OpenAttempt, shouldCreate: boolean): void {
+  const { openRequest } = attempt;
 
   openRequest.addEventListener("upgradeneeded", () => {
-    if (shouldCreate && !isAbandoned) {
+    if (shouldCreate && !attempt.isAbandoned) {
       openRequest.result.createObjectStore(OBJECT_STORE_NAME);
       return;
     }
 
-    isAbsent = true;
+    attempt.isAbsent = true;
     openRequest.transaction?.abort();
   });
-  openRequest.addEventListener("success", () => {
-    const database = openRequest.result;
+}
 
-    database.addEventListener("versionchange", () => database.close());
+function watchOutcome(attempt: OpenAttempt): void {
+  const { openRequest, connection } = attempt;
 
-    if (isAbandoned) {
-      database.close();
-      return;
-    }
-
-    connection.resolve(database);
-  });
-  openRequest.addEventListener("blocked", () =>
-    connection.reject(new Error("The database is blocked by another tab")),
-  );
+  openRequest.addEventListener("success", () => acceptConnection(attempt));
+  openRequest.addEventListener("blocked", () => connection.reject(new Error(BLOCKED_MESSAGE)));
   openRequest.addEventListener("error", (event) => {
     event.preventDefault();
 
-    if (isAbsent) {
+    if (attempt.isAbsent) {
       connection.resolve(null);
       return;
     }
 
     connection.reject(openRequest.error);
   });
+}
 
-  return withDeadline(connection.promise, deadlineInMilliseconds).catch((error: Error) => {
-    isAbandoned = true;
-    throw error;
-  });
+function acceptConnection({ openRequest, connection, isAbandoned }: OpenAttempt): void {
+  const database = openRequest.result;
+
+  database.addEventListener("versionchange", () => database.close());
+
+  if (isAbandoned) {
+    database.close();
+    return;
+  }
+
+  connection.resolve(database);
 }

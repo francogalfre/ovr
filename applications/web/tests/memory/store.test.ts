@@ -68,6 +68,11 @@ describe("memory store", () => {
       hasStorageFailed: false,
       hasEraseFailed: false,
       hasRestoreFailed: false,
+      isSavedMemoryUnread: false,
+      isDeletedElsewhere: false,
+      isTurningOn: false,
+      isErasing: false,
+      parkedTask: null,
     });
   });
 

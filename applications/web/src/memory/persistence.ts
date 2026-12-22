@@ -15,7 +15,7 @@ export async function restoreMemory(context: MemoryContext): Promise<void> {
   });
 
   if (!isDone) {
-    context.state.publish({ hasRestoreFailed: true });
+    await reportRestoreFailure(context);
   }
 
   if (wasFound) {
@@ -23,33 +23,79 @@ export async function restoreMemory(context: MemoryContext): Promise<void> {
   }
 }
 
+async function reportRestoreFailure(context: MemoryContext): Promise<void> {
+  const { state, marker, database } = context;
+  state.publish({ hasRestoreFailed: true, hasEraseFailed: marker.isPending() });
+
+  if (marker.isPending()) {
+    return;
+  }
+
+  const wasTurnedOn = await database.exists().catch(() => false);
+
+  state.publish({ isSavedMemoryUnread: wasTurnedOn && !state.read().isPersistent });
+}
+
 export async function turnMemoryOn(context: MemoryContext): Promise<void> {
-  context.state.publish({ isPersistent: true, hasStorageFailed: false });
+  context.toggleCount += 1;
+
+  const toggle = context.toggleCount;
+  context.state.publish({ isTurningOn: true, hasStorageFailed: false });
 
   const isDone = await context.enqueue(async () => {
-    if (context.marker.isPending()) {
-      await removeStored(context);
+    if (toggle === context.toggleCount) {
+      await createStored(context, toggle);
     }
-
-    await applyStoredMemory(context);
-
-    const { state, taskStore, parkedTask } = context;
-    const { record, isTaskLost } = buildRecord(state.read(), taskStore.getMachine(), parkedTask);
-
-    await context.database.create(record);
-    state.publish({ hasStorageFailed: isTaskLost, hasRestoreFailed: false });
   });
 
-  if (!isDone) {
-    context.state.publish({ isPersistent: false, hasStorageFailed: true });
+  if (!isDone && toggle === context.toggleCount) {
+    context.state.publish({ isTurningOn: false, isPersistent: false, hasStorageFailed: true });
   }
 }
 
-export async function discardStored(context: MemoryContext): Promise<boolean> {
-  context.marker.mark();
-  context.state.publish({ isPersistent: false, hasStorageFailed: false, hasEraseFailed: false });
+async function createStored(context: MemoryContext, toggle: number): Promise<void> {
+  if (context.marker.isPending()) {
+    await removeStored(context);
+  }
 
-  const isRemoved = await context.enqueue(() => removeStored(context));
+  await applyStoredMemory(context);
+
+  const { state, taskStore, database } = context;
+  const { record, isTaskLost } = buildRecord(state.read(), taskStore.getMachine());
+
+  await database.create(record);
+
+  if (toggle !== context.toggleCount) {
+    return;
+  }
+
+  state.publish({
+    isPersistent: true,
+    isTurningOn: false,
+    hasStorageFailed: isTaskLost,
+    hasEraseFailed: false,
+    hasRestoreFailed: false,
+    isSavedMemoryUnread: false,
+    isDeletedElsewhere: false,
+  });
+}
+
+export async function discardStored(context: MemoryContext): Promise<boolean> {
+  context.toggleCount += 1;
+  context.marker.mark();
+  context.state.publish({
+    isPersistent: false,
+    isTurningOn: false,
+    hasStorageFailed: false,
+    hasEraseFailed: false,
+    isDeletedElsewhere: false,
+    parkedTask: null,
+  });
+
+  const isRemoved = await context.enqueue(async () => {
+    context.state.publish({ isPersistent: false });
+    await removeStored(context);
+  });
 
   context.state.publish({ hasEraseFailed: !isRemoved });
 

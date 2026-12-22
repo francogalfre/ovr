@@ -31,7 +31,8 @@
     "./object/models": "./src/object/models.ts",
     "./memory/schema": "./src/memory/schema.ts",
     "./memory/limits": "./src/memory/limits.ts",
-    "./memory/migrate": "./src/memory/migrate.ts"
+    "./memory/migrate": "./src/memory/migrate.ts",
+    "./memory/card": "./src/memory/card.ts"
   },
   "scripts": {
     "check:types": "tsc --project tsconfig.json",

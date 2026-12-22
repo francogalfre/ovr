@@ -70,7 +70,7 @@ async function routeToolCall(
     case READ_PHOTO_TOOL_NAME:
       return answerReadPhotoToolCall(toolCall, dependencies);
     case REMEMBER_TOOL_NAME:
-      return answerRememberToolCall(toolCall, dependencies.memoryStore);
+      return answerRememberToolCall(toolCall, dependencies);
     default:
       return { error: UNKNOWN_TOOL_MESSAGE };
   }

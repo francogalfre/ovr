@@ -31,7 +31,7 @@ function applyStoredTask(context: MemoryContext, stored: StoredTask | null): voi
   }
 
   if (context.isSessionStarted) {
-    context.parkedTask = stored;
+    context.state.publish({ parkedTask: stored });
     return;
   }
 

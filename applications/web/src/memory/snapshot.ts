@@ -1,11 +1,6 @@
 import { MAXIMUM_FACT_COUNT, MEMORY_VERSION } from "@ovr/contracts/memory/limits";
 import { StoredTaskSchema } from "@ovr/contracts/memory/schema";
-import type {
-  MemoryFact,
-  MemoryRecord,
-  RememberArguments,
-  StoredTask,
-} from "@ovr/contracts/memory/schema";
+import type { MemoryFact, MemoryRecord, RememberArguments } from "@ovr/contracts/memory/schema";
 import type { TaskMachine } from "@ovr/shared/guide/schema";
 
 import type { BuiltRecord, MemorySnapshot } from "@/memory/schema";
@@ -17,6 +12,11 @@ export const EMPTY_SNAPSHOT: MemorySnapshot = {
   hasStorageFailed: false,
   hasEraseFailed: false,
   hasRestoreFailed: false,
+  isSavedMemoryUnread: false,
+  isDeletedElsewhere: false,
+  isTurningOn: false,
+  isErasing: false,
+  parkedTask: null,
 };
 
 export function addRemembered(
@@ -46,9 +46,8 @@ function addFact(facts: readonly MemoryFact[], fact: MemoryFact): readonly Memor
 }
 
 export function buildRecord(
-  { profile, facts }: MemorySnapshot,
+  { profile, facts, parkedTask }: MemorySnapshot,
   machine: TaskMachine | null,
-  parkedTask: StoredTask | null,
 ): BuiltRecord {
   const isInProgress = machine !== null && !machine.done;
   const stored = isInProgress

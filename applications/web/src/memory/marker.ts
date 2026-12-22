@@ -1,4 +1,4 @@
-import { ERASE_MARKER_NAME } from "@/memory/limits";
+import { ERASE_MARKER_NAME, ERASE_MARKER_VALUE } from "@/memory/limits";
 import type { EraseMarker } from "@/memory/schema";
 import type { PreferenceStorage } from "@/preference/schema";
 
@@ -13,7 +13,7 @@ export function createEraseMarker(storage: PreferenceStorage | null): EraseMarke
     },
     mark: () => {
       try {
-        storage?.setItem(ERASE_MARKER_NAME, "pending");
+        storage?.setItem(ERASE_MARKER_NAME, ERASE_MARKER_VALUE);
       } catch {
         return;
       }

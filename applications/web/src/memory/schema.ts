@@ -21,6 +21,13 @@ export type ConnectionRequest = {
   deadlineInMilliseconds: number;
 };
 
+export type OpenAttempt = {
+  openRequest: IDBOpenDBRequest;
+  connection: PromiseWithResolvers<IDBDatabase | null>;
+  isAbsent: boolean;
+  isAbandoned: boolean;
+};
+
 export type MemoryLoad = { status: "absent" } | Exclude<MemoryReading, { status: "unreadable" }>;
 
 export type MemoryDatabase = {
@@ -28,6 +35,7 @@ export type MemoryDatabase = {
   create: (record: MemoryRecord) => Promise<void>;
   update: (record: MemoryRecord) => Promise<boolean>;
   remove: () => Promise<void>;
+  exists: () => Promise<boolean>;
 };
 
 export type MemorySnapshot = {
@@ -37,6 +45,11 @@ export type MemorySnapshot = {
   hasStorageFailed: boolean;
   hasEraseFailed: boolean;
   hasRestoreFailed: boolean;
+  isSavedMemoryUnread: boolean;
+  isDeletedElsewhere: boolean;
+  isTurningOn: boolean;
+  isErasing: boolean;
+  parkedTask: StoredTask | null;
 };
 
 export type MemoryState = {
@@ -59,11 +72,11 @@ export type MemoryContext = {
   marker: EraseMarker;
   state: MemoryState;
   enqueue: WriteQueue;
-  parkedTask: StoredTask | null;
+  toggleCount: number;
   isSessionStarted: boolean;
 };
 
-export type SaveOutcome = "stored" | "session" | "unavailable" | "failed";
+export type SaveOutcome = "stored" | "session" | "unavailable" | "deleted" | "failed";
 
 export type MemoryStore = {
   getSnapshot: () => MemorySnapshot;
@@ -103,6 +116,8 @@ export type MemoryLanguageMessages = {
   kept: string;
   failed: string;
   eraseFailed: string;
+  unread: string;
+  erasing: string;
   confirmHint: string;
   profile: string;
   facts: string;
@@ -127,4 +142,9 @@ export type MemoryPorts = {
   taskStore: TaskStore;
   eraseEverything: () => Promise<boolean>;
   deleteTask: () => void;
+};
+
+export type ShownTask = {
+  task: { title: string; steps: readonly object[] };
+  stepIndex: number;
 };

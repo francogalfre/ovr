@@ -11,6 +11,7 @@ import {
 } from "@ovr/contracts/guide/limits";
 import { GuideStepErrorSchema } from "@ovr/contracts/guide/schema";
 import type { JsonValue } from "@ovr/contracts/live/contract";
+import { containsCardNumber } from "@ovr/contracts/memory/card";
 import {
   MAXIMUM_FACT_COUNT,
   MAXIMUM_FACT_LENGTH,
@@ -39,7 +40,8 @@ export const MemoryFactSchema = z
       .max(MAXIMUM_FACT_LENGTH, `fact is over ${MAXIMUM_FACT_LENGTH} characters. Say it shorter`)
       .refine((text) => !DATA_URL_PATTERN.test(text), "Images and files are never remembered")
       .refine((text) => !MODEL_KEY_PATTERN.test(text), "API keys are never remembered")
-      .refine((text) => !BASE64_RUN_PATTERN.test(text), "Encoded data is never remembered"),
+      .refine((text) => !BASE64_RUN_PATTERN.test(text), "Encoded data is never remembered")
+      .refine((text) => !containsCardNumber(text), "Card numbers are never remembered"),
   );
 
 const levelSchema = z.enum(MEMORY_LEVELS, { error: `level must be ${MEMORY_LEVELS.join(", ")}` });

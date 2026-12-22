@@ -58,6 +58,7 @@ export type ToolDependencies = OverlayToolDependencies &
     isMirrored: boolean;
     taskStore: TaskStore;
     memoryStore: Pick<MemoryStore, "remember">;
+    readHeldKeys: () => readonly string[];
     drawingDeadlineInMilliseconds: number;
   };
 
@@ -126,4 +127,9 @@ export type ProblemMarkRequest = {
   region: ProblemRegion;
   label: string;
   reference: ReferenceFrame;
+};
+
+export type RememberDependencies = {
+  memoryStore: Pick<MemoryStore, "remember">;
+  readHeldKeys: () => readonly string[];
 };

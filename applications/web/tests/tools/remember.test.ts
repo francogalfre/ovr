@@ -23,6 +23,7 @@ describe("remember tool", () => {
 
     expect(output).toMatchObject({
       remembered: true,
+      storedOnDevice: false,
       note: expect.stringContaining("Memory is off"),
     });
     expect(harness.memory.memoryStore.getSnapshot().profile).toEqual({ units: "metric" });
@@ -38,6 +39,39 @@ describe("remember tool", () => {
     );
 
     expect(output).toEqual({ remembered: true });
+  });
+
+  test("says the memory was deleted elsewhere, not that it was off", async () => {
+    const harness = createRememberHarness();
+    await harness.memory.memoryStore.setPersistent(true);
+    await harness.memory.database.remove();
+
+    const output = await answerToolCall(
+      createToolCall("remember", { fact: "Tiene un taladro" }),
+      harness.dependencies,
+    );
+
+    expect(output).toMatchObject({
+      storedOnDevice: false,
+      note: expect.stringContaining("deleted from another tab"),
+    });
+    expect(JSON.stringify(output)).not.toContain("Memory is off");
+  });
+
+  test("rejects a fact holding a key the app has, whatever its shape", async () => {
+    const memory = createMemoryHarness();
+    const harness = createToolHarness({
+      memoryStore: memory.memoryStore,
+      readHeldKeys: () => ["zz-Secreto-123"],
+    });
+
+    const output = await answerToolCall(
+      createToolCall("remember", { fact: "mi clave es zz-secreto- 123" }),
+      harness.dependencies,
+    );
+
+    expect(output).toEqual({ error: "Nothing was remembered. API keys are never remembered." });
+    expect(memory.memoryStore.getSnapshot().facts).toEqual([]);
   });
 
   test("gives a reason when it rejects a key and stores nothing", async () => {

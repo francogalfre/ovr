@@ -98,7 +98,10 @@ describe("memory failures", () => {
     });
     await failing.memoryStore.restore();
 
-    expect(failing.memoryStore.getSnapshot()).toMatchObject({ hasStorageFailed: false });
+    expect(failing.memoryStore.getSnapshot()).toMatchObject({
+      hasStorageFailed: false,
+      isSavedMemoryUnread: true,
+    });
     expect(await failing.memoryStore.remember(FACT)).toBe("unavailable");
 
     await failing.memoryStore.setPersistent(true);
@@ -107,6 +110,7 @@ describe("memory failures", () => {
       "Vive en un tercero",
       "Tiene un taladro",
     ]);
+    expect(failing.memoryStore.getSnapshot().isSavedMemoryUnread).toBe(false);
     expect(failing.taskStore.getMachine()?.stepIndex).toBe(1);
   });
 
@@ -119,7 +123,11 @@ describe("memory failures", () => {
 
     await harness.memoryStore.setPersistent(true);
 
-    expect(beforeSwitch).toMatchObject({ isPersistent: false, hasStorageFailed: false });
+    expect(beforeSwitch).toMatchObject({
+      isPersistent: false,
+      hasStorageFailed: false,
+      isSavedMemoryUnread: true,
+    });
     expect(harness.memoryStore.getSnapshot()).toMatchObject({
       isPersistent: false,
       hasStorageFailed: true,
@@ -155,7 +163,8 @@ describe("memory failures", () => {
     await other.memoryStore.restore();
     await failing.database.remove();
 
-    expect(await other.memoryStore.remember(FACT)).toBe("session");
+    expect(await other.memoryStore.remember(FACT)).toBe("deleted");
+    expect(await other.memoryStore.remember(FACT)).toBe("deleted");
     expect(other.memoryStore.getSnapshot().isPersistent).toBe(false);
   });
 
@@ -180,6 +189,7 @@ describe("memory failures", () => {
 
     expect(slow.memoryStore.getSnapshot().facts).toEqual(["Vive en un tercero"]);
     expect(slow.taskStore.getMachine()).toBeNull();
+    expect(slow.memoryStore.getSnapshot().parkedTask?.stepIndex).toBe(1);
     expect(await source.database.load()).toMatchObject({ record: { task: { stepIndex: 1 } } });
   });
 

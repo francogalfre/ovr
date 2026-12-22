@@ -9,7 +9,7 @@ export function createMemoryStore(request: MemoryStoreRequest): MemoryStore {
   const { state, taskStore } = context;
 
   taskStore.subscribe(() => {
-    context.parkedTask = null;
+    state.publish({ parkedTask: null });
     void saveMemory(context);
   });
 
@@ -34,11 +34,7 @@ export function createMemoryStore(request: MemoryStoreRequest): MemoryStore {
     noteSessionStart: () => {
       context.isSessionStarted = true;
     },
-    endConversation: () => {
-      if (!state.read().isPersistent) {
-        taskStore.setMachine(null);
-      }
-    },
+    endConversation: () => endConversation(context),
   };
 }
 
@@ -47,16 +43,31 @@ function createContext(request: MemoryStoreRequest): MemoryContext {
     ...request,
     state: createMemoryState(),
     enqueue: createWriteQueue(),
-    parkedTask: null,
+    toggleCount: 0,
     isSessionStarted: false,
   };
 }
 
+function endConversation({ state, taskStore }: MemoryContext): void {
+  const { isPersistent, isTurningOn } = state.read();
+
+  if (!isPersistent && !isTurningOn) {
+    taskStore.setMachine(null);
+  }
+}
+
 async function eraseMemory(context: MemoryContext): Promise<boolean> {
+  if (context.state.read().isErasing) {
+    return false;
+  }
+
+  context.state.publish({ isErasing: true });
+
   const isRemoved = await discardStored(context);
 
+  context.state.publish({ isErasing: false });
+
   if (isRemoved) {
-    context.parkedTask = null;
     context.state.publish(EMPTY_SNAPSHOT);
     context.taskStore.setMachine(null);
   }
