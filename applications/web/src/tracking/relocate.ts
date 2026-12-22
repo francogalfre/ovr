@@ -1,4 +1,4 @@
-import type { Drawing } from "@ovr/contracts/overlay/drawing";
+import type { Drawing, OutlineDrawing } from "@ovr/contracts/overlay/drawing";
 import { OVERLAY_CAPTURE_WIDTH_IN_PIXELS } from "@ovr/contracts/overlay/limits";
 import type { PointFound } from "@ovr/contracts/point/schema";
 
@@ -28,9 +28,7 @@ function placeDrawing(drawing: Drawing, found: readonly PointFound[]): Drawing |
     case "box":
       return target.box === undefined ? null : { ...drawing, box: normalizedBox(target.box) };
     case "outline":
-      return target["outline"] === undefined
-        ? null
-        : { ...drawing, points: target["outline"].map(normalizedPoint) };
+      return placeOutline(drawing, target);
     case "arrow": {
       const end = points.get(normalizeTarget(drawing.toTarget));
 
@@ -42,6 +40,20 @@ function placeDrawing(drawing: Drawing, found: readonly PointFound[]): Drawing |
     case "diagram":
       return null;
   }
+}
+
+function placeOutline(drawing: OutlineDrawing, target: PointFound): Drawing | null {
+  if (target["outline"] !== undefined) {
+    return { ...drawing, points: target["outline"].map(normalizedPoint) };
+  }
+
+  if (target.box === undefined) {
+    return null;
+  }
+
+  const { points: _lostPoints, ...shared } = drawing;
+
+  return { ...shared, kind: "box", box: normalizedBox(target.box) };
 }
 
 function buildLookup(

@@ -5,6 +5,7 @@ import { NOOP_LOGGER } from "@ovr/observability/logger";
 import { createRelocation } from "@/tracking/relocate";
 
 import { createRingDrawing } from "@tests/overlay/fakes";
+import { createNoiseFrame } from "@tests/tracking/fakes";
 
 test("does not pay for a pointing request when the video has no frame", async () => {
   let requestCount = 0;
@@ -23,4 +24,41 @@ test("does not pay for a pointing request when the video has no frame", async ()
 
   expect(await relocate(createRingDrawing())).toBeNull();
   expect(requestCount).toBe(0);
+});
+
+test("brings a lost outline back as a box when the new answer has no contour", async () => {
+  const relocate = createRelocation({
+    provider: "gemini",
+    apiKey: "key",
+    capture: () => Promise.resolve(new Blob(["frame"])),
+    captureReference: () => createNoiseFrame(0, 0),
+    findPoints: ({ outlineLabels }) => {
+      expect(outlineLabels).toEqual(["mug"]);
+
+      return Promise.resolve({
+        found: [{ label: "mug", point: [500, 500], box: [400, 300, 600, 700], confidence: 1 }],
+      });
+    },
+    logger: NOOP_LOGGER,
+  });
+
+  const relocation = await relocate({
+    id: "outline-1",
+    kind: "outline",
+    style: "normal",
+    target: "mug",
+    points: [
+      { x: 1, y: 1 },
+      { x: 9, y: 1 },
+      { x: 9, y: 9 },
+    ],
+  });
+
+  expect(relocation?.drawing).toEqual({
+    id: "outline-1",
+    kind: "box",
+    style: "normal",
+    target: "mug",
+    box: { x: 300, y: 400, width: 400, height: 200 },
+  });
 });

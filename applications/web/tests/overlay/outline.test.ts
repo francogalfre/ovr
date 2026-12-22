@@ -76,6 +76,32 @@ describe("outline mark", () => {
     });
   });
 
+  test("keeps every mark on its own target in one request", async () => {
+    const harness = createHarness({ found: [OUTLINED, pointFound("spoon", 100, 200)] });
+
+    await handleOverlayToolCall(
+      {
+        callId: "call-1",
+        name: "overlay",
+        arguments: {
+          items: [
+            { kind: "ring", target: "spoon" },
+            { kind: "outline", target: "mug" },
+          ],
+        },
+      },
+      harness.dependencies,
+    );
+    const drawings = harness.drawingStore.getDrawings().map((entry) => entry.drawing);
+
+    expect(harness.pointRequests).toHaveLength(1);
+    expect(harness.pointRequests[0]?.outlineLabels).toEqual(["mug"]);
+    expect(drawings).toMatchObject([
+      { kind: "ring", target: "spoon" },
+      { kind: "outline", target: "mug", points: POINTS },
+    ]);
+  });
+
   test("reports the target as missing without a contour or a box", async () => {
     const { output } = await drawMug(pointFound("mug", 500, 500));
 
@@ -121,7 +147,7 @@ describe("outline tracking", () => {
     expect(moved).toMatchObject({ points: POINTS.map(({ x, y }) => ({ x: x + 20, y: y - 20 })) });
   });
 
-  test("anchors on the edge when the middle of the object has no texture", () => {
+  test("anchors inside the object when the middle of the object has no texture", () => {
     const frame = createNoiseFrame(0, 0);
 
     for (let row = 140; row < 220; row += 1) {
@@ -132,7 +158,7 @@ describe("outline tracking", () => {
     const [target] = listDrawingTargets(DRAWING);
 
     expect(target?.point).toEqual({ x: 500, y: 500 });
-    expect(template?.center).toEqual({ x: 256, y: 108 });
-    expect(template?.offset).toEqual({ x: 64, y: 72 });
+    expect(template?.center).toEqual({ x: 288, y: 144 });
+    expect(template?.offset).toEqual({ x: 32, y: 36 });
   });
 });

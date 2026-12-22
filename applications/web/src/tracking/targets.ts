@@ -1,6 +1,6 @@
 import type { NormalizedPoint } from "@ovr/contracts/overlay/schema";
 import type { Drawing } from "@ovr/contracts/overlay/drawing";
-import { computeBoundsCenter, listExtremePoints, movePointsTo } from "@/overlay/polygon";
+import { computeBoundsCenter, listAnchorPoints, movePointsTo } from "@/overlay/polygon";
 import { computeFiguresCenter, moveFiguresTo } from "@/tracking/figures";
 import type { DrawingTarget, TrackingRole } from "@/tracking/schema";
 
@@ -35,7 +35,7 @@ export function listDrawingTargets(drawing: Drawing): DrawingTarget[] {
 
   if (drawing.kind === "outline") {
     const point = computeBoundsCenter(drawing.points);
-    const patchPoints = [point, ...listExtremePoints(drawing.points)];
+    const patchPoints = listAnchorPoints(drawing.points);
 
     return [{ id: `${drawing.id}:center`, role: "center", point, patchPoints }];
   }

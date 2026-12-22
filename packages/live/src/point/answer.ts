@@ -55,7 +55,7 @@ function createPointFound(modelFound: ModelFound): PointFound {
     modelFound.box === undefined
       ? { label, point, confidence }
       : { label, point, box: clampBox(modelFound.box), confidence };
-  const outline = keepUsableOutline((modelFound["outline"] ?? []).map(clampPoint));
+  const outline = keepUsableOutline((modelFound["outline"] ?? []).map(clampPoint), point);
 
   return outline === null ? boxed : { ...boxed, outline };
 }

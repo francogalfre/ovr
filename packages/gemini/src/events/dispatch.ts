@@ -30,6 +30,9 @@ export function dispatchServerEvent(
       return context.logger.info("gemini.interaction.connected");
     case "output.audio.stop":
       return context.logger.info("gemini.audio.stop");
+    case "step.start":
+    case "step.stop":
+      return;
     default:
       return dispatchSignalEvent(context, event.event_type);
   }

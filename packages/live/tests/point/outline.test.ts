@@ -18,6 +18,8 @@ const OCTAGON: Coordinates[] = [
   [400, 300],
 ];
 
+const CENTER: Coordinates = [500, 500];
+
 function answerWith(outline: ReadonlyArray<string | readonly number[]>): string {
   return JSON.stringify({
     found: [{ label: "mug", point: [500, 500], box: [300, 300, 700, 700], outline, confidence: 1 }],
@@ -30,32 +32,36 @@ function scale(points: readonly Coordinates[], factor: number): Coordinates[] {
 
 describe("keepUsableOutline", () => {
   test("keeps a simple contour and drops a repeated closing point", () => {
-    expect(keepUsableOutline([...OCTAGON, [300, 400]])).toEqual(OCTAGON);
+    expect(keepUsableOutline([...OCTAGON, [300, 400]], CENTER)).toEqual(OCTAGON);
   });
 
   test("rejects a contour with too few points", () => {
-    expect(keepUsableOutline(OCTAGON.slice(0, 7))).toBeNull();
+    expect(keepUsableOutline(OCTAGON.slice(0, 7), CENTER)).toBeNull();
   });
 
   test("rejects a self-crossing contour", () => {
     const [first, second, third, ...rest] = OCTAGON;
     const crossed = [first, third, second, ...rest].filter((point) => point !== undefined);
 
-    expect(keepUsableOutline(crossed)).toBeNull();
+    expect(keepUsableOutline(crossed, CENTER)).toBeNull();
   });
 
   test("rejects a contour that touches itself", () => {
     const pinched: Coordinates[] = [...OCTAGON.slice(0, 7), [300, 500]];
 
-    expect(keepUsableOutline(pinched)).toBeNull();
+    expect(keepUsableOutline(pinched, CENTER)).toBeNull();
   });
 
   test("rejects a tiny contour", () => {
-    expect(keepUsableOutline(scale(OCTAGON, 0.05))).toBeNull();
+    expect(keepUsableOutline(scale(OCTAGON, 0.05), CENTER)).toBeNull();
+  });
+
+  test("rejects the contour of another object", () => {
+    expect(keepUsableOutline(OCTAGON, [500, 900])).toBeNull();
   });
 
   test("rejects a contour that covers almost the whole frame", () => {
-    expect(keepUsableOutline(scale(OCTAGON, 2.45))).toBeNull();
+    expect(keepUsableOutline(scale(OCTAGON, 2.45), CENTER)).toBeNull();
   });
 });
 

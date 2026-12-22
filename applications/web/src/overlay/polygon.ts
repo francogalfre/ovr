@@ -1,6 +1,17 @@
 import type { NormalizedPoint } from "@ovr/contracts/overlay/schema";
 
-export function listExtremePoints(points: readonly NormalizedPoint[]): NormalizedPoint[] {
+export function listAnchorPoints(points: readonly NormalizedPoint[]): NormalizedPoint[] {
+  const center = computeBoundsCenter(points);
+  const extremes = listExtremePoints(points);
+  const inner = extremes.map((point) => ({
+    x: (point.x + center.x) / 2,
+    y: (point.y + center.y) / 2,
+  }));
+
+  return [center, ...inner, ...extremes];
+}
+
+function listExtremePoints(points: readonly NormalizedPoint[]): NormalizedPoint[] {
   const byHorizontal = points.toSorted((first, second) => first.x - second.x);
   const byVertical = points.toSorted((first, second) => first.y - second.y);
 

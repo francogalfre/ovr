@@ -1,16 +1,25 @@
 import { MINIMUM_OUTLINE_POINT_COUNT } from "@ovr/contracts/point/limits";
-import type { Coordinates } from "@ovr/contracts/point/schema";
+import type { Box, Coordinates } from "@ovr/contracts/point/schema";
 import { isSelfCrossing } from "@ovr/live/point/crossing";
 import { FRAME_AREA, MAXIMUM_OUTLINE_COVERAGE, MINIMUM_OUTLINE_AREA } from "@ovr/live/point/limits";
 
-export function keepUsableOutline(points: readonly Coordinates[]): Coordinates[] | null {
+export function keepUsableOutline(
+  points: readonly Coordinates[],
+  target: Coordinates,
+): Coordinates[] | null {
   const distinct = dropRepeatedPoints(points);
 
   if (distinct.length < MINIMUM_OUTLINE_POINT_COUNT) {
     return null;
   }
 
-  if (measurePolygonArea(distinct) < MINIMUM_OUTLINE_AREA || isNearlyWholeFrame(distinct)) {
+  const bounds = measureBounds(distinct);
+
+  if (isNearlyWholeFrame(bounds) || !isInsideBounds(target, bounds)) {
+    return null;
+  }
+
+  if (measurePolygonArea(distinct) < MINIMUM_OUTLINE_AREA) {
     return null;
   }
 
@@ -35,11 +44,22 @@ function measurePolygonArea(points: readonly Coordinates[]): number {
   return Math.abs(doubled) / 2;
 }
 
-function isNearlyWholeFrame(points: readonly Coordinates[]): boolean {
+function measureBounds(points: readonly Coordinates[]): Box {
   const vertical = points.map(([y]) => y);
   const horizontal = points.map(([, x]) => x);
-  const height = Math.max(...vertical) - Math.min(...vertical);
-  const width = Math.max(...horizontal) - Math.min(...horizontal);
 
-  return width * height > FRAME_AREA * MAXIMUM_OUTLINE_COVERAGE;
+  return [
+    Math.min(...vertical),
+    Math.min(...horizontal),
+    Math.max(...vertical),
+    Math.max(...horizontal),
+  ];
+}
+
+function isNearlyWholeFrame([top, left, bottom, right]: Box): boolean {
+  return (bottom - top) * (right - left) > FRAME_AREA * MAXIMUM_OUTLINE_COVERAGE;
+}
+
+function isInsideBounds([y, x]: Coordinates, [top, left, bottom, right]: Box): boolean {
+  return y >= top && y <= bottom && x >= left && x <= right;
 }
