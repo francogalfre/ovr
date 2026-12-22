@@ -1,74 +1,81 @@
 import type { ReferenceFrame } from "@ovr/contracts/overlay/drawing";
 
-import { normalizedPoint } from "@/overlay/batch";
-import { normalizeTarget } from "@/overlay/targets";
+import { CAMERA_NOT_READY_REASON } from "@/find/gate";
 import { MINIMUM_FIND_CONFIDENCE } from "@/find/limits";
 import { findScreenSide, placeSighting } from "@/find/place";
-import type { Marking, Placement, Search, SearchOutcome, Sighting } from "@/find/schema";
+import type { Judgement, Marking, Placement, Search, Sighting } from "@/find/schema";
+import { normalizedPoint } from "@/overlay/batch";
+import { normalizeTarget } from "@/overlay/targets";
 
 export function judgeAnswer(
   search: Search,
   sightings: readonly Sighting[],
   sent: ReferenceFrame,
-): SearchOutcome | null {
-  const sure = sightings.filter(({ found }) => found.confidence >= MINIMUM_FIND_CONFIDENCE);
+): Judgement {
+  const ranked = sightings.toSorted(
+    (first, second) => second.found.confidence - first.found.confidence,
+  );
+  const sure = ranked.filter(({ found }) => found.confidence >= MINIMUM_FIND_CONFIDENCE);
 
   if (sure.length > 0) {
     return judgeSure(search, sure, sent);
   }
 
-  const [doubtful] = sightings;
+  const [doubtful] = ranked;
 
   if (doubtful === undefined) {
-    return null;
+    return {};
   }
 
-  const side = findScreenSide(normalizedPoint(doubtful.found.point), search.dependencies);
-
-  return { kind: "unsure", target: doubtful.target, side };
+  return judgeDoubtful(search, doubtful);
 }
 
 export function matchSightings(search: Search, found: readonly Sighting["found"][]): Sighting[] {
-  return search.targets.flatMap((target) => {
-    const match = found.find(
-      (point) => normalizeTarget(point.label) === normalizeTarget(target.label),
-    );
-
-    return match === undefined ? [] : [{ target, found: match }];
-  });
+  return search.targets.flatMap((target) =>
+    found
+      .filter((point) => normalizeTarget(point.label) === normalizeTarget(target.label))
+      .map((point) => ({ target, found: point })),
+  );
 }
 
-function judgeSure(
-  search: Search,
-  sure: readonly Sighting[],
-  sent: ReferenceFrame,
-): SearchOutcome | null {
-  const current = search.dependencies.captureReference?.() ?? null;
+function judgeDoubtful(search: Search, { target, found }: Sighting): Judgement {
+  const side = findScreenSide(normalizedPoint(found.point), search.ports);
+
+  if (search.targets.length === 1) {
+    return { outcome: { kind: "unsure", target, side } };
+  }
+
+  return { doubt: { target, side, confidence: found.confidence } };
+}
+
+function judgeSure(search: Search, sure: readonly Sighting[], sent: ReferenceFrame): Judgement {
+  const current = search.ports.captureReference?.() ?? null;
 
   if (current === null) {
-    return null;
+    return { unreadableReason: CAMERA_NOT_READY_REASON };
   }
 
   const placed = sure.map(({ target, found }) => ({
     target,
-    placement: placeSighting(normalizedPoint(found.point), sent, current, search.dependencies),
+    placement: placeSighting(normalizedPoint(found.point), sent, current, search.ports),
   }));
   const markings = placed.flatMap(({ target, placement }) => toMarking(target, placement));
 
   if (markings.length > 0) {
-    return { kind: "found", markings, frame: current };
+    const unique = new Map(markings.map((marking) => [marking.target.label, marking]));
+
+    return { outcome: { kind: "found", markings: [...unique.values()], frame: current } };
   }
 
   for (const { target, placement } of placed) {
     if (placement.kind === "gone") {
-      return { kind: "gone", target, side: placement.side };
+      return { outcome: { kind: "gone", target, side: placement.side } };
     }
   }
 
-  search.unmarked = placed[0]?.target ?? null;
-  search.askedFrame = null;
+  const unmarked = placed[0]?.target;
 
-  return null;
+  return unmarked === undefined ? {} : { unmarked };
 }
 
 function toMarking(target: Marking["target"], placement: Placement): Marking[] {

@@ -54,6 +54,7 @@ export type SessionDependencies = {
   showMuted: (isMuted: boolean) => void;
   readTaskContext: () => string | null;
   endTask: () => void;
+  forgetSearchView: () => void;
   dispatch: (event: SessionEvent) => void;
   showCaption: (caption: string) => void;
   showFailure: (failure: SessionFailure | null) => void;

@@ -50,15 +50,13 @@ describe("find tool", () => {
     expect(harness.world.sentAt).toEqual([0, 3000]);
   });
 
-  test("does not repeat the request while the camera is still, also across calls", async () => {
+  test("does not repeat a still view within five seconds", async () => {
     const harness = createFindHarness();
 
-    const first = await harness.find();
-    const second = await harness.find();
+    const output = await harness.find();
 
-    expect(first).toMatchObject({ search: "not found yet" });
-    expect(second).toMatchObject({ reason: "the view has not changed since the last look" });
-    expect(harness.world.sentAt).toEqual([0]);
+    expect(output).toMatchObject({ search: "not found yet" });
+    expect(harness.world.sentAt).toEqual([0, 5000]);
   });
 
   test("keeps the request cap and the minimum gap", async () => {
@@ -84,7 +82,6 @@ describe("find tool", () => {
 
   test("says to ask the user after three calls for the same thing", async () => {
     const harness = createFindHarness();
-    panEveryTick(harness.world);
     const advices = [
       await harness.find(),
       await harness.find(),

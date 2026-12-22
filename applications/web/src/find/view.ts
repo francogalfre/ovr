@@ -2,7 +2,7 @@ import type { ReferenceFrame } from "@ovr/contracts/overlay/drawing";
 
 import {
   CHANGED_CELL_GRAY_DIFFERENCE,
-  CHANGED_VIEW_CELL_SHARE,
+  CHANGED_VIEW_CELL_COUNT,
   VIEW_GRID_COLUMNS,
   VIEW_GRID_ROWS,
 } from "@/find/limits";
@@ -19,7 +19,7 @@ export function hasViewChanged(before: ReferenceFrame, after: ReferenceFrame): b
     (level, index) => Math.abs(level - (earlierCells[index] ?? 0)) > CHANGED_CELL_GRAY_DIFFERENCE,
   ).length;
 
-  return changedCount / earlierCells.length >= CHANGED_VIEW_CELL_SHARE;
+  return changedCount >= CHANGED_VIEW_CELL_COUNT;
 }
 
 export function measureSharpness({ pixels, width, height }: ReferenceFrame): number {

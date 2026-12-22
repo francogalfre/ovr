@@ -36,7 +36,10 @@ export function createSessionController(dependencies: SessionDependencies): Sess
       dependencies.endTask();
       stopSession(resources, dependencies);
     },
-    shareCamera: (track) => shareCamera(resources, track),
+    shareCamera: (track) => {
+      dependencies.forgetSearchView();
+      shareCamera(resources, track);
+    },
     setMuted: (isMuted) => muteMicrophone(resources, dependencies, isMuted),
     redrawStep: () => resources.redrawStep?.(),
     dispose: () => abandonSession(resources, dependencies),
@@ -61,6 +64,7 @@ function abandonSession(resources: SessionResources, dependencies: SessionDepend
   resources.attempt += 1;
   muteMicrophone(resources, dependencies, false);
   releaseSessionResources(resources);
+  dependencies.forgetSearchView();
 }
 
 function resetCaption(dependencies: SessionDependencies): void {

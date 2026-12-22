@@ -88,3 +88,28 @@ export function createFindHarness(overrides: Partial<ToolDependencies> = {}) {
 
   return { ...harness, world, call, find };
 }
+
+export function createPlainSpotScene(offsetX = 0): ReferenceFrame {
+  const { pixels, width, height } = createScene(offsetX);
+  const painted = pixels.map((level, index) => {
+    const x = (index % width) + offsetX;
+    const y = Math.floor(index / width);
+    const isOnSpot = x >= 280 && x < 360 && y >= 144 && y < 224;
+
+    return isOnSpot ? 245 : level;
+  });
+
+  return { width, height, pixels: painted };
+}
+
+export function createSceneWithSmallThing(): ReferenceFrame {
+  const { pixels, width, height } = createScene();
+  const painted = pixels.map((level, index) => {
+    const x = index % width;
+    const y = Math.floor(index / width);
+
+    return x >= 100 && x < 130 && y >= 100 && y < 114 ? 250 : level;
+  });
+
+  return { width, height, pixels: painted };
+}

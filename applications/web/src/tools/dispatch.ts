@@ -27,6 +27,16 @@ import { answerNextStepToolCall, answerStartTaskToolCall } from "@/tools/task";
 const UNKNOWN_TOOL_MESSAGE =
   "Unknown tool. Use start_task, next_step, check_step, read_photo, overlay, find, sketch, diagram, object or clear.";
 
+const SEARCH_ENDING_TOOL_NAMES: ReadonlySet<string> = new Set([
+  OVERLAY_TOOL_NAME,
+  SKETCH_TOOL_NAME,
+  DIAGRAM_TOOL_NAME,
+  OBJECT_TOOL_NAME,
+  START_TASK_TOOL_NAME,
+  NEXT_STEP_TOOL_NAME,
+  READ_PHOTO_TOOL_NAME,
+]);
+
 const TOOL_FAILED_MESSAGE = "The tool failed. Tell the user or try once more.";
 
 export async function answerToolCall(
@@ -48,6 +58,10 @@ async function routeToolCall(
   toolCall: LiveToolCall,
   dependencies: ToolDependencies,
 ): Promise<LiveToolOutput> {
+  if (SEARCH_ENDING_TOOL_NAMES.has(toolCall.name)) {
+    dependencies.searchStore.supersede();
+  }
+
   switch (toolCall.name) {
     case OVERLAY_TOOL_NAME:
       return answerOverlayToolCall(toolCall, dependencies);

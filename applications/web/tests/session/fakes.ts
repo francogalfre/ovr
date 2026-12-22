@@ -80,6 +80,7 @@ export function createSessionHarness(
     showMuted: () => {},
     readTaskContext: () => null,
     endTask: () => {},
+    forgetSearchView: () => {},
     dispatch: (event) => events.push(event),
     showCaption: (caption) => captions.push(caption),
     showFailure: (failure) => failures.push(failure),

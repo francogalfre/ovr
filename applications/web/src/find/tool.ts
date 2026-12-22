@@ -7,7 +7,7 @@ import { normalizeTarget } from "@/overlay/targets";
 import { MAXIMUM_SEARCH_CALL_COUNT } from "@/find/limits";
 import { markFound } from "@/find/mark";
 import { describeSearch } from "@/find/reply";
-import type { SearchMemory, SearchReport, SearchTarget } from "@/find/schema";
+import type { FinishedSearch, SearchOutcome, SearchTarget } from "@/find/schema";
 import { searchForTargets } from "@/find/search";
 import type { ToolDependencies } from "@/tools/schema";
 
@@ -23,18 +23,16 @@ export async function answerFindToolCall(
     return { error: INVALID_ARGUMENTS_MESSAGE };
   }
 
-  const { searchStore, searchClock } = dependencies;
+  const { searchStore } = dependencies;
   const targets = buildTargets(parsedArguments.data.things);
   const key = targets
     .map((target) => normalizeTarget(target.label))
     .toSorted()
     .join("|");
-  const memory = searchStore.recall(key, searchClock.now());
   const isLatest = searchStore.begin();
-  const { askedFrame } = memory;
-  const report = await searchForTargets({ targets, dependencies, isLatest, askedFrame });
+  const outcome = await searchForTargets({ key, targets, ports: dependencies, isLatest });
 
-  return finishSearch(toolCall.callId, report, memory, dependencies);
+  return finishSearch({ callId: toolCall.callId, key, outcome }, dependencies);
 }
 
 function buildTargets(things: readonly FindThing[]): SearchTarget[] {
@@ -47,32 +45,39 @@ function buildTargets(things: readonly FindThing[]): SearchTarget[] {
 }
 
 function finishSearch(
-  callId: string,
-  { outcome, askedFrame }: SearchReport,
-  memory: SearchMemory,
+  { callId, key, outcome }: FinishedSearch,
   dependencies: ToolDependencies,
 ): LiveToolOutput {
   const logger = (dependencies.logger ?? NOOP_LOGGER).withScope("find");
 
   logger.info("find.ended", { callId, outcome: outcome.kind });
 
-  if (outcome.kind === "stopped") {
+  if (outcome.kind === "stopped" || outcome.kind === "limited") {
     return describeSearch(outcome, 0);
   }
 
   if (outcome.kind === "found") {
     markFound(callId, outcome, dependencies.drawingStore);
+    dependencies.searchStore.forgetView();
   }
 
-  const missedCallCount = outcome.kind === "missed" ? memory.missedCallCount + 1 : 0;
-  const hasGivenUp = missedCallCount >= MAXIMUM_SEARCH_CALL_COUNT;
+  return describeSearch(outcome, countMissedCall(key, outcome, dependencies));
+}
 
-  dependencies.searchStore.remember({
-    key: memory.key,
-    missedCallCount: hasGivenUp ? 0 : missedCallCount,
-    askedFrame: outcome.kind === "missed" && !hasGivenUp ? askedFrame : null,
-    endedAtInMilliseconds: dependencies.searchClock.now(),
+function countMissedCall(
+  key: string,
+  outcome: SearchOutcome,
+  { searchStore, searchClock }: ToolDependencies,
+): number {
+  const now = searchClock.now();
+  const count = outcome.kind === "missed" ? searchStore.countMissedCalls(key, now) + 1 : 0;
+  const hasGivenUp = count >= MAXIMUM_SEARCH_CALL_COUNT;
+
+  searchStore.recordMissedCalls({
+    key,
+    count: hasGivenUp ? 0 : count,
+    endedAtInMilliseconds: now,
   });
 
-  return describeSearch(outcome, missedCallCount);
+  return count;
 }

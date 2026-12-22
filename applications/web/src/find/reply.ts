@@ -13,6 +13,8 @@ const UNMARKED_ADVICE =
 
 const KEEP_PANNING_ADVICE = "Ask the user to keep panning slowly, then call find again.";
 
+const LIMIT_REASON = "too many looks in the last half minute";
+
 const GIVE_UP_ADVICE = "Stop searching. Ask the user where it might be.";
 
 export function describeSearch(outcome: SearchOutcome, missedCallCount: number): LiveToolOutput {
@@ -35,7 +37,7 @@ export function describeSearch(outcome: SearchOutcome, missedCallCount: number):
         search: "seen",
         seen: outcome.target.name,
         where: describeSide(outcome.side),
-        advice: `Nothing is marked. Ask the user to move the camera toward the ${outcome.side}, slowly, then call find again.`,
+        advice: `Nothing is marked. Ask the user to move the camera toward the ${outcome.side} of the screen, slowly, then call find again.`,
       };
     case "unmarked":
       return { search: "seen", seen: outcome.target.name, advice: UNMARKED_ADVICE };
@@ -45,6 +47,8 @@ export function describeSearch(outcome: SearchOutcome, missedCallCount: number):
         ...(outcome.reason !== null && { reason: outcome.reason }),
         advice: missedCallCount < MAXIMUM_SEARCH_CALL_COUNT ? KEEP_PANNING_ADVICE : GIVE_UP_ADVICE,
       };
+    case "limited":
+      return { search: "stopped at the limit", reason: LIMIT_REASON, advice: GIVE_UP_ADVICE };
     case "failed":
       return { search: "failed", reason: outcome.reason, advice: outcome.advice };
     case "stopped":
@@ -53,5 +57,5 @@ export function describeSearch(outcome: SearchOutcome, missedCallCount: number):
 }
 
 function describeSide(side: ScreenSide): string {
-  return `past the ${side} edge of the screen or near it`;
+  return `past the ${side} of the screen or near it`;
 }

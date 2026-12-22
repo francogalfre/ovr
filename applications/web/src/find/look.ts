@@ -1,14 +1,13 @@
 import type { ReferenceFrame } from "@ovr/contracts/overlay/drawing";
 import { OVERLAY_CAPTURE_WIDTH_IN_PIXELS } from "@ovr/contracts/overlay/limits";
 
-import type { LookAnswer, SearchTarget } from "@/find/schema";
+import type { LookAnswer, SearchPorts, SearchTarget } from "@/find/schema";
 import { encodeImage } from "@/overlay/encode";
-import type { ToolDependencies } from "@/tools/schema";
 
 export async function lookForTargets(
   targets: readonly SearchTarget[],
   frame: ReferenceFrame,
-  { provider, apiKey, capture, findPoints }: ToolDependencies,
+  { provider, apiKey, capture, findPoints }: SearchPorts,
 ): Promise<LookAnswer> {
   try {
     const picture = await capture(OVERLAY_CAPTURE_WIDTH_IN_PIXELS);

@@ -3,139 +3,180 @@
  * a newer search, the camera or the session can end it while a request is out.
  */
 import { describeFinalFailure } from "@/find/failure";
-import { canStillAsk, selectFrameToSend } from "@/find/gate";
+import { canStillAsk, isBudgetSpent, selectFrameToSend } from "@/find/gate";
 import { judgeAnswer, matchSightings } from "@/find/judge";
 import { SEARCH_DEADLINE_IN_MILLISECONDS, SEARCH_TICK_IN_MILLISECONDS } from "@/find/limits";
 import { lookForTargets } from "@/find/look";
-import type { LookAnswer, Search, SearchOutcome, SearchReport, SearchRequest } from "@/find/schema";
+import type { Judgement, LookAnswer, Search, SearchOutcome, SearchRequest } from "@/find/schema";
 
 const UNCHANGED_VIEW_REASON = "the view has not changed since the last look";
 
+const WAITING_REASON = "an earlier look has not answered yet";
+
 const NO_ANSWER_REASON = "the pointing model did not answer";
 
-export async function searchForTargets(request: SearchRequest): Promise<SearchReport> {
-  const search = beginSearch(request);
-  const outcome = await runSearch(search);
-
-  return { outcome, askedFrame: search.askedFrame };
+export function searchForTargets(request: SearchRequest): Promise<SearchOutcome> {
+  return runSearch(beginSearch(request));
 }
 
 function beginSearch(request: SearchRequest): Search {
   return {
     ...request,
-    cameraSource: request.dependencies.readCameraSource(),
-    startedAtInMilliseconds: request.dependencies.searchClock.now(),
+    cameraSource: request.ports.readCameraSource(),
+    failureCountAtStart: request.ports.searchStore.readFailure().count,
+    startedAtInMilliseconds: request.ports.searchClock.now(),
     requestCount: 0,
     answerCount: 0,
-    sentAtInMilliseconds: Number.NEGATIVE_INFINITY,
     pending: null,
     sharpestSharpness: 0,
     blurredSinceInMilliseconds: null,
     unreadableReason: null,
     failureMessage: null,
     unmarked: null,
+    doubt: null,
   };
 }
 
 async function runSearch(search: Search): Promise<SearchOutcome> {
-  const stopReason = describeStop(search);
+  const interruption = describeInterruption(search);
 
-  if (stopReason !== null) {
-    return { kind: "stopped", reason: stopReason };
+  if (interruption !== null) {
+    return interruption;
   }
 
-  const now = search.dependencies.searchClock.now();
+  const now = search.ports.searchClock.now();
 
   if (isOver(search, now)) {
-    return describeEnd(search);
+    return describeEnd(search, now);
   }
 
   sendIfWorthIt(search, now);
 
   const answer = await waitForTick(search);
-  const outcome = answer === null ? null : takeAnswer(search, answer);
+  const outcome = answer === null || hasRunOut(search) ? null : takeAnswer(search, answer);
 
   return outcome ?? runSearch(search);
 }
 
-function waitForTick({ pending, dependencies }: Search): Promise<LookAnswer | null> {
-  const tick = dependencies.searchClock.wait(SEARCH_TICK_IN_MILLISECONDS).then(() => null);
+function waitForTick({ pending, ports }: Search): Promise<LookAnswer | null> {
+  const tick = ports.searchClock.wait(SEARCH_TICK_IN_MILLISECONDS).then(() => null);
 
   return pending === null ? tick : Promise.race([pending, tick]);
 }
 
-function describeStop({ dependencies, isLatest, cameraSource }: Search): string | null {
-  if (!dependencies.isCurrentSession()) {
+function describeInterruption(search: Search): SearchOutcome | null {
+  const reason = describeStop(search);
+
+  if (reason !== null) {
+    return { kind: "stopped", reason };
+  }
+
+  const failure = search.ports.searchStore.readFailure();
+
+  return failure.count > search.failureCountAtStart ? describeFinalFailure(failure.message) : null;
+}
+
+function describeStop({ ports, isLatest, cameraSource }: Search): string | null {
+  if (!ports.isCurrentSession()) {
     return "the session ended";
   }
 
   if (!isLatest()) {
-    return "the marks were cleared or a newer search started";
+    return "the marks were cleared or something newer was asked for";
   }
 
-  const isSameView =
-    dependencies.isSameCamera() && dependencies.readCameraSource() === cameraSource;
+  const isSameView = ports.isSameCamera() && ports.readCameraSource() === cameraSource;
 
   if (!isSameView) {
     return "the camera changed";
   }
 
-  const isWatching = dependencies.isCameraLive() && !dependencies.isPageHidden();
+  const isWatching = ports.isCameraLive() && !ports.isPageHidden();
 
   return isWatching ? null : "the camera is off, frozen or hidden";
 }
 
-function isOver(search: Search, now: number): boolean {
-  const hasRunOut = now - search.startedAtInMilliseconds >= SEARCH_DEADLINE_IN_MILLISECONDS;
+function hasRunOut({ startedAtInMilliseconds, ports }: Search): boolean {
+  return ports.searchClock.now() - startedAtInMilliseconds >= SEARCH_DEADLINE_IN_MILLISECONDS;
+}
 
-  return hasRunOut || (search.pending === null && !canStillAsk(search, now));
+function isOver(search: Search, now: number): boolean {
+  return hasRunOut(search) || (search.pending === null && !canStillAsk(search, now));
 }
 
 function sendIfWorthIt(search: Search, now: number): void {
-  if (search.pending !== null) {
+  const choice = search.pending === null ? selectFrameToSend(search, now) : null;
+
+  if (choice === null) {
     return;
   }
 
-  const frame = selectFrameToSend(search, now);
+  const { frame, unreadableReason, sharpestSharpness, blurredSinceInMilliseconds } = choice;
+
+  Object.assign(search, { unreadableReason, sharpestSharpness, blurredSinceInMilliseconds });
 
   if (frame === null) {
     return;
   }
 
+  const answer = lookForTargets(search.targets, frame, search.ports);
+
   search.requestCount += 1;
-  search.sentAtInMilliseconds = now;
-  search.askedFrame = frame;
-  search.pending = lookForTargets(search.targets, frame, search.dependencies);
+  search.pending = answer;
+  search.ports.searchStore.trackRequest({
+    key: search.key,
+    frame,
+    nowInMilliseconds: now,
+    answer,
+  });
 }
 
 function takeAnswer(search: Search, answer: LookAnswer): SearchOutcome | null {
   search.pending = null;
 
-  const stopReason = describeStop(search);
+  const interruption = describeInterruption(search);
 
-  if (stopReason !== null) {
-    return { kind: "stopped", reason: stopReason };
+  if (interruption !== null) {
+    return interruption;
   }
 
   if (answer.kind === "failure") {
     search.failureMessage = answer.message;
-    search.askedFrame = null;
 
     return describeFinalFailure(answer.message);
   }
 
   search.answerCount += 1;
 
-  return judgeAnswer(search, matchSightings(search, answer.found), answer.frame);
+  const sightings = matchSightings(search, answer.found);
+
+  return applyJudgement(search, judgeAnswer(search, sightings, answer.frame));
 }
 
-function describeEnd(search: Search): SearchOutcome {
-  if (search.pending !== null) {
-    search.askedFrame = null;
+function applyJudgement(search: Search, judgement: Judgement): SearchOutcome | null {
+  const { outcome, unmarked, doubt, unreadableReason } = judgement;
+
+  search.unmarked = unmarked ?? search.unmarked;
+  search.unreadableReason = unreadableReason ?? search.unreadableReason;
+
+  if (doubt !== undefined && doubt.confidence > (search.doubt?.confidence ?? -1)) {
+    search.doubt = doubt;
+  }
+
+  return outcome ?? null;
+}
+
+function describeEnd(search: Search, now: number): SearchOutcome {
+  if (search.doubt !== null) {
+    return { kind: "unsure", target: search.doubt.target, side: search.doubt.side };
   }
 
   if (search.unmarked !== null) {
     return { kind: "unmarked", target: search.unmarked };
+  }
+
+  if (isBudgetSpent(search, now)) {
+    return { kind: "limited" };
   }
 
   return { kind: "missed", reason: describeMiss(search) };
@@ -147,7 +188,7 @@ function describeMiss(search: Search): string | null {
   }
 
   if (search.requestCount === 0) {
-    return UNCHANGED_VIEW_REASON;
+    return search.ports.searchStore.isRequestInFlight() ? WAITING_REASON : UNCHANGED_VIEW_REASON;
   }
 
   return search.answerCount === 0 && search.failureMessage !== null ? NO_ANSWER_REASON : null;

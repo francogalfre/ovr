@@ -60,12 +60,14 @@ This is the part general assistants do not do, and the part a brand pays for.
 ### Finding an object
 
 - The live model looks at its own video first and uses `overlay` when the thing is there. Otherwise it asks the user to pan slowly and calls `find` with `things`: 1 to 3 names, each with an optional description.
-- One call searches in `applications/web/src/find`. It sends one pointing request at a time with `findPoints`, at most 6, at least 1.2 seconds apart, none after 8 seconds, and answers by 10 seconds.
-- A frame is sent when it is the first one or the view changed since the last frame sent, compared as block averages of the small gray frame. A dark or blank frame is never sent, and a blurred one waits up to 1.5 seconds for a sharper one. The last frame sent is remembered for a minute across calls for the same things, so a still camera is not asked again.
-- The answer is as old as the request, so the spot is located again on the current frame with the tracking patch. The ring is drawn only if that spot is on screen. If it left, the answer says past which edge; if it cannot be located, only that it was seen. A thing on a flat surface has no patch: its ring is drawn only while the view has not changed.
-- A confidence under 0.7 is not a find: nothing is drawn and the model asks the user.
-- After 3 calls that find nothing for the same things, the answer says to ask the user where it might be.
-- A rate limit, a rejected key or no access to the model ends the search with the reason. `clear`, a newer `find`, the end of the session, a camera that changed, went off or froze and a hidden page end it within 200 ms and nothing is drawn.
+- `things` also takes one name or a list of names.
+- One call searches in `applications/web/src/find`. It sends one pointing request at a time with `findPoints`, at most 6, at least 1.2 seconds apart, none after 8 seconds, and answers by 10 seconds. The gap holds across calls, and a rolling cap allows 15 requests in 30 seconds whatever their outcome. At the cap the answer says so and tells the model to ask the user.
+- A frame is sent when it is the first one, when the view changed since the last frame sent, or 5 seconds after it. Views are compared as averages of a 64 by 36 grid of the gray frame, so a small thing of enough contrast counts as a change. A dark or blank frame is never sent, and a blurred one waits up to 1.5 seconds for a sharper one. With no frame to read, the answer is that the camera is not ready. The last frame sent is dropped when the session ends, the camera changes or the key changes.
+- The answer is as old as the request, so the spot is located again on the current frame with the tracking patch. A thing with no texture has no patch: the movement of the whole view is estimated, and the ring is drawn at the moved point only if that estimate is reliable and the spot looks the same. A wall with no texture anywhere is never marked. If the spot left the screen, the answer says toward which side of the screen; if it cannot be located, only that it was seen. A ring drawn on a thing with no texture does not follow it afterwards.
+- A new ring replaces the earlier `find` ring of the same name.
+- A confidence under 0.7 is not a find: nothing is drawn and the model asks the user. With several things, a doubtful one does not stop the search for the others; the most confident doubt is reported at the end.
+- After 3 calls that find nothing for the same things within a minute, the answer says to ask the user where it might be.
+- A rate limit, a rejected key or no access to the model ends the search with the reason, including one seen by an older search still in flight. `overlay`, `sketch`, `diagram`, `object`, `start_task`, `next_step`, `read_photo`, `clear`, a newer `find`, the end of the session, a camera that changed, went off or froze and a hidden page end it within 200 ms and nothing is drawn. `check_step` does not end it.
 
 ### Reading a photo
 

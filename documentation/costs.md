@@ -68,7 +68,7 @@ Ten checks cost about $0.01 on either provider. The session totals below do not 
 
 ## One object search
 
-Estimates from list prices, not measured. One `find` call makes at most 6 pointing requests, and 3 calls for the same things at most 18. A still camera makes 1.
+Estimates from list prices, not measured. One `find` call makes at most 6 pointing requests, and no more than 15 are made in any 30 seconds, so a session that keeps searching can reach 30 a minute. A still camera makes 2 in a full call.
 
 - Gemini: 1 to 6 x $0.0010 = $0.001 to $0.006 per call, at most $0.018 for 3 calls. A retried 503 can double it.
 - OpenAI: 1 to 6 x $0.00025 = $0.00025 to $0.0015 per call, at most $0.0045 for 3 calls, plus one delegation per call, $0.00075 with the camera.

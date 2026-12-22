@@ -73,6 +73,7 @@ export function createBrowserSessionDependencies(ports: BrowserSessionPorts): Se
     clearDrawings: drawingStore.clearDrawings,
     readTaskContext: () => describeTask(taskStore.getMachine()),
     endTask: () => taskStore.setMachine(null),
+    forgetSearchView: searchStore.forgetView,
   };
 }
 
