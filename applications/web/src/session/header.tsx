@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { ReactElement } from "react";
 
 import type { Provider } from "@ovr/contracts/provider/schema";
@@ -9,6 +10,8 @@ import type { KeyStore } from "@ovr/contracts/key/schema";
 import { LanguageControl } from "@/preference/languages";
 import { ProviderControl } from "@/preference/providers";
 import type { LanguageChoice } from "@/preference/schema";
+import { selectSessionMessages } from "@/session/messages";
+import { SettingsButton } from "@/session/settings";
 
 export type SessionHeaderProps = {
   provider: Provider;
@@ -19,23 +22,37 @@ export type SessionHeaderProps = {
   onLanguageChange: (language: LanguageChoice) => void;
 };
 
+const PANEL_CLASS_NAME =
+  "flex-col items-end gap-3 sm:flex sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:gap-4";
+
+const OPEN_PANEL_CLASS_NAME = `pointer-events-auto flex rounded-2xl border border-gris/50 bg-umbra p-3 ${PANEL_CLASS_NAME} sm:pointer-events-none sm:border-0 sm:bg-transparent sm:p-0`;
+
 export function SessionHeader(props: SessionHeaderProps): ReactElement {
+  const [isPanelOpen, setIsPanelOpen] = useState(false);
+
   return (
-    <header className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-4 p-6">
+    <header className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-4 pt-[max(1rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] sm:pt-6 sm:pr-6 sm:pl-6">
       <img src="/icon.svg" alt="Ovr" className="size-9" />
-      <div className="flex flex-wrap items-center justify-end gap-4">
-        <ProviderControl
-          provider={props.provider}
-          language={props.language}
-          onProviderChange={props.onProviderChange}
+      <div className="flex flex-col items-end gap-2">
+        <SettingsButton
+          isOpen={isPanelOpen}
+          label={selectSessionMessages(props.language).settings}
+          onPress={() => setIsPanelOpen(!isPanelOpen)}
         />
-        <LanguageControl language={props.language} onLanguageChange={props.onLanguageChange} />
-        <DebugExport logs={props.logs} language={props.language} />
-        <KeyForgetButton
-          store={props.keyStore}
-          provider={props.provider}
-          language={props.language}
-        />
+        <div className={isPanelOpen ? OPEN_PANEL_CLASS_NAME : `hidden ${PANEL_CLASS_NAME}`}>
+          <ProviderControl
+            provider={props.provider}
+            language={props.language}
+            onProviderChange={props.onProviderChange}
+          />
+          <LanguageControl language={props.language} onLanguageChange={props.onLanguageChange} />
+          <DebugExport logs={props.logs} language={props.language} />
+          <KeyForgetButton
+            store={props.keyStore}
+            provider={props.provider}
+            language={props.language}
+          />
+        </div>
       </div>
     </header>
   );

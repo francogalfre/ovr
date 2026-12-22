@@ -12,8 +12,12 @@ export type MicrophoneDevices<Stream extends MicrophoneStream = MicrophoneStream
 };
 
 export type MicrophoneStartRequest<Stream extends MicrophoneStream = MicrophoneStream> = {
-  mediaDevices: MicrophoneDevices<Stream>;
+  mediaDevices: MicrophoneDevices<Stream> | undefined;
 };
 
-export type MicrophoneStatus = "starting" | "live" | "denied" | "failed";
-export type MicrophoneFailure = "denied" | "failed";
+export type MicrophoneFailure = "denied" | "failed" | "missing" | "insecure";
+export type MicrophoneStatus = "starting" | "live" | MicrophoneFailure;
+
+export type PlayableAudio = {
+  play: () => Promise<void>;
+};

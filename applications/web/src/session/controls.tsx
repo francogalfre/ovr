@@ -4,105 +4,92 @@ import type { Provider } from "@ovr/contracts/provider/schema";
 
 import { OfflineNotice } from "@/offline/notice";
 import { SessionCaption } from "@/session/caption";
+import { FlipButton } from "@/session/flip";
+import { LookButton } from "@/session/look";
 import type { SessionState } from "@/session/machine";
 import { selectSessionMessages } from "@/session/messages";
+import { MuteButton } from "@/session/mute";
+import { TalkButton } from "@/session/talk";
 
 export type SessionControlsProps = {
   state: SessionState;
   caption: string;
+  notice: string;
   isCameraEnabled: boolean;
+  isCameraPaused: boolean;
+  isCameraStarting: boolean;
   hasCamera: boolean;
+  canSwitchCamera: boolean;
+  isMuted: boolean;
   isOnline: boolean;
   language: string;
   provider: Provider;
   onToggleListening: () => void;
+  onToggleMute: () => void;
   onToggleCamera: () => void;
+  onResumeCamera: () => void;
+  onSwitchCamera: () => void;
 };
 
-export function SessionControls({
-  state,
-  caption,
-  isCameraEnabled,
-  hasCamera,
-  isOnline,
-  language,
-  provider,
-  onToggleListening,
-  onToggleCamera,
-}: SessionControlsProps): ReactElement {
-  const messages = selectSessionMessages(language);
-  const isMicrophonePressed = state === "listening" || state === "speaking";
-  const isConnecting = state === "connecting";
-  const captionText = caption === "" ? messages.state[state] : caption;
-  const cameraLabel = !isCameraEnabled
+export function SessionControls(props: SessionControlsProps): ReactElement {
+  const messages = selectSessionMessages(props.language);
+  const caption = props.caption === "" ? messages.state[props.state] : props.caption;
+  const isMicrophoneLive = props.state !== "idle" && props.state !== "error";
+  const isLooking = props.isCameraEnabled && !props.isCameraPaused;
+  const cameraLabel = !isLooking
     ? messages.camera.disabled
-    : hasCamera
+    : props.hasCamera
       ? messages.camera.enabled
       : messages.camera.unavailable;
-  const microphoneClassName = isMicrophonePressed
-    ? "flex size-20 items-center justify-center rounded-full border border-corona bg-umbra text-corona hover:bg-gris/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-corona disabled:cursor-not-allowed disabled:border-gris disabled:text-gris"
-    : "flex size-20 items-center justify-center rounded-full bg-corona text-umbra hover:bg-corona/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-corona disabled:cursor-not-allowed disabled:bg-gris disabled:text-umbra";
-  const cameraClassName = isCameraEnabled
-    ? "flex size-12 items-center justify-center rounded-full bg-corona text-umbra hover:bg-corona/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-corona"
-    : "flex size-12 items-center justify-center rounded-full border border-gris bg-umbra text-corona hover:bg-gris/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-corona";
+  const notice = props.isMuted
+    ? messages.mute.notice
+    : props.isCameraPaused
+      ? messages.camera.paused
+      : props.notice;
 
   return (
-    <section className="pointer-events-none absolute inset-0 flex flex-col justify-end p-6">
-      <div className="pointer-events-auto mx-auto flex w-full max-w-xl flex-col items-center gap-4">
-        <OfflineNotice isOnline={isOnline} language={language} provider={provider} />
-        <SessionCaption text={captionText} />
+    <section className="pointer-events-none absolute inset-0 flex flex-col justify-end pt-6 pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] sm:pb-6">
+      <div className="pointer-events-auto mx-auto flex w-full max-w-xl flex-col items-center gap-3 sm:gap-4">
+        <OfflineNotice
+          isOnline={props.isOnline}
+          language={props.language}
+          provider={props.provider}
+        />
+        {notice !== "" && (
+          <p role="status" className="rounded-md bg-umbra/70 px-4 py-2 text-center text-sm">
+            {notice}
+          </p>
+        )}
+        <SessionCaption text={caption} />
 
-        <div className="grid grid-cols-[3rem_5rem_3rem] items-center gap-4">
+        <div className="grid grid-cols-[3rem_3rem_5rem_3rem_3rem] items-center gap-3 sm:gap-4">
           <span aria-hidden="true" />
-
-          <button
-            type="button"
-            aria-label={messages.microphone[state]}
-            aria-pressed={isMicrophonePressed}
-            aria-busy={isConnecting}
-            onClick={onToggleListening}
-            className={microphoneClassName}
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.75"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-              focusable="false"
-              className="size-7"
-            >
-              <rect x="9" y="3" width="6" height="11" rx="3" />
-              <path d="M5 11a7 7 0 0 0 14 0" />
-              <path d="M12 18v3" />
-            </svg>
-          </button>
-
-          <button
-            type="button"
-            aria-label={cameraLabel}
-            aria-pressed={isCameraEnabled}
-            onClick={onToggleCamera}
-            className={cameraClassName}
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.75"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-              focusable="false"
-              className="size-5"
-            >
-              <path d="M4 8h3l1.5-2h7L17 8h3v10H4z" />
-              <circle cx="12" cy="13" r="3.5" />
-              {!isCameraEnabled && <path d="M4 4l16 16" />}
-            </svg>
-          </button>
+          {isMicrophoneLive ? (
+            <MuteButton
+              isMuted={props.isMuted}
+              label={props.isMuted ? messages.mute.unmute : messages.mute.mute}
+              onPress={props.onToggleMute}
+            />
+          ) : (
+            <span aria-hidden="true" />
+          )}
+          <TalkButton
+            state={props.state}
+            label={messages.microphone[props.state]}
+            onPress={props.onToggleListening}
+          />
+          <LookButton
+            isLooking={isLooking}
+            label={cameraLabel}
+            onPress={props.isCameraPaused ? props.onResumeCamera : props.onToggleCamera}
+          />
+          {props.canSwitchCamera && props.isCameraEnabled && (
+            <FlipButton
+              isBusy={props.isCameraStarting}
+              label={messages.camera.switch}
+              onPress={props.onSwitchCamera}
+            />
+          )}
         </div>
       </div>
     </section>

@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { setMicrophoneMuted } from "@/audio/microphone";
 import { buildSessionOptions } from "@/session/connect";
 import { classifyFailureMessage, classifyMicrophoneError } from "@/session/failure";
 import { createSessionListener } from "@/session/listener";
@@ -21,12 +22,14 @@ export function createSessionController(dependencies: SessionDependencies): Sess
     microphoneTrack: null,
     sourceCameraTrack: null,
     sessionCameraTrack: null,
+    isMuted: false,
   };
 
   return {
     start: (settings) => startSession(resources, dependencies, settings),
     stop: () => stopSession(resources, dependencies),
     shareCamera: (track) => shareCamera(resources, track),
+    setMuted: (isMuted) => muteMicrophone(resources, isMuted),
     dispose: () => abandonSession(resources),
   };
 }
@@ -44,6 +47,7 @@ function releaseSessionResources(resources: SessionResources): void {
 
 function abandonSession(resources: SessionResources): void {
   resources.attempt += 1;
+  resources.isMuted = false;
   releaseSessionResources(resources);
 }
 
@@ -90,6 +94,7 @@ async function startSession(
     }
 
     resources.microphoneTrack = microphoneTrack;
+    setMicrophoneMuted(microphoneTrack, resources.isMuted);
     await connectSession(resources, dependencies, settings, microphoneTrack);
   } catch (error) {
     if (attempt === resources.attempt) {
@@ -168,4 +173,12 @@ function shareCamera(resources: SessionResources, track: MediaStreamTrack | null
   resources.sessionCameraTrack?.stop();
   resources.sessionCameraTrack = track?.clone() ?? null;
   resources.liveSession.setCamera(resources.sessionCameraTrack);
+}
+
+function muteMicrophone(resources: SessionResources, isMuted: boolean): void {
+  resources.isMuted = isMuted;
+
+  if (resources.microphoneTrack !== null) {
+    setMicrophoneMuted(resources.microphoneTrack, isMuted);
+  }
 }

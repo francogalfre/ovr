@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 
 import type { Provider } from "@ovr/contracts/provider/schema";
 
+import { selectCameraMessage } from "@/camera/messages";
 import { CameraPreview } from "@/camera/preview";
 import { debugLogs } from "@/debug/client";
 import { keyStore } from "@/key/store";
@@ -11,6 +12,7 @@ import type { LanguageChoice } from "@/preference/schema";
 import { SessionControls } from "@/session/controls";
 import { SessionHeader } from "@/session/header";
 import { selectSessionMessages } from "@/session/messages";
+import type { Session } from "@/session/schema";
 import { useSession } from "@/session/use";
 
 export type SessionScreenProps = {
@@ -33,9 +35,11 @@ export function SessionScreen(props: SessionScreenProps): ReactElement {
       <audio ref={session.audioElementRef} autoPlay playsInline className="sr-only" />
       <CameraPreview
         isEnabled={session.isCameraEnabled}
+        isMirrored={session.isMirrored}
+        choice={session.cameraChoice}
         onTrackChange={session.updateCameraTrack}
+        onStatusChange={session.reportCameraStatus}
         videoElementRef={session.videoElementRef}
-        language={language}
       />
 
       <SessionHeader
@@ -50,14 +54,34 @@ export function SessionScreen(props: SessionScreenProps): ReactElement {
       <SessionControls
         state={session.state}
         caption={caption}
+        notice={selectCameraNotice(session, language)}
         isCameraEnabled={session.isCameraEnabled}
+        isCameraPaused={session.isCameraPaused}
+        isCameraStarting={session.cameraStatus === "starting"}
         hasCamera={session.hasCamera}
+        canSwitchCamera={session.canSwitchCamera}
+        isMuted={session.isMuted}
         isOnline={isOnline}
         language={language}
         provider={provider}
         onToggleListening={session.toggleSession}
+        onToggleMute={session.toggleMute}
         onToggleCamera={session.toggleCamera}
+        onResumeCamera={session.resumeCamera}
+        onSwitchCamera={session.switchCamera}
       />
     </main>
   );
+}
+
+function selectCameraNotice(session: Session, language: string): string {
+  if (!session.isCameraEnabled) {
+    return "";
+  }
+
+  if (session.hasSwitchFailed) {
+    return selectCameraMessage("switchFailed", language);
+  }
+
+  return selectCameraMessage(session.cameraStatus, language);
 }

@@ -1,5 +1,7 @@
 import { createLiveSession } from "@ovr/live/session/factory";
 import { INSTRUCTION_DOCUMENTS } from "@ovr/shared/soul/documents";
+import { OVERLAY_TOOL_NAME } from "@ovr/shared/tools/overlay";
+import { SKETCH_TOOL_NAME } from "@ovr/shared/tools/sketch";
 import type { LiveToolOutput } from "@ovr/contracts/live/contract";
 
 import { startMicrophone } from "@/audio/microphone";
@@ -22,7 +24,11 @@ import { createSketchLookup } from "@/tools/lookup";
 import type { Viewport } from "@/tools/schema";
 import { createReferenceCapture } from "@/tracking/capture";
 
-const IS_PREVIEW_MIRRORED = true;
+const CAMERA_CHANGED_OUTPUT = {
+  error: "The camera changed while drawing, so nothing was shown. Try again on the new view.",
+};
+
+const CAMERA_BOUND_TOOL_NAMES: ReadonlySet<string> = new Set([OVERLAY_TOOL_NAME, SKETCH_TOOL_NAME]);
 
 const loadLibrary = createLibraryLoader(browserFetch, debugLogs.logger("sketch"));
 
@@ -30,7 +36,10 @@ export function createBrowserSessionDependencies(ports: BrowserSessionPorts): Se
   return {
     ...ports,
     documents: INSTRUCTION_DOCUMENTS,
-    startMicrophone: () => startMicrophone({ mediaDevices: navigator.mediaDevices }),
+    startMicrophone: () =>
+      startMicrophone({
+        mediaDevices: window.isSecureContext ? navigator.mediaDevices : undefined,
+      }),
     createSession: createLiveSession,
     createSessionIdentifier: createDebugIdentifier,
     createLogger: (settings, sessionId) => {
@@ -38,14 +47,27 @@ export function createBrowserSessionDependencies(ports: BrowserSessionPorts): Se
 
       return debugLogs.logger(settings.provider).child({ sessionId });
     },
-    answerTool: (request) => answerBrowserToolCall(request, ports.readVideoElement()),
+    answerTool: (request) => answerForCurrentCamera(request, ports),
     clearDrawings: drawingStore.clearDrawings,
   };
+}
+
+async function answerForCurrentCamera(
+  request: SessionToolRequest,
+  ports: BrowserSessionPorts,
+): Promise<LiveToolOutput> {
+  const generation = ports.readCameraGeneration();
+  const isSameCamera = (): boolean => ports.readCameraGeneration() === generation;
+  const output = await answerBrowserToolCall(request, ports.readVideoElement(), isSameCamera);
+  const isCameraBound = CAMERA_BOUND_TOOL_NAMES.has(request.toolCall.name);
+
+  return isCameraBound && !isSameCamera() ? CAMERA_CHANGED_OUTPUT : output;
 }
 
 function answerBrowserToolCall(
   request: SessionToolRequest,
   videoElement: HTMLVideoElement | null,
+  isSameCamera: () => boolean,
 ): Promise<LiveToolOutput> {
   const { toolCall, settings, sessionId } = request;
   const logger = debugLogs.logger("overlay").child({ sessionId, callId: toolCall.callId });
@@ -53,13 +75,13 @@ function answerBrowserToolCall(
   return answerToolCall(toolCall, {
     provider: settings.provider,
     apiKey: settings.apiKey,
-    drawingStore: guardDrawingStore(drawingStore, request.isCurrentSession),
+    drawingStore: guardDrawingStore(drawingStore, request.isCurrentSession, isSameCamera),
     capture: createBrowserCameraCapture(videoElement),
     captureReference: createReferenceCapture(videoElement),
     findPoints: createOverlayPointLookup(browserFetch, logger),
     findSketch: createSketchLookup({ fetch: browserFetch, logger, loadLibrary }),
     readViewport: () => readViewport(videoElement),
-    isMirrored: IS_PREVIEW_MIRRORED,
+    isMirrored: videoElement?.dataset["mirrored"] !== "false",
     logger,
   });
 }

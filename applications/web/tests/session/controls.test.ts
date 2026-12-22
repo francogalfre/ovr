@@ -11,13 +11,21 @@ function renderControls(overrides: Partial<SessionControlsProps> = {}): string {
     createElement(SessionControls, {
       state: "idle",
       caption: "",
+      notice: "",
       isCameraEnabled: false,
+      isCameraPaused: false,
+      isCameraStarting: false,
       hasCamera: true,
+      canSwitchCamera: false,
+      isMuted: false,
       isOnline: true,
       language: "es-AR",
       provider: "gemini",
       onToggleListening: () => {},
+      onToggleMute: () => {},
       onToggleCamera: () => {},
+      onResumeCamera: () => {},
+      onSwitchCamera: () => {},
       ...overrides,
     }),
   );
@@ -94,5 +102,29 @@ describe("SessionControls", () => {
     expect(disabledMarkup).toContain('aria-label="Compartir cámara"');
     expect(disabledMarkup).toContain('aria-pressed="false"');
     expect(disabledMarkup).toContain("M4 4l16 16");
+  });
+
+  test("shows mute only while the microphone is live and says it may bill", () => {
+    expect(renderControls()).not.toContain("Silenciar micrófono");
+    expect(renderControls({ state: "listening" })).toContain('aria-label="Silenciar micrófono"');
+
+    const muted = renderControls({ state: "listening", isMuted: true });
+
+    expect(muted).toContain('aria-label="Activar micrófono"');
+    expect(muted).toContain("seguir cobrando");
+  });
+
+  test("offers the camera switch only with more than one camera", () => {
+    expect(renderControls({ isCameraEnabled: true })).not.toContain("Cambiar de cámara");
+    expect(renderControls({ isCameraEnabled: true, canSwitchCamera: true })).toContain(
+      'aria-label="Cambiar de cámara"',
+    );
+  });
+
+  test("says when it stopped looking", () => {
+    const markup = renderControls({ isCameraEnabled: true, isCameraPaused: true });
+
+    expect(markup).toContain("Dejé de mirar");
+    expect(markup).toContain("M4 4l16 16");
   });
 });

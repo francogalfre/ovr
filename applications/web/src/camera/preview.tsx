@@ -1,26 +1,22 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import type { ReactElement, RefObject } from "react";
 
-import { selectCameraMessage } from "@/camera/messages";
-import type { CameraStatus } from "@/camera/schema";
+import type { CameraChoice, CameraStatus } from "@/camera/schema";
 import { openCameraPreview } from "@/camera/session";
 import { DrawingCanvas } from "@/overlay/canvas";
 import { drawingStore } from "@/overlay/store";
 
 export type CameraPreviewProps = {
   isEnabled: boolean;
+  isMirrored: boolean;
+  choice: CameraChoice;
   onTrackChange: (track: MediaStreamTrack | null) => void;
+  onStatusChange: (status: CameraStatus) => void;
   videoElementRef: RefObject<HTMLVideoElement | null>;
-  language: string;
 };
 
-export function CameraPreview({
-  isEnabled,
-  onTrackChange,
-  videoElementRef,
-  language,
-}: CameraPreviewProps): ReactElement {
-  const [cameraStatus, setCameraStatus] = useState<CameraStatus>("starting");
+export function CameraPreview(props: CameraPreviewProps): ReactElement {
+  const { isEnabled, choice, onTrackChange, onStatusChange, videoElementRef } = props;
 
   useEffect(
     function connectCameraToVideo() {
@@ -32,8 +28,8 @@ export function CameraPreview({
       }
 
       const closePreview = openCameraPreview({
-        mediaDevices: navigator.mediaDevices,
-        facing: "user",
+        mediaDevices: window.isSecureContext ? navigator.mediaDevices : undefined,
+        choice,
         showStream: (stream: MediaStream) => {
           if (videoElement !== null) {
             videoElement.srcObject = stream;
@@ -41,7 +37,7 @@ export function CameraPreview({
 
           onTrackChange(stream.getVideoTracks()[0] ?? null);
         },
-        reportStatus: setCameraStatus,
+        reportStatus: onStatusChange,
       });
 
       return () => {
@@ -52,7 +48,7 @@ export function CameraPreview({
         onTrackChange(null);
       };
     },
-    [isEnabled, onTrackChange, videoElementRef],
+    [isEnabled, choice, onTrackChange, onStatusChange, videoElementRef],
   );
 
   return (
@@ -62,16 +58,17 @@ export function CameraPreview({
         autoPlay
         muted
         playsInline
-        className="size-full -scale-x-100 object-cover"
+        data-mirrored={props.isMirrored}
+        className={
+          props.isMirrored ? "size-full -scale-x-100 object-cover" : "size-full object-cover"
+        }
       />
 
-      <DrawingCanvas videoElement={videoElementRef} drawingStore={drawingStore} isMirrored />
-
-      {isEnabled && cameraStatus !== "live" && (
-        <p role="status" className="absolute inset-x-0 bottom-12 px-6 text-center text-gris">
-          {selectCameraMessage(cameraStatus, language)}
-        </p>
-      )}
+      <DrawingCanvas
+        videoElement={videoElementRef}
+        drawingStore={drawingStore}
+        isMirrored={props.isMirrored}
+      />
     </section>
   );
 }

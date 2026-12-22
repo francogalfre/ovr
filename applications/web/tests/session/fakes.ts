@@ -25,6 +25,7 @@ export type FakeTrack = MediaStreamTrack & {
 export function createFakeTrack(): FakeTrack {
   const clones: FakeTrack[] = [];
   const track: FakeTrack = Object.assign(Object.create(null), {
+    enabled: true,
     isStopped: false,
     clones,
     stop: () => {
@@ -74,6 +75,7 @@ export function createSessionHarness(
     clearDrawings: () => {
       clearCount += 1;
     },
+    recordActivity: () => {},
     dispatch: (event) => events.push(event),
     showCaption: (caption) => captions.push(caption),
     showFailure: (failure) => failures.push(failure),
