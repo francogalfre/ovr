@@ -1,0 +1,89 @@
+{
+  "id": "ensalada-frutas",
+  "version": 1,
+  "title": "Ensalada de frutas",
+  "language": "es",
+  "category": "recipe",
+  "ingredients": [
+    {
+      "id": "banana",
+      "label": "banana",
+      "count": 2,
+      "emoji": "🍌"
+    },
+    {
+      "id": "manzana",
+      "label": "manzana",
+      "count": 1,
+      "emoji": "🍎"
+    },
+    {
+      "id": "naranja",
+      "label": "naranja",
+      "count": 2,
+      "emoji": "🍊"
+    },
+    {
+      "id": "frutilla",
+      "label": "frutillas",
+      "count": 6,
+      "emoji": "🍓"
+    },
+    {
+      "id": "bol",
+      "label": "bol",
+      "count": 1,
+      "emoji": "🥣"
+    }
+  ],
+  "steps": [
+    {
+      "id": "juntar",
+      "say": "Juntá las frutas y un bol",
+      "parts": ["banana", "manzana", "naranja", "frutilla", "bol"],
+      "success": "Las frutas y el bol están sobre la mesa",
+      "errors": []
+    },
+    {
+      "id": "lavar",
+      "say": "Lavá la manzana y las frutillas",
+      "parts": ["manzana", "frutilla"],
+      "success": "La manzana y las frutillas están mojadas y limpias",
+      "errors": []
+    },
+    {
+      "id": "cortar",
+      "say": "Cortá la banana en rodajas",
+      "parts": ["banana"],
+      "success": "La banana está en rodajas",
+      "errors": [
+        {
+          "id": "gruesa",
+          "looksLike": "Las rodajas son muy gruesas",
+          "say": "Cortá rodajas más finas"
+        }
+      ]
+    },
+    {
+      "id": "trozar",
+      "say": "Cortá la manzana en cubos",
+      "parts": ["manzana"],
+      "success": "La manzana está en cubos sin semillas",
+      "errors": []
+    },
+    {
+      "id": "exprimir",
+      "say": "Exprimí las naranjas sobre el bol",
+      "parts": ["naranja", "bol"],
+      "success": "Hay jugo de naranja en el bol",
+      "errors": []
+    },
+    {
+      "id": "mezclar",
+      "say": "Mezclá todo en el bol",
+      "parts": ["bol"],
+      "success": "La fruta está mezclada en el bol",
+      "errors": []
+    }
+  ]
+}

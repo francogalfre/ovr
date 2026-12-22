@@ -15,6 +15,9 @@ export function createOpenAILiveSession(options: OpenAILiveSessionOptions): Live
     setCamera: (track) => changeCamera(runtime, track),
     respondToTool: (callId, output) => respondToToolCall(runtime, callId, output),
     addContext: (context) => addSessionContext(runtime, context),
+    setResumeContext: (context) => {
+      runtime.resumeContext = context;
+    },
     close: () => closeSession(runtime),
     subscribe: runtime.events.subscribe,
   };

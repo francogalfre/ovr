@@ -5,7 +5,7 @@ import type { Provider } from "@ovr/contracts/provider/schema";
 
 import { KeyBackButton } from "@/key/back";
 import { KeyForm } from "@/key/form";
-import { selectKeyMessages, selectProviderTitle } from "@/key/messages";
+import { selectKeyMessages, selectPrivacyNote, selectProviderTitle } from "@/key/messages";
 import { KeyNotes } from "@/key/notes";
 import { browserConnection } from "@/offline/connection";
 import { OfflineNotice } from "@/offline/notice";
@@ -45,6 +45,7 @@ export function KeyScreen(props: KeyScreenProps): ReactElement {
           variant="wide"
           onProviderChange={onProviderChange}
         />
+        <p className="mt-4 text-sm text-gris">{selectPrivacyNote(messages, provider)}</p>
         <KeyForm key={provider} store={store} language={language} provider={provider} />
         <KeyNotes language={language} provider={provider} />
 

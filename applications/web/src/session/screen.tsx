@@ -4,6 +4,8 @@ import type { Provider } from "@ovr/contracts/provider/schema";
 
 import { CameraPreview } from "@/camera/preview";
 import { debugLogs } from "@/debug/client";
+import { TaskIndicator } from "@/guide/indicator";
+import { taskStore } from "@/guide/store";
 import { keyStore } from "@/key/store";
 import { browserConnection } from "@/offline/connection";
 import { useOnline } from "@/offline/use";
@@ -52,6 +54,8 @@ export function SessionScreen(props: SessionScreenProps): ReactElement {
         onProviderChange={props.onProviderChange}
         onLanguageChange={props.onLanguageChange}
       />
+
+      <TaskIndicator store={taskStore} language={language} />
 
       <SessionControls
         state={session.state}

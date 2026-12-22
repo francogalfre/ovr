@@ -1,0 +1,53 @@
+import { describe, expect, test } from "bun:test";
+
+import { createKeyStore } from "@/key/store";
+import { clearTaskWhenOwnerChanges } from "@/guide/owner";
+import { createTaskStore } from "@/guide/store";
+import { createPreferenceStore } from "@/preference/store";
+import { start } from "@ovr/shared/guide/machine";
+
+const TASK = { title: "Silla", items: [], steps: [{ say: "Sentate", draw: [], errors: [] }] };
+
+function createStores() {
+  const taskStore = createTaskStore();
+  const keyStore = createKeyStore();
+  const preferenceStore = createPreferenceStore({ storage: null, browserLanguage: "es-AR" });
+  keyStore.saveKey({
+    provider: "gemini",
+    apiKey: "AIzaSyA-abcdefghijklmnopqrstuvwxyz01234",
+    shouldRemember: false,
+  });
+  clearTaskWhenOwnerChanges({ taskStore, keyStore, preferenceStore });
+  taskStore.setMachine(start(TASK));
+
+  return { taskStore, keyStore, preferenceStore };
+}
+
+describe("clearTaskWhenOwnerChanges", () => {
+  test("keeps the task while nothing changes", () => {
+    const { taskStore, preferenceStore } = createStores();
+
+    preferenceStore.saveProvider("gemini");
+
+    expect(taskStore.getMachine()).not.toBeNull();
+  });
+
+  test("clears the task when the key is forgotten", () => {
+    const { taskStore, keyStore } = createStores();
+
+    keyStore.forgetKey();
+
+    expect(taskStore.getMachine()).toBeNull();
+  });
+
+  test("clears the task when the provider or the language changes", () => {
+    const provider = createStores();
+    const language = createStores();
+
+    provider.preferenceStore.saveProvider("openai");
+    language.preferenceStore.saveLanguage("en");
+
+    expect(provider.taskStore.getMachine()).toBeNull();
+    expect(language.taskStore.getMachine()).toBeNull();
+  });
+});

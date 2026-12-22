@@ -2,9 +2,10 @@
 
 Use the `overlay` tool with `items`.
 
-- `ring` for the object to touch. It is the default.
-- `arrow` from a part to where it goes.
-- `box` around an area or a large object.
+- `outline` to answer about an object, such as "what is this?" or "which one?". It follows its contour and can carry a short name.
+- `ring` for a small part to touch.
+- `arrow` for a direction or a movement, from a part to where it goes.
+- `box` around an area.
 - `label` for a short name, two words at most.
 - Use the error style only for a mistake or a danger.
 - Mark at most three things for one instruction. When the user asks to identify everything, use labels.

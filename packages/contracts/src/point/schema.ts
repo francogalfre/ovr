@@ -3,7 +3,12 @@ import { z } from "zod";
 import type { Logger } from "@ovr/observability/schema";
 
 import { ProviderSchema } from "@ovr/contracts/provider/schema";
-import { MAXIMUM_IMAGE_BYTES, MAXIMUM_LABEL_COUNT } from "@ovr/contracts/point/limits";
+import {
+  MAXIMUM_IMAGE_BYTES,
+  MAXIMUM_LABEL_COUNT,
+  MAXIMUM_OUTLINE_POINT_COUNT,
+  MINIMUM_OUTLINE_POINT_COUNT,
+} from "@ovr/contracts/point/limits";
 
 const BASE64_PATTERN = /^[A-Za-z0-9+/]+={0,2}$/;
 
@@ -25,6 +30,11 @@ export const ModelFoundSchema = z.object({
   label: z.string(),
   point: CoordinatesSchema,
   box: BoxSchema.optional(),
+  ["outline"]: z
+    .array(CoordinatesSchema)
+    .max(MAXIMUM_OUTLINE_POINT_COUNT)
+    .optional()
+    .catch(undefined),
   confidence: coordinateSchema,
 });
 
@@ -39,6 +49,11 @@ export const PointFoundSchema = z.object({
   label: z.string().min(1),
   point: CoordinatesSchema,
   box: BoxSchema.optional(),
+  ["outline"]: z
+    .array(CoordinatesSchema)
+    .min(MINIMUM_OUTLINE_POINT_COUNT)
+    .max(MAXIMUM_OUTLINE_POINT_COUNT)
+    .optional(),
   confidence: z.number().min(0).max(1),
 });
 
@@ -61,6 +76,7 @@ export const PointInputSchema = z.object({
     .array(z.string().trim().min(1))
     .min(1)
     .max(MAXIMUM_LABEL_COUNT, `Point request accepts at most ${MAXIMUM_LABEL_COUNT} labels`),
+  outlineLabels: z.array(z.string().trim().min(1)).max(MAXIMUM_LABEL_COUNT).optional(),
 });
 
 export const SceneInputSchema = z.object({

@@ -22,7 +22,7 @@ browser (applications/web)                    edge (applications/edge)
 - **Each user brings their own key.** It stays in their browser. The rules for it live in [keys.md](./keys.md).
 - **Both providers are called directly from the browser.** The user picks Gemini or OpenAI in the app and pastes their own key. The preflight of `api.openai.com/v1/live/sessions`, `/v1/responses` and `generativelanguage.googleapis.com` allows any origin (checked 2026-12-22). A full session with a real key is not verified yet; see [keys.md](./keys.md) for what OpenAI hides from the browser.
 - **The Worker only serves static files.** A relay for OpenAI is added only if a real session proves it is needed.
-- **Nothing stores frames.** A database comes with accounts and holds users, guide state and short summaries only.
+- **Nothing stores frames.** There is no database. One would come with accounts and hold users, guide state and short summaries only.
 
 ## Stack
 
@@ -79,52 +79,31 @@ Dependencies go one way: `packages/contracts`, then `packages/shared` and the pr
 
 ## Models
 
-Model names, prices and limits move every few weeks. Every fact below was read on 2026-12-18 from the linked source. The vendored skills `gemini-live-api-dev` and `gemini-api-dev` hold Gemini API details for the fallback; read them before writing Gemini code. Follow the [OpenAI Live overview](https://developers.openai.com/api/docs/guides/live) for GPT-Live.
+Model names, prices and limits move every few weeks. Every fact below was read on 2026-12-22 from the linked source. The vendored skills `gemini-live-api-dev` and `gemini-api-dev` hold Gemini API details; read them before writing Gemini code. Follow the [OpenAI Live overview](https://developers.openai.com/api/docs/guides/live) for GPT-Live.
 
-Provider rule: **Users pick Gemini or OpenAI in the app and paste their own key.** Both are called directly from the browser. Comparing them with measurements is issue #5. GPT-Live returns no coordinates, so it still needs a pointing model.
+The user picks Gemini or OpenAI in the app and pastes their own key. Neither provider is a fallback for the other.
 
-| job | model | status |
+| job | Gemini | OpenAI |
 | --- | --- | --- |
-| Voice, video and tool calls | `gemini-live-1` (live), `gpt-live-1.2` (live) | both in use; `gpt-live-1.2` delegates tool work to `gpt-6-luna` |
-| Pointing at objects | `gemini-3.5-flash-lite` and `gpt-6-luna` | in use |
-| Sketches without a ready drawing | `gemini-helium` (thinking `low`) with `gemini-3.5-flash-lite` as rescue, and `gpt-6-luna` | in use |
-| 3D objects without a ready model | `gemini-helium` (thinking `low`) and `gpt-6-luna`, as a JSON scene of simple solids | in use |
-| Common things and diagrams | None: ready drawings in `applications/web/public/pictures.json`, diagrams laid out in the browser | in use |
-| Reading manuals and checking steps | Planned, not built | later |
+| Voice, video and tool calls | `gemini-live-1` | `gpt-live-1.2`, which delegates tool work to `gpt-6-luna` |
+| Transport | WebRTC, Live Interactions ([docs](https://aistudio.google.com/docs/live-api/live-interactions)) | WebRTC with a data channel ([guide](https://developers.openai.com/api/docs/guides/voice-webrtc?api=live)) |
+| Pointing | `gemini-3.5-flash-lite` | `gpt-6-luna`, since GPT-Live returns no coordinates |
+| Sketches with no ready drawing | `gemini-helium` (thinking `low`), `gemini-3.5-flash-lite` as rescue | `gpt-6-luna` |
+| 3D objects with no ready model | `gemini-helium` (thinking `low`), as a JSON scene of simple solids | `gpt-6-luna` |
+| Live price | token based, $0.005 / min audio in, about $0.015 / min video, $0.018 / min audio out ([pricing](https://aistudio.google.com/docs/pricing)) | $0.05 / min, $0.07 with video ([model page](https://developers.openai.com/api/docs/models/gpt-live-1.2)) |
+| Free tier for live | yes: 5 requests per minute, 65,000 tokens per minute, 20 requests per day ([rate limits](https://aistudio.google.com/docs/rate-limits)) | not found |
+| Data use | free: used to improve products, with human review. Paid: not used for that ([terms](https://aistudio.google.com/docs/terms)) | not used for training unless you opt in ([data controls](https://developers.openai.com/api/docs/guides/your-data)) |
 
-## Facts that changed
+Common things and diagrams need no model: ready drawings in `applications/web/public/pictures.json`, diagrams laid out in the browser. Reading manuals and checking steps are planned, not built.
 
-Each fact was read on 2026-12-18, with its source:
+Full prices, session estimates and billing rules are in [costs.md](./costs.md). Data terms are in [security.md](./security.md).
 
-- **GPT-Live-1.2 model** ([model page](https://developers.openai.com/api/docs/models/gpt-live-1.2)): id `gpt-live-1.2`, input audio, text and video, output audio and text, endpoint `v1/live/sessions`, function calling. It listens, speaks and sees live video at the same time, full duplex.
-- **No free tier for GPT-Live**: no free tier is listed on the [model page](https://developers.openai.com/api/docs/models/gpt-live-1.2) or the [pricing page](https://developers.openai.com/api/docs/pricing). [OpenRouter's OpenAI list](https://openrouter.ai/openai) has only `openai/gpt-live-1` (checked 2026-12-18), so GPT-Live-1.2 is reached through OpenAI directly.
-- **Transport** ([WebRTC guide](https://developers.openai.com/api/docs/guides/voice-webrtc?api=live)): WebRTC. The browser makes an SDP offer; our Worker exchanges it with `POST /v1/live/sessions` using the API key, which never reaches the browser. Video is H.264, added with a send-only transceiver and `replaceTrack`. A data channel carries JSON events.
-- **Video accuracy** ([WebRTC guide](https://developers.openai.com/api/docs/guides/voice-webrtc?api=live)): "GPT-Live samples and resizes incoming video frames. It may miss brief movements or misread small text, even when you stream high-resolution video." It returns no coordinates, so marks still need our own pointing model.
-- **Delegation** ([delegation guide](https://developers.openai.com/api/docs/guides/live-delegation)): in Responses mode GPT-Live hands hard work to a Responses model (the docs start with `gpt-6-luna`) with custom function tools, MCP, web search or file search. In client mode our app runs the backend and returns results with `session.commentary.append` or `session.thinking.append`. Changing mode requires a new session.
-- **Gemini free tier** ([pricing](https://aistudio.google.com/docs/pricing), [rate limits](https://aistudio.google.com/docs/rate-limits)): `gemini-4-live` free tier allows 65,000 tokens per minute and no requests per minute or per day limit is set. `gemini-live-1` free tier allows 5 requests per minute, 65,000 tokens per minute and 20 requests per day. On the free tier Google uses content to improve its products. Free `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite` are pointing candidates.
-- **Gemini transport** ([model page](https://aistudio.google.com/docs/models/gemini-live-1)): `gemini-live-1` runs on both the Live Interactions API (WebRTC and WebSocket) and `BidiGenerateContent`. `gemini-4-live` remains available for `BidiGenerateContent` integrations.
-- **Unverified: Robotics-ER delisting**. The issue said Robotics-ER is no longer listed. On 2026-12-18 the [pricing page](https://aistudio.google.com/docs/pricing) still lists Gemini Robotics ER 2 Preview and Gemini Robotics ER 2 Streaming Preview (`gemini-robotics-er-2-preview`). This claim is not confirmed.
-- **Session length** is still to measure in step 1 before building session resumption. The first plan assumed about two minutes.
+GPT-Live samples and resizes incoming video frames, so it may miss brief movements or misread small text ([WebRTC guide](https://developers.openai.com/api/docs/guides/voice-webrtc?api=live)). Gemini Live Interactions has no 15 minute audio or 2 minute video cutoff ([docs](https://aistudio.google.com/docs/live-api/live-interactions)). A long session has not been tried.
 
-## Cost per minute
+How GPT-Live works, read on 2026-12-18 and still what the code relies on:
 
-GPT-Live bills voice sessions per second; backend model and tool use is billed separately by tokens ([model page](https://developers.openai.com/api/docs/models/gpt-live-1.2), [cost guide](https://developers.openai.com/api/docs/guides/voice-latency-cost?api=live), read 2026-12-18):
-
-| state | price per minute |
-| --- | --- |
-| Active, audio only | $0.05 |
-| Active, sharing video | $0.07 ($0.05 audio plus $0.02 video) |
-| Standby | $0.02 |
-
-Creating a WebRTC session bills 15 seconds of voice duration up front, credited against duration charges once the session runs. A camera session costs about $4.20 per hour ($0.07 x 60) plus backend tokens. The user pays it on their own key.
-
-## Free tier
-
-The free engine is the first one, behind one interface (issue #8), so development and demos run at zero cost. On the Gemini free tier Google uses content to improve its products ([pricing](https://aistudio.google.com/docs/pricing)); see [security.md](./security.md).
-
-- `gemini-4-live`: 65,000 tokens per minute, no requests per minute or per day limit set ([rate limits](https://aistudio.google.com/docs/rate-limits), read 2026-12-18).
-- `gemini-live-1`: 5 requests per minute, 65,000 tokens per minute, 20 requests per day on the free tier ([rate limits](https://aistudio.google.com/docs/rate-limits), read 2026-12-18).
-- `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite`: free of charge and pointing candidates ([pricing](https://aistudio.google.com/docs/pricing), read 2026-12-18).
+- **Transport** ([WebRTC guide](https://developers.openai.com/api/docs/guides/voice-webrtc?api=live)): the browser makes the SDP offer. Video is H.264, added with a send-only transceiver and swapped with `replaceTrack`. A data channel carries JSON events.
+- **Delegation** ([delegation guide](https://developers.openai.com/api/docs/guides/live-delegation)): in Responses mode GPT-Live hands tool work to a Responses model with custom functions, MCP, web search or file search. In client mode the app runs the backend and returns results with `session.commentary.append` or `session.thinking.append`. Ovr uses Responses mode. Changing mode needs a new session.
 
 ## Locked decisions
 
@@ -166,4 +145,8 @@ Each decision has a date. Changing one means writing a new line, not editing the
 - **2026-12-22**: Common things are drawn from a library of 1,173 OpenMoji line drawings (CC BY-SA 4.0, credited in the README), found by the emoji the live model sends. No model request, no cost. `tools/pictures/build.ts` generates the file; it stays under the OpenMoji license.
 - **2026-12-22**: Anything else goes to `gemini-helium` with thinking `low`. This replaces `gemini-3.8-flash`, which took 80 seconds or failed as overloaded in every measured attempt. Measured on a free key on this date: `gemini-helium` drew one thing in 2.1 to 3.5 seconds and six in 6.4 to 10.1 seconds, with the best strokes of the five setups compared; `gemini-3.5-flash-lite` took 1.1 to 3 seconds for one with clearly worse strokes. The fast model starts when the first one fails or after 8 seconds, and the first good answer wins. A Gemini request that answers 503 is sent once more after half a second.
 - **2026-12-22**: A diagram takes an optional `placement`, the side of the screen where the user points. If that side is too narrow to show the detail of each box, it uses the whole screen.
+- **2026-12-22**: A task runs on a pure state machine in `packages/shared/src/guide`. The live model starts any task with `start_task` (title, items, 2 to 12 steps) and moves with `next_step` (`next`, `back`, `repeat`, `stop`); the browser draws each step with the existing `overlay` and `sketch` paths. The task is held in memory, not stored: stopping, forgetting the key or changing provider or language clears it, and a failed or dropped session keeps it and draws the step again. `next` and `back` carry `from` so a retry cannot skip a step. A new session gets the task quoted as data in its instructions, and during a live session only the tool answer carries the step (`setResumeContext` keeps the latest one for an OpenAI reconnect). Gemini gets no text mid-session, because a Gemini `input` event is a user turn and `input_mode: "silent"` exists only at creation ([Live Interactions](https://aistudio.google.com/docs/live-api/live-interactions), read 2026-12-22).
+- **2026-12-22**: The `outline` mark takes its contour from the same pointing request as the other marks, as 8 to 40 polygon points, not segmentation masks: "Image segmentation is not supported in Gemini 3.x" ([Gemini 3.5 notes](https://aistudio.google.com/docs/whats-new-gemini-3.5), read 2026-12-22), which covers `gemini-3.5-flash-lite`, and the pointing model is not switched without a measurement. OpenAI is asked for the same points. A contour that is missing, has too few or too many points, touches itself, is tiny, spans over 85 percent of the frame or does not surround the point of the same answer becomes a box. Tracking moves the whole polygon, anchored on its middle or, when that has no texture, between the middle and an edge. Contour quality, the extra latency and both providers with a real key are not measured.
+- **2026-12-22**: Gemini and OpenAI are two equal choices and neither is the fallback of the other. This replaces the 2026-12-18 lines that call Gemini the free fallback of GPT-Live. Gemini stays preselected because it has a free tier.
+- **2026-12-22**: Every pointing and drawing request asks the provider not to keep it: `store: false` in Gemini `generateContent` ([logs](https://aistudio.google.com/docs/logs-datasets)) and in OpenAI Responses ([data controls](https://developers.openai.com/api/docs/guides/your-data)). Abuse monitoring logs are kept by the providers anyway. The key screen says what each provider does with camera, voice and text.
 - **2026-12-22**: The `object` tool shows 1 to 6 things in 3D. A ready model is picked by emoji from 48 CC0 Kenney models in `applications/web/public/models`; anything else is a JSON scene of simple solids (box, sphere, cylinder, cone, lathe, extruded path) from the answer model, validated by Zod with caps on count, points and size, and never executed as code. A failed scene becomes a sketch and the model is told why. `applications/web/src/solid` draws them with Three.js in one transparent canvas that is loaded on first use and disposed when nothing is left. Each object is anchored to an entry of the drawing store, so `clear`, picture replacement and 2D tracking apply without new code. The 3D chunk and the models are not precached by the service worker.

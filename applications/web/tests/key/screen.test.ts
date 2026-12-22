@@ -25,7 +25,7 @@ describe("KeyScreen", () => {
     expect(markup).toContain('value="gemini"');
     expect(markup).toContain('value="openai"');
     expect(markup).toContain("Recordar en este dispositivo");
-    expect(markup).toContain("mejorar sus productos");
+    expect(markup).toContain("van directo a Google");
     expect(markup).toContain('type="radio"');
     expect(markup).not.toContain("<select");
     expect(markup).not.toContain("Volver a");
@@ -59,6 +59,9 @@ describe("KeyScreen", () => {
       }),
     );
     expect(markup).toContain("Your OpenAI key");
+    expect(markup).toContain("go straight to OpenAI");
+    expect(markup).not.toContain("straight to Google");
+    expect(markup.indexOf("go straight to OpenAI")).toBeLessThan(markup.indexOf("<form"));
     expect(markup).toContain("https://platform.openai.com/api-keys");
     expect(markup).toContain("Remember on this device");
   });

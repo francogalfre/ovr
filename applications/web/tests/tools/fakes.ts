@@ -2,6 +2,7 @@ import type { LiveToolCall, JsonObject } from "@ovr/contracts/live/contract";
 import type { Piece } from "@ovr/contracts/object/scene";
 
 import { createSolidStore } from "@/solid/store";
+import { createTaskStore } from "@/guide/store";
 import type { SketchLookupRequest, ToolDependencies, Viewport } from "@/tools/schema";
 
 import { createHarness } from "@tests/overlay/harness";
@@ -40,6 +41,8 @@ export function createToolHarness(overrides: Partial<ToolDependencies> = {}) {
     prepareSolids: async () => {},
     solidStore: createSolidStore(),
     isMirrored: false,
+    taskStore: createTaskStore(),
+    drawingDeadlineInMilliseconds: 60_000,
     ...overrides,
   };
 

@@ -12,7 +12,7 @@ Ovr is a real-time visual copilot. You point a camera at a task, talk to it, and
 
 Manuals, recipes and tutorials explain. People still get stuck, because the hard part is not reading the step, it is finding the part the step talks about and knowing if they did it right. Every wrong screw on a piece of furniture is a support ticket or a return the brand pays for.
 
-General assistants that see through the camera already exist. GPT-Live-1.2 listens, speaks and sees live video full duplex, and can delegate tool work to a backend. Ovr starts on Gemini's free tier and adds GPT-Live-1.2 as the quality engine, both behind one interface. General assistants describe the scene and, at most, highlight an object. None of them finishes a long task with you: knowing which step you are on, pointing the exact part, keeping the mark on the object while the camera moves, and checking each step before moving on. GPT-Live is now both our engine and our closest substitute.
+General assistants that see through the camera already exist. GPT-Live-1.2 listens, speaks and sees live video full duplex, and can delegate tool work to a backend. Ovr runs on either one, chosen by the user with their own key, behind one interface. General assistants describe the scene and, at most, highlight an object. None of them finishes a long task with you: knowing which step you are on, pointing the exact part, keeping the mark on the object while the camera moves, and checking each step before moving on. These live models are both our engines and our closest substitutes.
 
 ## What Ovr is
 
@@ -20,18 +20,18 @@ General assistants that see through the camera already exist. GPT-Live-1.2 liste
 - Voice first. Short sentences, imperative and friendly, always pointing.
 - Marks drawn on the live camera, attached to the real object.
 - A check after every step: the camera confirms the step is done, or Ovr stops you and shows what is wrong.
-- The layer GPT-Live alone does not provide: the overlay layer, tracking, checked guides, memory and SOUL.md.
+- The layer the live models alone do not provide: the overlay layer, tracking, checked guides, memory and SOUL.md.
 
 ## What Ovr is not
 
-- Not a general assistant that "can see". GPT-Live, Gemini, ChatGPT and others do that. GPT-Live is both our engine and our closest substitute.
+- Not a general assistant that "can see". GPT-Live, Gemini, ChatGPT and others do that. They are both our engines and our closest substitutes.
 - Not a remote expert tool. No human draws on the camera.
 - Not a recording app. Video is not stored.
 - Not a model reseller. Each user brings their own model key.
 
 ## The three uses
 
-All three run on the same tools: a list of steps, point, check, move on.
+This is the goal. A task the live model starts by voice runs step by step; guides from a manual and step checks are not built yet. All three run on the same tools: a list of steps, point, check, move on.
 
 1. **Assemble something.** The user photographs the manual page or uploads the PDF. Ovr turns it into steps with the parts and hardware of each one, marks the right part on every step and checks it before moving on.
 2. **Find things.** "Where is the Phillips screwdriver?" Ovr marks it on the current frame. If it is not visible, it asks the user to sweep the room with the camera.
@@ -54,9 +54,9 @@ Version 1 runs in the browser and starts with the computer webcam. The phone cam
 | anchor | A mark attached to an object so it stays on it while the camera moves |
 | check | Comparing a new frame with the success condition of the current step |
 | session | One live voice and video connection with the model, open only while Ovr is active |
-| scene index | The list of visible objects and their points, computed when the user presses the microphone, before the question ends |
+| scene index | The list of visible objects and their points, computed when the user presses the microphone, before the question ends. Planned, not built |
 | soul | `SOUL.md`, the voice and behavior of Ovr. Ours, versioned, tested |
-| edge | The Cloudflare Worker that serves the app and, later, relays GPT-Live |
+| edge | The Cloudflare Worker that serves the app's static files |
 
 ## Open questions
 

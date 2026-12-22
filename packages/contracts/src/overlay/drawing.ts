@@ -23,6 +23,13 @@ export type ArrowDrawing = DrawingBase & {
 export type BoxDrawing = DrawingBase & {
   kind: "box";
   box: NormalizedBox;
+  text?: string;
+};
+
+export type OutlineDrawing = DrawingBase & {
+  kind: "outline";
+  points: readonly NormalizedPoint[];
+  text?: string;
 };
 
 export type LabelDrawing = DrawingBase & {
@@ -46,6 +53,7 @@ export type Drawing =
   | RingDrawing
   | ArrowDrawing
   | BoxDrawing
+  | OutlineDrawing
   | LabelDrawing
   | FigureDrawing
   | DiagramDrawing;

@@ -93,6 +93,7 @@ function buildAnswerBody(request: AnswerRequest): string {
 
   return JSON.stringify({
     model: OPENAI_ANSWER_MODEL,
+    store: false,
     input: [{ role: "user", content }],
     text: {
       format: {

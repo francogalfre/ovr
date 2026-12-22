@@ -30,6 +30,7 @@ export type SessionRuntime = {
   logger: Logger;
   groupTranscript: (fragment: TranscriptFragment) => LiveTranscript;
   contexts: string[];
+  resumeContext: string | null;
   connection: LiveSessionConnection | null;
   camera: MediaStreamTrack | null;
   attempt: ConnectionAttempt | null;

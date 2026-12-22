@@ -117,10 +117,16 @@ export type OverlayPointRequest = {
   apiKey: string;
   image: string;
   labels: string[];
+  outlineLabels?: string[];
   parentSpanId?: string;
 };
 
 export type OverlayPointLookup = (request: OverlayPointRequest) => Promise<PointResponse>;
+
+export type OverlayLookupRequest = {
+  targets: readonly string[];
+  outlineTargets: ReadonlySet<string>;
+};
 
 export type LocatedTargets = {
   points: Map<string, PointFound>;

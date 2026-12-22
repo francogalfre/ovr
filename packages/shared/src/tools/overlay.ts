@@ -32,7 +32,7 @@ export const OVERLAY_TOOL_NAME = "overlay";
 export const OVERLAY_TOOL_DEFINITION: LiveToolDefinition = {
   name: OVERLAY_TOOL_NAME,
   description:
-    "Draw anything on the camera image. Use items only for objects the camera sees, with short visual targets such as 'the short screw' or 'the left panel', for rings, arrows, boxes and labels. Use shapes only for plain geometry. For objects, animals or scenes from an idea that the camera does not show, use the sketch tool instead. For diagrams use the diagram tool. Use the shapes array to draw freely in 0 to 1000 coordinates with path, circle, line and text figures, or the ready-made smiley, checkmark, cross, star and underline figures. Examples: a ring on the screw, an arrow from the screw to the hole, a smiley at 500,500, labels on ingredients. Use one item per mark and say in a few words what each mark draws.",
+    "Draw anything on the camera image. Use items only for objects the camera sees, with short visual targets such as 'the short screw' or 'the left panel', for rings, arrows, boxes, outlines and labels. Use an outline to answer about one object, such as what is this or which one. Use shapes only for plain geometry. For objects, animals or scenes from an idea that the camera does not show, use the sketch tool instead. For diagrams use the diagram tool. Use the shapes array to draw freely in 0 to 1000 coordinates with path, circle, line and text figures, or the ready-made smiley, checkmark, cross, star and underline figures. Examples: a ring on the screw, an arrow from the screw to the hole, a smiley at 500,500, labels on ingredients. Use one item per mark and say in a few words what each mark draws.",
   parameters: {
     type: "object",
     properties: {
@@ -50,8 +50,9 @@ export const OVERLAY_TOOL_DEFINITION: LiveToolDefinition = {
           properties: {
             kind: {
               type: "string",
-              enum: ["ring", "arrow", "box", "label"],
-              description: "ring circles, arrow points, box frames, label writes text",
+              enum: ["ring", "arrow", "box", "outline", "label"],
+              description:
+                "outline traces the contour of an object, ring circles a small part, arrow shows a direction or movement, box frames an area, label writes text",
             },
             target: {
               type: "string",
@@ -63,7 +64,7 @@ export const OVERLAY_TOOL_DEFINITION: LiveToolDefinition = {
             },
             text: {
               type: "string",
-              description: "Short text the label shows. Required for a label",
+              description: "Short text shown. Required for a label, optional for an outline",
             },
             style: {
               type: "string",

@@ -1,17 +1,17 @@
-import type { Guide, GuideStep } from "@ovr/contracts/guide/schema";
+import type { KeyStore } from "@ovr/contracts/key/schema";
+import type { TaskMachine } from "@ovr/shared/guide/schema";
 
-export type GuideMachineState = {
-  guide: Guide;
-  stepIndex: number;
-  errorId: string | null;
-  done: boolean;
+import type { PreferenceStore } from "@/preference/schema";
+
+export type TaskStore = {
+  getMachine: () => TaskMachine | null;
+  getChangeCount: () => number;
+  setMachine: (machine: TaskMachine | null) => void;
+  subscribe: (listener: () => void) => () => void;
 };
 
-export type GuideMachine = {
-  current: () => GuideStep | null;
-  pass: () => GuideMachine;
-  fail: (errorId: string) => GuideMachine;
-  back: () => GuideMachine;
-  done: boolean;
-  errorId: string | null;
+export type TaskOwnerStores = {
+  taskStore: TaskStore;
+  keyStore: KeyStore;
+  preferenceStore: PreferenceStore;
 };

@@ -9,7 +9,7 @@ Ovr points a camera and a microphone at people's homes. Read this before touchin
 | The user's model key | Read by injected script, logged or sent elsewhere | Kept in memory by default, sent only to Google for Gemini or OpenAI for OpenAI; both calls come directly from the browser |
 | The user's camera and audio | Sent when the user does not expect it | Frames and audio leave only during an active session, with a visible indicator |
 | Frames on our side | Stored, logged or leaked | No frame is stored or logged, on the edge or anywhere else |
-| The user's quota | A bug that keeps a session open | The session closes on idle and at a maximum length |
+| The user's quota | A bug that keeps a session open | The user stops the session. Closing on idle and at a maximum length is planned, not built |
 | The repository | A malicious dependency or workflow | Exact versions, a seven day release age, SHA pinned actions, least privilege tokens |
 
 ## Keys
@@ -22,10 +22,68 @@ Ovr points a camera and a microphone at people's homes. Read this before touchin
 
 - The camera and microphone start only after the user grants permission, with a short reason shown first.
 - Nothing is captured in the background. Closing the session stops the tracks.
-- During a session, camera video and audio go to the selected provider: Google for Gemini or OpenAI for GPT-Live. On the free tier Google uses free tier content to improve its products ([Gemini pricing](https://aistudio.google.com/docs/pricing)).
+- During a session, camera video and audio go to the selected provider: Google for Gemini or OpenAI for GPT-Live. What each provider may do with them is below.
 - Frames sent for a mark or a check are used for that call and dropped.
 - No analytics tool receives frames, audio or transcripts.
 - Memory keeps short text descriptions, never images.
+
+## What each provider does with the data
+
+Read on 2026-12-22. The provider's page wins over this summary.
+
+### Where camera, audio and text go
+
+| data | Gemini | OpenAI |
+| --- | --- | --- |
+| Microphone audio | browser to Google, live session | browser to OpenAI, live session |
+| Camera video | about 1 frame per second to Google while the camera is on | live video track to OpenAI, plus up to eight sampled frames per delegation to `gpt-6-luna` |
+| Single frames for marks | to `gemini-3.5-flash-lite` | to `gpt-6-luna` |
+| Instructions, tool calls, sketch requests | to Google | to OpenAI |
+
+Nothing passes through an Ovr server.
+
+### Gemini API, free tier
+
+- "Google uses the content you submit to the Services and any generated responses to provide, improve, and develop Google products and services and machine learning technologies" ([terms](https://aistudio.google.com/docs/terms), effective 2026-03-23).
+- "Human reviewers may read, annotate, and process your API input and output." Google disconnects it from the account, key and project first. "Do not submit sensitive, confidential, or personal information to the Unpaid Services." (same source).
+
+### Gemini API, paid tier (project with active billing)
+
+- "Google doesn't use your prompts ... or responses to improve our products". It logs them "for a limited period of time, solely for detecting and preventing violations" of its use policy and for legal disclosures ([terms](https://aistudio.google.com/docs/terms)).
+- Abuse monitoring keeps prompts, context and output for 55 days. Flagged content may be reviewed by authorized Google employees and is not used to train models other than for policy enforcement ([usage policies](https://aistudio.google.com/docs/usage-policies)).
+- The live session is opened with `store: false` ([Live Interactions](https://aistudio.google.com/docs/live-api/live-interactions) requires it). Session state can stay in memory up to 24 hours.
+- Pointing and sketch requests send `store: false`, which wins over the project setting. Without it, new projects (from 2026-10-26) with billing store them as logs by default, for up to 55 days; older projects only if logging is on ([logs](https://aistudio.google.com/docs/logs-datasets), [logging policy](https://aistudio.google.com/docs/logs-policy)).
+
+### Gemini API, terms that limit who may use it
+
+From the same [terms](https://aistudio.google.com/docs/terms):
+
+- Users must be 18 or older, and the app must not be directed to or likely to be used by minors.
+- "Use of Google AI Studio and Gemini API is for developers building with Google AI models for professional or business purposes, not for consumer use."
+- "You may use only Paid Services when making API Clients available to users in the European Economic Area, Switzerland, or the United Kingdom." For users there, the paid data terms also apply to unpaid quota.
+- Not for clinical practice or medical advice.
+
+### OpenAI API
+
+- "Data sent to the OpenAI API is not used to train or improve OpenAI models (unless you explicitly opt in to share data with us)" ([data controls](https://developers.openai.com/api/docs/guides/your-data)).
+- Abuse monitoring logs may contain prompts and responses and are kept up to 30 days, longer if the law or protection from harm requires it (same source).
+- Human access to stored API data is limited to authorized employees for support, abuse investigation and legal compliance, and to contractors bound by confidentiality who review for abuse ([enterprise privacy](https://openai.com/enterprise-privacy/), updated 2026-01-08).
+- Live sessions: stored only if `store` is true. The default is false and Ovr does not set it ([Live conversations](https://developers.openai.com/api/docs/guides/live-conversations)).
+- Pointing and sketch requests use `/v1/responses` with `store: false`. Without it OpenAI keeps them as application state for at least 30 days by default ([data controls](https://developers.openai.com/api/docs/guides/your-data)).
+- Image inputs are scanned for child sexual abuse material and may be kept for manual review (same source).
+- Minors need the consent OpenAI requires ([services agreement](https://openai.com/policies/services-agreement/), effective 2026-01-01; [usage policies](https://openai.com/policies/usage-policies/), effective 2026-12-17).
+
+## Privacy notice per provider
+
+Long version, for the README or a public page. It is not in the app.
+
+**Gemini.** Ovr has no key of its own and no server that receives your media. Your key stays on this device and your camera, voice and text go only to Google. On the free plan Google may use them to improve its products and people may review them. On a paid plan Google does not use them for that, but keeps them for a limited time to detect abuse.
+
+**OpenAI.** Ovr has no key of its own and no server that receives your media. Your key stays on this device and your camera, voice and text go only to OpenAI. OpenAI does not train on API data unless you opt in. It may keep it for 30 days or more, and authorized people may review it for abuse.
+
+## Notice before the first session
+
+The key screen shows the notice of the chosen provider, in Spanish and English, above the key field, so it is read before a key is saved. A remembered key skips that screen. The text lives in `applications/web/src/key/messages.ts`. It says where the camera, voice and text go, what the provider may do with them, and for Gemini that the provider asks for users to be 18 or older. There is no separate button to accept it.
 
 ## Local diagnostics
 

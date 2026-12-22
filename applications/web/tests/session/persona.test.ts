@@ -15,12 +15,14 @@ const DOCUMENTS: InstructionDocuments = {
   skills: ["FIRST SKILL", "SECOND SKILL"],
 };
 
+const TASK = "# Task in progress";
+
 function build(provider: Provider) {
-  return buildSessionOptions({ ...SETTINGS, provider }, DOCUMENTS, NOOP_LOGGER);
+  return buildSessionOptions({ ...SETTINGS, provider }, DOCUMENTS, NOOP_LOGGER, TASK);
 }
 
 describe("buildSessionOptions", () => {
-  test("gives both providers the same persona, skills and tools", () => {
+  test("gives both providers the same persona, skills, tools and task", () => {
     const gemini = build("gemini");
     const openai = build("openai");
 
@@ -32,5 +34,9 @@ describe("buildSessionOptions", () => {
       expect(gemini.systemInstruction).toContain(skill);
       expect(openai.backendInstruction).toContain(skill);
     }
+
+    expect(gemini.systemInstruction).toContain(TASK);
+    expect(openai.systemInstruction).toContain(TASK);
+    expect(openai.backendInstruction).toContain(TASK);
   });
 });

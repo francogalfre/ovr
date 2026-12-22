@@ -4,6 +4,7 @@ import type {
   LabelOverlayItem,
   NormalizedBox,
   NormalizedPoint,
+  OutlineOverlayItem,
   OverlayItem,
   RingOverlayItem,
 } from "@ovr/contracts/overlay/schema";
@@ -13,6 +14,7 @@ import type {
   Drawing,
   FigureDrawing,
   LabelDrawing,
+  OutlineDrawing,
   RingDrawing,
 } from "@ovr/contracts/overlay/drawing";
 import type { Figure } from "@ovr/contracts/overlay/figures";
@@ -53,13 +55,21 @@ function missingTargets(
     for (const target of targets) {
       const found = findPoint(points, target);
 
-      if (found === null || (item.kind === "box" && found.box === undefined)) {
+      if (found === null || !canDraw(item, found)) {
         addTarget(missing, target);
       }
     }
   }
 
   return [...missing.values()];
+}
+
+function canDraw(item: OverlayItem, found: PointFound): boolean {
+  if (item.kind === "box") {
+    return found.box !== undefined;
+  }
+
+  return item.kind !== "outline" || found.box !== undefined || found["outline"] !== undefined;
 }
 
 function buildDrawing(
@@ -86,6 +96,11 @@ function buildDrawing(
       const found = findPoint(points, item.target);
 
       return found?.box === undefined ? null : buildBoxDrawing(id, item, found.box);
+    }
+    case "outline": {
+      const found = findPoint(points, item.target);
+
+      return found === null ? null : buildOutlineDrawing(id, item, found);
     }
     case "label": {
       const found = findPoint(points, item.target);
@@ -134,6 +149,23 @@ function buildBoxDrawing(id: string, item: BoxOverlayItem, box: Box): BoxDrawing
     target: item.target,
     box: normalizedBox(box),
   };
+}
+
+function buildOutlineDrawing(
+  id: string,
+  item: OutlineOverlayItem,
+  found: PointFound,
+): OutlineDrawing | BoxDrawing | null {
+  const shared = { id, style: item.style, target: item.target };
+  const label = item.text ? { text: item.text } : {};
+
+  if (found["outline"] !== undefined) {
+    return { ...shared, ...label, kind: "outline", points: found["outline"].map(normalizedPoint) };
+  }
+
+  return found.box === undefined
+    ? null
+    : { ...shared, ...label, kind: "box", box: normalizedBox(found.box) };
 }
 
 function buildLabelDrawing(id: string, item: LabelOverlayItem, found: PointFound): LabelDrawing {

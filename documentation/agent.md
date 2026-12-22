@@ -6,11 +6,10 @@ This file is about the product agent. The rules for coding agents working on thi
 
 ## The flow of one question
 
-1. The user presses the microphone. In that same moment the browser takes a good quality frame and opens the live session with the selected provider, Gemini or OpenAI, directly with the user's own key.
-2. While the user talks, the browser sends that frame to the pointing model directly. This is the scene index: when the question ends, the point is often already there.
-3. The live model listens to the audio and receives video at one frame per second. It answers by voice and calls tools when it needs them.
-4. When it calls `overlay`, the browser takes a fresh high resolution frame, asks the pointing model for the point, and draws the mark and tracks it on every frame.
-5. Tools do not block the voice. Ovr keeps talking while the mark is computed.
+1. The user presses the microphone. The browser opens the live session with the selected provider, Gemini or OpenAI, directly with the user's own key.
+2. The live model listens to the audio and receives the camera video (Gemini gets about one frame per second). It answers by voice and calls tools when it needs them.
+3. When it calls `overlay`, the browser takes a fresh high resolution frame, asks the pointing model for the point, and draws the mark and tracks it on every frame.
+4. Tools do not block the voice. Ovr keeps talking while the mark is computed.
 
 ## Tools
 
@@ -18,17 +17,32 @@ In version 1, every tool runs in the browser. Tool names in the code are English
 
 | tool | what it does |
 | --- | --- |
-| `overlay` | Draws on objects the camera sees: ring, arrow, box and label items, plus free geometry shapes |
+| `overlay` | Draws on objects the camera sees: ring, arrow, box, outline and label items, plus free geometry shapes. An outline asks the pointing request for a contour and falls back to a box |
 | `sketch` | Draws up to six things from ideas as line drawings: ready ones by emoji, the rest with one answer model request |
 | `object` | Shows up to six things in 3D: ready models by emoji, the rest built from simple solids by one answer model request, with a sketch as fallback; on screen, on a spot or above a thing the camera sees |
 | `diagram` | Draws boxes and arrows with names, laid out by the browser |
 | `clear` | Erases marks |
+| `start_task` | Starts a step by step task from a title, items and 2 to 12 steps the live model writes, and returns step 1 |
+| `next_step` | Moves with `go`: `next` (default), `back`, `repeat` or `stop`, and returns the step to say. `next` and `back` need `from`, the step the model is on, so a retried call does not skip a step |
 
-Planned, not built: `next_step`, `check_step`, `read_manual`, `remember`.
+Planned, not built: `check_step`, `read_manual`, `remember`.
+
+Two task tools keep the schema small: the model can start any task from its own knowledge, and one tool covers every move. `check_step` will be a third tool that calls `pass` or `fail` on the same machine.
 
 ## The guide is a state machine
 
-Every guide is versioned JSON: steps, the parts and hardware of each step, the success condition and the common errors. The agent never improvises the order.
+The model writes the steps once, then the state machine in `packages/shared/src/guide` keeps the order: `start`, `current`, `pass`, `fail`, `back`, `done`. The model cannot jump to a step.
+
+- Authored guides are versioned JSON (`GuideSchema`): parts, ingredients or objects, steps with a visual success condition, known errors and optional freeform drawing. Examples live in `packages/contracts/src/guide/examples`. `buildGuideTask` turns a guide into the task the machine runs; nothing in the app loads a guide yet.
+- A task started by the model (`StartTaskArgumentsSchema`) is capped and every line of text is flattened to one line.
+- Starting a step draws its things: a thing with an emoji as a ready picture, a thing without one as a ring on the camera. A failed drawing never blocks the step.
+- A new session gets the task in its instructions, one quoted field per line with quotes and line breaks escaped, labeled as data because the model wrote it. OpenAI also keeps the latest step for its own reconnect attempt. During a live session the tool answer is the only copy.
+- The task lives in memory, never stored. Stopping the session, forgetting the key or changing provider or language clears it. It survives a reconnect and a session that failed or was closed by the provider, and the app draws the step again when the next session connects.
+- A step replaces only the drawings of the previous step, never a diagram or sketch the user asked for. A draw replaced by another move adds nothing.
+- When drawing is still running after 4 seconds, the answer says the mark may not appear and to use `repeat`.
+- Today the step advances when the user says it is done or the model sees it.
+
+Planned for `check_step`:
 
 - It moves to the next step only when `check_step` passes.
 - When it sees a common error, it stops the user and marks the problem in the error color.
@@ -38,7 +52,7 @@ This is the part general assistants do not do, and the part a brand pays for.
 
 ## Voice: SOUL.md
 
-One identity serves both providers. `packages/shared/src/soul/SOUL.md` defines how Ovr talks and behaves. It is ours, not the user's: versioned in the repository and covered by evals before it changes. Instruction builders in `packages/shared/src/soul` send it to each provider; skills live in `packages/shared/src/skills`.
+One identity serves both providers. `packages/shared/src/soul/SOUL.md` defines how Ovr talks and behaves. It is ours, not the user's: versioned in the repository and, once evals exist, covered by them before it changes. Instruction builders in `packages/shared/src/soul` send it to each provider; skills live in `packages/shared/src/skills`.
 
 - Gemini (`gemini-live-1`) runs everything in one live model with `SOUL.md` plus skills.
 - GPT-Live 1.2 (`gpt-live-1.2`) is the voice and delegates tool work to a Responses model (`gpt-6-luna`): the voice gets `SOUL.md` plus `delegation.md`, and the backend gets `backend.md` plus skills.
@@ -54,13 +68,15 @@ The user only adjusts preferences: language, level, dominant hand, units.
 
 ## Memory
 
+Planned, not built.
+
 - **User memory**: tools they own, experience level, where they left each guide. Local first, on the device. Optional encrypted sync comes with accounts.
 - **Session memory**: short descriptions of objects seen during the session ("the screwdriver was on the table a minute ago"), never photos.
 - **Spatial memory**: comes with native anchors, out of scope for version 1.
 
 ## Evals
 
-From the first mark on, every change to pointing, the soul or a tool is measured:
+Planned: there is no photo set yet. Once there is, every change to pointing, the soul or a tool is measured:
 
 - A fixed set of real photos with the correct point marked by hand. Metric: share of marks that land on the right part.
 - Time to first word and time to mark, median and p95.

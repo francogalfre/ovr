@@ -3,6 +3,7 @@ import {
   BOX_CORNER_RADIUS_IN_PIXELS,
   MARK_STROKE_IN_PIXELS,
 } from "@/overlay/limits";
+import { renderLabelAbove } from "@/overlay/kinds/label";
 import { selectDrawingColor, strokePathWithOutline } from "@/overlay/paint";
 import { projectBox } from "@/overlay/project";
 import type { BoxDrawing } from "@ovr/contracts/overlay/drawing";
@@ -78,5 +79,9 @@ export function renderBox(drawing: BoxDrawing, context: DrawingRenderContext): v
 
   for (const corner of buildCornerPins(box)) {
     drawCorner(corner, armLength, cornerRadius, color, context);
+  }
+
+  if (drawing.text !== undefined) {
+    renderLabelAbove({ x: box.x + box.width / 2, y: box.y }, drawing.text, color, context);
   }
 }

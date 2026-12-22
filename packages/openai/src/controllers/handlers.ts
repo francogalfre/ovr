@@ -50,7 +50,9 @@ function startAttempt(runtime: SessionRuntime, attempt: ConnectionAttempt): void
   attempt.isStarted = true;
   attempt.hasAnnouncedCamera = runtime.camera !== null;
 
-  for (const context of runtime.contexts) {
+  const resumed = runtime.resumeContext === null ? [] : [runtime.resumeContext];
+
+  for (const context of [...runtime.contexts, ...resumed]) {
     for (const event of buildAppendEvents("session.thinking.append", context)) {
       sendSessionEvent(runtime, event);
     }

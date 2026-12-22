@@ -41,4 +41,13 @@ describe("instruction builders", () => {
     );
     expect(instruction).not.toContain("SOUL");
   });
+
+  test("appends the task in progress to every instruction", () => {
+    const request = { ...REQUEST, task: "# Task in progress" };
+    const builders = [buildDirectInstruction, buildVoiceInstruction, buildBackendInstruction];
+
+    for (const build of builders) {
+      expect(build(request).endsWith("# Task in progress")).toBe(true);
+    }
+  });
 });
