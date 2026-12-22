@@ -9,7 +9,13 @@ export function layoutDiagramOnScreen(
   { screenSize, measure }: DiagramScreenRequest,
 ): DiagramLayout {
   const wholeArea = computeFreeArea(screenSize);
-  const sideArea = selectPlacementRegion(diagram.placement ?? "center", wholeArea);
+  const placement = diagram.placement ?? "center";
+
+  if (placement === "center") {
+    return layoutDiagram(diagram, { area: wholeArea, measure });
+  }
+
+  const sideArea = selectPlacementRegion(placement, wholeArea);
   const sideLayout = layoutDiagram(diagram, { area: sideArea, measure });
   const hasLostDetails =
     !sideLayout.style.hasDetails && diagram.nodes.some((node) => node.detail !== undefined);
