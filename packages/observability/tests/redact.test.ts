@@ -34,6 +34,12 @@ describe("redactText", () => {
     );
   });
 
+  test("removes a whole key that carries a dot in its tail", () => {
+    const dottedKey = "AQ.Ab8RN6Kexample.authorization-key1234567890";
+
+    expect(redactText(`key ${dottedKey}`)).toBe(`key ${REDACTED_SECRET_VALUE}`);
+  });
+
   test("removes configured secret values even when they have no key shape", () => {
     const text = redactText("request failed for user-secret-value", ["user-secret-value"]);
 
