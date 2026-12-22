@@ -120,6 +120,16 @@ describe("Gemini diagnostics wiring", () => {
     ).toMatchObject({ context: { traceId: "trace-1", sessionId: "session-1", callId: "call-1" } });
   });
 
+  test("does not warn about step wrappers", () => {
+    const buffer = createRecordBuffer(50);
+    const handler = createHandler(createLogger(buffer, true), []);
+
+    handler(JSON.stringify({ event_type: "step.start", index: 3, step: {} }));
+    handler(JSON.stringify({ event_type: "step.stop", index: 3 }));
+
+    expect(buffer.getRecords()).toEqual([]);
+  });
+
   test("does not retain transcript text or tool arguments when text is disabled", () => {
     const buffer = createRecordBuffer(50);
     const logger = createLogger(buffer, false);

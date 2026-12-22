@@ -10,6 +10,8 @@ import {
   MINIMUM_DIAGRAM_NODE_COUNT,
 } from "@ovr/contracts/diagram/limits";
 import { createTruncatedTextSchema } from "@ovr/contracts/overlay/bounds";
+import { SketchPlacementSchema } from "@ovr/contracts/sketch/schema";
+import type { SketchPlacement } from "@ovr/contracts/sketch/schema";
 
 export type DiagramNode = {
   id: string;
@@ -25,6 +27,7 @@ export type DiagramLink = {
 
 export type Diagram = {
   title?: string | undefined;
+  placement?: SketchPlacement | undefined;
   nodes: readonly DiagramNode[];
   links: readonly DiagramLink[];
 };
@@ -52,6 +55,7 @@ const RequestedLinkSchema = z.object({
 
 const RawDiagramArgumentsSchema = z.object({
   title: createTruncatedTextSchema(MAXIMUM_DIAGRAM_TITLE_LENGTH).optional().catch(undefined),
+  placement: SketchPlacementSchema.optional().catch(undefined),
   nodes: z.array(RequestedNodeSchema.nullable().catch(null)).catch([]),
   links: z.array(RequestedLinkSchema.nullable().catch(null)).catch([]),
 });
@@ -79,7 +83,12 @@ export const DiagramArgumentsSchema = RawDiagramArgumentsSchema.transform(buildD
 
 export type DiagramArguments = z.infer<typeof DiagramArgumentsSchema>;
 
-function buildDiagram({ title, nodes, links }: z.infer<typeof RawDiagramArgumentsSchema>) {
+function buildDiagram({
+  title,
+  placement,
+  nodes,
+  links,
+}: z.infer<typeof RawDiagramArgumentsSchema>) {
   const named = nameNodes(nodes.filter((node) => node !== null));
   const kept = named.slice(0, MAXIMUM_DIAGRAM_NODE_COUNT);
   const resolved = resolveLinks(
@@ -88,6 +97,7 @@ function buildDiagram({ title, nodes, links }: z.infer<typeof RawDiagramArgument
   );
   const diagram: Diagram = {
     title,
+    placement,
     nodes: kept.map(({ id, label, detail }) => ({
       id,
       label: label.slice(0, MAXIMUM_NODE_LABEL_LENGTH).trim(),

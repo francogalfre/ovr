@@ -74,6 +74,11 @@ export type DiagramLayoutRequest = {
   measure: TextMeasure;
 };
 
+export type DiagramScreenRequest = {
+  screenSize: PixelSize;
+  measure: TextMeasure;
+};
+
 export type Span = {
   along: number;
   across: number;

@@ -2,12 +2,11 @@ import type { Diagram } from "@ovr/contracts/diagram/schema";
 import type { DiagramDrawing } from "@ovr/contracts/overlay/drawing";
 
 import { selectDetailFont, selectLabelFont } from "@/diagram/font";
-import { layoutDiagram } from "@/diagram/layout";
+import { layoutDiagramOnScreen } from "@/diagram/screen";
 import { paintCaption, paintLink, paintNode } from "@/diagram/paint";
 import type { DiagramLayout, TextMeasure } from "@/diagram/schema";
 import { computeLinkProgress, computeNodeProgress } from "@/diagram/timing";
 import type { DrawingRenderContext, DrawingSurface } from "@/overlay/schema";
-import { computeFreeArea } from "@/tools/region";
 
 const LAYOUTS = new WeakMap<Diagram, { key: string; layout: DiagramLayout }>();
 
@@ -28,8 +27,8 @@ function findLayout(diagram: Diagram, context: DrawingRenderContext): DiagramLay
     return cached.layout;
   }
 
-  const layout = layoutDiagram(diagram, {
-    area: computeFreeArea(context.projection.canvasSize),
+  const layout = layoutDiagramOnScreen(diagram, {
+    screenSize: context.projection.canvasSize,
     measure: createMeasure(context.surface),
   });
 
