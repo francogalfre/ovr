@@ -83,7 +83,7 @@ Long version, for the README or a public page. It is not in the app.
 
 ## Notice before the first session
 
-The key screen shows the notice of the chosen provider, in Spanish and English, before any key is saved, so nobody can start a session without passing it. The text lives in `applications/web/src/key/messages.ts`. It says where the camera, voice and text go, what the provider may do with them, and for Gemini that the provider asks for users to be 18 or older. There is no separate button to accept it.
+The key screen shows the notice of the chosen provider, in Spanish and English, above the key field, so it is read before a key is saved. A remembered key skips that screen. The text lives in `applications/web/src/key/messages.ts`. It says where the camera, voice and text go, what the provider may do with them, and for Gemini that the provider asks for users to be 18 or older. There is no separate button to accept it.
 
 ## Local diagnostics
 

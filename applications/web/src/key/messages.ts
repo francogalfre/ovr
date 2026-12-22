@@ -31,7 +31,7 @@ const SPANISH_MESSAGES = {
   openaiLinkText: "Crear una clave en OpenAI",
   spendingNote: "Creá una clave solo para Ovr y ponele un límite de gasto.",
   geminiPrivacyNote:
-    "Tu cámara, tu voz y tus textos van directo a Google. En el plan gratuito, Google puede usarlos para mejorar sus productos y puede revisarlos una persona. No muestres ni digas nada privado. Google pide ser mayor de 18.",
+    "Tu cámara, tu voz y tus textos van directo a Google. En el plan gratuito, Google puede usarlos para mejorar sus productos y puede revisarlos una persona. En el plan pago solo los guarda un tiempo para detectar abusos. No muestres ni digas nada privado. Google pide ser mayor de 18.",
   openaiPrivacyNote:
     "Tu cámara, tu voz y tus textos van directo a OpenAI. No entrena con ellos salvo que lo actives, pero puede guardarlos 30 días o más y revisarlos por abuso. La sesión se cobra por minuto.",
   rememberLabel: "Recordar en este dispositivo",
@@ -55,7 +55,7 @@ const ENGLISH_MESSAGES = {
   openaiLinkText: "Create a key in OpenAI",
   spendingNote: "Create a key only for Ovr and set a spending limit on it.",
   geminiPrivacyNote:
-    "Your camera, voice and text go straight to Google. On the free plan, Google may use them to improve its products and a person may review them. Do not show or say anything private. Google requires you to be 18 or older.",
+    "Your camera, voice and text go straight to Google. On the free plan, Google may use them to improve its products and a person may review them. On a paid plan it only keeps them for a while to detect abuse. Do not show or say anything private. Google requires you to be 18 or older.",
   openaiPrivacyNote:
     "Your camera, voice and text go straight to OpenAI. It does not train on them unless you opt in, but may keep them 30 days or more and review them for abuse. The session is billed per minute.",
   rememberLabel: "Remember on this device",

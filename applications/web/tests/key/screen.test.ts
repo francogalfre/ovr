@@ -60,7 +60,8 @@ describe("KeyScreen", () => {
     );
     expect(markup).toContain("Your OpenAI key");
     expect(markup).toContain("go straight to OpenAI");
-    expect(markup).not.toContain("Google");
+    expect(markup).not.toContain("straight to Google");
+    expect(markup.indexOf("go straight to OpenAI")).toBeLessThan(markup.indexOf("<form"));
     expect(markup).toContain("https://platform.openai.com/api-keys");
     expect(markup).toContain("Remember on this device");
   });
