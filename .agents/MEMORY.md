@@ -35,6 +35,7 @@ How to write here:
 - 2026-12-22: Google's `generateContent` accepts a top level `store` without the SDK: with an invalid key, `store` gets `API_KEY_INVALID` and an invented field gets `Unknown name`. That trick checks any request field without a real key.
 - 2026-12-22: Tasks: `applications/web/src/tools/task.ts` and `step.ts`. Step drawings are the ones whose id starts with `step-`. Gemini `addContext` sends an `input` turn, which may make the model speak: do not use it for silent context.
 - 2026-12-22: `check_step` is `applications/web/src/tools/check.ts` and `packages/live/src/check`. Its error marks start with `step-check-`, so moving a step removes them. A check is dropped by comparing `taskStore.beginCheck()`, the session, the camera generation and `video.srcObject`.
+- 2026-12-22: `object` (3D) lives in `applications/web/src/solid`, each object anchored to a drawing store entry. Checked in headless Chrome with a simulated Gemini and hand written scenes: what a real model builds from pieces or picks by emoji is unverified, and no frame rate was measured on a phone. The 3D chunk (682 kB, 174 kB gzip) is loaded on first use and not precached.
 
 ## Open
 

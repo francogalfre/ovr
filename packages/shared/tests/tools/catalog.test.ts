@@ -11,13 +11,14 @@ const ObjectParametersSchema = z.object({
 });
 
 describe("tool catalog", () => {
-  test("offers overlay, sketch, diagram, clear and the task tools with unique names", () => {
+  test("offers overlay, sketch, diagram, object, clear and the task tools with unique names", () => {
     const names = OVR_TOOL_DEFINITIONS.map((tool) => tool.name);
 
     expect(names).toEqual([
       "overlay",
       "sketch",
       "diagram",
+      "object",
       "clear",
       "start_task",
       "next_step",

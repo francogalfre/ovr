@@ -10,7 +10,9 @@ import { keyStore } from "@/key/store";
 import type { LanguageChoice } from "@/preference/schema";
 import { SessionDock } from "@/session/dock";
 import { SessionHeader } from "@/session/header";
+import { isSessionActiveIn } from "@/session/machine";
 import { useSession } from "@/session/use";
+import { SolidLayer } from "@/solid/layer";
 
 export type SessionScreenProps = {
   provider: Provider;
@@ -34,7 +36,13 @@ export function SessionScreen(props: SessionScreenProps): ReactElement {
         onTrackChange={session.updateCameraTrack}
         onStatusChange={session.reportCameraStatus}
         videoElementRef={session.videoElementRef}
-      />
+      >
+        <SolidLayer
+          videoElementRef={session.videoElementRef}
+          isSessionActive={isSessionActiveIn(session.state)}
+          isMirrored={session.isMirrored}
+        />
+      </CameraPreview>
 
       <TaskIndicator store={taskStore} language={language} />
 

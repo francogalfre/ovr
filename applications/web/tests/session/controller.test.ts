@@ -21,6 +21,7 @@ describe("createSessionController", () => {
       "overlay",
       "sketch",
       "diagram",
+      "object",
       "clear",
       "start_task",
       "next_step",

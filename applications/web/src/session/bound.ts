@@ -1,3 +1,4 @@
+import { OBJECT_TOOL_NAME } from "@ovr/shared/tools/object";
 import { OVERLAY_TOOL_NAME } from "@ovr/shared/tools/overlay";
 import { SKETCH_TOOL_NAME } from "@ovr/shared/tools/sketch";
 import type { LiveToolOutput } from "@ovr/contracts/live/contract";
@@ -12,7 +13,11 @@ const CAMERA_CHANGED_OUTPUT = {
   error: "The camera changed while drawing, so nothing was shown. Try again on the new view.",
 };
 
-const CAMERA_BOUND_TOOL_NAMES: ReadonlySet<string> = new Set([OVERLAY_TOOL_NAME, SKETCH_TOOL_NAME]);
+const CAMERA_BOUND_TOOL_NAMES: ReadonlySet<string> = new Set([
+  OVERLAY_TOOL_NAME,
+  SKETCH_TOOL_NAME,
+  OBJECT_TOOL_NAME,
+]);
 
 export async function answerOnLiveCamera(request: CameraBoundRequest): Promise<LiveToolOutput> {
   const { camera, answer } = request;

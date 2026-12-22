@@ -5,7 +5,11 @@ import tailwindcss from "@tailwindcss/vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
-import { createOfflinePlugin, WORKER_FILE_NAME } from "@ovr/web/offline/plugin";
+import {
+  createOfflinePlugin,
+  ON_DEMAND_CHUNK_NAME,
+  WORKER_FILE_NAME,
+} from "@ovr/web/offline/plugin";
 
 const SOURCE_DIRECTORY = fileURLToPath(new URL("src", import.meta.url));
 const DISTRIBUTION_DIRECTORY = fileURLToPath(new URL("dist", import.meta.url));
@@ -13,6 +17,7 @@ const HTML_ENTRY = fileURLToPath(new URL("index.html", import.meta.url));
 const WORKER_ENTRY = fileURLToPath(new URL("src/offline/service.ts", import.meta.url));
 const EDGE_URL = "http://localhost:8787";
 const WORKER_ENTRY_NAME = "offline";
+const ON_DEMAND_LIBRARY_PATH = "/node_modules/three/";
 
 export default defineConfig({
   plugins: [
@@ -27,6 +32,10 @@ export default defineConfig({
     rollupOptions: {
       input: { main: HTML_ENTRY, [WORKER_ENTRY_NAME]: WORKER_ENTRY },
       output: {
+        chunkFileNames: (chunk) =>
+          chunk.moduleIds.some((id) => id.includes(ON_DEMAND_LIBRARY_PATH))
+            ? `assets/${ON_DEMAND_CHUNK_NAME}-[hash].js`
+            : "assets/[name]-[hash].js",
         entryFileNames: (chunk) =>
           chunk.name === WORKER_ENTRY_NAME ? WORKER_FILE_NAME : "assets/[name]-[hash].js",
       },

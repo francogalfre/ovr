@@ -7,11 +7,14 @@ import type { Plugin } from "vite";
 
 export const WORKER_FILE_NAME = "sw.js";
 
+export const ON_DEMAND_CHUNK_NAME = "solids";
+
 const HTML_FILE_NAME = "index.html";
 const HTML_PATH = "/";
 const SHELL_VERSION_MARKER = "__OVR_SHELL_VERSION__";
 const SHELL_ASSETS_MARKER_PATTERN = /["'`]__OVR_SHELL_ASSETS__["'`]/u;
 const SHELL_VERSION_LENGTH = 12;
+const ON_DEMAND_PATH_PATTERN = new RegExp(`^(?:models/|assets/${ON_DEMAND_CHUNK_NAME}-)`, "u");
 const SHELL_FILE_EXTENSIONS = new Set([
   "css",
   "html",
@@ -66,7 +69,11 @@ function createShellPath(filePath: string): string {
 function isShellFile(filePath: string): boolean {
   const extension = filePath.split(".").at(-1) ?? "";
 
-  return filePath !== WORKER_FILE_NAME && SHELL_FILE_EXTENSIONS.has(extension);
+  if (filePath === WORKER_FILE_NAME || ON_DEMAND_PATH_PATTERN.test(filePath)) {
+    return false;
+  }
+
+  return SHELL_FILE_EXTENSIONS.has(extension);
 }
 
 async function listFiles(directory: string, relativeDirectory: string): Promise<string[]> {

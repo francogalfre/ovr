@@ -16,7 +16,8 @@
     "./point/schema": "./src/point/schema.ts",
     "./provider/answer": "./src/provider/answer.ts",
     "./sketch/*": "./src/sketch/*.ts",
-    "./check/*": "./src/check/*.ts"
+    "./check/*": "./src/check/*.ts",
+    "./object/*": "./src/object/*.ts"
   },
   "scripts": {
     "check:types": "tsc --project tsconfig.json",

@@ -17,6 +17,7 @@ import type {
 import type { TaskStore } from "@/guide/schema";
 import type { PictureLibraryLoader } from "@/library/schema";
 import type { OverlayToolDependencies } from "@/overlay/schema";
+import type { SolidToolPorts } from "@/solid/schema";
 
 export type SketchLookupRequest = {
   provider: Provider;
@@ -39,18 +40,19 @@ export type Viewport = {
 
 export type StepCheckLookup = (input: StepCheckInput) => Promise<StepCheck>;
 
-export type ToolDependencies = OverlayToolDependencies & {
-  findSketch: SketchLookup;
-  checkStep: StepCheckLookup;
-  isCurrentSession: () => boolean;
-  isSameCamera: () => boolean;
-  isCameraLive: () => boolean;
-  readCameraSource: () => MediaProvider | null;
-  readViewport: () => Viewport;
-  isMirrored: boolean;
-  taskStore: TaskStore;
-  drawingDeadlineInMilliseconds: number;
-};
+export type ToolDependencies = OverlayToolDependencies &
+  SolidToolPorts & {
+    findSketch: SketchLookup;
+    checkStep: StepCheckLookup;
+    isCurrentSession: () => boolean;
+    isSameCamera: () => boolean;
+    isCameraLive: () => boolean;
+    readCameraSource: () => MediaProvider | null;
+    readViewport: () => Viewport;
+    isMirrored: boolean;
+    taskStore: TaskStore;
+    drawingDeadlineInMilliseconds: number;
+  };
 
 export type StepDrawingReport = {
   missing: string[];

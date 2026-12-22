@@ -1,4 +1,4 @@
-import type { ReactElement, RefObject } from "react";
+import type { ReactElement, ReactNode, RefObject } from "react";
 
 import type { CameraChoice, CameraStatus } from "@/camera/schema";
 import { useCameraConnection } from "@/camera/connection";
@@ -12,6 +12,7 @@ export type CameraPreviewProps = {
   onTrackChange: (track: MediaStreamTrack | null) => void;
   onStatusChange: (status: CameraStatus) => void;
   videoElementRef: RefObject<HTMLVideoElement | null>;
+  children?: ReactNode;
 };
 
 export function CameraPreview(props: CameraPreviewProps): ReactElement {
@@ -31,6 +32,8 @@ export function CameraPreview(props: CameraPreviewProps): ReactElement {
           props.isMirrored ? "size-full -scale-x-100 object-cover" : "size-full object-cover"
         }
       />
+
+      {props.children}
 
       <DrawingCanvas
         videoElement={videoElementRef}
