@@ -22,7 +22,7 @@ browser (applications/web)                    edge (applications/edge)
 - **Each user brings their own key.** It stays in their browser. The rules for it live in [keys.md](./keys.md).
 - **Both providers are called directly from the browser.** The user picks Gemini or OpenAI in the app and pastes their own key. The preflight of `api.openai.com/v1/live/sessions`, `/v1/responses` and `generativelanguage.googleapis.com` allows any origin (checked 2026-12-22). A full session with a real key is not verified yet; see [keys.md](./keys.md) for what OpenAI hides from the browser.
 - **The Worker only serves static files.** A relay for OpenAI is added only if a real session proves it is needed.
-- **Nothing stores frames.** A database comes with accounts and holds users, guide state and short summaries only.
+- **Nothing stores frames.** There is no database. One would come with accounts and hold users, guide state and short summaries only.
 
 ## Stack
 
@@ -78,51 +78,25 @@ Dependencies go one way: `packages/contracts`, then `packages/shared` and the pr
 
 ## Models
 
-Model names, prices and limits move every few weeks. Every fact below was read on 2026-12-18 from the linked source. The vendored skills `gemini-live-api-dev` and `gemini-api-dev` hold Gemini API details for the fallback; read them before writing Gemini code. Follow the [OpenAI Live overview](https://developers.openai.com/api/docs/guides/live) for GPT-Live.
+Model names, prices and limits move every few weeks. Every fact below was read on 2026-12-22 from the linked source. The vendored skills `gemini-live-api-dev` and `gemini-api-dev` hold Gemini API details; read them before writing Gemini code. Follow the [OpenAI Live overview](https://developers.openai.com/api/docs/guides/live) for GPT-Live.
 
-Provider rule: **Users pick Gemini or OpenAI in the app and paste their own key.** Both are called directly from the browser. Comparing them with measurements is issue #5. GPT-Live returns no coordinates, so it still needs a pointing model.
+The user picks Gemini or OpenAI in the app and pastes their own key. Neither provider is a fallback for the other.
 
-| job | model | status |
+| job | Gemini | OpenAI |
 | --- | --- | --- |
-| Voice, video and tool calls | `gemini-live-1` (live), `gpt-live-1.2` (live) | both in use; `gpt-live-1.2` delegates tool work to `gpt-6-luna` |
-| Pointing at objects | `gemini-3.5-flash-lite` and `gpt-6-luna` | in use |
-| Sketches without a ready drawing | `gemini-helium` (thinking `low`) with `gemini-3.5-flash-lite` as rescue, and `gpt-6-luna` | in use |
-| Common things and diagrams | None: ready drawings in `applications/web/public/pictures.json`, diagrams laid out in the browser | in use |
-| Reading manuals and checking steps | Planned, not built | later |
+| Voice, video and tool calls | `gemini-live-1` | `gpt-live-1.2`, which delegates tool work to `gpt-6-luna` |
+| Transport | WebRTC, Live Interactions ([docs](https://aistudio.google.com/docs/live-api/live-interactions)) | WebRTC with a data channel ([guide](https://developers.openai.com/api/docs/guides/voice-webrtc?api=live)) |
+| Pointing | `gemini-3.5-flash-lite` | `gpt-6-luna`, since GPT-Live returns no coordinates |
+| Sketches with no ready drawing | `gemini-helium` (thinking `low`), `gemini-3.5-flash-lite` as rescue | `gpt-6-luna` |
+| Live price | token based, $0.005 / min audio in, about $0.015 / min video, $0.018 / min audio out ([pricing](https://aistudio.google.com/docs/pricing)) | $0.05 / min, $0.07 with video ([model page](https://developers.openai.com/api/docs/models/gpt-live-1.2)) |
+| Free tier for live | yes: 5 requests per minute, 65,000 tokens per minute, 20 requests per day ([rate limits](https://aistudio.google.com/docs/rate-limits)) | not found |
+| Data use | free: used to improve products, with human review. Paid: not used for that ([terms](https://aistudio.google.com/docs/terms)) | not used for training unless you opt in ([data controls](https://developers.openai.com/api/docs/guides/your-data)) |
 
-## Facts that changed
+Common things and diagrams need no model: ready drawings in `applications/web/public/pictures.json`, diagrams laid out in the browser. Reading manuals and checking steps are planned, not built.
 
-Each fact was read on 2026-12-18, with its source:
+Full prices, session estimates and billing rules are in [costs.md](./costs.md). Data terms are in [security.md](./security.md).
 
-- **GPT-Live-1.2 model** ([model page](https://developers.openai.com/api/docs/models/gpt-live-1.2)): id `gpt-live-1.2`, input audio, text and video, output audio and text, endpoint `v1/live/sessions`, function calling. It listens, speaks and sees live video at the same time, full duplex.
-- **No free tier for GPT-Live**: no free tier is listed on the [model page](https://developers.openai.com/api/docs/models/gpt-live-1.2) or the [pricing page](https://developers.openai.com/api/docs/pricing). [OpenRouter's OpenAI list](https://openrouter.ai/openai) has only `openai/gpt-live-1` (checked 2026-12-18), so GPT-Live-1.2 is reached through OpenAI directly.
-- **Transport** ([WebRTC guide](https://developers.openai.com/api/docs/guides/voice-webrtc?api=live)): WebRTC. The browser makes an SDP offer; our Worker exchanges it with `POST /v1/live/sessions` using the API key, which never reaches the browser. Video is H.264, added with a send-only transceiver and `replaceTrack`. A data channel carries JSON events.
-- **Video accuracy** ([WebRTC guide](https://developers.openai.com/api/docs/guides/voice-webrtc?api=live)): "GPT-Live samples and resizes incoming video frames. It may miss brief movements or misread small text, even when you stream high-resolution video." It returns no coordinates, so marks still need our own pointing model.
-- **Delegation** ([delegation guide](https://developers.openai.com/api/docs/guides/live-delegation)): in Responses mode GPT-Live hands hard work to a Responses model (the docs start with `gpt-6-luna`) with custom function tools, MCP, web search or file search. In client mode our app runs the backend and returns results with `session.commentary.append` or `session.thinking.append`. Changing mode requires a new session.
-- **Gemini free tier** ([pricing](https://aistudio.google.com/docs/pricing), [rate limits](https://aistudio.google.com/docs/rate-limits)): `gemini-4-live` free tier allows 65,000 tokens per minute and no requests per minute or per day limit is set. `gemini-live-1` free tier allows 5 requests per minute, 65,000 tokens per minute and 20 requests per day. On the free tier Google uses content to improve its products. Free `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite` are pointing candidates.
-- **Gemini transport** ([model page](https://aistudio.google.com/docs/models/gemini-live-1)): `gemini-live-1` runs on both the Live Interactions API (WebRTC and WebSocket) and `BidiGenerateContent`. `gemini-4-live` remains available for `BidiGenerateContent` integrations.
-- **Unverified: Robotics-ER delisting**. The issue said Robotics-ER is no longer listed. On 2026-12-18 the [pricing page](https://aistudio.google.com/docs/pricing) still lists Gemini Robotics ER 2 Preview and Gemini Robotics ER 2 Streaming Preview (`gemini-robotics-er-2-preview`). This claim is not confirmed.
-- **Session length** is still to measure in step 1 before building session resumption. The first plan assumed about two minutes.
-
-## Cost per minute
-
-GPT-Live bills voice sessions per second; backend model and tool use is billed separately by tokens ([model page](https://developers.openai.com/api/docs/models/gpt-live-1.2), [cost guide](https://developers.openai.com/api/docs/guides/voice-latency-cost?api=live), read 2026-12-18):
-
-| state | price per minute |
-| --- | --- |
-| Active, audio only | $0.05 |
-| Active, sharing video | $0.07 ($0.05 audio plus $0.02 video) |
-| Standby | $0.02 |
-
-Creating a WebRTC session bills 15 seconds of voice duration up front, credited against duration charges once the session runs. A camera session costs about $4.20 per hour ($0.07 x 60) plus backend tokens. The user pays it on their own key.
-
-## Free tier
-
-The free engine is the first one, behind one interface (issue #8), so development and demos run at zero cost. On the Gemini free tier Google uses content to improve its products ([pricing](https://aistudio.google.com/docs/pricing)); see [security.md](./security.md).
-
-- `gemini-4-live`: 65,000 tokens per minute, no requests per minute or per day limit set ([rate limits](https://aistudio.google.com/docs/rate-limits), read 2026-12-18).
-- `gemini-live-1`: 5 requests per minute, 65,000 tokens per minute, 20 requests per day on the free tier ([rate limits](https://aistudio.google.com/docs/rate-limits), read 2026-12-18).
-- `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite`: free of charge and pointing candidates ([pricing](https://aistudio.google.com/docs/pricing), read 2026-12-18).
+GPT-Live samples and resizes incoming video frames, so it may miss brief movements or misread small text ([WebRTC guide](https://developers.openai.com/api/docs/guides/voice-webrtc?api=live)). Gemini Live Interactions has no 15 minute audio or 2 minute video cutoff ([docs](https://aistudio.google.com/docs/live-api/live-interactions)). A long session has not been tried.
 
 ## Locked decisions
 

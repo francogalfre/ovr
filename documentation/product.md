@@ -1,6 +1,6 @@
 # Product requirements
 
-The PRD for version 1. What we build first, for whom, and how we know it works. Context lives in [context.md](./context.md), the order of the work in [plan.md](./plan.md).
+The PRD for version 1. These are requirements, not a status report: what is built is ticked in [plan.md](./plan.md). What we build first, for whom, and how we know it works. Context lives in [context.md](./context.md), the order of the work in [plan.md](./plan.md).
 
 ## Goal of version 1
 
@@ -12,7 +12,7 @@ Version 1 is a demo that has to convince in 45 seconds of video: someone assembl
 
 GPT-Live-1.2 and Gemini Live both listen, speak and see live video. GPT-Live-1.2 delegates tool work to a backend; Gemini runs everything in one model. The user picks Gemini or OpenAI in the app and pastes their own key, and both providers are called directly from the browser. GPT-Live gives no coordinates and does not draw on the camera, so pointing comes from a separate model.
 
-## What Ovr adds on top of GPT-Live
+## What Ovr adds on top of the live model
 
 - The overlay layer: rings, arrows, boxes and labels drawn on the camera from our own pointing model, because GPT-Live returns no coordinates.
 - Tracking: marks stay on the object while the camera or the object moves a little.
@@ -22,8 +22,8 @@ GPT-Live-1.2 and Gemini Live both listen, speak and see live video. GPT-Live-1.2
 
 ## Competitors
 
-- **GPT-Live-1.2**: now both our engine and our closest substitute. It listens, speaks and sees live video, and delegates to a backend with tools. It does not draw or track marks, check steps, keep memory or carry SOUL.md.
-- **Gemini Live**: our first engine, and a general assistant that sees and talks.
+- **GPT-Live-1.2**: one of our two engines and a close substitute. It listens, speaks and sees live video, and delegates to a backend with tools. It does not draw or track marks, check steps, keep memory or carry SOUL.md.
+- **Gemini Live**: our other engine, and a general assistant that sees and talks.
 - **General assistants (ChatGPT, Gemini apps)**: describe what they see, but do not run a checked step-by-step guide.
 
 ## Users
