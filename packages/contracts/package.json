@@ -22,7 +22,10 @@
     "./overlay/figures": "./src/overlay/figures.ts",
     "./sketch/schema": "./src/sketch/schema.ts",
     "./diagram/schema": "./src/diagram/schema.ts",
-    "./diagram/limits": "./src/diagram/limits.ts"
+    "./diagram/limits": "./src/diagram/limits.ts",
+    "./object/schema": "./src/object/schema.ts",
+    "./object/scene": "./src/object/scene.ts",
+    "./object/models": "./src/object/models.ts"
   },
   "scripts": {
     "check:types": "tsc --project tsconfig.json",
