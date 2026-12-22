@@ -8,4 +8,5 @@ export type InstructionDocuments = {
 export type InstructionRequest = {
   language: string;
   documents: InstructionDocuments;
+  task?: string | null;
 };
