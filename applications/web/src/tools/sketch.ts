@@ -55,7 +55,7 @@ async function drawSketches(
   const answer = await dependencies.findSketch({
     provider: dependencies.provider,
     apiKey: dependencies.apiKey,
-    subjects: sketchArguments.drawings.map((drawing) => drawing.subject),
+    drawings: sketchArguments.drawings,
   });
   const pictures = collectPictures(sketchArguments, answer);
   const figures = placeSketches({

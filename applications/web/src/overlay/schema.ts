@@ -60,7 +60,7 @@ export type DrawingSurface = {
     counterclockwise?: boolean,
   ) => void;
   stroke: (path?: Path2D) => void;
-  fill: () => void;
+  fill: { (): void; (path: Path2D): void };
   setLineDash: (segments: number[]) => void;
   roundRect: (
     x: number,

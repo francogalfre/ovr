@@ -34,6 +34,7 @@ function strokePicture(figure: SketchFigure, box: SketchBox, context: DrawingRen
   const strokes = figure.strokes.map((stroke) => ({
     path: context.createPath(stroke.path),
     color: selectFigureColor(stroke.color, context.palette),
+    isFilled: stroke.isFilled === true,
   }));
 
   surface.save();
@@ -56,6 +57,11 @@ function strokePicture(figure: SketchFigure, box: SketchBox, context: DrawingRen
   for (const stroke of strokes) {
     surface.strokeStyle = stroke.color;
     surface.stroke(stroke.path);
+
+    if (stroke.isFilled && context.progress >= 1) {
+      surface.fillStyle = stroke.color;
+      surface.fill(stroke.path);
+    }
   }
 
   surface.restore();

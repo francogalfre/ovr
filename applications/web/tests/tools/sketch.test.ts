@@ -22,11 +22,15 @@ describe("answerSketchToolCall", () => {
       drawings: SALAD.map((_, index) => ({ index, strokes: SQUARE_STROKES })),
     });
     const harness = createToolHarness({
-      findSketch: createSketchLookup(async (url) => {
-        urls.push(url);
+      findSketch: createSketchLookup({
+        loadLibrary: async () => ({}),
+        logger: NOOP_LOGGER,
+        fetch: async (url) => {
+          urls.push(url);
 
-        return Response.json({ candidates: [{ content: { parts: [{ text: answer }] } }] });
-      }, NOOP_LOGGER),
+          return Response.json({ candidates: [{ content: { parts: [{ text: answer }] } }] });
+        },
+      }),
     });
 
     const output = await answerSketchToolCall(createSaladCall(), harness.dependencies);
@@ -96,6 +100,7 @@ describe("answerSketchToolCall", () => {
     ["Gemini answer request failed (timeout)", "timeout"],
     ["OpenAI answer request failed (network)", "network failure"],
     ["This Gemini key has no access to the model (model_unavailable, status 404)", "no access"],
+    ["Gemini request failed (request_failed, status 503)", "overloaded"],
     ["Sketch answer is malformed", "unreadable answer"],
     ["Sketch answer has no drawable strokes", "the drawing came back empty"],
   ])("tells the model the reason of %s", async (message, reason) => {

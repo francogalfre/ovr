@@ -135,6 +135,27 @@ describe("requestSketch", () => {
     expect(requestCount).toBe(1);
   });
 
+  test("starts the fast model when the detailed one is slow and keeps the first answer", async () => {
+    const urls: string[] = [];
+
+    const answer = await requestSketch({
+      provider: "gemini",
+      apiKey: TEST_KEY,
+      subjects: ["a cat"],
+      rescueDelayInMilliseconds: 5,
+      fetch: async (url) => {
+        urls.push(url);
+
+        return url.includes(GEMINI_DETAILED_ANSWER_MODEL)
+          ? new Promise<Response>(() => {})
+          : buildEnvelope("gemini", SKETCH_ANSWER);
+      },
+    });
+
+    expect(answer.drawings).toHaveLength(1);
+    expect(urls).toHaveLength(2);
+  });
+
   test("asks openai again after an unreadable answer", async () => {
     let requestCount = 0;
 

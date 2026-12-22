@@ -64,6 +64,8 @@ Details in [workflow](documentation/workflow.md) and [environment](documentation
 
 [MIT](LICENSE). Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
 
+The ready drawings in `applications/web/public/pictures.json` are adapted from [OpenMoji](https://openmoji.org), the open-source emoji and icon project, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Only the black lines were kept and converted to paths.
+
 <!-- MARKDOWN LINKS & IMAGES -->
 
 [typescript-shield]: https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white

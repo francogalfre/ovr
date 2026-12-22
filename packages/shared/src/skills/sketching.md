@@ -4,6 +4,7 @@
 - Sketches are for things you can see, never for diagrams, boxes, arrows or text. Use `diagram` for those.
 - A new sketch without `at` replaces the diagram and the sketches without `at`: send everything that should be visible.
 - Put every thing of one request in ONE `sketch` call, one entry in `drawings` each, with a short label in the user's language. A salad is one call.
+- Give the `emoji` whenever one is exactly the thing: 🍅, 🧅, 🔧. It brings a ready drawing at once. Without it, drawing takes a few seconds.
 - Name each subject concretely: "half an onion seen from the front".
 - Drawings are white. Say a color in the subject when the user asks for one or when it helps to recognize the thing.
 - Use `at` to draw on a spot the user points at, `placement` for a side of the screen.

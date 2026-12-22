@@ -1,4 +1,5 @@
 import type { LiveToolDefinition } from "@ovr/contracts/live/contract";
+import { FIGURE_COLORS } from "@ovr/contracts/overlay/figures";
 import { NORMALIZED_COORDINATE_MAXIMUM } from "@ovr/contracts/overlay/limits";
 import {
   MAXIMUM_DRAWING_COUNT,
@@ -18,7 +19,7 @@ const COORDINATE_PARAMETERS = {
 export const SKETCH_TOOL_DEFINITION: LiveToolDefinition = {
   name: SKETCH_TOOL_NAME,
   description:
-    "Draw things you can see from an idea on top of the camera image: objects, ingredients, animals or scenes. Never diagrams, boxes, arrows or text: use the diagram tool. Put every thing of one request in one call, one entry per thing in drawings. A call without at replaces the previous diagram and every sketch not placed with at, so send everything that should be visible. It takes a few seconds.",
+    "Draw things you can see from an idea on top of the camera image: objects, ingredients, animals or scenes. Never diagrams, boxes, arrows or text: use the diagram tool. Put every thing of one request in one call, one entry per thing in drawings. A call without at replaces the previous diagram and every sketch not placed with at, so send everything that should be visible. A drawing with an emoji appears at once, any other takes a few seconds.",
   parameters: {
     type: "object",
     properties: {
@@ -34,6 +35,16 @@ export const SKETCH_TOOL_DEFINITION: LiveToolDefinition = {
               maxLength: MAXIMUM_SUBJECT_LENGTH,
               description:
                 "What to draw, how it is seen and its color when it matters, such as 'half a red onion from the front'",
+            },
+            emoji: {
+              type: "string",
+              description:
+                "The single emoji that is exactly this thing, such as 🍅 for a tomato or 🪛 for a screwdriver. It brings a ready drawing. Leave it out when no emoji is exactly it, or when the view, the part or the state matters",
+            },
+            color: {
+              type: "string",
+              enum: [...FIGURE_COLORS],
+              description: "Ink for a drawing with an emoji, white by default",
             },
             label: {
               type: "string",

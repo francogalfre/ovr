@@ -11,6 +11,8 @@ import type { SketchAttempt, SketchRequest } from "@ovr/live/sketch/schema";
 
 const SKETCH_TIMEOUT_IN_MILLISECONDS = 15_000;
 
+const RESCUE_DELAY_IN_MILLISECONDS = 8_000;
+
 const REJECTED_KEY_MARKER = "invalid_api_key";
 
 const UNREADABLE_ANSWER_MARKERS = ["malformed", "no drawable strokes", "has no answer"] as const;
@@ -24,7 +26,7 @@ export async function requestSketch(request: SketchRequest): Promise<SketchAnswe
   );
 
   try {
-    const answer = await requestWithFallback({ request, logger, parentSpanId: span.spanId });
+    const answer = await requestWithRescue({ request, logger, parentSpanId: span.spanId });
 
     span.end({ strokeCount: answer.drawings.flat().length });
 
@@ -35,20 +37,42 @@ export async function requestSketch(request: SketchRequest): Promise<SketchAnswe
   }
 }
 
-async function requestWithFallback(attempt: SketchAttempt): Promise<SketchAnswer> {
-  try {
-    return await requestQuality(attempt, "detailed");
-  } catch (error) {
-    const reason = error instanceof Error ? error.message : "Sketch request failed";
-
-    if (!canSecondAttemptHelp(attempt.request.provider, reason)) {
-      throw error;
-    }
-
-    attempt.logger.warn("sketch.fallback", { reason });
+function requestWithRescue(attempt: SketchAttempt): Promise<SketchAnswer> {
+  const detailed = requestQuality(attempt, "detailed");
+  const rescue = waitForRescue(attempt, detailed).then((reason) => {
+    attempt.logger.warn("sketch.rescue", { reason });
 
     return requestQuality(attempt, "fast");
-  }
+  });
+
+  return Promise.any([detailed, rescue]).catch(() => rescue);
+}
+
+function waitForRescue(attempt: SketchAttempt, detailed: Promise<SketchAnswer>): Promise<string> {
+  const { provider, rescueDelayInMilliseconds } = attempt.request;
+
+  return new Promise((resolve, reject) => {
+    const timeoutId =
+      provider === "gemini"
+        ? setTimeout(
+            () => resolve("slow"),
+            rescueDelayInMilliseconds ?? RESCUE_DELAY_IN_MILLISECONDS,
+          )
+        : undefined;
+
+    detailed.then(
+      () => clearTimeout(timeoutId),
+      (error: Error) => {
+        clearTimeout(timeoutId);
+
+        if (canSecondAttemptHelp(provider, error.message)) {
+          resolve(error.message);
+        } else {
+          reject(error);
+        }
+      },
+    );
+  });
 }
 
 function canSecondAttemptHelp(provider: Provider, reason: string): boolean {

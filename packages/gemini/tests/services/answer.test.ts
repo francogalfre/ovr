@@ -81,7 +81,7 @@ describe("requestGeminiAnswer", () => {
 
     await requestGeminiAnswer(createRequest(fetcher, { quality: "detailed" }));
 
-    expect(urls[0]).toContain("gemini-3.8-flash:generateContent");
+    expect(urls[0]).toContain("gemini-helium:generateContent");
     expect(JSON.parse(String(requests[0]?.body)).generationConfig.thinkingConfig).toEqual({
       thinkingLevel: "low",
     });
@@ -171,6 +171,18 @@ describe("requestGeminiAnswer", () => {
 
     expect(error.message).toBe("Gemini answer request failed (timeout)");
     expect(error.message).not.toContain(API_KEY);
+  });
+
+  test("asks once more when the model is overloaded", async () => {
+    let requestCount = 0;
+    const overloaded = createFetch(async () => {
+      requestCount += 1;
+
+      return requestCount === 1 ? new Response(null, { status: 503 }) : createEnvelope("ready");
+    });
+
+    expect(await requestGeminiAnswer(createRequest(overloaded.fetcher))).toBe("ready");
+    expect(overloaded.urls).toHaveLength(2);
   });
 
   test("rejects a malformed or empty envelope", async () => {

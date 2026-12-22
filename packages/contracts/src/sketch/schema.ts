@@ -11,6 +11,8 @@ export const MAXIMUM_SUBJECT_LENGTH = 120;
 
 export const MAXIMUM_SKETCH_LABEL_LENGTH = 20;
 
+export const MAXIMUM_EMOJI_LENGTH = 16;
+
 export const MAXIMUM_DRAWING_COUNT = 6;
 
 export const MAXIMUM_STROKE_COUNT = 16;
@@ -23,7 +25,7 @@ export const SKETCH_PLACEMENTS = ["center", "left", "right", "top", "bottom"] as
 
 export const SKETCH_SIZES = ["small", "medium", "large"] as const;
 
-const PATH_DATA_PATTERN = /^[Mm][MmLlHhVvCcSsQqTtAaZz0-9eE+\-., ]*$/u;
+export const SVG_PATH_DATA_PATTERN = /^[Mm][MmLlHhVvCcSsQqTtAaZz0-9eE+\-., ]*$/u;
 
 export const SketchPlacementSchema = z.enum(SKETCH_PLACEMENTS);
 
@@ -36,11 +38,12 @@ export type SketchSize = z.infer<typeof SketchSizeSchema>;
 export const SketchPathSchema = z
   .string()
   .transform((path) => path.replaceAll(/\s+/gu, " ").trim())
-  .pipe(z.string().max(MAXIMUM_STROKE_PATH_LENGTH).regex(PATH_DATA_PATTERN));
+  .pipe(z.string().max(MAXIMUM_STROKE_PATH_LENGTH).regex(SVG_PATH_DATA_PATTERN));
 
 export const SketchStrokeSchema = z.object({
   path: SketchPathSchema,
   color: FigureColorSchema.default("white").catch("white"),
+  isFilled: z.boolean().optional().catch(undefined),
 });
 
 export type SketchStroke = z.infer<typeof SketchStrokeSchema>;
@@ -57,9 +60,18 @@ const labelSchema = createTruncatedTextSchema(MAXIMUM_SKETCH_LABEL_LENGTH)
 
 const coordinateSchema = createClampedNumberSchema(0, NORMALIZED_COORDINATE_MAXIMUM);
 
+function createPlainDrawing(subject: string) {
+  return { subject, label: undefined, emoji: undefined, color: "white" } as const;
+}
+
 const RequestedDrawingSchema = z.union([
-  subjectSchema.transform((subject) => ({ subject, label: undefined })),
-  z.object({ subject: subjectSchema, label: labelSchema }),
+  subjectSchema.transform((subject) => createPlainDrawing(subject)),
+  z.object({
+    subject: subjectSchema,
+    label: labelSchema,
+    emoji: createTruncatedTextSchema(MAXIMUM_EMOJI_LENGTH).optional().catch(undefined),
+    color: FigureColorSchema.default("white").catch("white"),
+  }),
 ]);
 
 export type RequestedDrawing = z.infer<typeof RequestedDrawingSchema>;
@@ -83,7 +95,7 @@ function limitDrawings({ drawings, subject, ...rest }: z.infer<typeof RawSketchA
   const usable = drawings.filter((drawing) => drawing !== null);
 
   if (usable.length === 0 && subject !== undefined) {
-    usable.push({ subject, label: undefined });
+    usable.push(createPlainDrawing(subject));
   }
 
   return {

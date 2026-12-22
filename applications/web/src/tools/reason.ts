@@ -12,6 +12,11 @@ const SKETCH_REASONS = [
     reason: "no access to the drawing model",
     advice: "Tell the user.",
   },
+  {
+    marker: "status 503",
+    reason: "the drawing model is overloaded",
+    advice: "Wait a few seconds, then try once.",
+  },
   { marker: "invalid_api_key", reason: "the key was rejected", advice: "Tell the user." },
   {
     marker: "(network)",
