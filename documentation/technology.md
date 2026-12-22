@@ -79,6 +79,8 @@ The order of the work is in [plan.md](./plan.md).
 
 ## Not verified
 
+From the research of 2026-12-17 and 2026-12-18. Several of these models are not used by Ovr.
+
 - All latency budgets and per-call pointing costs are estimates; no live session, pointing model or tracker was run.
 - GPU rental prices for self-hosting Moshi, PersonaPlex, Qwen3-Omni, SAM 3.1 or Molmo2 were not checked; self-host cost per hour is unknown.
 - LiveKit Inference does not list GPT-Live 1.2, Moondream or Robotics ER 2 as read; its per-minute prices may change.

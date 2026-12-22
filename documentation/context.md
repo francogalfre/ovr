@@ -54,7 +54,7 @@ Version 1 runs in the browser and starts with the computer webcam. The phone cam
 | anchor | A mark attached to an object so it stays on it while the camera moves |
 | check | Comparing a new frame with the success condition of the current step |
 | session | One live voice and video connection with the model, open only while Ovr is active |
-| scene index | The list of visible objects and their points, computed when the user presses the microphone, before the question ends |
+| scene index | The list of visible objects and their points, computed when the user presses the microphone, before the question ends. Planned, not built |
 | soul | `SOUL.md`, the voice and behavior of Ovr. Ours, versioned, tested |
 | edge | The Cloudflare Worker that serves the app's static files |
 

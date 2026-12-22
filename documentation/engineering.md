@@ -98,6 +98,11 @@ Full prices, session estimates and billing rules are in [costs.md](./costs.md). 
 
 GPT-Live samples and resizes incoming video frames, so it may miss brief movements or misread small text ([WebRTC guide](https://developers.openai.com/api/docs/guides/voice-webrtc?api=live)). Gemini Live Interactions has no 15 minute audio or 2 minute video cutoff ([docs](https://aistudio.google.com/docs/live-api/live-interactions)). A long session has not been tried.
 
+How GPT-Live works, read on 2026-12-18 and still what the code relies on:
+
+- **Transport** ([WebRTC guide](https://developers.openai.com/api/docs/guides/voice-webrtc?api=live)): the browser makes the SDP offer. Video is H.264, added with a send-only transceiver and swapped with `replaceTrack`. A data channel carries JSON events.
+- **Delegation** ([delegation guide](https://developers.openai.com/api/docs/guides/live-delegation)): in Responses mode GPT-Live hands tool work to a Responses model with custom functions, MCP, web search or file search. In client mode the app runs the backend and returns results with `session.commentary.append` or `session.thinking.append`. Ovr uses Responses mode. Changing mode needs a new session.
+
 ## Locked decisions
 
 Each decision has a date. Changing one means writing a new line, not editing the old one.
@@ -139,3 +144,4 @@ Each decision has a date. Changing one means writing a new line, not editing the
 - **2026-12-22**: Anything else goes to `gemini-helium` with thinking `low`. This replaces `gemini-3.8-flash`, which took 80 seconds or failed as overloaded in every measured attempt. Measured on a free key on this date: `gemini-helium` drew one thing in 2.1 to 3.5 seconds and six in 6.4 to 10.1 seconds, with the best strokes of the five setups compared; `gemini-3.5-flash-lite` took 1.1 to 3 seconds for one with clearly worse strokes. The fast model starts when the first one fails or after 8 seconds, and the first good answer wins. A Gemini request that answers 503 is sent once more after half a second.
 - **2026-12-22**: A diagram takes an optional `placement`, the side of the screen where the user points. If that side is too narrow to show the detail of each box, it uses the whole screen.
 - **2026-12-22**: The `outline` mark takes its contour from the same pointing request as the other marks, as 8 to 40 polygon points, not segmentation masks: "Image segmentation is not supported in Gemini 3.x" ([Gemini 3.5 notes](https://aistudio.google.com/docs/whats-new-gemini-3.5), read 2026-12-22), which covers `gemini-3.5-flash-lite`, and the pointing model is not switched without a measurement. OpenAI is asked for the same points. A contour that is missing, has too few or too many points, touches itself, is tiny, spans over 85 percent of the frame or does not surround the point of the same answer becomes a box. Tracking moves the whole polygon, anchored on its middle or, when that has no texture, between the middle and an edge. Contour quality, the extra latency and both providers with a real key are not measured.
+- **2026-12-22**: Gemini and OpenAI are two equal choices and neither is the fallback of the other. This replaces the 2026-12-18 lines that call Gemini the free fallback of GPT-Live. Gemini stays preselected because it has a free tier.

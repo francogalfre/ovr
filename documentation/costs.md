@@ -71,16 +71,18 @@ Calls outside the live session:
 
 The **low** figure counts each minute once. The **high** figure bills the whole history again on each of the 3 turns per minute, with no caching and no compaction, capped at the 131,072 input tokens of the [model](https://aistudio.google.com/docs/models/gemini-live-1). A real bill should fall between them. Where is not known: cached tokens are discounted 95% and the compaction size is not published.
 
+Tokens per minute, from the prices above: 1,667 of input audio, 375 of Ovr's own audio kept as history (25% x 1,500) and 15,000 of video. Turn `k` happens at minute `k / 3` and bills that much history as input: `min(k / 3 x tokens per minute, 131,072)`, at $3.00 / 1M for audio and $1.00 / 1M for video. The high figure is the sum over all turns plus $0.0045 per minute of audio out.
+
 | session | live, low to high | calls | total estimate |
 | --- | --- | --- | --- |
-| 5 min, camera off | $0.05 to $0.26 | $0.01 | $0.06 to $0.27 |
-| 5 min, camera on | $0.12 to $0.86 | $0.01 | $0.13 to $0.87 |
-| 10 min, camera off | $0.10 to $0.98 | $0.02 | $0.11 to $1.00 |
-| 10 min, camera on | $0.25 to $3.12 | $0.02 | $0.27 to $3.14 |
-| 30 min, camera off | $0.29 to $8.46 | $0.05 | $0.34 to $8.51 |
-| 30 min, camera on | $0.74 to $12.95 | $0.06 | $0.80 to $13.01 |
+| 5 min, camera off | $0.05 to $0.27 | $0.01 | $0.06 to $0.28 |
+| 5 min, camera on | $0.12 to $0.87 | $0.01 | $0.13 to $0.88 |
+| 10 min, camera off | $0.10 to $0.99 | $0.02 | $0.11 to $1.01 |
+| 10 min, camera on | $0.25 to $3.13 | $0.02 | $0.27 to $3.15 |
+| 30 min, camera off | $0.29 to $8.50 | $0.05 | $0.33 to $8.55 |
+| 30 min, camera on | $0.74 to $12.96 | $0.06 | $0.80 to $13.03 |
 
-Calls: minutes / 10 sketches x $0.0165, plus minutes x 0.5 x $0.0010 with the camera on.
+Totals are added before rounding. Calls: minutes / 10 sketches x $0.0165, plus minutes x 0.5 x $0.0010 with the camera on.
 
 ## Gemini, free tier
 

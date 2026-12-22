@@ -36,7 +36,7 @@ Done when:
 
 ## Step 2: marks and drawings on the camera
 
-Milestone: [Phase 2 · Marks on the camera](https://github.com/francogalfre/ovr/milestone/3).
+Milestone: [Phase 2 · Marks and AR on the camera](https://github.com/francogalfre/ovr/milestone/3).
 
 Goal: Ovr names an object and a ring appears on it.
 

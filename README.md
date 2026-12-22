@@ -27,7 +27,7 @@ Help for physical things lives in text. A manual says "loosen the second screw f
 
 ## The solution
 
-**Ovr** sees through your camera, listens to your voice and answers out loud. When it needs you to look at something, it marks it on the live image: a ring on the right screw, an arrow to the right port. It can also draw things and diagrams on the video.
+**Ovr** sees through your camera, listens to your voice and answers out loud. When it needs you to look at something, it marks it on the live image: a ring on the right screw, an arrow to the right port, an outline around the right part. It can also draw things and diagrams on the video.
 
 Version one runs in the browser with the computer webcam. Guides that check each step, phones and headsets come later.
 
@@ -42,7 +42,7 @@ Read more in [context](documentation/context.md), [engineering](documentation/en
 
 ## Getting started
 
-You need [Bun](https://bun.sh) 1.4, a current Chrome, Edge or Safari with a webcam and a microphone, and one API key. No environment variables or `.env` files are needed.
+You need [Bun](https://bun.sh) 1.4, Chrome with a webcam and a microphone, and one API key. Other browsers are not tested yet. No environment variables or `.env` files are needed.
 
 ```bash
 git clone https://github.com/francogalfre/ovr.git
