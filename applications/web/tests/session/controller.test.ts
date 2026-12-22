@@ -221,6 +221,22 @@ describe("createSessionController with a task", () => {
     ]);
   });
 
+  test("draws the step again on a new camera only while a session is open", async () => {
+    const harness = createSessionHarness({}, { readTaskContext: readTask });
+    const controller = createSessionController(harness.dependencies);
+
+    controller.redrawStep();
+    expect(harness.toolRequests).toHaveLength(0);
+
+    await controller.start(SETTINGS);
+    controller.redrawStep();
+    expect(harness.toolRequests).toHaveLength(2);
+
+    controller.stop();
+    controller.redrawStep();
+    expect(harness.toolRequests).toHaveLength(2);
+  });
+
   test("ends the task when the user stops and keeps it when the provider closes", async () => {
     let endedCount = 0;
     const harness = createSessionHarness({}, { endTask: () => (endedCount += 1) });

@@ -4,12 +4,19 @@ import { describeCameraFailure, startCameraStream, stopCameraStream } from "@/ca
 export function openCameraPreview<Stream extends CameraStream>(
   request: CameraPreviewRequest<Stream>,
 ): () => void {
+  const { mediaDevices, choice } = request;
   let isPreviewOpen = true;
   let openStream: Stream | undefined;
 
+  if (mediaDevices === undefined) {
+    request.reportStatus("insecure");
+
+    return () => {};
+  }
+
   request.reportStatus("starting");
 
-  startCameraStream(request).then(
+  startCameraStream({ mediaDevices, choice }).then(
     (stream) => {
       if (!isPreviewOpen) {
         stopCameraStream(stream);
@@ -21,7 +28,9 @@ export function openCameraPreview<Stream extends CameraStream>(
       request.reportStatus("live");
     },
     (error: Error) => {
-      request.reportStatus(describeCameraFailure(error));
+      if (isPreviewOpen) {
+        request.reportStatus(describeCameraFailure(error));
+      }
     },
   );
 

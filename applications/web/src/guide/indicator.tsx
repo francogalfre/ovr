@@ -23,7 +23,7 @@ export function TaskIndicator({ store, language }: TaskIndicatorProps): ReactEle
   return (
     <p
       role="status"
-      className="pointer-events-none absolute bottom-48 left-1/2 flex w-max max-w-[calc(100%-3rem)] -translate-x-1/2 items-baseline gap-3 rounded-md bg-umbra px-4 py-2 text-sm leading-5 text-corona sm:bottom-auto sm:left-6 sm:top-20 sm:max-w-sm sm:translate-x-0"
+      className="pointer-events-none absolute top-[calc(max(1rem,env(safe-area-inset-top))+3.5rem)] left-[max(1rem,env(safe-area-inset-left))] flex w-max max-w-[calc(100%-2rem)] items-baseline gap-3 rounded-md bg-umbra px-4 py-2 text-sm leading-5 text-corona sm:top-20 sm:left-6 sm:max-w-sm"
     >
       <span className="sr-only">{describeStepPosition(language, position, count)}</span>
       <span aria-hidden="true" className="font-mono text-gris">

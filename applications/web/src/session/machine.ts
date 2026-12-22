@@ -28,3 +28,7 @@ export function transitionSession(state: SessionState, event: SessionEvent): Ses
       return "idle";
   }
 }
+
+export function isSessionActiveIn(state: SessionState): boolean {
+  return state !== "idle" && state !== "error";
+}

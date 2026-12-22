@@ -5,6 +5,7 @@ import { INSTRUCTION_DOCUMENTS } from "@ovr/shared/soul/documents";
 import type { LiveToolOutput } from "@ovr/contracts/live/contract";
 
 import { startMicrophone } from "@/audio/microphone";
+import { watchBrowserMicrophone } from "@/audio/browser";
 import { createBrowserCameraCapture } from "@/camera/browser-capture";
 import { debugLogs } from "@/debug/client";
 import { createDebugIdentifier } from "@/debug/identifier";
@@ -13,6 +14,7 @@ import { createLibraryLoader } from "@/library/load";
 import { selectFrameSize } from "@/overlay/project";
 import { drawingStore } from "@/overlay/store";
 import { createOverlayPointLookup } from "@/overlay/tool";
+import { answerOnLiveCamera } from "@/session/bound";
 import { browserFetch } from "@/session/fetch";
 import { guardDrawingStore } from "@/session/guard";
 import type {
@@ -25,8 +27,6 @@ import { createSketchLookup } from "@/tools/lookup";
 import type { Viewport } from "@/tools/schema";
 import { createReferenceCapture } from "@/tracking/capture";
 
-const IS_PREVIEW_MIRRORED = true;
-
 const DRAWING_DEADLINE_IN_MILLISECONDS = 4000;
 
 const loadLibrary = createLibraryLoader(browserFetch, debugLogs.logger("sketch"));
@@ -35,7 +35,10 @@ export function createBrowserSessionDependencies(ports: BrowserSessionPorts): Se
   return {
     ...ports,
     documents: INSTRUCTION_DOCUMENTS,
-    startMicrophone: () => startMicrophone({ mediaDevices: navigator.mediaDevices }),
+    startMicrophone: () =>
+      startMicrophone({
+        mediaDevices: window.isSecureContext ? navigator.mediaDevices : undefined,
+      }),
     createSession: createLiveSession,
     createSessionIdentifier: createDebugIdentifier,
     createLogger: (settings, sessionId) => {
@@ -43,7 +46,14 @@ export function createBrowserSessionDependencies(ports: BrowserSessionPorts): Se
 
       return debugLogs.logger(settings.provider).child({ sessionId });
     },
-    answerTool: (request) => answerBrowserToolCall(request, ports.readVideoElement()),
+    answerTool: (request) =>
+      answerOnLiveCamera({
+        toolName: request.toolCall.name,
+        camera: ports,
+        answer: (isSameCamera) =>
+          answerBrowserToolCall(request, ports.readVideoElement(), isSameCamera),
+      }),
+    watchMicrophone: watchBrowserMicrophone,
     clearDrawings: drawingStore.clearDrawings,
     readTaskContext: () => describeTask(taskStore.getMachine()),
     endTask: () => taskStore.setMachine(null),
@@ -53,6 +63,7 @@ export function createBrowserSessionDependencies(ports: BrowserSessionPorts): Se
 function answerBrowserToolCall(
   request: SessionToolRequest,
   videoElement: HTMLVideoElement | null,
+  isSameCamera: () => boolean,
 ): Promise<LiveToolOutput> {
   const { toolCall, settings, sessionId } = request;
   const logger = debugLogs.logger("overlay").child({ sessionId, callId: toolCall.callId });
@@ -60,7 +71,7 @@ function answerBrowserToolCall(
   return answerToolCall(toolCall, {
     provider: settings.provider,
     apiKey: settings.apiKey,
-    drawingStore: guardDrawingStore(drawingStore, request.isCurrentSession),
+    drawingStore: guardDrawingStore(drawingStore, request.isCurrentSession, isSameCamera),
     capture: createBrowserCameraCapture(videoElement),
     captureReference: createReferenceCapture(videoElement),
     findPoints: createOverlayPointLookup(browserFetch, logger),
@@ -69,7 +80,7 @@ function answerBrowserToolCall(
     isCurrentSession: request.isCurrentSession,
     readCameraSource: () => videoElement?.srcObject ?? null,
     readViewport: () => readViewport(videoElement),
-    isMirrored: IS_PREVIEW_MIRRORED,
+    isMirrored: videoElement?.dataset["mirrored"] !== "false",
     taskStore,
     drawingDeadlineInMilliseconds: DRAWING_DEADLINE_IN_MILLISECONDS,
     logger,

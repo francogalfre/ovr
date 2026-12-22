@@ -29,12 +29,19 @@ export function createSessionListener(request: SessionListenerRequest): LiveSess
       whenCurrent(() => {
         if (transcript.source === "model") {
           dependencies.showCaption(transcript.text);
+          return;
         }
+
+        dependencies.recordActivity();
       }),
     speakingStarted: () => whenCurrent(() => dependencies.dispatch("speakingStarted")),
     speakingStopped: () => whenCurrent(() => dependencies.dispatch("speakingStopped")),
     interrupted: () => whenCurrent(() => dependencies.dispatch("interrupted")),
-    toolCall: (toolCall) => whenCurrent(() => void replyToToolCall(toolCall, request)),
+    toolCall: (toolCall) =>
+      whenCurrent(() => {
+        dependencies.recordActivity();
+        void replyToToolCall(toolCall, request);
+      }),
     error: (error) => whenCurrent(() => request.fail(classifyFailureMessage(error.message))),
     closed: () => whenCurrent(request.end),
   };

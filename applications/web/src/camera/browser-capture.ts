@@ -6,7 +6,7 @@ const CAMERA_OFF_MESSAGE =
 
 export function createBrowserCameraCapture(videoElement: HTMLVideoElement | null): OverlayCapture {
   return async function captureCameraFrame(widthInPixels) {
-    if (videoElement === null || videoElement.videoWidth === 0) {
+    if (videoElement === null || videoElement.videoWidth === 0 || document.hidden) {
       throw new Error(CAMERA_OFF_MESSAGE);
     }
 
