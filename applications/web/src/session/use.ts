@@ -5,23 +5,27 @@ import { createBrowserSessionDependencies } from "@/session/browser";
 import { useSessionCamera } from "@/session/camera";
 import { createSessionController } from "@/session/controller";
 import { INITIAL_SESSION_STATE, transitionSession } from "@/session/machine";
+import type { SessionState } from "@/session/machine";
 import { useCameraSharing } from "@/session/sharing";
 import { useSessionEffects } from "@/session/effects";
-import type { ReportingPorts, Session, SessionFailure, SessionSettings } from "@/session/schema";
+import type {
+  ReportingPorts,
+  Session,
+  SessionFailure,
+  SessionSettings,
+  SessionCamera,
+  SessionController,
+} from "@/session/schema";
 
 export function useSession(settings: SessionSettings): Session {
-  const { state, caption, failure, ...reportPorts } = useSessionReport();
+  const { state, caption, failure, isMuted, ...reportPorts } = useSessionReport();
   const isSessionActive = state !== "idle" && state !== "error";
-  const camera = useSessionCamera();
-  const sharing = useCameraSharing({
-    track: camera.cameraTrack,
-    isCameraEnabled: camera.isCameraEnabled,
-    isSessionActive,
-  });
+  const { camera, sharing } = useLookingCamera(state);
   const { controller, videoElementRef, audioElementRef } = useSessionController({
     ...reportPorts,
     recordActivity: sharing.recordActivity,
     readCameraGeneration: camera.readCameraGeneration,
+    isCameraStarting: camera.isCameraStarting,
   });
 
   useSessionEffects({
@@ -32,26 +36,48 @@ export function useSession(settings: SessionSettings): Session {
     videoElementRef,
   });
 
-  const actions = useSessionActions({ controller, audioElementRef, settings, isSessionActive });
-
-  function switchCamera(): void {
-    controller.shareCamera(null);
-    camera.switchCamera();
-  }
+  const actions = useSessionActions({
+    controller,
+    audioElementRef,
+    settings,
+    isSessionActive,
+    isMuted,
+  });
 
   return {
     ...camera,
     sharedTrack: sharing.sharedTrack,
     isCameraPaused: sharing.isCameraPaused,
     resumeCamera: sharing.recordActivity,
-    switchCamera,
+    switchCamera: createCameraSwitch(controller, camera),
     state,
     caption,
     failure,
+    isMuted,
     videoElementRef,
     audioElementRef,
     ...actions,
   };
+}
+
+function createCameraSwitch(controller: SessionController, camera: SessionCamera): () => void {
+  return function switchCamera(): void {
+    controller.shareCamera(null);
+    camera.switchCamera();
+  };
+}
+
+function useLookingCamera(state: SessionState) {
+  const camera = useSessionCamera();
+  const sharing = useCameraSharing({
+    track: camera.cameraTrack,
+    isCameraEnabled: camera.isCameraEnabled,
+    isSessionActive: state !== "idle" && state !== "error",
+    isSpeaking: state === "speaking",
+    isCameraInterrupted: camera.isCameraInterrupted,
+  });
+
+  return { camera, sharing };
 }
 
 function useSessionReport() {
@@ -59,7 +85,9 @@ function useSessionReport() {
   const [caption, showCaption] = useState("");
   const [failure, showFailure] = useState<SessionFailure | null>(null);
 
-  return { state, dispatch, caption, showCaption, failure, showFailure };
+  const [isMuted, showMuted] = useState(false);
+
+  return { state, dispatch, caption, showCaption, failure, showFailure, isMuted, showMuted };
 }
 
 function useSessionController(ports: ReportingPorts) {

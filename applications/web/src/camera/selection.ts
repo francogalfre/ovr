@@ -26,6 +26,10 @@ export function reduceCameraSelection(
     return { ...selection, hasSwitchFailed: false };
   }
 
+  if (event.type === "reopen") {
+    return { ...selection, current: { ...selection.current }, status: "starting" };
+  }
+
   return applyCameraStatus(selection, event.status);
 }
 

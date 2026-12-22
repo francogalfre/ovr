@@ -1,4 +1,4 @@
-import type { CameraChoice, CameraSettings } from "@/camera/schema";
+import type { CameraChoice, CameraFacing, CameraSettings } from "@/camera/schema";
 
 export function chooseInitialCamera(isTouchDevice: boolean): CameraChoice {
   return { facing: isTouchDevice ? "environment" : "user", deviceId: null, isExact: false };
@@ -7,6 +7,7 @@ export function chooseInitialCamera(isTouchDevice: boolean): CameraChoice {
 export function chooseNextCamera(
   settings: CameraSettings,
   cameraIds: readonly string[],
+  currentFacing: CameraFacing,
 ): CameraChoice {
   if (settings.facingMode === "environment") {
     return { facing: "user", deviceId: null, isExact: true };
@@ -19,5 +20,7 @@ export function chooseNextCamera(
   const currentIndex = cameraIds.indexOf(settings.deviceId ?? "");
   const deviceId = cameraIds[(currentIndex + 1) % cameraIds.length] ?? null;
 
-  return { facing: "user", deviceId, isExact: true };
+  const facing = currentFacing === "user" ? "environment" : "user";
+
+  return { facing, deviceId, isExact: true };
 }

@@ -50,6 +50,8 @@ export type SessionDependencies = {
   readAudioElement: () => HTMLAudioElement | null;
   clearDrawings: () => void;
   recordActivity: () => void;
+  watchMicrophone: (track: MediaStreamTrack, onSpeech: () => void) => () => void;
+  showMuted: (isMuted: boolean) => void;
   dispatch: (event: SessionEvent) => void;
   showCaption: (caption: string) => void;
   showFailure: (failure: SessionFailure | null) => void;
@@ -63,6 +65,7 @@ export type SessionResources = {
   sourceCameraTrack: MediaStreamTrack | null;
   sessionCameraTrack: MediaStreamTrack | null;
   isMuted: boolean;
+  stopVoiceWatch: (() => void) | null;
 };
 
 export type SessionController = {
@@ -85,10 +88,17 @@ export type SessionListenerRequest = {
 
 export type BrowserSessionPorts = Pick<
   SessionDependencies,
-  "dispatch" | "showCaption" | "showFailure" | "readAudioElement" | "recordActivity"
+  "dispatch" | "showCaption" | "showFailure" | "readAudioElement" | "recordActivity" | "showMuted"
 > & {
   readVideoElement: () => HTMLVideoElement | null;
   readCameraGeneration: () => number;
+  isCameraStarting: () => boolean;
+};
+
+export type CameraBoundRequest = {
+  toolName: string;
+  camera: Pick<BrowserSessionPorts, "readCameraGeneration" | "isCameraStarting">;
+  answer: (isSameCamera: () => boolean) => Promise<LiveToolOutput>;
 };
 
 export type FailurePattern = {
@@ -100,6 +110,7 @@ export type SessionCamera = {
   hasCamera: boolean;
   canSwitchCamera: boolean;
   isCameraEnabled: boolean;
+  isCameraInterrupted: boolean;
   isMirrored: boolean;
   cameraTrack: MediaStreamTrack | null;
   cameraChoice: CameraChoice;
@@ -110,12 +121,15 @@ export type SessionCamera = {
   switchCamera: () => void;
   toggleCamera: () => void;
   readCameraGeneration: () => number;
+  isCameraStarting: () => boolean;
 };
 
 export type CameraSharingRequest = {
   track: MediaStreamTrack | null;
   isCameraEnabled: boolean;
   isSessionActive: boolean;
+  isSpeaking: boolean;
+  isCameraInterrupted: boolean;
 };
 
 export type CameraSharing = {
@@ -125,7 +139,6 @@ export type CameraSharing = {
 };
 
 export type SessionActions = {
-  isMuted: boolean;
   toggleSession: () => void;
   toggleMute: () => void;
 };
@@ -135,6 +148,7 @@ export type SessionActionsRequest = {
   audioElementRef: RefObject<HTMLAudioElement | null>;
   settings: SessionSettings;
   isSessionActive: boolean;
+  isMuted: boolean;
 };
 
 export type SessionEffectsRequest = MarkTrackingRequest & {
@@ -142,7 +156,18 @@ export type SessionEffectsRequest = MarkTrackingRequest & {
 };
 
 export type ScreenWakeLock = {
-  request: (type: "screen") => Promise<{ release: () => Promise<void> }>;
+  request: (type: "screen") => Promise<ScreenWakeSentinel>;
+};
+
+export type ScreenWakeHolder = {
+  sentinel: ScreenWakeSentinel | null;
+  isPending: boolean;
+  isStopped: boolean;
+};
+
+export type ScreenWakeSentinel = {
+  readonly released: boolean;
+  release: () => Promise<void>;
 };
 
 export type ScreenAwakeRequest = {
@@ -166,5 +191,11 @@ export type Session = SessionCamera &
 
 export type ReportingPorts = Pick<
   BrowserSessionPorts,
-  "dispatch" | "showCaption" | "showFailure" | "recordActivity" | "readCameraGeneration"
+  | "dispatch"
+  | "showCaption"
+  | "showFailure"
+  | "recordActivity"
+  | "showMuted"
+  | "readCameraGeneration"
+  | "isCameraStarting"
 >;

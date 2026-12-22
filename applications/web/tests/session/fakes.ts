@@ -76,6 +76,8 @@ export function createSessionHarness(
       clearCount += 1;
     },
     recordActivity: () => {},
+    watchMicrophone: () => () => {},
+    showMuted: () => {},
     dispatch: (event) => events.push(event),
     showCaption: (caption) => captions.push(caption),
     showFailure: (failure) => failures.push(failure),

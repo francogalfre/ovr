@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type { RefObject } from "react";
 
 import type { CameraTimers, CameraVideoControls } from "@/camera/schema";
 import { shareCameraVideo } from "@/camera/video";
@@ -11,6 +12,15 @@ const BROWSER_TIMERS: CameraTimers = {
 
 export function useCameraSharing(request: CameraSharingRequest): CameraSharing {
   const { track, isCameraEnabled, isSessionActive } = request;
+  const { pausedTrack, recordActivity } = useVideoControls(request);
+  const isCameraPaused = isSessionActive && track !== null && pausedTrack === track;
+  const isShared = isCameraEnabled && !isCameraPaused && !request.isCameraInterrupted;
+
+  return { sharedTrack: isShared ? track : null, isCameraPaused, recordActivity };
+}
+
+function useVideoControls(request: CameraSharingRequest) {
+  const { track, isSessionActive } = request;
   const [pausedTrack, setPausedTrack] = useState<MediaStreamTrack | null>(null);
   const activeControls = useRef<CameraVideoControls | null>(null);
 
@@ -41,11 +51,23 @@ export function useCameraSharing(request: CameraSharingRequest): CameraSharing {
     [track, isSessionActive],
   );
 
-  const isCameraPaused = isSessionActive && track !== null && pausedTrack === track;
+  useSpeakingHold(activeControls, request);
 
-  return {
-    sharedTrack: isCameraEnabled && !isCameraPaused ? track : null,
-    isCameraPaused,
-    recordActivity,
-  };
+  return { pausedTrack, recordActivity };
+}
+
+function useSpeakingHold(
+  activeControls: RefObject<CameraVideoControls | null>,
+  request: CameraSharingRequest,
+): void {
+  const { track, isSessionActive, isSpeaking } = request;
+
+  useEffect(
+    function keepLookingWhileOvrSpeaks() {
+      if (isSessionActive && track !== null) {
+        activeControls.current?.setSpeaking(isSpeaking);
+      }
+    },
+    [activeControls, isSpeaking, track, isSessionActive],
+  );
 }

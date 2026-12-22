@@ -34,7 +34,7 @@ How to write here:
 
 ## Open
 
-- 2026-12-22: Phone web support (rear camera, switch, idle pause, wake lock) is checked only in emulated headless Chrome (`--use-fake-device-for-media-stream=device-count=2`), never on an iPhone or Android. Fake cameras report no `facingMode`. Whether real providers emit user transcripts soon enough to wake an idle camera is unverified.
+- 2026-12-22: Phone web support (rear camera, switch, idle pause, wake lock, ended track, audio unlock) is checked only in emulated headless Chrome (`--use-fake-device-for-media-stream=device-count=2`), never on an iPhone or Android. Fake cameras report no `facingMode`. The voice level threshold in `audio/limits.ts` was not tuned on a real microphone, and on iOS the meter depends on the AudioContext resumed by the tap.
 - 2026-12-22: Tracking is wired (`session/tracking.ts`) but not tried with a real camera: thresholds in `tracking/limits.ts` were tuned on synthetic frames only. It follows translation, not scale or rotation. Turning the camera off removes unkept ring, arrow, box and label marks.
 - 2026-12-22: `applications/web/src/guide` still has no caller in the app.
 - 2026-12-22: Needs a manual session with a real OpenAI key; CORS preflight is verified, a full session is not. OpenAI's 401 for a well formed but wrong key (`sk-...`) has no allow-origin header, so Chrome reports it as a CORS block; that alone does not mean a valid key fails. Test CORS in a real browser with a well formed key: `Bearer invalid` gets a different, readable 401.

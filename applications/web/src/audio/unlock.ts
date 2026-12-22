@@ -1,13 +1,18 @@
-import type { Logger } from "@ovr/observability/schema";
+import type { AudioUnlockRequest } from "@/audio/schema";
 
-import type { PlayableAudio } from "@/audio/schema";
+export function unlockAudioPlayback<Stream>(request: AudioUnlockRequest<Stream>): void {
+  const { audio, context, logger } = request;
 
-export function unlockAudioPlayback(audio: PlayableAudio | null, logger: Logger): void {
+  function reportFailure(error: Error): void {
+    logger.warn("audio.unlock.failed", { errorName: error.name });
+  }
+
+  void context.resume().catch(reportFailure);
+
   if (audio === null) {
     return;
   }
 
-  void audio.play().catch((error: Error) => {
-    logger.warn("audio.unlock.failed", { errorName: error.name });
-  });
+  audio.srcObject = context.createMediaStreamDestination().stream;
+  void audio.play().catch(reportFailure);
 }

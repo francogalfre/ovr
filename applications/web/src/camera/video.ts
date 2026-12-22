@@ -8,6 +8,7 @@ export function shareCameraVideo<Track>(request: CameraVideoRequest<Track>): Cam
     isClosed: false,
     isCameraEnabled: true,
     isCameraIdle: false,
+    isSpeaking: false,
     hasReportedTrack: false,
     isTrackShared: false,
     timeoutId: undefined,
@@ -26,6 +27,10 @@ export function shareCameraVideo<Track>(request: CameraVideoRequest<Track>): Cam
       updateCameraEnabled(request, state, idleTimeoutInMilliseconds, isEnabled);
     },
     recordQuestion: () => {
+      updateQuestion(request, state, idleTimeoutInMilliseconds);
+    },
+    setSpeaking: (isSpeaking: boolean) => {
+      state.isSpeaking = isSpeaking;
       updateQuestion(request, state, idleTimeoutInMilliseconds);
     },
     close: () => {
@@ -89,7 +94,9 @@ function restartIdleTimeout<Track>(
   cancelIdleTimeout(request, state);
   state.isCameraIdle = false;
 
-  if (state.isClosed || !state.isCameraEnabled || request.document.hidden) {
+  const isTimerNeeded = !state.isClosed && state.isCameraEnabled && !state.isSpeaking;
+
+  if (!isTimerNeeded || request.document.hidden) {
     return;
   }
 

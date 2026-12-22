@@ -8,6 +8,25 @@ export type CameraChoice = {
   isExact: boolean;
 };
 
+export type LabeledCameraTrack = {
+  label: string;
+  getSettings: () => CameraSettings;
+};
+
+export type WatchedCameraTrack = {
+  readonly readyState: string;
+  readonly muted: boolean;
+  addEventListener: (eventName: string, listener: () => void) => void;
+  removeEventListener: (eventName: string, listener: () => void) => void;
+};
+
+export type CameraWatchRequest = {
+  track: WatchedCameraTrack;
+  document: CameraDocument;
+  reopen: () => void;
+  reportInterruption: (isInterrupted: boolean) => void;
+};
+
 export type CameraSettings = {
   facingMode?: string;
   deviceId?: string;
@@ -23,7 +42,8 @@ export type CameraSelection = {
 export type CameraSelectionEvent =
   | { type: "switch"; next: CameraChoice }
   | { type: "status"; status: CameraStatus }
-  | { type: "dismiss" };
+  | { type: "dismiss" }
+  | { type: "reopen" };
 
 export type CameraList = {
   enumerateDevices: () => Promise<readonly { kind: string; deviceId: string }[]>;
@@ -75,6 +95,7 @@ export type CameraVideoRequest<Track> = {
 export type CameraVideoControls = {
   setCameraEnabled: (isEnabled: boolean) => void;
   recordQuestion: () => void;
+  setSpeaking: (isSpeaking: boolean) => void;
   close: () => void;
 };
 
@@ -82,6 +103,7 @@ export type CameraVideoState = {
   isClosed: boolean;
   isCameraEnabled: boolean;
   isCameraIdle: boolean;
+  isSpeaking: boolean;
   hasReportedTrack: boolean;
   isTrackShared: boolean;
   timeoutId: number | undefined;

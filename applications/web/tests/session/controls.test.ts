@@ -127,4 +127,22 @@ describe("SessionControls", () => {
     expect(markup).toContain("Dejé de mirar");
     expect(markup).toContain("M4 4l16 16");
   });
+
+  test("shows a stop icon instead of a second microphone during a session", () => {
+    const stopIcon = 'x="7" y="7"';
+
+    expect(renderControls()).not.toContain(stopIcon);
+    expect(renderControls({ state: "connecting" })).toContain(stopIcon);
+    expect(renderControls({ state: "listening" })).toContain(stopIcon);
+  });
+
+  test("disables the camera switch while the camera is starting", () => {
+    const markup = renderControls({
+      isCameraEnabled: true,
+      canSwitchCamera: true,
+      isCameraStarting: true,
+    });
+
+    expect(markup).toContain('aria-label="Cambiar de cámara" disabled=""');
+  });
 });

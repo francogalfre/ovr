@@ -16,6 +16,7 @@ const RESTING_CLASS_NAME =
 
 export function TalkButton({ state, label, onPress }: TalkButtonProps): ReactElement {
   const isPressed = state === "listening" || state === "speaking";
+  const isSessionActive = state !== "idle" && state !== "error";
 
   return (
     <button
@@ -37,9 +38,15 @@ export function TalkButton({ state, label, onPress }: TalkButtonProps): ReactEle
         focusable="false"
         className="size-7"
       >
-        <rect x="9" y="3" width="6" height="11" rx="3" />
-        <path d="M5 11a7 7 0 0 0 14 0" />
-        <path d="M12 18v3" />
+        {isSessionActive ? (
+          <rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" />
+        ) : (
+          <>
+            <rect x="9" y="3" width="6" height="11" rx="3" />
+            <path d="M5 11a7 7 0 0 0 14 0" />
+            <path d="M12 18v3" />
+          </>
+        )}
       </svg>
     </button>
   );

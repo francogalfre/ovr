@@ -2,6 +2,8 @@ import { useEffect, useReducer, useRef, useState } from "react";
 
 import { chooseInitialCamera, chooseNextCamera } from "@/camera/choose";
 import { listCameraIds } from "@/camera/devices";
+import { readCameraFacing } from "@/camera/facing";
+import { watchCameraTrack } from "@/camera/recover";
 import { SWITCH_FAILURE_NOTICE_IN_MILLISECONDS, TOUCH_DEVICE_QUERY } from "@/camera/limits";
 import { createCameraSelection, reduceCameraSelection } from "@/camera/selection";
 import type { CameraSelectionEvent, CameraStatus } from "@/camera/schema";
@@ -10,42 +12,99 @@ import { dropCameraDrawings } from "@/session/drop";
 import type { SessionCamera } from "@/session/schema";
 
 export function useSessionCamera(): SessionCamera {
-  const [cameraTrack, updateCameraTrack] = useState<MediaStreamTrack | null>(null);
   const [isCameraEnabled, setIsCameraEnabled] = useState(true);
-  const [selection, dispatch] = useReducer(reduceCameraSelection, null, openingSelection);
-  const generation = useRef(0);
-  const [reportCameraStatus] = useState(
-    () => (status: CameraStatus) => dispatch({ type: "status", status }),
-  );
+  const state = useCameraState();
+  const { cameraTrack, selection, dispatch } = state;
   const cameraIds = useCameraIds(cameraTrack);
+  const isInterrupted = useCameraRecovery(cameraTrack, dispatch);
+  const facing = readCameraFacing(cameraTrack, selection.current.facing);
   useDismissedNotice(selection.hasSwitchFailed, dispatch);
-  const facingMode = cameraTrack?.getSettings().facingMode ?? selection.current.facing;
 
   function switchCamera(): void {
     if (cameraTrack === null) {
       return;
     }
 
-    generation.current += 1;
+    state.leaveCamera();
     dropCameraDrawings(drawingStore);
-    dispatch({ type: "switch", next: chooseNextCamera(cameraTrack.getSettings(), cameraIds) });
+    const next = chooseNextCamera(cameraTrack.getSettings(), cameraIds, facing);
+    dispatch({ type: "switch", next });
   }
 
   return {
     hasCamera: cameraTrack !== null,
     canSwitchCamera: cameraIds.length > 1,
     isCameraEnabled,
-    isMirrored: facingMode !== "environment",
+    isCameraInterrupted: isInterrupted,
+    isMirrored: facing !== "environment",
     cameraTrack,
     cameraChoice: selection.current,
     cameraStatus: selection.status,
     hasSwitchFailed: selection.hasSwitchFailed,
-    updateCameraTrack,
-    reportCameraStatus,
+    updateCameraTrack: state.updateCameraTrack,
+    reportCameraStatus: state.reportCameraStatus,
     switchCamera,
     toggleCamera: () => setIsCameraEnabled((isEnabled) => !isEnabled),
-    readCameraGeneration: () => generation.current,
+    readCameraGeneration: state.readCameraGeneration,
+    isCameraStarting: state.isCameraStarting,
   };
+}
+
+function useCameraState() {
+  const [cameraTrack, setCameraTrack] = useState<MediaStreamTrack | null>(null);
+  const [selection, dispatch] = useReducer(reduceCameraSelection, null, openingSelection);
+  const liveness = useRef({ generation: 0, isStarting: true });
+  const [ports] = useState(() => ({
+    updateCameraTrack: (track: MediaStreamTrack | null): void => {
+      liveness.current.generation += track === null ? 0 : 1;
+      setCameraTrack(track);
+    },
+    reportCameraStatus: (status: CameraStatus): void => {
+      liveness.current.isStarting = status === "starting";
+      dispatch({ type: "status", status });
+    },
+  }));
+
+  function leaveCamera(): void {
+    liveness.current.generation += 1;
+    liveness.current.isStarting = true;
+  }
+
+  return {
+    ...ports,
+    cameraTrack,
+    selection,
+    dispatch,
+    leaveCamera,
+    readCameraGeneration: () => liveness.current.generation,
+    isCameraStarting: () => liveness.current.isStarting,
+  };
+}
+
+function useCameraRecovery(
+  cameraTrack: MediaStreamTrack | null,
+  dispatch: (event: CameraSelectionEvent) => void,
+): boolean {
+  const [interruptedTrack, setInterruptedTrack] = useState<MediaStreamTrack | null>(null);
+
+  useEffect(
+    function recoverLostCamera() {
+      if (cameraTrack === null) {
+        return;
+      }
+
+      return watchCameraTrack({
+        track: cameraTrack,
+        document,
+        reopen: () => dispatch({ type: "reopen" }),
+        reportInterruption: (isInterrupted) =>
+          setInterruptedTrack(isInterrupted ? cameraTrack : null),
+      });
+    },
+    [cameraTrack, dispatch],
+  );
+
+  return cameraTrack !== null && interruptedTrack === cameraTrack;
 }
 
 function useDismissedNotice(

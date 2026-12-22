@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { chooseInitialCamera, chooseNextCamera } from "@/camera/choose";
 import { listCameraIds } from "@/camera/devices";
+import { readCameraFacing } from "@/camera/facing";
 
 describe("chooseInitialCamera", () => {
   test("starts phones on the rear camera and computers on the front one", () => {
@@ -13,13 +14,13 @@ describe("chooseInitialCamera", () => {
 
 describe("chooseNextCamera", () => {
   test("flips between rear and front by facing", () => {
-    expect(chooseNextCamera({ facingMode: "environment" }, []).facing).toBe("user");
-    expect(chooseNextCamera({ facingMode: "user" }, []).facing).toBe("environment");
+    expect(chooseNextCamera({ facingMode: "environment" }, [], "environment").facing).toBe("user");
+    expect(chooseNextCamera({ facingMode: "user" }, [], "user").facing).toBe("environment");
   });
 
   test("cycles identifiers when the camera reports no facing", () => {
-    expect(chooseNextCamera({ deviceId: "a" }, ["a", "b"]).deviceId).toBe("b");
-    expect(chooseNextCamera({ deviceId: "b" }, ["a", "b"]).deviceId).toBe("a");
+    expect(chooseNextCamera({ deviceId: "a" }, ["a", "b"], "user").deviceId).toBe("b");
+    expect(chooseNextCamera({ deviceId: "b" }, ["a", "b"], "user").deviceId).toBe("a");
   });
 });
 
@@ -34,5 +35,22 @@ describe("listCameraIds", () => {
     });
 
     expect(cameraIds).toEqual(["front", "rear"]);
+  });
+});
+
+function track(label: string) {
+  return { label, getSettings: () => ({}) };
+}
+
+describe("facing of a camera that reports none", () => {
+  test("is read from the device label", () => {
+    expect(readCameraFacing(track("Back Camera"), "user")).toBe("environment");
+    expect(readCameraFacing(track("FaceTime HD Camera"), "environment")).toBe("user");
+  });
+
+  test("is not mirrored after switching away from the front camera", () => {
+    const next = chooseNextCamera({ deviceId: "a" }, ["a", "b"], "user");
+
+    expect(readCameraFacing(track("USB Camera"), next.facing)).toBe("environment");
   });
 });

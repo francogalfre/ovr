@@ -1,41 +1,63 @@
-import type { ScreenAwakeRequest } from "@/session/schema";
+import type { ScreenAwakeRequest, ScreenWakeHolder, ScreenWakeSentinel } from "@/session/schema";
 
 export function keepScreenAwake(request: ScreenAwakeRequest): () => void {
-  const { wakeLock, document, logger } = request;
-  let isReleased = false;
-  let releaseLock: (() => Promise<void>) | null = null;
-
-  async function acquire(): Promise<void> {
-    if (wakeLock === undefined || document.hidden) {
-      return;
-    }
-
-    try {
-      const sentinel = await wakeLock.request("screen");
-
-      if (isReleased) {
-        await sentinel.release();
-        return;
-      }
-
-      releaseLock = () => sentinel.release();
-    } catch (error) {
-      logger.warn("screen.wake.failed", {
-        errorName: error instanceof Error ? error.name : "unknown",
-      });
-    }
-  }
+  const holder: ScreenWakeHolder = { sentinel: null, isPending: false, isStopped: false };
 
   function handleVisibilityChange(): void {
-    void acquire();
+    acquireScreen(request, holder);
   }
 
-  document.addEventListener("visibilitychange", handleVisibilityChange);
-  void acquire();
+  request.document.addEventListener("visibilitychange", handleVisibilityChange);
+  handleVisibilityChange();
 
   return function releaseScreen(): void {
-    isReleased = true;
-    document.removeEventListener("visibilitychange", handleVisibilityChange);
-    void releaseLock?.();
+    holder.isStopped = true;
+    request.document.removeEventListener("visibilitychange", handleVisibilityChange);
+
+    if (holder.sentinel !== null) {
+      releaseSentinel(request, holder.sentinel);
+      holder.sentinel = null;
+    }
   };
+}
+
+function acquireScreen(request: ScreenAwakeRequest, holder: ScreenWakeHolder): void {
+  const { wakeLock, document } = request;
+  const isHeld = holder.sentinel !== null && !holder.sentinel.released;
+
+  if (wakeLock === undefined || document.hidden || holder.isPending || isHeld) {
+    return;
+  }
+
+  holder.isPending = true;
+  void wakeLock
+    .request("screen")
+    .then(
+      (sentinel) => keepSentinel(request, holder, sentinel),
+      (error: Error) => reportWakeFailure(request, error),
+    )
+    .finally(() => {
+      holder.isPending = false;
+    });
+}
+
+function keepSentinel(
+  request: ScreenAwakeRequest,
+  holder: ScreenWakeHolder,
+  sentinel: ScreenWakeSentinel,
+): void {
+  if (holder.isStopped) {
+    releaseSentinel(request, sentinel);
+    return;
+  }
+
+  holder.sentinel = sentinel;
+}
+
+function releaseSentinel(request: ScreenAwakeRequest, sentinel: ScreenWakeSentinel): void {
+  void sentinel.release().catch((error: Error) => reportWakeFailure(request, error));
+}
+
+function reportWakeFailure(request: ScreenAwakeRequest, error: Error): void {
+  request.logger.warn("screen.wake.failed", { errorName: error.name });
 }

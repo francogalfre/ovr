@@ -74,3 +74,75 @@ describe("muting the microphone", () => {
     expect(harness.microphone.enabled).toBe(true);
   });
 });
+
+async function startListeningSession() {
+  const speech = { report: () => {} };
+  const harness = createSessionHarness();
+  const controller = createSessionController({
+    ...harness.dependencies,
+    watchMicrophone: (_track, onSpeech) => {
+      speech.report = onSpeech;
+
+      return () => {};
+    },
+    recordActivity: () => video.recordQuestion(),
+  });
+  const track = createFakeTrack();
+  const timers = createFakeCameraTimers();
+  const video = shareCameraVideo({
+    track,
+    document: createFakeCameraDocument(),
+    timers,
+    reportCameraTrack: controller.shareCamera,
+  });
+  await controller.start(SETTINGS);
+  timers.advanceBy(CAMERA_IDLE_IN_MILLISECONDS);
+
+  return { controller, track, timers, video, speech };
+}
+
+describe("video while someone is talking", () => {
+  test("resumes on the first speech level, before any transcript", async () => {
+    const { track, speech } = await startListeningSession();
+
+    speech.report();
+
+    expect(isSendingVideo(track)).toBe(true);
+  });
+
+  test("ignores the microphone while muted", async () => {
+    const { controller, track, speech } = await startListeningSession();
+
+    controller.setMuted(true);
+    speech.report();
+
+    expect(isSendingVideo(track)).toBe(false);
+  });
+
+  test("stays on for as long as Ovr is speaking", async () => {
+    const { track, timers, video } = await startListeningSession();
+
+    video.setSpeaking(true);
+    timers.advanceBy(CAMERA_IDLE_IN_MILLISECONDS * 2);
+    expect(isSendingVideo(track)).toBe(true);
+
+    video.setSpeaking(false);
+    timers.advanceBy(CAMERA_IDLE_IN_MILLISECONDS);
+    expect(isSendingVideo(track)).toBe(false);
+  });
+});
+
+describe("mute state after a failed session", () => {
+  test("is cleared", async () => {
+    const shown: boolean[] = [];
+    const harness = createSessionHarness({}, { showMuted: (isMuted) => shown.push(isMuted) });
+    const controller = createSessionController(harness.dependencies);
+    await controller.start(SETTINGS);
+    controller.setMuted(true);
+
+    harness.sessions[0]?.play({ type: "error", error: { message: "401" } });
+
+    expect(harness.events.at(-1)).toBe("error");
+    expect(shown.at(-1)).toBe(false);
+  });
+});
