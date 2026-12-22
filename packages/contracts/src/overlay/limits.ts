@@ -21,5 +21,3 @@ export const MINIMUM_FIGURE_SIZE = 10;
 export const MAXIMUM_FIGURE_SIZE = 1000;
 
 export const OVERLAY_CAPTURE_WIDTH_IN_PIXELS = 1280;
-
-export const OVERLAY_OUTPUT = "drawn" as const;

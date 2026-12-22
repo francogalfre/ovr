@@ -12,6 +12,7 @@ export type OpenAISessionRequest = {
   fetch: typeof fetch;
   apiKey: string;
   offerSdp: string;
+  signal: AbortSignal;
   configuration: JsonObject;
   logger: Logger;
 };

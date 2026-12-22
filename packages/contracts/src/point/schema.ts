@@ -52,7 +52,7 @@ export type PointResponse = z.infer<typeof PointResponseSchema>;
 export type PointFetcher = (url: string, options: RequestInit) => Promise<Response>;
 
 export const PointInputSchema = z.object({
-  provider: ProviderSchema.default("gemini"),
+  provider: ProviderSchema,
   apiKey: z.string().min(1, "Point request needs an API key"),
   image: z.string().refine(isValidBase64Image, {
     message: "Point image must be base64 JPEG data up to 400 KB",
@@ -64,7 +64,7 @@ export const PointInputSchema = z.object({
 });
 
 export const SceneInputSchema = z.object({
-  provider: ProviderSchema.default("gemini"),
+  provider: ProviderSchema,
   apiKey: z.string().min(1, "Point request needs an API key"),
   image: z.string().refine(isValidBase64Image, {
     message: "Point image must be base64 JPEG data up to 400 KB",
@@ -74,15 +74,13 @@ export const SceneInputSchema = z.object({
 export type PointInput = z.infer<typeof PointInputSchema>;
 export type SceneInput = z.infer<typeof SceneInputSchema>;
 
-export type PointRequest = Omit<PointInput, "provider"> & {
-  provider?: PointInput["provider"];
+export type PointRequest = PointInput & {
   fetch: PointFetcher;
   logger?: Logger;
   parentSpanId?: string;
 };
 
-export type SceneRequest = Omit<SceneInput, "provider"> & {
-  provider?: SceneInput["provider"];
+export type SceneRequest = SceneInput & {
   fetch: PointFetcher;
   logger?: Logger;
 };

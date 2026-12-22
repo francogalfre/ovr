@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
+import { createFakeLiveSession } from "@ovr/contracts/live/fake";
+
 import { createSessionController } from "@/session/controller";
 
 import { createFakeTrack, createSessionHarness, SETTINGS } from "@tests/session/fakes";
@@ -102,6 +104,19 @@ describe("createSessionController", () => {
 
     expect(harness.failures.at(-1)).toBe("limit");
     expect(harness.events).toEqual(["start", "error"]);
+  });
+
+  test("stays stopped when the provider closes during connect", async () => {
+    const session = createFakeLiveSession();
+    const harness = createSessionHarness(
+      {},
+      { createSession: () => ({ ...session, connect: async () => session.close() }) },
+    );
+
+    await createSessionController(harness.dependencies).start(SETTINGS);
+
+    expect(harness.events).toEqual(["start", "stop"]);
+    expect(harness.microphone.isStopped).toBe(true);
   });
 
   test("asks for the microphone when access is denied", async () => {

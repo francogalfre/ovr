@@ -58,12 +58,6 @@ function stopSession(resources: SessionResources, dependencies: SessionDependenc
   dependencies.dispatch("stop");
 }
 
-function endSession(resources: SessionResources, dependencies: SessionDependencies): void {
-  releaseSessionResources(resources);
-  resetCaption(dependencies);
-  dependencies.dispatch("stop");
-}
-
 function failSession(
   resources: SessionResources,
   dependencies: SessionDependencies,
@@ -157,7 +151,7 @@ function openSession(
       dependencies,
       isCurrentSession: () => resources.liveSession === liveSession,
       fail: (failure) => failSession(resources, dependencies, failure),
-      end: () => endSession(resources, dependencies),
+      end: () => stopSession(resources, dependencies),
     }),
   );
 

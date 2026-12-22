@@ -25,6 +25,7 @@ describe("scanScene", () => {
     const gateway = createFakeGateway({ answerText: JSON.stringify(answer), status: 200 });
 
     const response = await scanScene({
+      provider: "gemini",
       fetch: gateway.fetch,
       apiKey: API_KEY,
       image: VALID_IMAGE,

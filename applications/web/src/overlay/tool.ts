@@ -142,28 +142,21 @@ async function findOverlayPoints(
 ): Promise<Map<string, PointFound>> {
   const span = parentSpan.span("overlay.points", { targetCount: targets.length });
 
+  const parentSpanReference = span.spanId === null ? {} : { parentSpanId: span.spanId };
+
   parentSpan.diagnostic("overlay.points.labels", { labels: targets });
 
   try {
     const responses = await Promise.all(
-      chunkTargets(targets).map((labels) => {
-        if (span.spanId === null) {
-          return dependencies.findPoints({
-            provider: dependencies.provider,
-            apiKey: dependencies.apiKey,
-            image,
-            labels,
-          });
-        }
-
-        return dependencies.findPoints({
+      chunkTargets(targets).map((labels) =>
+        dependencies.findPoints({
           provider: dependencies.provider,
           apiKey: dependencies.apiKey,
           image,
           labels,
-          parentSpanId: span.spanId,
-        });
-      }),
+          ...parentSpanReference,
+        }),
+      ),
     );
     const points = new Map<string, PointFound>();
 

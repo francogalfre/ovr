@@ -15,6 +15,7 @@ export type StartGate = {
 
 export type ConnectionAttempt = {
   link: PeerLink;
+  cancellation: AbortController;
   gate: StartGate;
   speech: SpeechMonitor;
   toolCalls: PendingToolCalls;

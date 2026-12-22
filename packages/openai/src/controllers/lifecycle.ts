@@ -14,6 +14,7 @@ export function discardAttempt(runtime: SessionRuntime): void {
   silenceAttempt(runtime);
   runtime.attempt = null;
   attempt.gate.fail(new Error("OpenAI Live connection was discarded"));
+  attempt.cancellation.abort();
   closePeerLink(attempt.link);
 }
 

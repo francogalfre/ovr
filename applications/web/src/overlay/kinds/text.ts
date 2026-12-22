@@ -14,7 +14,7 @@ export type PixelTextRequest = {
   color: string;
 };
 
-export function paintText(request: PixelTextRequest): void {
+function paintText(request: PixelTextRequest): void {
   const surface = request.surface;
 
   surface.font = request.font;

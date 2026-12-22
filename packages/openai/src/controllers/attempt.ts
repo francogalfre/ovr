@@ -34,6 +34,7 @@ function createAttempt(runtime: SessionRuntime, microphone: MediaStreamTrack): C
 
   return {
     link: createPeerLink({ createPeerConnection, microphone }),
+    cancellation: new AbortController(),
     gate: createStartGate(
       options.startTimeoutInMilliseconds ?? OPENAI_START_TIMEOUT_IN_MILLISECONDS,
     ),
@@ -64,6 +65,7 @@ async function exchangeDescriptions(
     fetch: runtime.options.fetch ?? fetch,
     apiKey: runtime.options.apiKey,
     offerSdp,
+    signal: attempt.cancellation.signal,
     configuration: buildSessionConfiguration(runtime.options),
     logger: runtime.logger,
   });

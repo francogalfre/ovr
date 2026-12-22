@@ -33,6 +33,7 @@ describe("findPoints", () => {
     const gateway = createFakeGateway({ answerText: JSON.stringify(answer), status: 200 });
 
     const response = await findPoints({
+      provider: "gemini",
       fetch: gateway.fetch,
       apiKey: API_KEY,
       image: VALID_IMAGE,
@@ -58,6 +59,7 @@ describe("findPoints", () => {
     });
 
     await findPoints({
+      provider: "gemini",
       fetch: gateway.fetch,
       apiKey: API_KEY,
       image: VALID_IMAGE,
@@ -82,6 +84,7 @@ describe("findPoints", () => {
     };
 
     await findPoints({
+      provider: "gemini",
       fetch: fetchWithReceiver,
       apiKey: API_KEY,
       image: VALID_IMAGE,
@@ -98,6 +101,7 @@ describe("findPoints", () => {
     });
 
     await findPoints({
+      provider: "gemini",
       fetch: gateway.fetch,
       apiKey: API_KEY,
       image: VALID_IMAGE,
@@ -124,6 +128,7 @@ describe("findPoints", () => {
     const gateway = createFakeGateway({ answerText: JSON.stringify(answer), status: 200 });
 
     const response = await findPoints({
+      provider: "gemini",
       fetch: gateway.fetch,
       apiKey: API_KEY,
       image: VALID_IMAGE,
@@ -144,6 +149,7 @@ describe("findPoints", () => {
     const gateway = createFakeGateway({ answerText: JSON.stringify(answer), status: 200 });
 
     const response = await findPoints({
+      provider: "gemini",
       fetch: gateway.fetch,
       apiKey: API_KEY,
       image: VALID_IMAGE,
@@ -167,6 +173,7 @@ describe("findPoints", () => {
     };
 
     await findPoints({
+      provider: "gemini",
       fetch: fetchWithSignal,
       apiKey: API_KEY,
       image: VALID_IMAGE,
@@ -183,6 +190,7 @@ describe("findPoints", () => {
 
     await expect(
       findPoints({
+        provider: "gemini",
         fetch: gateway.fetch,
         apiKey: API_KEY,
         image: VALID_IMAGE,
@@ -199,6 +207,7 @@ describe("findPoints", () => {
 
     await expect(
       findPoints({
+        provider: "gemini",
         fetch: gateway.fetch,
         apiKey: API_KEY,
         image: VALID_IMAGE,
@@ -218,6 +227,7 @@ describe("findPoints", () => {
 
     const error = await captureError(
       findPoints({
+        provider: "gemini",
         fetch: gateway.fetch,
         apiKey: API_KEY,
         image: oversizedImage,
@@ -239,6 +249,7 @@ describe("findPoints", () => {
 
     await expect(
       findPoints({
+        provider: "gemini",
         fetch: gateway.fetch,
         apiKey: API_KEY,
         image: VALID_IMAGE,
@@ -252,6 +263,7 @@ describe("findPoints", () => {
 
     const error = await captureError(
       findPoints({
+        provider: "gemini",
         fetch: gateway.fetch,
         apiKey: API_KEY,
         image: VALID_IMAGE,
@@ -268,6 +280,7 @@ describe("findPoints", () => {
 
     const error = await captureError(
       findPoints({
+        provider: "gemini",
         fetch: failingFetch,
         apiKey: API_KEY,
         image: VALID_IMAGE,

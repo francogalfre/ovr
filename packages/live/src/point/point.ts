@@ -45,7 +45,7 @@ function requestPointAnswer(request: PointAnswerRequest): Promise<string> {
 
 export async function findPoints(request: PointRequest): Promise<PointResponse> {
   const input = PointInputSchema.parse({
-    provider: request.provider ?? "gemini",
+    provider: request.provider,
     apiKey: request.apiKey,
     image: request.image,
     labels: request.labels,
@@ -86,7 +86,7 @@ export async function findPoints(request: PointRequest): Promise<PointResponse> 
 
 export async function scanScene(request: SceneRequest): Promise<PointResponse> {
   const input = SceneInputSchema.parse({
-    provider: request.provider ?? "gemini",
+    provider: request.provider,
     apiKey: request.apiKey,
     image: request.image,
   });

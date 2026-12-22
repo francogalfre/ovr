@@ -26,6 +26,7 @@ export async function createOpenAISession(request: OpenAISessionRequest): Promis
 async function postSession(request: OpenAISessionRequest): Promise<Response> {
   const response = await request.fetch.call(globalThis, OPENAI_LIVE_SESSIONS_URL, {
     method: "POST",
+    signal: request.signal,
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${request.apiKey}`,

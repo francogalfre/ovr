@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
 import { connectHarness, createHarness, installFakeWebRtc } from "@tests/fakes/session";
+import { createFakeTrack } from "@tests/fakes/track";
+import { waitFor } from "@tests/fakes/wait";
 
 const peers = installFakeWebRtc();
 
@@ -30,6 +32,21 @@ describe("close", () => {
     await Bun.sleep(20);
 
     expect(peer.isClosed).toBe(true);
+    expect(harness.recorded).toEqual(["closed"]);
+  });
+
+  test("cancels the session request when stopped while connecting", async () => {
+    const harness = createHarness(peers);
+    const connected = harness.session.connect({
+      microphone: createFakeTrack("audio"),
+      camera: null,
+    });
+    await waitFor(() => harness.requests.length === 1);
+
+    harness.session.close();
+    await connected;
+
+    expect(harness.requests[0]?.signal?.aborted).toBe(true);
     expect(harness.recorded).toEqual(["closed"]);
   });
 });

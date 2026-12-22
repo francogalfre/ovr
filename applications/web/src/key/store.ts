@@ -6,7 +6,6 @@ import type {
   KeyStorage,
   KeyStore,
 } from "@ovr/contracts/key/schema";
-import { ProviderSchema } from "@ovr/contracts/provider/schema";
 import type { Provider } from "@ovr/contracts/provider/schema";
 
 import { findBrowserStorage } from "@/browser/storage";
@@ -114,8 +113,4 @@ function notifyListeners(listeners: Set<() => void>): void {
   for (const listener of listeners) {
     listener();
   }
-}
-
-export function isProvider(value: string): value is Provider {
-  return ProviderSchema.safeParse(value).success;
 }
