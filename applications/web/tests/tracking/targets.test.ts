@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import type { NormalizedPoint } from "@/overlay/schema";
+import type { NormalizedPoint } from "@ovr/contracts/overlay/schema";
 import type { TrackingRole } from "@/tracking/schema";
 import { listDrawingTargets, updateDrawingWithTargets } from "@/tracking/targets";
 

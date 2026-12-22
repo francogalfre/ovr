@@ -1,0 +1,25 @@
+{
+  "name": "@ovr/shared",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./soul/*.md": "./src/soul/*.md",
+    "./soul/*": "./src/soul/*.ts",
+    "./skills/*.md": "./src/skills/*.md",
+    "./tools/*": "./src/tools/*.ts"
+  },
+  "scripts": {
+    "check:types": "tsc --project tsconfig.json",
+    "test": "bun test ./tests"
+  },
+  "dependencies": {
+    "@ovr/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "@ovr/configuration": "workspace:*",
+    "@types/bun": "1.4.5",
+    "vite": "8.4.2",
+    "zod": "4.6.7"
+  }
+}

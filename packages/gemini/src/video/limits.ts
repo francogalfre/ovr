@@ -1,0 +1,11 @@
+export const FRAME_MAX_WIDTH_IN_PIXELS = 640;
+
+export const JPEG_QUALITY = 0.8;
+
+export const JPEG_DATA_URL_PREFIX_SEPARATOR = ",";
+
+export const MAXIMUM_FRAME_BASE64_LENGTH = 60_000;
+
+export const MINIMUM_FRAME_WIDTH_IN_PIXELS = 160;
+
+export const FRAME_DOWNSCALE_FACTOR = 0.8;

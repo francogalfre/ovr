@@ -1,4 +1,4 @@
-import type { PixelSize } from "@/overlay/schema";
+import type { PixelSize } from "@ovr/contracts/overlay/schema";
 
 export function resizeCanvasSurface(
   canvas: HTMLCanvasElement,

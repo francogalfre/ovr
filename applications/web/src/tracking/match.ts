@@ -1,4 +1,4 @@
-import type { PixelPoint } from "@/overlay/schema";
+import type { PixelPoint } from "@ovr/contracts/overlay/schema";
 import { TRACKING_COARSE_STRIDE_IN_PIXELS, TRACKING_MINIMUM_CONFIDENCE } from "@/tracking/limits";
 import type { GrayFrame, GrayPatch, PatchMatch } from "@/tracking/schema";
 

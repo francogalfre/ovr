@@ -1,0 +1,45 @@
+import { CLEAR_TOOL_NAME } from "@ovr/shared/tools/clear";
+import { OVERLAY_TOOL_NAME } from "@ovr/shared/tools/overlay";
+import { SKETCH_TOOL_NAME } from "@ovr/shared/tools/sketch";
+import type { LiveToolCall, LiveToolOutput } from "@ovr/contracts/live/contract";
+import { NOOP_LOGGER } from "@ovr/observability/logger";
+
+import { answerOverlayToolCall } from "@/overlay/tool";
+import { answerClearToolCall } from "@/tools/clear";
+import type { ToolDependencies } from "@/tools/schema";
+import { answerSketchToolCall } from "@/tools/sketch";
+
+const UNKNOWN_TOOL_MESSAGE = "Unknown tool. Use overlay, sketch or clear.";
+
+const TOOL_FAILED_MESSAGE = "The tool failed. Tell the user or try once more.";
+
+export async function answerToolCall(
+  toolCall: LiveToolCall,
+  dependencies: ToolDependencies,
+): Promise<LiveToolOutput> {
+  try {
+    return await routeToolCall(toolCall, dependencies);
+  } catch {
+    const logger = (dependencies.logger ?? NOOP_LOGGER).withScope("tools");
+
+    logger.warn("tool.failed", { callId: toolCall.callId, name: toolCall.name });
+
+    return { error: TOOL_FAILED_MESSAGE };
+  }
+}
+
+async function routeToolCall(
+  toolCall: LiveToolCall,
+  dependencies: ToolDependencies,
+): Promise<LiveToolOutput> {
+  switch (toolCall.name) {
+    case OVERLAY_TOOL_NAME:
+      return answerOverlayToolCall(toolCall, dependencies);
+    case SKETCH_TOOL_NAME:
+      return answerSketchToolCall(toolCall, dependencies);
+    case CLEAR_TOOL_NAME:
+      return answerClearToolCall(dependencies.drawingStore);
+    default:
+      return { error: UNKNOWN_TOOL_MESSAGE };
+  }
+}

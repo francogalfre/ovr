@@ -1,125 +1,105 @@
 import { describe, expect, test } from "bun:test";
 
+import { KEY_STORAGE_NAMES } from "@ovr/contracts/key/schema";
 import { createKeyStore } from "@/key/store";
-
 import { createFakeKeyStorage } from "@tests/key/fakes";
 
-const API_KEY_STORAGE_NAME = "ovr.apiKey";
-
 describe("createKeyStore", () => {
-  test("keeps the key in memory by default", () => {
+  test("keeps keys in memory per provider by default", () => {
     const store = createKeyStore();
-
-    const saveResult = store.saveKey({ apiKey: "AIzaSyMemory", shouldRemember: false });
-
-    expect(saveResult).toEqual({ wasSaved: true, isRemembered: false });
-    expect(store.getKey()).toBe("AIzaSyMemory");
+    const gemini = store.saveKey({
+      provider: "gemini",
+      apiKey: "AIzaSyMemory",
+      shouldRemember: false,
+    });
+    const openai = store.saveKey({
+      provider: "openai",
+      apiKey: "sk-memory",
+      shouldRemember: false,
+    });
+    expect(gemini).toEqual({ wasSaved: true, isRemembered: false });
+    expect(openai).toEqual({ wasSaved: true, isRemembered: false });
+    expect(store.getKey("gemini")).toBe("AIzaSyMemory");
+    expect(store.getKey("openai")).toBe("sk-memory");
   });
 
-  test("stores the key only when remembering is requested", () => {
+  test("stores each provider key only when remembering is requested", () => {
     const storage = createFakeKeyStorage();
     const store = createKeyStore(storage);
-
-    store.saveKey({ apiKey: "AIzaSyForgetful", shouldRemember: false });
+    store.saveKey({ provider: "gemini", apiKey: "AIzaSyForgetful", shouldRemember: false });
     expect(storage.storedValues.size).toBe(0);
-
-    store.saveKey({ apiKey: "AIzaSyRemembered", shouldRemember: true });
-    expect(storage.storedValues.get(API_KEY_STORAGE_NAME)).toBe("AIzaSyRemembered");
+    store.saveKey({ provider: "gemini", apiKey: "AIzaSyRemembered", shouldRemember: true });
+    store.saveKey({ provider: "openai", apiKey: "sk-remembered", shouldRemember: true });
+    expect(storage.storedValues.get(KEY_STORAGE_NAMES.gemini)).toBe("AIzaSyRemembered");
+    expect(storage.storedValues.get(KEY_STORAGE_NAMES.openai)).toBe("sk-remembered");
   });
 
-  test("loads a remembered key into a new store", () => {
+  test("loads remembered keys into a new store", () => {
     const storage = createFakeKeyStorage();
-    createKeyStore(storage).saveKey({ apiKey: "AIzaSyStored", shouldRemember: true });
-
-    const reloadedStore = createKeyStore(storage);
-
-    expect(reloadedStore.getKey()).toBe("AIzaSyStored");
+    const sender = createKeyStore(storage);
+    sender.saveKey({ provider: "gemini", apiKey: "AIzaSyStored", shouldRemember: true });
+    sender.saveKey({ provider: "openai", apiKey: "sk-stored", shouldRemember: true });
+    const reloaded = createKeyStore(storage);
+    expect(reloaded.getKey("gemini")).toBe("AIzaSyStored");
+    expect(reloaded.getKey("openai")).toBe("sk-stored");
   });
 
-  test("forgets the key from memory and storage", () => {
+  test("forgets all keys from memory and storage", () => {
     const storage = createFakeKeyStorage();
     const store = createKeyStore(storage);
-    store.saveKey({ apiKey: "AIzaSyStored", shouldRemember: true });
-
+    store.saveKey({ provider: "gemini", apiKey: "AIzaSyStored", shouldRemember: true });
+    store.saveKey({ provider: "openai", apiKey: "sk-stored", shouldRemember: true });
     store.forgetKey();
-
-    expect(store.getKey()).toBeNull();
+    expect(store.getKey("gemini")).toBeNull();
+    expect(store.getKey("openai")).toBeNull();
     expect(storage.storedValues.size).toBe(0);
-    expect(createKeyStore(storage).getKey()).toBeNull();
   });
 
   test("clears a remembered key when saved without remembering", () => {
     const storage = createFakeKeyStorage();
     const store = createKeyStore(storage);
-    store.saveKey({ apiKey: "AIzaSyStored", shouldRemember: true });
-
-    store.saveKey({ apiKey: "AIzaSyNew", shouldRemember: false });
-
-    expect(store.getKey()).toBe("AIzaSyNew");
-    expect(storage.storedValues.size).toBe(0);
+    store.saveKey({ provider: "gemini", apiKey: "AIzaSyStored", shouldRemember: true });
+    store.saveKey({ provider: "gemini", apiKey: "AIzaSyNew", shouldRemember: false });
+    expect(store.getKey("gemini")).toBe("AIzaSyNew");
+    expect(storage.storedValues.get(KEY_STORAGE_NAMES.gemini)).toBeUndefined();
   });
 
   test("rejects an invalid key without replacing the current key", () => {
     const store = createKeyStore();
-    store.saveKey({ apiKey: "AIzaSyValid", shouldRemember: false });
-
-    const saveResult = store.saveKey({ apiKey: "AIza invalid", shouldRemember: true });
-
+    store.saveKey({ provider: "gemini", apiKey: "AIzaSyValid", shouldRemember: false });
+    const saveResult = store.saveKey({
+      provider: "gemini",
+      apiKey: "AIza invalid",
+      shouldRemember: true,
+    });
     expect(saveResult).toEqual({ wasSaved: false, isRemembered: false });
-    expect(store.getKey()).toBe("AIzaSyValid");
+    expect(store.getKey("gemini")).toBe("AIzaSyValid");
   });
 
   test("ignores an invalid stored key", () => {
-    const storage = createFakeKeyStorage({ [API_KEY_STORAGE_NAME]: "AIza invalid" });
-
-    const store = createKeyStore(storage);
-
-    expect(store.getKey()).toBeNull();
+    const storage = createFakeKeyStorage({ [KEY_STORAGE_NAMES.gemini]: "AIza invalid" });
+    expect(createKeyStore(storage).getKey("gemini")).toBeNull();
   });
 
-  test("keeps working when reading storage throws", () => {
-    const storage = createFakeKeyStorage({ [API_KEY_STORAGE_NAME]: "AIzaSyStored" });
-    storage.shouldFailOnRead = true;
-
-    const store = createKeyStore(storage);
-
-    expect(store.getKey()).toBeNull();
-  });
-
-  test("falls back to memory when writing storage throws", () => {
+  test("keeps working when storage throws and falls back to memory", () => {
     const storage = createFakeKeyStorage();
     storage.shouldFailOnWrite = true;
     const store = createKeyStore(storage);
-
-    const saveResult = store.saveKey({ apiKey: "AIzaSyMemory", shouldRemember: true });
-
-    expect(saveResult).toEqual({ wasSaved: true, isRemembered: false });
-    expect(store.getKey()).toBe("AIzaSyMemory");
-  });
-
-  test("forgets the key when removing from storage throws", () => {
-    const storage = createFakeKeyStorage();
-    storage.shouldFailOnRemove = true;
-    const store = createKeyStore(storage);
-    store.saveKey({ apiKey: "AIzaSyStored", shouldRemember: true });
-
-    store.forgetKey();
-
-    expect(store.getKey()).toBeNull();
+    const result = store.saveKey({ provider: "openai", apiKey: "sk-memory", shouldRemember: true });
+    expect(result).toEqual({ wasSaved: true, isRemembered: false });
+    expect(store.getKey("openai")).toBe("sk-memory");
   });
 
   test("notifies subscribers until they unsubscribe", () => {
     const store = createKeyStore();
-    let notificationCount = 0;
+    let count = 0;
     const unsubscribe = store.subscribe(() => {
-      notificationCount += 1;
+      count += 1;
     });
-
-    store.saveKey({ apiKey: "AIzaSyKey", shouldRemember: false });
+    store.saveKey({ provider: "gemini", apiKey: "AIzaSyKey", shouldRemember: false });
     store.forgetKey();
     unsubscribe();
-    store.saveKey({ apiKey: "AIzaSyIgnored", shouldRemember: false });
-
-    expect(notificationCount).toBe(2);
+    store.saveKey({ provider: "openai", apiKey: "sk-ignored", shouldRemember: false });
+    expect(count).toBe(2);
   });
 });

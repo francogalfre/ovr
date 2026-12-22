@@ -1,41 +1,90 @@
-import type { KeyMessages } from "@/key/schema";
+import type { Provider } from "@ovr/contracts/provider/schema";
+
+export type KeyMessages = {
+  title: string;
+  openaiTitle: string;
+  introduction: string;
+  label: string;
+  backLabel: string;
+  geminiLinkText: string;
+  openaiLinkText: string;
+  spendingNote: string;
+  freeTierNote: string;
+  rememberLabel: string;
+  rememberHint: string;
+  submitLabel: string;
+  forgetLabel: string;
+  emptyError: string;
+  spacesError: string;
+  geminiPrefixError: string;
+  openaiPrefixError: string;
+};
 
 const SPANISH_MESSAGES = {
   title: "Tu clave de Gemini",
-  introduction: "Ovr usa tu propia clave. Queda en este navegador y solo la recibe Google.",
+  openaiTitle: "Tu clave de OpenAI",
+  introduction: "Ovr usa tu propia clave. Queda en este navegador y solo la recibe el proveedor.",
   label: "Clave de API",
-  linkText: "Crear una clave en Google AI Studio",
-  spendingNote: "Creá una clave solo para Ovr y poné un límite de gasto.",
-  freeTierNote: "En el plan gratuito, Google usa el contenido para mejorar sus productos.",
+  backLabel: "Volver a",
+  geminiLinkText: "Crear una clave en Google AI Studio",
+  openaiLinkText: "Crear una clave en OpenAI",
+  spendingNote: "Creá una clave solo para Ovr y ponele un límite de gasto.",
+  freeTierNote:
+    "En el plan gratuito, el proveedor puede usar el contenido para mejorar sus productos.",
   rememberLabel: "Recordar en este dispositivo",
-  rememberHint: "Si no la marcás, se borra al cerrar la pestaña.",
+  rememberHint: "Si no lo marcás, se borra al cerrar la pestaña.",
   submitLabel: "Usar esta clave",
-  forgetLabel: "Olvidar clave",
+  forgetLabel: "Olvidar claves",
   emptyError: "Pegá tu clave.",
   spacesError: "La clave no puede tener espacios.",
+  geminiPrefixError: "La clave de Gemini debe empezar con AIza.",
+  openaiPrefixError: "La clave de OpenAI debe empezar con sk-.",
 } as const satisfies KeyMessages;
 
 const ENGLISH_MESSAGES = {
   title: "Your Gemini key",
-  introduction: "Ovr uses your own key. It stays in this browser and only Google receives it.",
+  openaiTitle: "Your OpenAI key",
+  introduction:
+    "Ovr uses your own key. It stays in this browser and only the provider receives it.",
   label: "API key",
-  linkText: "Create a key in Google AI Studio",
+  backLabel: "Back to",
+  geminiLinkText: "Create a key in Google AI Studio",
+  openaiLinkText: "Create a key in OpenAI",
   spendingNote: "Create a key only for Ovr and set a spending limit on it.",
-  freeTierNote: "On the free tier, Google uses the content to improve its products.",
+  freeTierNote: "On the free tier, the provider may use the content to improve its products.",
   rememberLabel: "Remember on this device",
   rememberHint: "If you leave it unchecked, it is erased when you close the tab.",
   submitLabel: "Use this key",
-  forgetLabel: "Forget key",
+  forgetLabel: "Forget keys",
   emptyError: "Paste your key.",
   spacesError: "The key cannot contain spaces.",
+  geminiPrefixError: "Gemini keys must start with AIza.",
+  openaiPrefixError: "OpenAI keys must start with sk-.",
 } as const satisfies KeyMessages;
 
 export function selectKeyMessages(language: string): KeyMessages {
   const normalizedLanguage = language.trim().toLowerCase();
-
   if (normalizedLanguage.startsWith("en")) {
     return ENGLISH_MESSAGES;
   }
-
   return SPANISH_MESSAGES;
+}
+
+export function selectProviderTitle(messages: KeyMessages, provider: Provider): string {
+  return provider === "openai" ? messages.openaiTitle : messages.title;
+}
+
+export type ProviderLinkMessages = {
+  text: string;
+  url: string;
+};
+
+export function selectProviderLinkMessages(
+  messages: KeyMessages,
+  provider: Provider,
+): ProviderLinkMessages {
+  if (provider === "openai") {
+    return { text: messages.openaiLinkText, url: "https://platform.openai.com/api-keys" };
+  }
+  return { text: messages.geminiLinkText, url: "https://aistudio.google.com/apikey" };
 }

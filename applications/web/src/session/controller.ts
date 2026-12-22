@@ -1,0 +1,171 @@
+import { z } from "zod";
+
+import { buildSessionOptions } from "@/session/connect";
+import { classifyFailureMessage, classifyMicrophoneError } from "@/session/failure";
+import { createSessionListener } from "@/session/listener";
+import type {
+  SessionController,
+  SessionDependencies,
+  SessionFailure,
+  SessionResources,
+  SessionSettings,
+} from "@/session/schema";
+
+const ThrownErrorSchema = z.instanceof(Error);
+
+export function createSessionController(dependencies: SessionDependencies): SessionController {
+  const resources: SessionResources = {
+    attempt: 0,
+    liveSession: null,
+    unsubscribe: null,
+    microphoneTrack: null,
+    sourceCameraTrack: null,
+    sessionCameraTrack: null,
+  };
+
+  return {
+    start: (settings) => startSession(resources, dependencies, settings),
+    stop: () => stopSession(resources, dependencies),
+    shareCamera: (track) => shareCamera(resources, track),
+    dispose: () => abandonSession(resources),
+  };
+}
+
+function releaseSessionResources(resources: SessionResources): void {
+  resources.unsubscribe?.();
+  resources.unsubscribe = null;
+  resources.liveSession?.close();
+  resources.liveSession = null;
+  resources.sessionCameraTrack?.stop();
+  resources.sessionCameraTrack = null;
+  resources.microphoneTrack?.stop();
+  resources.microphoneTrack = null;
+}
+
+function abandonSession(resources: SessionResources): void {
+  resources.attempt += 1;
+  releaseSessionResources(resources);
+}
+
+function resetCaption(dependencies: SessionDependencies): void {
+  dependencies.showCaption("");
+  dependencies.showFailure(null);
+}
+
+function stopSession(resources: SessionResources, dependencies: SessionDependencies): void {
+  abandonSession(resources);
+  resetCaption(dependencies);
+  dependencies.dispatch("stop");
+}
+
+function failSession(
+  resources: SessionResources,
+  dependencies: SessionDependencies,
+  failure: SessionFailure,
+): void {
+  abandonSession(resources);
+  dependencies.showFailure(failure);
+  dependencies.dispatch("error");
+}
+
+async function startSession(
+  resources: SessionResources,
+  dependencies: SessionDependencies,
+  settings: SessionSettings,
+): Promise<void> {
+  abandonSession(resources);
+
+  const attempt = resources.attempt;
+
+  resetCaption(dependencies);
+  dependencies.clearDrawings();
+  dependencies.dispatch("start");
+
+  try {
+    const microphoneTrack = await dependencies.startMicrophone();
+
+    if (attempt !== resources.attempt) {
+      microphoneTrack.stop();
+      return;
+    }
+
+    resources.microphoneTrack = microphoneTrack;
+    await connectSession(resources, dependencies, settings, microphoneTrack);
+  } catch (error) {
+    if (attempt === resources.attempt) {
+      const thrownError = ThrownErrorSchema.safeParse(error).data ?? null;
+
+      failSession(resources, dependencies, classifyStartError(resources, thrownError));
+    }
+  }
+}
+
+function classifyStartError(resources: SessionResources, error: Error | null): SessionFailure {
+  if (error === null) {
+    return "generic";
+  }
+
+  return resources.microphoneTrack === null
+    ? classifyMicrophoneError(error)
+    : classifyFailureMessage(error.message);
+}
+
+async function connectSession(
+  resources: SessionResources,
+  dependencies: SessionDependencies,
+  settings: SessionSettings,
+  microphoneTrack: MediaStreamTrack,
+): Promise<void> {
+  const attempt = resources.attempt;
+  const liveSession = openSession(resources, dependencies, settings);
+
+  resources.sessionCameraTrack = resources.sourceCameraTrack?.clone() ?? null;
+  await liveSession.connect({
+    microphone: microphoneTrack,
+    camera: resources.sessionCameraTrack,
+    audioElement: dependencies.readAudioElement(),
+  });
+
+  if (attempt === resources.attempt) {
+    dependencies.dispatch("connected");
+  }
+}
+
+function openSession(
+  resources: SessionResources,
+  dependencies: SessionDependencies,
+  settings: SessionSettings,
+): NonNullable<SessionResources["liveSession"]> {
+  const sessionId = dependencies.createSessionIdentifier();
+  const logger = dependencies.createLogger(settings, sessionId);
+  const liveSession = dependencies.createSession(
+    buildSessionOptions(settings, dependencies.documents, logger),
+  );
+
+  resources.liveSession = liveSession;
+  resources.unsubscribe = liveSession.subscribe(
+    createSessionListener({
+      liveSession,
+      settings,
+      sessionId,
+      dependencies,
+      isCurrentSession: () => resources.liveSession === liveSession,
+      fail: (failure) => failSession(resources, dependencies, failure),
+      end: () => stopSession(resources, dependencies),
+    }),
+  );
+
+  return liveSession;
+}
+
+function shareCamera(resources: SessionResources, track: MediaStreamTrack | null): void {
+  resources.sourceCameraTrack = track;
+
+  if (resources.liveSession === null) {
+    return;
+  }
+
+  resources.sessionCameraTrack?.stop();
+  resources.sessionCameraTrack = track?.clone() ?? null;
+  resources.liveSession.setCamera(resources.sessionCameraTrack);
+}

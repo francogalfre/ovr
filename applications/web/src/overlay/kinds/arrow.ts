@@ -4,11 +4,14 @@ import {
   ARROW_CURVE_OFFSET_RATIO,
   ARROW_HEAD_ANGLE_IN_RADIANS,
   ARROW_HEAD_LENGTH_IN_PIXELS,
+  ARROW_HEAD_PROGRESS_START,
   MARK_STROKE_IN_PIXELS,
 } from "@/overlay/limits";
 import { selectDrawingColor, strokePathWithOutline } from "@/overlay/paint";
 import { projectPoint } from "@/overlay/project";
-import type { ArrowDrawing, DrawingRenderContext, PixelPoint } from "@/overlay/schema";
+import type { PixelPoint } from "@ovr/contracts/overlay/schema";
+import type { ArrowDrawing } from "@ovr/contracts/overlay/drawing";
+import type { DrawingRenderContext } from "@/overlay/schema";
 
 function computeArrowControlPoint(from: PixelPoint, to: PixelPoint): PixelPoint {
   const deltaX = to.x - from.x;
@@ -43,6 +46,13 @@ function computeArrowHeadPoints(to: PixelPoint, control: PixelPoint): PixelPoint
   ];
 }
 
+function computeHeadProgress(progress: number): number {
+  const remainingProgress =
+    (progress - ARROW_HEAD_PROGRESS_START) / (1 - ARROW_HEAD_PROGRESS_START);
+
+  return Math.min(Math.max(remainingProgress, 0), 1);
+}
+
 export function renderArrow(drawing: ArrowDrawing, context: DrawingRenderContext): void {
   const from = projectPoint(drawing.from, context.projection);
   const to = projectPoint(drawing.to, context.projection);
@@ -63,8 +73,27 @@ export function renderArrow(drawing: ArrowDrawing, context: DrawingRenderContext
   context.surface.beginPath();
   context.surface.moveTo(from.x, from.y);
   context.surface.quadraticCurveTo(control.x, control.y, to.x, to.y);
+  strokePathWithOutline({
+    surface: context.surface,
+    palette: context.palette,
+    color,
+    strokeWidthInPixels: MARK_STROKE_IN_PIXELS,
+    pathLengthInPixels:
+      Math.hypot(control.x - from.x, control.y - from.y) +
+      Math.hypot(to.x - control.x, to.y - control.y),
+    progress: context.progress,
+  });
+
+  context.surface.beginPath();
   context.surface.moveTo(leftHead.x, leftHead.y);
   context.surface.lineTo(tip.x, tip.y);
   context.surface.lineTo(rightHead.x, rightHead.y);
-  strokePathWithOutline(context.surface, context.palette, color, MARK_STROKE_IN_PIXELS);
+  strokePathWithOutline({
+    surface: context.surface,
+    palette: context.palette,
+    color,
+    strokeWidthInPixels: MARK_STROKE_IN_PIXELS,
+    pathLengthInPixels: 2 * ARROW_HEAD_LENGTH_IN_PIXELS,
+    progress: computeHeadProgress(context.progress),
+  });
 }

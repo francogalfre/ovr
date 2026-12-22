@@ -1,5 +1,9 @@
-import { DRAWING_FADE_IN_MILLISECONDS, DRAWING_LIFETIME_IN_MILLISECONDS } from "@/overlay/limits";
-import type { Drawing, DrawingEntry, DrawingStore, DrawingStoreState } from "@/overlay/schema";
+import type { DrawingStoreState } from "@/overlay/contract";
+import {
+  DRAWING_FADE_OUT_IN_MILLISECONDS,
+  DRAWING_LIFETIME_IN_MILLISECONDS,
+} from "@/overlay/limits";
+import type { Drawing, DrawingEntry, DrawingStore } from "@ovr/contracts/overlay/drawing";
 
 function notifyListeners(state: DrawingStoreState): void {
   for (const listener of state.listeners) {
@@ -97,11 +101,19 @@ function removeDrawing(state: DrawingStoreState, id: string): void {
   );
 }
 
+function clearDrawings(state: DrawingStoreState): void {
+  if (state.entries.length === 0) {
+    return;
+  }
+
+  setEntries(state, []);
+}
+
 function removeExpiredDrawings(state: DrawingStoreState, nowInMilliseconds: number): void {
   const remainingEntries = state.entries.filter(
     (entry) =>
       entry.expiresAtInMilliseconds === null ||
-      nowInMilliseconds < entry.expiresAtInMilliseconds + DRAWING_FADE_IN_MILLISECONDS,
+      nowInMilliseconds < entry.expiresAtInMilliseconds + DRAWING_FADE_OUT_IN_MILLISECONDS,
   );
 
   if (remainingEntries.length === state.entries.length) {
@@ -128,6 +140,7 @@ export function createDrawingStore(clock: () => number): DrawingStore {
     hideDrawing: (id: string) => hideDrawing(state, id),
     keepDrawing: (id: string) => keepDrawing(state, id),
     removeDrawing: (id: string) => removeDrawing(state, id),
+    clearDrawings: () => clearDrawings(state),
     removeExpiredDrawings: (nowInMilliseconds: number) =>
       removeExpiredDrawings(state, nowInMilliseconds),
     getDrawings: () => state.entries,

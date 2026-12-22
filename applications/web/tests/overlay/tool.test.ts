@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
-import type { LiveToolCall } from "@/live/contract";
-import { OVERLAY_TOOL_DEFINITION } from "@/overlay/definition";
-import { OVERLAY_CAPTURE_WIDTH_IN_PIXELS } from "@/overlay/limits";
+import type { LiveToolCall } from "@ovr/contracts/live/contract";
+import { OVERLAY_TOOL_DEFINITION } from "@ovr/shared/tools/overlay";
+import { OVERLAY_CAPTURE_WIDTH_IN_PIXELS } from "@ovr/contracts/overlay/limits";
 import type { OverlayToolDependencies } from "@/overlay/schema";
 import { createDrawingStore } from "@/overlay/store";
 import { handleOverlayToolCall } from "@/overlay/tool";
@@ -20,6 +20,13 @@ describe("overlay tool", () => {
     expect(OVERLAY_TOOL_DEFINITION.name).toBe("overlay");
     expect(OVERLAY_TOOL_DEFINITION.description).toContain("short visual targets");
     expect(JSON.stringify(OVERLAY_TOOL_DEFINITION.parameters)).toContain('"maxItems":6');
+  });
+
+  test("tells the model it can draw freely with figures in 0 to 1000 coordinates", () => {
+    expect(OVERLAY_TOOL_DEFINITION.description).toContain("Draw anything");
+    expect(OVERLAY_TOOL_DEFINITION.description).toContain("0 to 1000");
+    expect(OVERLAY_TOOL_DEFINITION.description).toContain("smiley");
+    expect(JSON.stringify(OVERLAY_TOOL_DEFINITION.parameters)).toContain('"maxItems":24');
   });
 
   test("tells the model that arrows need to and labels need text", () => {
@@ -57,6 +64,7 @@ describe("overlay tool", () => {
     expect(harness.capturedWidths).toEqual([OVERLAY_CAPTURE_WIDTH_IN_PIXELS]);
     expect(harness.pointRequests).toEqual([
       {
+        provider: "gemini",
         apiKey: API_KEY,
         image: DEFAULT_IMAGE_BASE64,
         labels: ["the short screw", "the screw", "the hole", "the left panel", "the dial"],
@@ -145,6 +153,7 @@ describe("overlay tool", () => {
       to: `slot ${number}`,
     }));
     const dependencies: OverlayToolDependencies = {
+      provider: "gemini",
       apiKey: API_KEY,
       drawingStore,
       capture: async () => new Blob([new Uint8Array(DEFAULT_IMAGE_BYTES)], { type: "image/jpeg" }),

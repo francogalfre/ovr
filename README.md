@@ -34,8 +34,8 @@ Version one starts with the computer webcam in the browser. Phones and glasses c
 ## How it works
 
 1. The web app opens the camera and the microphone after you allow them.
-2. The browser talks to GPT-Live-1.2 over WebRTC for voice and vision. The edge Worker exchanges the browser's SDP offer with OpenAI, so the OpenAI key never reaches the browser. Gemini stays behind the same interface as the free fallback.
-3. When Ovr needs to point at something, the edge asks a pointing model for coordinates and the web app draws the mark over the video.
+2. The browser talks to the provider you pick, Gemini or GPT-Live-1.2, over WebRTC with your own key. Both providers are called directly from the browser.
+3. When Ovr needs to point at something, the browser asks the provider's pointing model for coordinates and draws the mark over the video.
 4. A guide keeps the steps of a task, checks each one against the camera and remembers what you did.
 
 Read more in [context](documentation/context.md), [product](documentation/product.md), [engineering](documentation/engineering.md), [agent](documentation/agent.md) and [security](documentation/security.md). The roadmap is in [plan](documentation/plan.md).
@@ -45,7 +45,7 @@ Read more in [context](documentation/context.md), [product](documentation/produc
 | path | what it is |
 | --- | --- |
 | [`applications/web`](applications/web) | The PWA: camera, voice, marks. Vite, React 19, Tailwind 4 |
-| [`applications/edge`](applications/edge) | The Cloudflare Worker: tokens, pointing, limits. Hono and Zod |
+| [`applications/edge`](applications/edge) | The Cloudflare Worker: serves the static PWA |
 | [`packages/configuration`](packages/configuration) | Shared TypeScript, Oxlint and Oxfmt configuration |
 | [`documentation`](documentation) | The source of truth for humans and agents |
 | [`.agents`](.agents) | Agent rules, skills, subagents and shared memory |

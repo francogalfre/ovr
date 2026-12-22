@@ -1,4 +1,4 @@
-import type { KeyStorage } from "@/key/schema";
+import type { KeyStorage } from "@ovr/contracts/key/schema";
 
 export type FakeKeyStorage = KeyStorage & {
   storedValues: Map<string, string>;

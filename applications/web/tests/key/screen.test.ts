@@ -6,23 +6,60 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { KeyScreen } from "@/key/screen";
 import { createKeyStore } from "@/key/store";
 
+const store = createKeyStore();
+const noop = () => undefined;
+
 describe("KeyScreen", () => {
-  const store = createKeyStore();
-
-  test("shows the Spanish setup form with a password field and key link", () => {
-    const markup = renderToStaticMarkup(createElement(KeyScreen, { store, language: "es-AR" }));
-
+  test("shows the Spanish setup form with a provider selector, password field and Gemini key link", () => {
+    const markup = renderToStaticMarkup(
+      createElement(KeyScreen, {
+        store,
+        language: "es-AR",
+        provider: "gemini",
+        onProviderChange: noop,
+        onLanguageChange: noop,
+      }),
+    );
     expect(markup).toContain('type="password"');
     expect(markup).toContain('href="https://aistudio.google.com/apikey"');
+    expect(markup).toContain('value="gemini"');
+    expect(markup).toContain('value="openai"');
     expect(markup).toContain("Recordar en este dispositivo");
     expect(markup).toContain("mejorar sus productos");
-    expect(markup).toContain("límite de gasto");
+    expect(markup).toContain('type="radio"');
+    expect(markup).not.toContain("<select");
+    expect(markup).not.toContain("Volver a");
   });
 
-  test("shows the setup form in English for English browsers", () => {
-    const markup = renderToStaticMarkup(createElement(KeyScreen, { store, language: "en-US" }));
+  test("offers a way back to the provider that has a key", () => {
+    const storeWithGemini = createKeyStore();
+    storeWithGemini.saveKey({ provider: "gemini", apiKey: "AIzaSyStored", shouldRemember: false });
 
-    expect(markup).toContain("Your Gemini key");
+    const markup = renderToStaticMarkup(
+      createElement(KeyScreen, {
+        store: storeWithGemini,
+        language: "en-US",
+        provider: "openai",
+        onProviderChange: noop,
+        onLanguageChange: noop,
+      }),
+    );
+
+    expect(markup).toContain("Back to Gemini");
+  });
+
+  test("shows the OpenAI key setup when OpenAI is selected", () => {
+    const markup = renderToStaticMarkup(
+      createElement(KeyScreen, {
+        store,
+        language: "en-US",
+        provider: "openai",
+        onProviderChange: noop,
+        onLanguageChange: noop,
+      }),
+    );
+    expect(markup).toContain("Your OpenAI key");
+    expect(markup).toContain("https://platform.openai.com/api-keys");
     expect(markup).toContain("Remember on this device");
   });
 });

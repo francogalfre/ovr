@@ -13,9 +13,10 @@
   "dependencies": {
     "@fontsource-variable/geist": "5.3.1",
     "@fontsource-variable/geist-mono": "5.3.1",
-    "@google/genai": "3.9.0",
     "@ovr/contracts": "workspace:*",
+    "@ovr/live": "workspace:*",
     "@ovr/observability": "workspace:*",
+    "@ovr/shared": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zod": "4.6.7"

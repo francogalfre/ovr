@@ -1,4 +1,4 @@
-import type { PixelPoint } from "@/overlay/schema";
+import type { PixelPoint } from "@ovr/contracts/overlay/schema";
 import type {
   GrayFrame,
   TrackingWorker,

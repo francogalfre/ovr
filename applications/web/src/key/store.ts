@@ -1,40 +1,53 @@
-import { ApiKeySchema } from "@/key/schema";
-import type { KeySaveRequest, KeySaveResult, KeyStorage, KeyStore } from "@/key/schema";
+import { KEY_STORAGE_NAMES } from "@ovr/contracts/key/schema";
+import { parseApiKey } from "@ovr/contracts/key/schema";
+import type {
+  KeySaveRequest,
+  KeySaveResult,
+  KeyStorage,
+  KeyStore,
+} from "@ovr/contracts/key/schema";
+import type { Provider } from "@ovr/contracts/provider/schema";
 
-const API_KEY_STORAGE_NAME = "ovr.apiKey";
+import { findBrowserStorage } from "@/browser/storage";
 
 export function createKeyStore(storage: KeyStorage | null = null): KeyStore {
-  let currentKey = readStoredKey(storage);
+  let currentKeys = {
+    gemini: readStoredKey(storage, "gemini"),
+    openai: readStoredKey(storage, "openai"),
+  };
   const listeners = new Set<() => void>();
 
-  function getKey(): string | null {
-    return currentKey;
+  function getKey(provider: Provider): string | null {
+    return currentKeys[provider];
   }
 
   function saveKey(request: KeySaveRequest): KeySaveResult {
-    const parsedKey = ApiKeySchema.safeParse(request.apiKey);
-
+    const parsedKey = parseApiKey(request.provider, request.apiKey);
     if (!parsedKey.success) {
       return { wasSaved: false, isRemembered: false };
     }
 
-    currentKey = parsedKey.data;
-    const isRemembered = rememberKey(request.shouldRemember, currentKey, storage);
+    currentKeys = { ...currentKeys, [request.provider]: parsedKey.data };
+    const isRemembered = rememberKey(
+      request.provider,
+      request.shouldRemember,
+      parsedKey.data,
+      storage,
+    );
     notifyListeners(listeners);
-
     return { wasSaved: true, isRemembered };
   }
 
   function forgetKey(): void {
-    currentKey = null;
-    clearStoredKey(storage);
+    currentKeys = { gemini: null, openai: null };
+    clearStoredKey(storage, "gemini");
+    clearStoredKey(storage, "openai");
     notifyListeners(listeners);
   }
 
   function subscribe(listener: () => void): () => void {
     listeners.add(listener);
-
-    return function unsubscribe(): void {
+    return () => {
       listeners.delete(listener);
     };
   }
@@ -44,58 +57,53 @@ export function createKeyStore(storage: KeyStorage | null = null): KeyStore {
 
 export const keyStore = createKeyStore(findBrowserStorage());
 
-export function getCurrentKey(): string | null {
-  return keyStore.getKey();
-}
-
-function rememberKey(shouldRemember: boolean, apiKey: string, storage: KeyStorage | null): boolean {
+function rememberKey(
+  provider: Provider,
+  shouldRemember: boolean,
+  apiKey: string,
+  storage: KeyStorage | null,
+): boolean {
   if (!shouldRemember) {
-    clearStoredKey(storage);
+    clearStoredKey(storage, provider);
     return false;
   }
-
-  return storeKey(storage, apiKey);
+  return storeKey(storage, provider, apiKey);
 }
 
-function readStoredKey(storage: KeyStorage | null): string | null {
+function readStoredKey(storage: KeyStorage | null, provider: Provider): string | null {
   if (storage === null) {
     return null;
   }
-
   try {
-    const storedKey = storage.getItem(API_KEY_STORAGE_NAME);
-
+    const storedKey = storage.getItem(KEY_STORAGE_NAMES[provider]);
     if (storedKey === null) {
       return null;
     }
-
-    const parsedKey = ApiKeySchema.safeParse(storedKey);
+    const parsedKey = parseApiKey(provider, storedKey);
     return parsedKey.success ? parsedKey.data : null;
   } catch {
     return null;
   }
 }
 
-function storeKey(storage: KeyStorage | null, apiKey: string): boolean {
+function storeKey(storage: KeyStorage | null, provider: Provider, apiKey: string): boolean {
   if (storage === null) {
     return false;
   }
-
   try {
-    storage.setItem(API_KEY_STORAGE_NAME, apiKey);
+    storage.setItem(KEY_STORAGE_NAMES[provider], apiKey);
     return true;
   } catch {
     return false;
   }
 }
 
-function clearStoredKey(storage: KeyStorage | null): void {
+function clearStoredKey(storage: KeyStorage | null, provider: Provider): void {
   if (storage === null) {
     return;
   }
-
   try {
-    storage.removeItem(API_KEY_STORAGE_NAME);
+    storage.removeItem(KEY_STORAGE_NAMES[provider]);
   } catch {
     return;
   }
@@ -104,14 +112,5 @@ function clearStoredKey(storage: KeyStorage | null): void {
 function notifyListeners(listeners: Set<() => void>): void {
   for (const listener of listeners) {
     listener();
-  }
-}
-
-function findBrowserStorage(): KeyStorage | null {
-  try {
-    const browserStorage: Storage | undefined = globalThis.localStorage;
-    return browserStorage ?? null;
-  } catch {
-    return null;
   }
 }

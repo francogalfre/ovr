@@ -1,4 +1,5 @@
-import type { DrawingCanvasLoop, DrawingCanvasLoopRequest, DrawingEntry } from "@/overlay/schema";
+import type { DrawingEntry } from "@ovr/contracts/overlay/drawing";
+import type { DrawingCanvasLoop, DrawingCanvasLoopRequest } from "@/overlay/contract";
 import { drawDrawingScene } from "@/overlay/scene";
 import { computeNextDrawingWork } from "@/overlay/work";
 
@@ -111,6 +112,7 @@ export function startDrawingCanvasLoop(request: DrawingCanvasLoopRequest): () =>
 
   resizeObserver.observe(request.canvas);
   request.videoElement.addEventListener("loadedmetadata", handleInput);
+  request.videoElement.addEventListener("emptied", handleInput);
   window.addEventListener("resize", handleInput);
   request.reducedMotionQuery.addEventListener("change", handleInput);
   requestDraw(loop);
@@ -122,6 +124,7 @@ export function startDrawingCanvasLoop(request: DrawingCanvasLoopRequest): () =>
     resizeObserver.disconnect();
     unsubscribe();
     request.videoElement.removeEventListener("loadedmetadata", handleInput);
+    request.videoElement.removeEventListener("emptied", handleInput);
     window.removeEventListener("resize", handleInput);
     request.reducedMotionQuery.removeEventListener("change", handleInput);
   };

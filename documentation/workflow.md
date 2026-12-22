@@ -49,7 +49,10 @@ Lefthook runs on every commit and push. Never bypass it with `--no-verify`.
 
 ## Pull requests
 
-- Open one only after the maintainer has reviewed the code and said yes. Pushing a branch is fine.
+- Every finished branch gets one, without waiting for the maintainer. A Sonnet subagent opens it, and it is merged as soon as CI is green, so `main` always holds the latest finished work.
+- Finished means: the checks in Closing out pass locally and the `reviewer` subagent's findings are resolved.
+- The description explains what changed, why, how to verify it and what is not verified. It lists every issue: `Closes #n` only when all its acceptance criteria are met, `Part of #n` when some are still open.
+- Merge only when every CI check is green and there are no conflicts. If a check fails, fix the branch or report it. Never bypass it.
 - Small, one topic. Fill the [template](../.github/pull_request_template.md).
 - The title is the squash commit, so it follows the commit format.
 - No `Co-Authored-By` and no "Generated with" line in the description.

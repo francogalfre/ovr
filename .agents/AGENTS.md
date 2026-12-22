@@ -23,7 +23,7 @@ All project documentation lives in `documentation/`. There is no other source of
 
 ## Live model
 
-Gemini's free tier is the first live engine, with the user's own key; GPT-Live-1.2 follows as the quality engine, behind the same interface. Read the [OpenAI overview](https://developers.openai.com/api/docs/guides/live), [WebRTC guide](https://developers.openai.com/api/docs/guides/voice-webrtc?api=live), [cost guide](https://developers.openai.com/api/docs/guides/voice-latency-cost?api=live) and [delegation guide](https://developers.openai.com/api/docs/guides/live-delegation). SOUL.md follows the [prompting guide](https://developers.openai.com/api/docs/guides/live-prompting).
+The user picks Gemini or OpenAI in the app and pastes their own key; both providers are called directly from the browser. `packages/shared` holds SOUL.md, skills, tool definitions and instruction builders for both. Read the [OpenAI overview](https://developers.openai.com/api/docs/guides/live), [WebRTC guide](https://developers.openai.com/api/docs/guides/voice-webrtc?api=live), [cost guide](https://developers.openai.com/api/docs/guides/voice-latency-cost?api=live) and [delegation guide](https://developers.openai.com/api/docs/guides/live-delegation). SOUL.md follows the [prompting guide](https://developers.openai.com/api/docs/guides/live-prompting).
 
 ## Picking work
 
@@ -36,7 +36,7 @@ Gemini's free tier is the first live engine, with the user's own key; GPT-Live-1
 
 - Work on a branch named `<type>/<what-it-does>`, never on `main`.
 - Commits are one line, `type(scope): summary`. No body, no footer, no co-author line, no tool attribution. They are authored by the maintainer's own git identity, never an agent identity.
-- Never open a pull request before the maintainer has reviewed the code and said yes. Pushing a branch is fine.
+- When a branch is finished, reviewed by the `reviewer` subagent and green, a Sonnet subagent opens its pull request, and it is squash merged into `main` as soon as CI is green. The steps are in `documentation/workflow.md`.
 - Never push to `main`, force push, tag or publish.
 - No comments in code, except a short header comment at the top of a file when the file cannot be understood without it. One lowercase word per file and folder. Files under 300 lines.
 - The repository ships no model key. A user's key stays in their browser, see `documentation/keys.md`.

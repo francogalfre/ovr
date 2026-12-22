@@ -1,4 +1,4 @@
-import type { Drawing } from "@/overlay/schema";
+import type { Drawing } from "@ovr/contracts/overlay/drawing";
 import { TRACKING_FRAME_INTERVAL_IN_MILLISECONDS } from "@/tracking/limits";
 import { createPointRetry } from "@/tracking/retry";
 import type {

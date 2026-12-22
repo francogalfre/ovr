@@ -1,5 +1,6 @@
 import { normalizedPointFromVideoPoint, videoPointFromNormalizedPoint } from "@/overlay/project";
-import type { Drawing, NormalizedPoint } from "@/overlay/schema";
+import type { NormalizedPoint } from "@ovr/contracts/overlay/schema";
+import type { Drawing } from "@ovr/contracts/overlay/drawing";
 import { TRACKING_PATCH_SIZE_IN_PIXELS, TRACKING_SEARCH_RADIUS_IN_PIXELS } from "@/tracking/limits";
 import { extractGrayPatch, findGrayPatchInFrame, isTrackingMatchConfident } from "@/tracking/match";
 import type {

@@ -1,0 +1,55 @@
+import { redactUrl } from "@ovr/observability/redact";
+
+import { OPENAI_LIVE_SESSIONS_URL } from "@ovr/openai/limits";
+import { OpenAISessionResponseSchema } from "@ovr/openai/schema";
+import type { OpenAISessionRequest } from "@ovr/openai/schema";
+import { describeOpenAIFailure } from "@ovr/openai/services/failure";
+
+export async function createOpenAISession(request: OpenAISessionRequest): Promise<string> {
+  const span = request.logger.span("openai.session", {
+    url: redactUrl(OPENAI_LIVE_SESSIONS_URL),
+  });
+
+  try {
+    const response = await postSession(request);
+    const answerSdp = await readAnswerSdp(response);
+
+    span.end({ status: response.status });
+
+    return answerSdp;
+  } catch (error) {
+    span.fail(error instanceof Error ? error : new Error("OpenAI Live setup failed"));
+    throw error;
+  }
+}
+
+async function postSession(request: OpenAISessionRequest): Promise<Response> {
+  const response = await request.fetch.call(globalThis, OPENAI_LIVE_SESSIONS_URL, {
+    method: "POST",
+    signal: request.signal,
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${request.apiKey}`,
+    },
+    body: JSON.stringify({
+      session: request.configuration,
+      transport: { type: "webrtc", sdp: request.offerSdp },
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(describeOpenAIFailure(response.status));
+  }
+
+  return response;
+}
+
+async function readAnswerSdp(response: Response): Promise<string> {
+  const parsed = OpenAISessionResponseSchema.safeParse(await response.json());
+
+  if (!parsed.success) {
+    throw new Error("OpenAI Live returned an invalid session");
+  }
+
+  return parsed.data.transport.sdp;
+}

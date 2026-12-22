@@ -1,10 +1,5 @@
-import type {
-  Drawing,
-  DrawingStore,
-  NormalizedPoint,
-  PixelPoint,
-  PixelSize,
-} from "@/overlay/schema";
+import type { NormalizedPoint, PixelPoint, PixelSize } from "@ovr/contracts/overlay/schema";
+import type { Drawing, DrawingStore } from "@ovr/contracts/overlay/drawing";
 
 export type GrayFrame = PixelSize & {
   pixels: Uint8Array<ArrayBuffer>;

@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import type { ReactElement } from "react";
 
 import { startDrawingCanvasLoop } from "@/overlay/loop";
-import type { DrawingCanvasProps } from "@/overlay/schema";
+import type { DrawingCanvasProps } from "@/overlay/contract";
 import { readDrawingPalette } from "@/overlay/theme";
 
 export function DrawingCanvas(props: DrawingCanvasProps): ReactElement {

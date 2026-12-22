@@ -1,23 +1,22 @@
 import { NOOP_LOGGER } from "@ovr/observability/logger";
 import type { Logger, Span } from "@ovr/observability/schema";
 
-import type { LiveToolCall, LiveToolOutput } from "@/live/contract";
+import type { LiveToolCall, LiveToolOutput } from "@ovr/contracts/live/contract";
 import { buildDrawingBatch } from "@/overlay/batch";
 import { describeOverlayFailure, OverlayFailureSchema } from "@/overlay/failure";
-import { OVERLAY_CAPTURE_WIDTH_IN_PIXELS } from "@/overlay/limits";
+import { OVERLAY_CAPTURE_WIDTH_IN_PIXELS } from "@ovr/contracts/overlay/limits";
+import type { Drawing, DrawingStore } from "@ovr/contracts/overlay/drawing";
 import type {
-  Drawing,
-  DrawingStore,
   OverlayCapture,
   OverlayCaptureResult,
-  OverlayOutput,
   OverlayPointLookup,
   OverlayToolDependencies,
 } from "@/overlay/schema";
-import { OverlayArgumentsSchema } from "@/overlay/schema";
+import { OverlayArgumentsSchema } from "@ovr/contracts/overlay/schema";
+import type { OverlayOutput } from "@ovr/contracts/overlay/schema";
 import { chunkTargets, collectTargets, normalizeTarget } from "@/overlay/targets";
-import { findPoints } from "@/point/point";
-import type { PointFetcher, PointFound } from "@/point/schema";
+import { findPoints } from "@ovr/live/point/point";
+import type { PointFetcher, PointFound } from "@ovr/contracts/point/schema";
 
 export function createOverlayPointLookup(fetch: PointFetcher, logger?: Logger): OverlayPointLookup {
   return (request) => {
@@ -65,13 +64,13 @@ export async function handleOverlayToolCall(
     });
 
     const overlayArguments = OverlayArgumentsSchema.parse(toolCall.arguments);
+    const figures = overlayArguments["shapes"] ?? [];
     const targets = collectTargets(overlayArguments.items);
 
     logger.info("overlay.targets", { callId: toolCall.callId, targetCount: targets.length });
 
-    const image = await captureImage(dependencies.capture, span);
-    const points = await findOverlayPoints(targets, image.base64, dependencies, span);
-    const batch = buildDrawingBatch(toolCall.callId, overlayArguments.items, points);
+    const points = await locateTargets(targets, dependencies, span);
+    const batch = buildDrawingBatch(toolCall.callId, overlayArguments.items, points, figures);
 
     addDrawings(batch.drawings, dependencies.drawingStore, span);
 
@@ -88,6 +87,20 @@ export async function handleOverlayToolCall(
     span.fail(error instanceof Error ? error : new Error("Could not draw the camera mark"));
     throw error;
   }
+}
+
+async function locateTargets(
+  targets: readonly string[],
+  dependencies: OverlayToolDependencies,
+  parentSpan: Span,
+): Promise<Map<string, PointFound>> {
+  if (targets.length === 0) {
+    return new Map();
+  }
+
+  const image = await captureImage(dependencies.capture, parentSpan);
+
+  return findOverlayPoints(targets, image.base64, dependencies, parentSpan);
 }
 
 async function captureImage(
@@ -129,22 +142,21 @@ async function findOverlayPoints(
 ): Promise<Map<string, PointFound>> {
   const span = parentSpan.span("overlay.points", { targetCount: targets.length });
 
+  const parentSpanReference = span.spanId === null ? {} : { parentSpanId: span.spanId };
+
   parentSpan.diagnostic("overlay.points.labels", { labels: targets });
 
   try {
     const responses = await Promise.all(
-      chunkTargets(targets).map((labels) => {
-        if (span.spanId === null) {
-          return dependencies.findPoints({ apiKey: dependencies.apiKey, image, labels });
-        }
-
-        return dependencies.findPoints({
+      chunkTargets(targets).map((labels) =>
+        dependencies.findPoints({
+          provider: dependencies.provider,
           apiKey: dependencies.apiKey,
           image,
           labels,
-          parentSpanId: span.spanId,
-        });
-      }),
+          ...parentSpanReference,
+        }),
+      ),
     );
     const points = new Map<string, PointFound>();
 

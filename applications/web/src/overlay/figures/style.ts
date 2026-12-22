@@ -1,0 +1,34 @@
+import { MARK_STROKE_IN_PIXELS } from "@/overlay/limits";
+import type { FigureColor, FigureTextSize, FigureWidth } from "@ovr/contracts/overlay/figures";
+import type { DrawingPalette } from "@/overlay/schema";
+
+const THIN_STROKE_WIDTH_IN_PIXELS = 2;
+const THICK_STROKE_WIDTH_IN_PIXELS = 5;
+const SMALL_FONT_SIZE_IN_PIXELS = 16;
+const MEDIUM_FONT_SIZE_IN_PIXELS = 22;
+const LARGE_FONT_SIZE_IN_PIXELS = 30;
+const FIGURE_FONT_WEIGHT = 600;
+
+const STROKE_WIDTH_IN_PIXELS = {
+  thin: THIN_STROKE_WIDTH_IN_PIXELS,
+  medium: MARK_STROKE_IN_PIXELS,
+  thick: THICK_STROKE_WIDTH_IN_PIXELS,
+} satisfies Record<FigureWidth, number>;
+
+const TEXT_FONT_SIZE_IN_PIXELS = {
+  small: SMALL_FONT_SIZE_IN_PIXELS,
+  medium: MEDIUM_FONT_SIZE_IN_PIXELS,
+  large: LARGE_FONT_SIZE_IN_PIXELS,
+} satisfies Record<FigureTextSize, number>;
+
+export function selectFigureColor(color: FigureColor, palette: DrawingPalette): string {
+  return palette[color];
+}
+
+export function selectFigureStrokeWidth(width: FigureWidth): number {
+  return STROKE_WIDTH_IN_PIXELS[width];
+}
+
+export function selectFigureFont(size: FigureTextSize): string {
+  return `${FIGURE_FONT_WEIGHT} ${TEXT_FONT_SIZE_IN_PIXELS[size]}px "Geist Variable", ui-sans-serif, system-ui, sans-serif`;
+}
