@@ -1,8 +1,6 @@
-import { z } from "zod";
-
 import { NOOP_LOGGER } from "@ovr/observability/logger";
 import { redactUrl } from "@ovr/observability/redact";
-import type { Logger } from "@ovr/observability/schema";
+import type { Logger, Span } from "@ovr/observability/schema";
 
 import type { JsonObject } from "@ovr/contracts/live/contract";
 import {
@@ -12,8 +10,8 @@ import {
 } from "@ovr/gemini/limits";
 import type { GeminiInteractionsOptions } from "@ovr/gemini/options";
 import { describeGeminiFailure } from "@ovr/gemini/services/failure";
-
-const InteractionResponseSchema = z.object({ id: z.string().min(1) });
+import { InteractionResponseSchema } from "@ovr/gemini/services/schema";
+import type { InteractionPost } from "@ovr/gemini/services/schema";
 
 export async function createInteraction(
   apiKey: string,
@@ -26,39 +24,51 @@ export async function createInteraction(
   const span = log.span("gemini.interaction", { url: redactUrl(GEMINI_INTERACTIONS_URL) });
 
   try {
-    const response = await requestFetch(GEMINI_INTERACTIONS_URL, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-goog-api-key": apiKey,
-      },
-      body: JSON.stringify(body),
-      signal,
-    });
+    const response = await postInteraction({ apiKey, body, requestFetch, signal });
+    const interactionId = await readInteractionId(response, span);
 
-    if (!response.ok) {
-      const failure = new Error(await describeGeminiFailure(response));
+    span.end({ status: response.status, interactionId });
 
-      span.fail(failure, { status: response.status });
-      throw failure;
-    }
-
-    const responseBody: unknown = await response.json();
-    const parsed = InteractionResponseSchema.safeParse(responseBody);
-    if (!parsed.success) {
-      const failure = new Error("Gemini Live returned an invalid interaction");
-
-      span.fail(failure, { status: response.status });
-      throw failure;
-    }
-
-    span.end({ status: response.status, interactionId: parsed.data.id });
-
-    return parsed.data.id;
+    return interactionId;
   } catch (error) {
     span.fail(error instanceof Error ? error : new Error("Gemini Live setup failed"));
     throw error;
   }
+}
+
+function postInteraction(request: InteractionPost): Promise<Response> {
+  const { requestFetch } = request;
+
+  return requestFetch(GEMINI_INTERACTIONS_URL, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-goog-api-key": request.apiKey,
+    },
+    body: JSON.stringify(request.body),
+    signal: request.signal,
+  });
+}
+
+async function readInteractionId(response: Response, span: Span): Promise<string> {
+  if (!response.ok) {
+    const failure = new Error(await describeGeminiFailure(response));
+
+    span.fail(failure, { status: response.status });
+    throw failure;
+  }
+
+  const responseBody: unknown = await response.json();
+  const parsed = InteractionResponseSchema.safeParse(responseBody);
+
+  if (!parsed.success) {
+    const failure = new Error("Gemini Live returned an invalid interaction");
+
+    span.fail(failure, { status: response.status });
+    throw failure;
+  }
+
+  return parsed.data.id;
 }
 
 export function buildGeminiLiveInteractionRequest(options: GeminiInteractionsOptions): JsonObject {

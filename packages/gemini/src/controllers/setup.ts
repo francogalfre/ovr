@@ -1,107 +1,132 @@
-import { NOOP_LOGGER } from "@ovr/observability/logger";
-import type { Logger } from "@ovr/observability/schema";
+import type { LiveSessionConnection } from "@ovr/contracts/live/contract";
+import type { Span } from "@ovr/observability/schema";
 
-import type { JsonObject, LiveSessionConnection } from "@ovr/contracts/live/contract";
-import { GEMINI_WEBRTC_TIMEOUT_IN_MILLISECONDS } from "@ovr/gemini/limits";
-import type { GeminiInteractionsOptions } from "@ovr/gemini/options";
+import {
+  finishClosed,
+  finishWithError,
+  scheduleCloseFallback,
+  sendClosingEvent,
+} from "@ovr/gemini/controllers/lifecycle";
+import { connectPeer } from "@ovr/gemini/controllers/peer";
+import { finishSetup } from "@ovr/gemini/controllers/resources";
+import type {
+  GeminiSessionRuntime,
+  PeerRequest,
+  SessionConnectRequest,
+} from "@ovr/gemini/controllers/schema";
+import { sendEvent } from "@ovr/gemini/events/queue";
+import { GEMINI_VIDEO_MIME_TYPE, GEMINI_WEBRTC_TIMEOUT_IN_MILLISECONDS } from "@ovr/gemini/limits";
 import { createInteraction } from "@ovr/gemini/services/interaction";
-import type { CameraFrames } from "@ovr/gemini/video/schema";
 
-type GeminiConnectionSetupOptions = {
-  apiKey: string;
-  logger?: Logger;
-  interactionBody: JsonObject;
-  requestFetch: typeof fetch;
-  createVideoFrames: NonNullable<GeminiInteractionsOptions["createVideoFrames"]>;
-  setConnection: (connection: LiveSessionConnection) => void;
-  getConnection: () => LiveSessionConnection | null;
-  setCameraTrack: (track: MediaStreamTrack | null) => void;
-  setInteractionId: (id: string) => void;
-  getInteractionId: () => string | null;
-  getIsClosed: () => boolean;
-  getIsClosing: () => boolean;
-  getPeerConnection: () => RTCPeerConnection | null;
-  setSetupAbortController: (controller: AbortController | null) => void;
-  setSetupTimeoutId: (timeoutId: ReturnType<typeof setTimeout> | null) => void;
-  clearSetupTimeout: () => void;
-  setVideoFrames: (frames: CameraFrames) => void;
-  sendVideoFrame: (jpegBase64: string) => void;
-  connectPeer: (signal: AbortSignal) => Promise<void>;
-  finishClosed: () => void;
-  sendClosingEvent: () => void;
-  scheduleCloseFallback: () => void;
-  finishWithError: (message: string) => void;
-};
+export async function connectSession(
+  runtime: GeminiSessionRuntime,
+  request: SessionConnectRequest,
+): Promise<void> {
+  claimConnection(runtime, request.connection);
 
-export function createGeminiConnectionSetup(options: GeminiConnectionSetupOptions) {
-  const logger = (options.logger ?? NOOP_LOGGER).withScope("gemini");
+  const controller = new AbortController();
+  const span = runtime.logger.span("gemini.connect");
 
-  return async function connect(connection: LiveSessionConnection): Promise<void> {
-    if (options.getConnection() !== null || options.getIsClosed()) {
-      throw new Error("Gemini Live session cannot connect in its current state");
-    }
+  runtime.logger.info("gemini.connect.start", { hasCamera: request.connection.camera !== null });
+  startSetupTimeout(runtime, controller);
 
-    options.setConnection(connection);
-    options.setCameraTrack(connection.camera);
-    const setupController = new AbortController();
-    const connectSpan = logger.span("gemini.connect");
-
-    logger.info("gemini.connect.start", { hasCamera: connection.camera !== null });
-    options.setSetupAbortController(setupController);
-    options.setSetupTimeoutId(
-      globalThis.setTimeout(() => {
-        logger.warn("gemini.connect.timeout", {
-          timeoutInMilliseconds: GEMINI_WEBRTC_TIMEOUT_IN_MILLISECONDS,
-        });
-        setupController.abort();
-      }, GEMINI_WEBRTC_TIMEOUT_IN_MILLISECONDS),
+  try {
+    await establishSession(
+      runtime,
+      { handleServerEvent: request.handleServerEvent, signal: controller.signal },
+      span,
     );
-    try {
-      const interactionId = await createInteraction(
-        options.apiKey,
-        options.interactionBody,
-        options.requestFetch,
-        setupController.signal,
-        logger,
-      );
-      options.setInteractionId(interactionId);
-      if (options.getIsClosed() || options.getIsClosing() || setupController.signal.aborted) {
-        options.clearSetupTimeout();
-        options.setSetupAbortController(null);
-        connectSpan.cancel({ reason: "closed" });
-        if (!options.getIsClosed()) {
-          options.finishClosed();
-        }
-        return;
-      }
+  } catch (error) {
+    recoverSetup(runtime, span, error instanceof Error ? error : null);
+    throw error;
+  }
+}
 
-      options.setVideoFrames(
-        options.createVideoFrames({
-          onFrame: options.sendVideoFrame,
-        }),
-      );
-      await options.connectPeer(setupController.signal);
-      options.clearSetupTimeout();
-      options.setSetupAbortController(null);
-      logger.info("gemini.connected", { interactionId });
-      connectSpan.end({ interactionId });
-    } catch (error) {
-      options.clearSetupTimeout();
-      options.setSetupAbortController(null);
-      if (options.getIsClosing()) {
-        connectSpan.cancel({ reason: "closing" });
-        if (options.getInteractionId() !== null && options.getPeerConnection() !== null) {
-          options.sendClosingEvent();
-          options.scheduleCloseFallback();
-        } else {
-          options.finishClosed();
-        }
-      } else {
-        const message = error instanceof Error ? error.message : "Gemini Live connection error";
-        connectSpan.fail(error instanceof Error ? error : new Error(message));
-        options.finishWithError(message);
-      }
-      throw error;
-    }
-  };
+function claimConnection(runtime: GeminiSessionRuntime, connection: LiveSessionConnection): void {
+  if (runtime.connection !== null || runtime.isClosed) {
+    throw new Error("Gemini Live session cannot connect in its current state");
+  }
+
+  runtime.connection = connection;
+  runtime.camera = connection.camera;
+}
+
+function startSetupTimeout(runtime: GeminiSessionRuntime, controller: AbortController): void {
+  runtime.setupAbortController = controller;
+  runtime.setupTimeoutId = globalThis.setTimeout(() => {
+    runtime.logger.warn("gemini.connect.timeout", {
+      timeoutInMilliseconds: GEMINI_WEBRTC_TIMEOUT_IN_MILLISECONDS,
+    });
+    controller.abort();
+  }, GEMINI_WEBRTC_TIMEOUT_IN_MILLISECONDS);
+}
+
+async function establishSession(
+  runtime: GeminiSessionRuntime,
+  request: PeerRequest,
+  span: Span,
+): Promise<void> {
+  const interactionId = await createInteraction(
+    runtime.options.apiKey,
+    runtime.interactionBody,
+    runtime.requestFetch,
+    request.signal,
+    runtime.logger,
+  );
+  runtime.interactionId = interactionId;
+
+  if (runtime.isClosed || runtime.isClosing || request.signal.aborted) {
+    abandonSetup(runtime, span);
+    return;
+  }
+
+  runtime.videoFrames = runtime.createVideoFrames({
+    onFrame: (jpegBase64) => sendVideoFrame(runtime, jpegBase64),
+  });
+  await connectPeer(runtime, request);
+  finishSetup(runtime);
+  runtime.logger.info("gemini.connected", { interactionId });
+  span.end({ interactionId });
+}
+
+function abandonSetup(runtime: GeminiSessionRuntime, span: Span): void {
+  finishSetup(runtime);
+  span.cancel({ reason: "closed" });
+
+  if (!runtime.isClosed) {
+    finishClosed(runtime);
+  }
+}
+
+function sendVideoFrame(runtime: GeminiSessionRuntime, jpegBase64: string): void {
+  sendEvent(
+    runtime,
+    { event_type: "input.video.append", mime_type: GEMINI_VIDEO_MIME_TYPE, data: jpegBase64 },
+    false,
+  );
+}
+
+function recoverSetup(runtime: GeminiSessionRuntime, span: Span, error: Error | null): void {
+  finishSetup(runtime);
+
+  if (runtime.isClosing) {
+    span.cancel({ reason: "closing" });
+    closeAbortedSetup(runtime);
+    return;
+  }
+
+  const failure = error ?? new Error("Gemini Live connection error");
+
+  span.fail(failure);
+  finishWithError(runtime, failure.message);
+}
+
+function closeAbortedSetup(runtime: GeminiSessionRuntime): void {
+  if (runtime.interactionId === null || runtime.peerConnection === null) {
+    finishClosed(runtime);
+    return;
+  }
+
+  sendClosingEvent(runtime);
+  scheduleCloseFallback(runtime);
 }

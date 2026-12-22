@@ -1,7 +1,6 @@
-import { z } from "zod";
-
 import { NOOP_LOGGER } from "@ovr/observability/logger";
 import { redactUrl } from "@ovr/observability/redact";
+import type { Span } from "@ovr/observability/schema";
 
 import type { AnswerRequest, AnswerService } from "@ovr/contracts/answer/schema";
 import type { JsonObject } from "@ovr/contracts/live/contract";
@@ -12,30 +11,28 @@ import {
   GEMINI_ANSWER_MODEL,
 } from "@ovr/gemini/limits";
 import { describeGeminiFailure } from "@ovr/gemini/services/failure";
-
-const GeminiPartSchema = z.object({
-  text: z.string().optional(),
-});
-
-const GeminiCandidateSchema = z.object({
-  content: z
-    .object({
-      parts: z.array(GeminiPartSchema),
-    })
-    .optional(),
-});
-
-const GeminiEnvelopeSchema = z.object({
-  candidates: z.array(GeminiCandidateSchema).min(1),
-});
-
-type GeminiEnvelope = z.infer<typeof GeminiEnvelopeSchema>;
+import { GeminiEnvelopeSchema } from "@ovr/gemini/services/schema";
+import type { GeminiEnvelope } from "@ovr/gemini/services/schema";
 
 export const requestGeminiAnswer: AnswerService = async (request) => {
   const url = buildGeminiUrl();
-  const body = buildGeminiBody(request);
+  const span = startAnswerSpan(request, url);
+  const response = await sendAnswerRequest(request, url, span);
+
+  if (!response.ok) {
+    const failure = new Error(await describeGeminiFailure(response));
+
+    span.fail(failure, { status: response.status });
+    throw failure;
+  }
+
+  return readAnswerText(response, span);
+};
+
+function startAnswerSpan(request: AnswerRequest, url: string): Span {
   const logger = (request.logger ?? NOOP_LOGGER).withScope("answer");
-  const span = logger.span(
+
+  return logger.span(
     "answer.fetch",
     {
       model: GEMINI_ANSWER_MODEL,
@@ -47,23 +44,25 @@ export const requestGeminiAnswer: AnswerService = async (request) => {
     },
     request.parentSpanId ?? null,
   );
+}
+
+async function sendAnswerRequest(
+  request: AnswerRequest,
+  url: string,
+  span: Span,
+): Promise<Response> {
   const abortController = new AbortController();
   const timeoutId = globalThis.setTimeout(
     () => abortController.abort(),
     request.timeoutInMilliseconds,
   );
-  let response: Response;
 
   try {
-    response = await request.fetch.call(globalThis, url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": request.apiKey,
-      },
-      body: JSON.stringify(body),
-      signal: abortController.signal,
-    });
+    return await request.fetch.call(
+      globalThis,
+      url,
+      buildAnswerInit(request, abortController.signal),
+    );
   } catch {
     const failure = new Error("Gemini answer request failed");
 
@@ -72,14 +71,21 @@ export const requestGeminiAnswer: AnswerService = async (request) => {
   } finally {
     globalThis.clearTimeout(timeoutId);
   }
+}
 
-  if (!response.ok) {
-    const failure = new Error(await describeGeminiFailure(response));
+function buildAnswerInit(request: AnswerRequest, signal: AbortSignal): RequestInit {
+  return {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": request.apiKey,
+    },
+    body: JSON.stringify(buildGeminiBody(request)),
+    signal,
+  };
+}
 
-    span.fail(failure, { status: response.status });
-    throw failure;
-  }
-
+async function readAnswerText(response: Response, span: Span): Promise<string> {
   try {
     const envelope = await readEnvelope(response);
     const answerText = extractAnswerText(envelope);
@@ -94,7 +100,7 @@ export const requestGeminiAnswer: AnswerService = async (request) => {
     span.fail(failure, { status: response.status });
     throw failure;
   }
-};
+}
 
 function buildGeminiUrl(): string {
   return `${GEMINI_API_BASE_URL}/${GEMINI_ANSWER_MODEL}:generateContent`;

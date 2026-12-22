@@ -18,3 +18,5 @@ export const GEMINI_VIDEO_MIME_TYPE = "image/jpeg";
 export const GEMINI_IMAGE_MIME_TYPE = "image/jpeg";
 
 export const GEMINI_VIDEO_FRAME_INTERVAL_IN_MILLISECONDS = 1000;
+
+export const GEMINI_CLOSE_ACK_TIMEOUT_IN_MILLISECONDS = 2_000;

@@ -19,3 +19,11 @@ export type CameraFrames = {
 };
 
 export type CameraFramesFactory = (callbacks: CameraFramesCallbacks) => CameraFrames;
+
+export type FrameSurface = {
+  video: HTMLVideoElement;
+  canvas: HTMLCanvasElement;
+  context: CanvasRenderingContext2D;
+};
+
+export type PlayableVideo = Pick<HTMLVideoElement, "play">;

@@ -1,56 +1,60 @@
 import type { JsonObject } from "@ovr/contracts/live/contract";
+import type { GeminiSessionRuntime } from "@ovr/gemini/controllers/schema";
 
-export function createGeminiEventQueue(options: {
-  getChannel: () => RTCDataChannel | null;
-  isClosed: () => boolean;
-  isClosing: () => boolean;
-}) {
-  const queuedEvents: JsonObject[] = [];
-
-  function sendEvent(event: JsonObject, queueWhenUnavailable = true): boolean {
-    if (options.isClosed()) {
-      return false;
-    }
-
-    const channel = options.getChannel();
-    if (channel?.readyState === "open") {
-      try {
-        channel.send(JSON.stringify(event));
-        return true;
-      } catch {}
-    }
-
-    if (queueWhenUnavailable && !options.isClosing()) {
-      queuedEvents.push(event);
-      return true;
-    }
-
+export function sendEvent(
+  runtime: GeminiSessionRuntime,
+  event: JsonObject,
+  queueWhenUnavailable = true,
+): boolean {
+  if (runtime.isClosed) {
     return false;
   }
 
-  function flushQueuedEvents(channel: RTCDataChannel): void {
-    if (options.getChannel() !== channel || channel.readyState !== "open" || options.isClosing()) {
+  const channel = runtime.eventChannel;
+
+  if (channel?.readyState === "open" && trySend(runtime, channel, event)) {
+    return true;
+  }
+
+  if (queueWhenUnavailable && !runtime.isClosing) {
+    runtime.queuedEvents.push(event);
+    return true;
+  }
+
+  return false;
+}
+
+export function flushQueuedEvents(runtime: GeminiSessionRuntime, channel: RTCDataChannel): void {
+  if (runtime.eventChannel !== channel || channel.readyState !== "open" || runtime.isClosing) {
+    return;
+  }
+
+  while (runtime.queuedEvents.length > 0) {
+    const event = runtime.queuedEvents.shift();
+
+    if (event === undefined) {
       return;
     }
 
-    while (queuedEvents.length > 0) {
-      const event = queuedEvents.shift();
-      if (event === undefined) {
-        return;
-      }
-
-      try {
-        channel.send(JSON.stringify(event));
-      } catch {
-        queuedEvents.unshift(event);
-        return;
-      }
+    if (!trySend(runtime, channel, event)) {
+      runtime.queuedEvents.unshift(event);
+      return;
     }
   }
+}
 
-  function clear(): void {
-    queuedEvents.length = 0;
+function trySend(
+  runtime: GeminiSessionRuntime,
+  channel: RTCDataChannel,
+  event: JsonObject,
+): boolean {
+  try {
+    channel.send(JSON.stringify(event));
+    return true;
+  } catch (error) {
+    runtime.logger.warn("gemini.event.send_failed", {
+      errorName: error instanceof Error ? error.name : "unknown",
+    });
+    return false;
   }
-
-  return { sendEvent, flushQueuedEvents, clear };
 }

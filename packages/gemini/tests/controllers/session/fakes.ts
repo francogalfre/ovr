@@ -1,7 +1,9 @@
-import { afterAll, beforeAll } from "bun:test";
+import { onTestFinished } from "bun:test";
 
 import type { JsonObject, LiveUsage } from "@ovr/contracts/live/contract";
+import type { Logger } from "@ovr/observability/schema";
 import { createGeminiLiveSession } from "@ovr/gemini/controllers/session";
+import type { GeminiInteractionsOptions } from "@ovr/gemini/options";
 
 import { createFakeTrack } from "@tests/track";
 import {
@@ -28,7 +30,7 @@ class FakeRTCPeerConnection extends FakePeerConnection {
   }
 }
 
-beforeAll(() => {
+function installBrowserGlobals(): void {
   Object.defineProperty(globalThis, "MediaStream", {
     value: FakeMediaStream,
     configurable: true,
@@ -37,13 +39,14 @@ beforeAll(() => {
     value: FakeRTCPeerConnection,
     configurable: true,
   });
-});
+  onTestFinished(restoreBrowserGlobals);
+}
 
-afterAll(() => {
+function restoreBrowserGlobals(): void {
   restoreGlobal("MediaStream", originalMediaStreamDescriptor);
   restoreGlobal("RTCPeerConnection", originalPeerConnectionDescriptor);
   restoreGlobal("fetch", originalFetchDescriptor);
-});
+}
 
 function restoreGlobal(name: string, descriptor: PropertyDescriptor | undefined): void {
   if (descriptor === undefined) {
@@ -60,6 +63,7 @@ export function createHarness(
     delaySecondChannel?: boolean;
     serverInitiatedEventChannel?: boolean;
     deferInteraction?: boolean;
+    logger?: Logger;
   } = {},
 ) {
   const requests: Array<{ url: string; init: RequestInit | undefined }> = [];
@@ -70,6 +74,7 @@ export function createHarness(
   const usages: LiveUsage[] = [];
   const errors: string[] = [];
   let closedCount = 0;
+  installBrowserGlobals();
   activePeers = peers;
   createPeerOptions = (index) => ({
     shouldFailOffer: index === 0 && (options.shouldFailOffer ?? false),
@@ -103,7 +108,7 @@ export function createHarness(
     configurable: true,
   });
 
-  const session = createGeminiLiveSession({
+  const sessionOptions: GeminiInteractionsOptions = {
     apiKey: "user-key",
     language: "es-AR",
     systemInstruction: "Be helpful.",
@@ -119,7 +124,13 @@ export function createHarness(
       videoFrames.push(frames);
       return frames;
     },
-  });
+  };
+
+  if (options.logger !== undefined) {
+    sessionOptions.logger = options.logger;
+  }
+
+  const session = createGeminiLiveSession(sessionOptions);
 
   session.subscribe({
     transcript(transcript) {
