@@ -21,7 +21,7 @@ export function parseModelAnswer(answerText: string): PointResponse {
   try {
     parsedAnswer = ModelAnswerSchema.parse(JSON.parse(answerText));
   } catch {
-    throw new Error("Gemini pointing answer is malformed");
+    throw new Error("Pointing answer is malformed");
   }
 
   const found = parsedAnswer.found

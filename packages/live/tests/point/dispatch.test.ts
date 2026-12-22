@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import type { PointFetcher } from "@ovr/contracts/point/schema";
+import { POINT_RESPONSE_SCHEMA } from "@ovr/live/point/format";
 import { findPoints } from "@ovr/live/point/point";
 import { VALID_IMAGE } from "@tests/point/fakes";
 
@@ -39,7 +40,10 @@ describe("findPoints dispatch", () => {
 
     expect(urls).toEqual(["https://api.openai.com/v1/responses"]);
     expect(headers[0]?.get("authorization")).toBe("Bearer sk-test-openai");
-    expect(bodies[0]).toMatchObject({ model: "gpt-6-luna" });
+    expect(bodies[0]).toMatchObject({
+      model: "gpt-6-luna",
+      text: { format: { name: "point_answer", strict: true, schema: POINT_RESPONSE_SCHEMA } },
+    });
     expect(response).toEqual({
       found: [{ label: "the short screw", point: [250, 500], confidence: 0.9 }],
     });

@@ -1,22 +1,22 @@
 import { NOOP_LOGGER } from "@ovr/observability/logger";
 
-import { requestGeminiAnswer } from "@ovr/gemini/point/gemini";
-import { GEMINI_POINTING_MODEL_ID } from "@ovr/gemini/point/model";
-import { requestOpenAIAnswer } from "@ovr/openai/point/openai";
-import { OPENAI_POINTING_MODEL_ID } from "@ovr/openai/point/model";
-import { keepRequestedLabels, parseModelAnswer } from "@ovr/live/point/answer";
-import { POINT_IMAGE_MIME_TYPE } from "@ovr/contracts/point/limits";
+import {
+  POINT_IMAGE_MIME_TYPE,
+  POINT_REQUEST_TIMEOUT_IN_MILLISECONDS,
+} from "@ovr/contracts/point/limits";
 import { PointInputSchema, SceneInputSchema } from "@ovr/contracts/point/schema";
 import type {
-  PointFetcher,
   PointFound,
   PointRequest,
   PointResponse,
   SceneRequest,
 } from "@ovr/contracts/point/schema";
-import type { Logger } from "@ovr/observability/schema";
-import { buildPointPrompt, buildScenePrompt } from "@ovr/live/point/prompt";
 import { calculateBase64ByteLength } from "@ovr/contracts/point/size";
+import { keepRequestedLabels, parseModelAnswer } from "@ovr/live/point/answer";
+import { POINT_RESPONSE_NAME, POINT_RESPONSE_SCHEMA } from "@ovr/live/point/format";
+import { buildPointPrompt, buildScenePrompt } from "@ovr/live/point/prompt";
+import type { PointAnswerRequest } from "@ovr/live/point/schema";
+import { selectAnswerService } from "@ovr/live/provider/answer";
 
 function formatFoundPoints(found: readonly PointFound[]) {
   return found.map((pointFound) => ({
@@ -27,38 +27,17 @@ function formatFoundPoints(found: readonly PointFound[]) {
   }));
 }
 
-async function requestProviderAnswer(
-  provider: "gemini" | "openai",
-  request: {
-    fetch: PointFetcher;
-    apiKey: string;
-    image: string;
-    prompt: string;
-    labels?: readonly string[];
-    logger: Logger;
-    parentSpanId?: string | null;
-  },
-): Promise<string> {
-  if (provider === "openai") {
-    return requestOpenAIAnswer({
-      fetch: request.fetch,
-      apiKey: request.apiKey,
-      model: OPENAI_POINTING_MODEL_ID,
-      image: request.image,
-      prompt: request.prompt,
-      labels: request.labels,
-      logger: request.logger,
-      parentSpanId: request.parentSpanId,
-    });
-  }
+function requestPointAnswer(request: PointAnswerRequest): Promise<string> {
+  const requestAnswer = selectAnswerService(request.provider);
 
-  return requestGeminiAnswer({
+  return requestAnswer({
     fetch: request.fetch,
     apiKey: request.apiKey,
-    model: GEMINI_POINTING_MODEL_ID,
-    image: request.image,
     prompt: request.prompt,
-    labels: request.labels,
+    image: request.image,
+    responseName: POINT_RESPONSE_NAME,
+    responseSchema: POINT_RESPONSE_SCHEMA,
+    timeoutInMilliseconds: POINT_REQUEST_TIMEOUT_IN_MILLISECONDS,
     logger: request.logger,
     parentSpanId: request.parentSpanId,
   });
@@ -84,12 +63,12 @@ export async function findPoints(request: PointRequest): Promise<PointResponse> 
   );
 
   try {
-    const answerText = await requestProviderAnswer(input.provider, {
+    const answerText = await requestPointAnswer({
+      provider: input.provider,
       fetch: request.fetch,
       apiKey: input.apiKey,
       image: input.image,
       prompt: buildPointPrompt(input.labels),
-      labels: input.labels,
       logger,
       parentSpanId: span.spanId,
     });
@@ -120,7 +99,8 @@ export async function scanScene(request: SceneRequest): Promise<PointResponse> {
   });
 
   try {
-    const answerText = await requestProviderAnswer(input.provider, {
+    const answerText = await requestPointAnswer({
+      provider: input.provider,
       fetch: request.fetch,
       apiKey: input.apiKey,
       image: input.image,

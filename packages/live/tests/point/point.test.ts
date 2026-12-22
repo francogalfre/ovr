@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { MAXIMUM_IMAGE_BYTES } from "@ovr/contracts/point/limits";
-import { GEMINI_POINTING_MODEL_ID } from "@ovr/gemini/point/model";
+import { GEMINI_ANSWER_MODEL } from "@ovr/gemini/limits";
 import { findPoints } from "@ovr/live/point/point";
 import type { ModelAnswer, PointFetcher } from "@ovr/contracts/point/schema";
 import {
@@ -65,7 +65,7 @@ describe("findPoints", () => {
     });
 
     expect(gateway.capturedUrls).toHaveLength(1);
-    expect(gateway.capturedUrls[0]).toContain(GEMINI_POINTING_MODEL_ID);
+    expect(gateway.capturedUrls[0]).toContain(GEMINI_ANSWER_MODEL);
     expect(gateway.capturedUrls[0]).not.toContain(API_KEY);
     expect(gateway.capturedHeaders[0]?.get("x-goog-api-key")).toBe(API_KEY);
   });
@@ -188,7 +188,7 @@ describe("findPoints", () => {
         image: VALID_IMAGE,
         labels: ["the short screw"],
       }),
-    ).rejects.toThrow("Gemini pointing answer is malformed");
+    ).rejects.toThrow("Pointing answer is malformed");
   });
 
   test("rejects an answer that does not match the schema", async () => {
@@ -204,7 +204,7 @@ describe("findPoints", () => {
         image: VALID_IMAGE,
         labels: ["screw"],
       }),
-    ).rejects.toThrow("Gemini pointing answer is malformed");
+    ).rejects.toThrow("Pointing answer is malformed");
   });
 
   test("rejects an image over 400 KB before calling the model", async () => {
@@ -275,7 +275,7 @@ describe("findPoints", () => {
       }),
     );
 
-    expect(error.message).toBe("Gemini pointing request failed");
+    expect(error.message).toBe("Gemini answer request failed");
     expect(error.message).not.toContain(API_KEY);
   });
 });

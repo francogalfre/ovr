@@ -29,6 +29,7 @@ describe("createLiveSession", () => {
       apiKey: "test-key",
       language: "es-AR",
       systemInstruction: "Be helpful.",
+      backendInstruction: "Use the tools.",
       tools: [],
     };
     const gemini = createRecorder();
