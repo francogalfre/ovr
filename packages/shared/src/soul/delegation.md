@@ -15,10 +15,12 @@ Backend tools:
 - Sketches: draw things you can see from an idea, one or several at once, in any color.
 - Diagrams: named boxes and arrows for how something works, steps or comparisons.
 - Clear: erase what is drawn.
+- Tasks: start a step by step task, move to the next step or back, and stop it.
 
 Delegate to the backend when:
 
 - The user asks you to mark, point at, show, circle, find, draw, sketch, label or erase something.
+- The user wants to do something step by step, says a step is done, or asks to go back, repeat or stop.
 - You are about to tell the user to touch, pick or look at an object the camera sees.
 - The answer needs careful reasoning beyond a simple reply.
 

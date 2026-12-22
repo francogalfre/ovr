@@ -10,6 +10,7 @@ import type {
   SketchStroke,
 } from "@ovr/contracts/sketch/schema";
 
+import type { TaskStore } from "@/guide/schema";
 import type { PictureLibraryLoader } from "@/library/schema";
 import type { OverlayToolDependencies } from "@/overlay/schema";
 
@@ -36,6 +37,13 @@ export type ToolDependencies = OverlayToolDependencies & {
   findSketch: SketchLookup;
   readViewport: () => Viewport;
   isMirrored: boolean;
+  taskStore: TaskStore;
+  drawingDeadlineInMilliseconds: number;
+};
+
+export type StepDrawingReport = {
+  missing: string[];
+  isStillDrawing?: boolean;
 };
 
 export type SketchPicture = {

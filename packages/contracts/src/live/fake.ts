@@ -7,6 +7,7 @@ export function createFakeLiveSession(script: FakeLiveScript = {}): FakeLiveSess
   const connects: LiveSessionConnection[] = [];
   const cameraTracks: (MediaStreamTrack | null)[] = [];
   const contexts: string[] = [];
+  const resumeContexts: string[] = [];
   const toolResponses: { callId: string; output: LiveToolOutput }[] = [];
   let isClosed = false;
 
@@ -74,6 +75,10 @@ export function createFakeLiveSession(script: FakeLiveScript = {}): FakeLiveSess
     contexts.push(text);
   }
 
+  function setResumeContext(text: string): void {
+    resumeContexts.push(text);
+  }
+
   function close(): void {
     if (isClosed) {
       return;
@@ -88,12 +93,14 @@ export function createFakeLiveSession(script: FakeLiveScript = {}): FakeLiveSess
     connects,
     cameraTracks,
     contexts,
+    resumeContexts,
     toolResponses,
     play,
     connect,
     setCamera,
     respondToTool,
     addContext,
+    setResumeContext,
     close,
     subscribe: events.subscribe,
   };

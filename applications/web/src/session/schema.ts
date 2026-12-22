@@ -46,6 +46,8 @@ export type SessionDependencies = {
   answerTool: (request: SessionToolRequest) => Promise<LiveToolOutput>;
   readAudioElement: () => HTMLAudioElement | null;
   clearDrawings: () => void;
+  readTaskContext: () => string | null;
+  endTask: () => void;
   dispatch: (event: SessionEvent) => void;
   showCaption: (caption: string) => void;
   showFailure: (failure: SessionFailure | null) => void;
@@ -54,6 +56,7 @@ export type SessionDependencies = {
 export type SessionResources = {
   attempt: number;
   liveSession: LiveSession | null;
+  sessionId: string;
   unsubscribe: (() => void) | null;
   microphoneTrack: MediaStreamTrack | null;
   sourceCameraTrack: MediaStreamTrack | null;

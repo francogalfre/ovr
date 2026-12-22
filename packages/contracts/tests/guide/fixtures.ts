@@ -42,7 +42,8 @@ export function createValidGuide(): Guide {
     version: 1,
     title: "Armar una silla",
     language: "es",
-    parts: [createValidPart()],
+    category: "assembly",
+    parts: [createValidPart(), { id: "tornillo", label: "tornillo", count: 4 }],
     steps: [createValidStep()],
   };
 }

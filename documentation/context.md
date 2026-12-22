@@ -31,7 +31,7 @@ General assistants that see through the camera already exist. GPT-Live-1.2 liste
 
 ## The three uses
 
-This is the goal. Guides and step checks are not built yet. All three run on the same tools: a list of steps, point, check, move on.
+This is the goal. A task the live model starts by voice runs step by step; guides from a manual and step checks are not built yet. All three run on the same tools: a list of steps, point, check, move on.
 
 1. **Assemble something.** The user photographs the manual page or uploads the PDF. Ovr turns it into steps with the parts and hardware of each one, marks the right part on every step and checks it before moving on.
 2. **Find things.** "Where is the Phillips screwdriver?" Ovr marks it on the current frame. If it is not visible, it asks the user to sweep the room with the camera.

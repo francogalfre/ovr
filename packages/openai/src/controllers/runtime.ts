@@ -22,6 +22,7 @@ export function createSessionRuntime(options: OpenAILiveSessionOptions): Session
     logger,
     groupTranscript: createTranscriptGrouper(),
     contexts: [],
+    resumeContext: null,
     connection: null,
     camera: null,
     attempt: null,

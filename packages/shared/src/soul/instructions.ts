@@ -5,19 +5,25 @@ const SECTION_SEPARATOR = "\n\n";
 export function buildDirectInstruction(request: InstructionRequest): string {
   const { soul, skills } = request.documents;
 
-  return joinSections([soul, ...skills, buildLanguageSection(request.language)]);
+  return joinSections([soul, ...skills, ...buildContextSections(request)]);
 }
 
 export function buildVoiceInstruction(request: InstructionRequest): string {
   const { soul, delegation } = request.documents;
 
-  return joinSections([soul, delegation, buildLanguageSection(request.language)]);
+  return joinSections([soul, delegation, ...buildContextSections(request)]);
 }
 
 export function buildBackendInstruction(request: InstructionRequest): string {
   const { backend, skills } = request.documents;
 
-  return joinSections([backend, ...skills, buildLanguageSection(request.language)]);
+  return joinSections([backend, ...skills, ...buildContextSections(request)]);
+}
+
+function buildContextSections({ language, task }: InstructionRequest): string[] {
+  const languageSection = buildLanguageSection(language);
+
+  return task ? [languageSection, task] : [languageSection];
 }
 
 function buildLanguageSection(language: string): string {

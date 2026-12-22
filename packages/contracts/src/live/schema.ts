@@ -47,6 +47,7 @@ export type FakeLiveSession = LiveSession & {
   connects: LiveSessionConnection[];
   cameraTracks: (MediaStreamTrack | null)[];
   contexts: string[];
+  resumeContexts: string[];
   toolResponses: FakeToolResponse[];
   play: (event: FakeLiveEvent) => void;
 };

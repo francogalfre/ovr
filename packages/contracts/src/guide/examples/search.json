@@ -1,0 +1,36 @@
+{
+  "id": "find-screwdriver",
+  "version": 1,
+  "title": "Find the screwdriver",
+  "language": "en",
+  "category": "find",
+  "objects": [
+    {
+      "id": "screwdriver",
+      "label": "Phillips screwdriver with a handle",
+      "count": 1
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "say": "Show me the table slowly",
+      "parts": ["screwdriver"],
+      "success": "A Phillips screwdriver is visible in the frame",
+      "errors": [
+        {
+          "id": "flat",
+          "looksLike": "The screwdriver tip is flat",
+          "say": "That one is flat, keep looking"
+        }
+      ]
+    },
+    {
+      "id": "grab",
+      "say": "Pick up that screwdriver",
+      "parts": ["screwdriver"],
+      "success": "The user holds the Phillips screwdriver",
+      "errors": []
+    }
+  ]
+}
