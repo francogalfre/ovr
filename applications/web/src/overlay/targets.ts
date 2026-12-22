@@ -19,6 +19,12 @@ export function collectTargets(items: readonly OverlayItem[]): string[] {
   return [...targets.values()];
 }
 
+export function collectOutlineTargets(items: readonly OverlayItem[]): Set<string> {
+  return new Set(
+    items.filter((item) => item.kind === "outline").map((item) => normalizeTarget(item.target)),
+  );
+}
+
 export function addTarget(targets: Map<string, string>, target: string): void {
   const normalizedTarget = normalizeTarget(target);
 

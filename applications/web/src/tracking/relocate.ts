@@ -1,9 +1,10 @@
-import type { Drawing } from "@ovr/contracts/overlay/drawing";
+import type { Drawing, OutlineDrawing } from "@ovr/contracts/overlay/drawing";
 import { OVERLAY_CAPTURE_WIDTH_IN_PIXELS } from "@ovr/contracts/overlay/limits";
 import type { PointFound } from "@ovr/contracts/point/schema";
 
 import { normalizedBox, normalizedPoint } from "@/overlay/batch";
 import { encodeImage } from "@/overlay/encode";
+import type { OverlayPointRequest } from "@/overlay/schema";
 import { normalizeTarget } from "@/overlay/targets";
 import type { Relocation, RelocationDependencies } from "@/tracking/schema";
 
@@ -26,6 +27,8 @@ function placeDrawing(drawing: Drawing, found: readonly PointFound[]): Drawing |
       return { ...drawing, point: normalizedPoint(target.point) };
     case "box":
       return target.box === undefined ? null : { ...drawing, box: normalizedBox(target.box) };
+    case "outline":
+      return placeOutline(drawing, target);
     case "arrow": {
       const end = points.get(normalizeTarget(drawing.toTarget));
 
@@ -37,6 +40,36 @@ function placeDrawing(drawing: Drawing, found: readonly PointFound[]): Drawing |
     case "diagram":
       return null;
   }
+}
+
+function placeOutline(drawing: OutlineDrawing, target: PointFound): Drawing | null {
+  if (target["outline"] !== undefined) {
+    return { ...drawing, points: target["outline"].map(normalizedPoint) };
+  }
+
+  if (target.box === undefined) {
+    return null;
+  }
+
+  const { points: _lostPoints, ...shared } = drawing;
+
+  return { ...shared, kind: "box", box: normalizedBox(target.box) };
+}
+
+function buildLookup(
+  drawing: Drawing,
+  image: string,
+  dependencies: RelocationDependencies,
+): OverlayPointRequest {
+  const labels = listLabels(drawing);
+  const request = {
+    provider: dependencies.provider,
+    apiKey: dependencies.apiKey,
+    image,
+    labels,
+  };
+
+  return drawing.kind === "outline" ? { ...request, outlineLabels: labels } : request;
 }
 
 async function findRelocation(
@@ -51,12 +84,7 @@ async function findRelocation(
 
   const image = await dependencies.capture(OVERLAY_CAPTURE_WIDTH_IN_PIXELS);
   const { base64 } = await encodeImage(image);
-  const response = await dependencies.findPoints({
-    provider: dependencies.provider,
-    apiKey: dependencies.apiKey,
-    image: base64,
-    labels: listLabels(drawing),
-  });
+  const response = await dependencies.findPoints(buildLookup(drawing, base64, dependencies));
   const placed = placeDrawing(drawing, response.found);
 
   return placed === null ? null : { drawing: placed, reference };

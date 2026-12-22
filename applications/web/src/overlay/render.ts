@@ -3,8 +3,10 @@ import { computeFigureDrawingAnchor, renderFigureDrawing } from "@/overlay/kinds
 import { renderArrow } from "@/overlay/kinds/arrow";
 import { renderBox } from "@/overlay/kinds/box";
 import { renderLabel } from "@/overlay/kinds/label";
+import { renderOutline } from "@/overlay/kinds/outline";
 import { renderRing } from "@/overlay/kinds/ring";
 import { computeDrawingAppearance } from "@/overlay/motion";
+import { computeBoundsCenter } from "@/overlay/polygon";
 import { projectPoint } from "@/overlay/project";
 import type { PixelPoint } from "@ovr/contracts/overlay/schema";
 import type { DiagramDrawing, Drawing, DrawingEntry } from "@ovr/contracts/overlay/drawing";
@@ -38,6 +40,10 @@ function computeDrawingAnchor(
     );
   }
 
+  if (drawing.kind === "outline") {
+    return projectPoint(computeBoundsCenter(drawing.points), request.projection);
+  }
+
   if (drawing.kind === "figure") {
     return computeFigureDrawingAnchor(drawing, request.projection);
   }
@@ -58,6 +64,9 @@ function renderDrawingByKind(
       return;
     case "box":
       renderBox(drawing, context);
+      return;
+    case "outline":
+      renderOutline(drawing, context);
       return;
     case "figure":
       renderFigureDrawing(drawing, context);
