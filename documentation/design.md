@@ -59,6 +59,7 @@ The tokens live in `applications/web/src/styles/global.css` as Tailwind theme va
 
 - Ring: around an object to touch. Default mark.
 - Arrow: a direction or a movement ("turn this way").
+- Outline: a smoothed closed line along the contour of a real object, with an optional name above it. It answers about that object.
 - Label: a short name next to a mark, the letter of the manual when there is one. A small pill, Umbra at 70 percent, white text (red for an error), weight 500, 15 px.
 - Path: the trajectory of a movement.
 - Sketch: a minimalist line icon of something the camera does not show, with its name under it. Several sketches sit in an even grid inside the visible frame.

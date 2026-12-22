@@ -8,7 +8,15 @@ import {
 
 export const DrawingStyleSchema = z.enum(["normal", "error"]);
 
-export const DrawingKindSchema = z.enum(["ring", "arrow", "box", "label", "figure", "diagram"]);
+export const DrawingKindSchema = z.enum([
+  "ring",
+  "arrow",
+  "box",
+  "outline",
+  "label",
+  "figure",
+  "diagram",
+]);
 
 export type DrawingStyle = z.infer<typeof DrawingStyleSchema>;
 
@@ -56,6 +64,12 @@ export const OverlayItemSchema = z.discriminatedUnion("kind", [
     style: DrawingStyleSchema.default("normal"),
   }),
   z.object({
+    kind: z.literal("outline"),
+    target: shortTextSchema,
+    text: z.string().trim().optional(),
+    style: DrawingStyleSchema.default("normal"),
+  }),
+  z.object({
     kind: z.literal("label"),
     target: shortTextSchema,
     text: shortTextSchema,
@@ -90,6 +104,7 @@ export type OverlayItem = z.infer<typeof OverlayItemSchema>;
 export type RingOverlayItem = Extract<OverlayItem, { kind: "ring" }>;
 export type ArrowOverlayItem = Extract<OverlayItem, { kind: "arrow" }>;
 export type BoxOverlayItem = Extract<OverlayItem, { kind: "box" }>;
+export type OutlineOverlayItem = Extract<OverlayItem, { kind: "outline" }>;
 export type LabelOverlayItem = Extract<OverlayItem, { kind: "label" }>;
 export type OverlayArguments = z.infer<typeof OverlayArgumentsSchema>;
 

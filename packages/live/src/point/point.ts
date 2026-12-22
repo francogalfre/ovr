@@ -13,7 +13,11 @@ import type {
 } from "@ovr/contracts/point/schema";
 import { calculateBase64ByteLength } from "@ovr/contracts/point/size";
 import { keepRequestedLabels, parseModelAnswer } from "@ovr/live/point/answer";
-import { POINT_RESPONSE_NAME, POINT_RESPONSE_SCHEMA } from "@ovr/live/point/format";
+import {
+  OUTLINE_RESPONSE_SCHEMA,
+  POINT_RESPONSE_NAME,
+  POINT_RESPONSE_SCHEMA,
+} from "@ovr/live/point/format";
 import { buildPointPrompt, buildScenePrompt } from "@ovr/live/point/prompt";
 import type { PointAnswerRequest } from "@ovr/live/point/schema";
 import { selectAnswerService } from "@ovr/live/provider/answer";
@@ -23,6 +27,7 @@ function formatFoundPoints(found: readonly PointFound[]) {
     label: pointFound.label,
     point: pointFound.point,
     box: pointFound.box ?? null,
+    outlinePointCount: pointFound["outline"]?.length ?? 0,
     confidence: pointFound.confidence,
   }));
 }
@@ -37,7 +42,7 @@ function requestPointAnswer(request: PointAnswerRequest): Promise<string> {
     prompt: request.prompt,
     image: request.image,
     responseName: POINT_RESPONSE_NAME,
-    responseSchema: POINT_RESPONSE_SCHEMA,
+    responseSchema: request.responseSchema,
     timeoutInMilliseconds: POINT_REQUEST_TIMEOUT_IN_MILLISECONDS,
     logger: request.logger,
     parentSpanId: request.parentSpanId,
@@ -50,7 +55,9 @@ export async function findPoints(request: PointRequest): Promise<PointResponse> 
     apiKey: request.apiKey,
     image: request.image,
     labels: request.labels,
+    outlineLabels: request.outlineLabels,
   });
+  const outlineLabels = input.outlineLabels ?? [];
   const logger = (request.logger ?? NOOP_LOGGER).withScope("point");
   const span = logger.span(
     "point.request",
@@ -69,7 +76,8 @@ export async function findPoints(request: PointRequest): Promise<PointResponse> 
       fetch: request.fetch,
       apiKey: input.apiKey,
       image: input.image,
-      prompt: buildPointPrompt(input.labels),
+      prompt: buildPointPrompt(input.labels, outlineLabels),
+      responseSchema: outlineLabels.length === 0 ? POINT_RESPONSE_SCHEMA : OUTLINE_RESPONSE_SCHEMA,
       logger,
       parentSpanId: span.spanId,
     });
@@ -106,6 +114,7 @@ export async function scanScene(request: SceneRequest): Promise<PointResponse> {
       apiKey: input.apiKey,
       image: input.image,
       prompt: buildScenePrompt(),
+      responseSchema: POINT_RESPONSE_SCHEMA,
       logger,
       parentSpanId: span.spanId,
     });
