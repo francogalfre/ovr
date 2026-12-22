@@ -23,7 +23,7 @@ All project documentation lives in `documentation/`. There is no other source of
 
 ## Live model
 
-Gemini's free tier is the first live engine, with the user's own key; GPT-Live-1.2 follows as the quality engine, behind the same interface. Read the [OpenAI overview](https://developers.openai.com/api/docs/guides/live), [WebRTC guide](https://developers.openai.com/api/docs/guides/voice-webrtc?api=live), [cost guide](https://developers.openai.com/api/docs/guides/voice-latency-cost?api=live) and [delegation guide](https://developers.openai.com/api/docs/guides/live-delegation). SOUL.md follows the [prompting guide](https://developers.openai.com/api/docs/guides/live-prompting).
+The user picks Gemini or OpenAI in the app and pastes their own key; both providers are called directly from the browser. `packages/shared` holds SOUL.md, skills, tool definitions and instruction builders for both. Read the [OpenAI overview](https://developers.openai.com/api/docs/guides/live), [WebRTC guide](https://developers.openai.com/api/docs/guides/voice-webrtc?api=live), [cost guide](https://developers.openai.com/api/docs/guides/voice-latency-cost?api=live) and [delegation guide](https://developers.openai.com/api/docs/guides/live-delegation). SOUL.md follows the [prompting guide](https://developers.openai.com/api/docs/guides/live-prompting).
 
 ## Picking work
 

@@ -5,19 +5,23 @@ Stack, layout and the decisions that are already made. Read it before creating o
 ## Architecture
 
 ```
-browser (applications/web)                         edge (applications/edge)
-  webcam + microphone                        Cloudflare Worker
-  marks canvas and tracking                  serves the built PWA
-  the user's own model key                   later: GPT-Live relay
+browser (applications/web)                    edge (applications/edge)
+  webcam + microphone                      Cloudflare Worker
+  marks canvas and tracking                serves the built PWA
+  user picks Gemini or OpenAI              static files only
+  the user's own model key
        |
-       |  audio + 1 fps video, direct
+       |  audio + 1 fps video, direct from the browser
        v
-  Gemini Live  ---- tool call: mark(object) --> browser ---- frame ----> pointing model
+  Gemini Live or GPT-Live 1.2 ---- tool call: overlay / sketch / clear --> browser
+                                                                             |
+                                                       frame, direct        v
+                                                       pointing or sketch model
 ```
 
 - **Each user brings their own key.** It stays in their browser. The rules for it live in [keys.md](./keys.md).
-- **Gemini comes first and needs no server.** The browser opens the live session and calls the pointing model itself.
-- **GPT-Live comes second, through a relay.** OpenAI keeps project keys on a server, so the Worker exchanges the WebRTC offer with the user's key and stores nothing.
+- **Both providers are called directly from the browser.** The user picks Gemini or OpenAI in the app and pastes their own key. The preflight of `api.openai.com/v1/live/sessions`, `/v1/responses` and `generativelanguage.googleapis.com` allows any origin (checked 2026-12-22). A full session with a real key is not verified yet; see [keys.md](./keys.md) for what OpenAI hides from the browser.
+- **The Worker only serves static files.** A relay for OpenAI is added only if a real session proves it is needed.
 - **Nothing stores frames.** A database comes with accounts and holds users, guide state and short summaries only.
 
 ## Stack
@@ -30,7 +34,7 @@ browser (applications/web)                         edge (applications/edge)
 | Web app | Vite 8, React 19 with the React Compiler, Tailwind CSS 4 |
 | Edge | Cloudflare Workers, Hono, Wrangler |
 | Validation | Zod 4 at every boundary |
-| Model SDK | `@google/genai`, pinned to `v1beta` for live features. GPT-Live later, over WebRTC without an SDK |
+| Model access | `fetch`, WebRTC and WebSocket, without a provider SDK. Gemini requests use `v1beta` |
 | Lint and format | Oxlint with warnings as errors and the vendored anti-slop plugin, Oxfmt |
 | Tests | `bun test` |
 | Git hooks | Lefthook |
@@ -47,10 +51,11 @@ applications/mobile/      workspace shell for the phone app
 applications/meta-quest/  workspace shell for the Meta Quest app
 applications/edge/        the Cloudflare Worker
 branding/         the logo in every format
-packages/contracts/       shared schemas, live contracts, fake provider and overlay definitions
-packages/gemini/          Gemini live and pointing provider
-packages/openai/          OpenAI live and pointing provider
-packages/live/            provider factory, soul, pointing dispatch and overlay streaming
+packages/contracts/       types and Zod schemas shared across packages
+packages/shared/          SOUL.md, skills, tool definitions and instruction builders: one identity for both providers
+packages/gemini/          Gemini live and pointing provider, organized by role
+packages/openai/          OpenAI live and pointing provider, organized by role
+packages/live/            provider-agnostic: session factory, answer service selection, pointing and sketching
 packages/observability/   logs, spans, redaction and diagnostic sinks
 packages/configuration/   tsconfig base, Oxlint and Oxfmt configs
 tools/oxlint/anti-slop/   vendored Oxlint plugin
@@ -59,10 +64,14 @@ documentation/    the single source of truth
 
 Inside an app, code is organized by feature, then by role. A feature is a folder with one-word modules: `camera/stream.ts`, `camera/preview.tsx`. See [code.md](./code.md).
 
+Provider packages are the exception, as the maintainer asked: inside `packages/gemini` and `packages/openai`, code is organized by role, not by feature. Each has `controllers/` to orchestrate the live session, `services/` for HTTP calls, `tools/` to map tools to the provider shape, `events/` to parse and dispatch, and `peer/` for WebRTC; `packages/gemini` also has `audio/` and `video/`.
+
+Dependencies go one way: `packages/contracts`, then `packages/shared` and the provider packages, then `packages/live`, then applications.
+
 ## Boundaries
 
 - `applications/web` ships no project-owned model key. A user's key is supplied at runtime and kept in browser memory by default; see [keys.md](./keys.md).
-- The Worker stores no model key. A future GPT-Live relay receives the user's key once and forwards it without logging or storing it.
+- The Worker only serves static files. It receives no model key: both keys stay in the browser and are sent directly to Google or OpenAI, see [keys.md](./keys.md).
 - `applications/edge` never imports from `applications/web` and the other way round. Shared types go in a `packages/contracts` package, created the day the first type is shared, not before.
 - Every value that crosses a boundary (a model answer, a request body, an environment variable) is parsed with Zod first.
 - A module wraps at most one external library.
@@ -71,13 +80,14 @@ Inside an app, code is organized by feature, then by role. A feature is a folder
 
 Model names, prices and limits move every few weeks. Every fact below was read on 2026-12-18 from the linked source. The vendored skills `gemini-live-api-dev` and `gemini-api-dev` hold Gemini API details for the fallback; read them before writing Gemini code. Follow the [OpenAI Live overview](https://developers.openai.com/api/docs/guides/live) for GPT-Live.
 
-Provider rule: **Gemini's free tier first, GPT-Live-1.2 later for quality, both behind one interface.** Comparing them with measurements is issue #5. GPT-Live returns no coordinates, so it still needs a pointing model.
+Provider rule: **Users pick Gemini or OpenAI in the app and paste their own key.** Both are called directly from the browser. Comparing them with measurements is issue #5. GPT-Live returns no coordinates, so it still needs a pointing model.
 
 | job | model | status |
 | --- | --- | --- |
-| Voice, video and tool calls | `gemini-4-live` on the free tier first. GPT-Live-1.2 (`gpt-live-1.2`) as the quality engine later | order chosen; compare in step 1 (#5), measured on time to first word |
-| Pointing at objects | A model trained to point, returning `[{"point": [y, x], "label": "..."}]` normalized to 0 to 1000. Free Gemini candidates: `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite` | to choose in step 2 (#14), on the pointing test set |
-| Reading manuals and checking steps | A fast, cheap model (Flash-Lite class) | to choose in step 3 |
+| Voice, video and tool calls | `gemini-live-1` (live), `gpt-live-1.2` (live) | both in use; `gpt-live-1.2` delegates tool work to `gpt-6-luna` |
+| Pointing at objects | `gemini-3.5-flash-lite` and `gpt-6-luna` | in use |
+| Sketches | `gemini-3.5-flash-lite` and `gpt-6-luna` | in use |
+| Reading manuals and checking steps | Planned, not built | later |
 
 ## Facts that changed
 
@@ -139,3 +149,7 @@ Each decision has a date. Changing one means writing a new line, not editing the
 - **2026-12-19**: Gemini Live Interactions opens `gemini-live-1` with `generation_config.thinking_level` set to `"minimal"`. With `"low"`, `"medium"` or `"high"`, tool orders can loop filler speech and stay `in_progress` without emitting `function_call`.
 - **2026-12-19**: Local diagnostics live in `packages/observability` (`@ovr/observability`), a generic, React-free package for structured logs, events, spans, correlation context and sinks. The browser enables them only with `?debug=1`, writes ordered console lines with `[gemini]`, `[overlay]`, `[point]` prefixes, keeps a bounded local buffer and exports JSONL for sharing. Redaction strips keys, auth headers, secret URLs, audio, images, base64, frames, SDP and tokens before any sink, and transcript or tool text is captured only in local diagnostic mode. No remote telemetry now; Langfuse or OpenTelemetry can plug in later through the sink seam.
 - **2026-12-20**: Provider code lives in `packages/gemini` and `packages/openai`. Shared schemas, live contracts, the fake provider and tool definitions live in `packages/contracts`; provider selection, the soul and pointing dispatch live in `packages/live`. Apps import only shared packages, never a provider SDK. The web app calls both providers directly with the user's key first; a stateless Worker relay stays the fallback if OpenAI CORS blocks the browser. `applications/mobile` and `applications/meta-quest` are workspace shells until their own issues.
+- **2026-12-22**: Both providers are called directly from the browser with the user's own key. CORS preflight allows it for OpenAI and Gemini, and the Worker only serves static files. A full session with a real key on each provider is not verified yet; if OpenAI's successful answer is not readable from the browser, a stateless relay on the Worker follows.
+- **2026-12-22**: Inside a provider package, code is organized by role rather than by feature: `controllers/`, `services/`, `tools/`, `events/`, `peer/`, and `audio/` and `video/` in Gemini. This is an exception to [code.md](./code.md) that the maintainer asked for.
+- **2026-12-22**: `packages/shared` holds the single identity for both providers: `SOUL.md`, skills, tool definitions and instruction builders. Gemini runs everything in one live model with `SOUL.md` plus skills. GPT-Live 1.2 is the voice and delegates tool work to a Responses model: the voice gets `SOUL.md` plus `delegation.md`, the backend gets `backend.md` plus skills. Files live in `packages/shared/src/soul` and `packages/shared/src/skills`.
+- **2026-12-22**: The `sketch` tool draws an object from an idea with the provider's answer model and returns strokes. Like `overlay` and `clear`, it runs in the browser.

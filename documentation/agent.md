@@ -1,31 +1,28 @@
 # The Ovr agent
 
-How Ovr itself thinks and acts during a session: the live session, its tools, the guide as a state machine, its voice and its memory. Read it before touching anything under `applications/web/src/session`, `applications/web/src/marks` or `applications/edge`.
+How Ovr itself thinks and acts during a session: the live session, its tools, the guide as a state machine, its voice and its memory. Read it before touching anything under `applications/web/src/session`, `applications/web/src/overlay`, `packages/shared`, `packages/gemini` or `packages/openai`.
 
 This file is about the product agent. The rules for coding agents working on this repository live in [`.agents/AGENTS.md`](../.agents/AGENTS.md).
 
 ## The flow of one question
 
-1. The user presses the microphone. In that same moment the browser takes a good quality frame and opens the live session with a short lived token from the edge.
-2. While the user talks, the browser sends that frame to the edge, which asks the pointing model for every visible object and its point. This is the scene index: when the question ends, the point is often already there.
+1. The user presses the microphone. In that same moment the browser takes a good quality frame and opens the live session with the selected provider, Gemini or OpenAI, directly with the user's own key.
+2. While the user talks, the browser sends that frame to the pointing model directly. This is the scene index: when the question ends, the point is often already there.
 3. The live model listens to the audio and receives video at one frame per second. It answers by voice and calls tools when it needs them.
-4. When it calls `mark`, the browser takes a fresh high resolution frame, the edge returns the point, and the browser draws the mark and tracks it on every frame.
+4. When it calls `overlay`, the browser takes a fresh high resolution frame, asks the pointing model for the point, and draws the mark and tracks it on every frame.
 5. Tools do not block the voice. Ovr keeps talking while the mark is computed.
 
 ## Tools
 
-The rule: tools that touch the screen run in the browser, tools that touch the outside world run on the edge.
+In version 1, every tool runs in the browser. Tool names in the code are English. What the user hears is in their language.
 
-| tool | runs in | what it does |
-| --- | --- | --- |
-| `mark(objects)` | edge, then browser | Points at one or more objects and draws a mark on each. Returns the mark ids |
-| `next_step()` | browser | Moves the guide forward and marks what the new step needs |
-| `check_step()` | edge | Compares a fresh frame with the success condition of the current step. Returns yes or no, with a point as evidence |
-| `read_manual(image)` | edge | Turns a photo of a manual page into guide steps |
-| `search_web(query)` | edge | Looks up a recipe or a procedure. Check first whether search is available inside the live model we choose |
-| `remember(fact)` | browser | Saves something about the task, such as "you are on step 6" |
+| tool | what it does |
+| --- | --- |
+| `overlay` | Draws on objects the camera sees: ring, arrow, box and label items, plus free geometry shapes |
+| `sketch` | Draws an object from an idea with the provider's answer model and returns strokes |
+| `clear` | Erases marks |
 
-Tool names in the code are English. What the user hears is in their language.
+Planned, not built: `next_step`, `check_step`, `read_manual`, `remember`.
 
 ## The guide is a state machine
 
@@ -39,7 +36,10 @@ This is the part general assistants do not do, and the part a brand pays for.
 
 ## Voice: SOUL.md
 
-`packages/live/src/session/SOUL.md` defines how Ovr talks and behaves. It is ours, not the user's: versioned in the repository and covered by evals before it changes. The app sends it as the system instruction when it opens a session.
+One identity serves both providers. `packages/shared/src/soul/SOUL.md` defines how Ovr talks and behaves. It is ours, not the user's: versioned in the repository and covered by evals before it changes. Instruction builders in `packages/shared/src/soul` send it to each provider; skills live in `packages/shared/src/skills`.
+
+- Gemini (`gemini-live-1`) runs everything in one live model with `SOUL.md` plus skills.
+- GPT-Live 1.2 (`gpt-live-1.2`) is the voice and delegates tool work to a Responses model (`gpt-6-luna`): the voice gets `SOUL.md` plus `delegation.md`, and the backend gets `backend.md` plus skills.
 
 The short version:
 

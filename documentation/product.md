@@ -10,7 +10,7 @@ Version 1 is a demo that has to convince in 45 seconds of video: someone assembl
 
 ## Live engine
 
-GPT-Live-1.2 already listens, speaks and sees live video full duplex over WebRTC, and delegates tool work to a backend. It gives no coordinates and does not draw on the camera. Ovr starts on Gemini's free tier and adds GPT-Live behind the same interface.
+GPT-Live-1.2 and Gemini Live both listen, speak and see live video. GPT-Live-1.2 delegates tool work to a backend; Gemini runs everything in one model. The user picks Gemini or OpenAI in the app and pastes their own key, and both providers are called directly from the browser. GPT-Live gives no coordinates and does not draw on the camera, so pointing comes from a separate model.
 
 ## What Ovr adds on top of GPT-Live
 
@@ -18,7 +18,7 @@ GPT-Live-1.2 already listens, speaks and sees live video full duplex over WebRTC
 - Tracking: marks stay on the object while the camera or the object moves a little.
 - Checked guides: a step machine that moves on only when a fresh frame passes the check.
 - Memory: short task and user memory across steps, never images.
-- SOUL.md: our versioned, tested voice and behavior, built with the GPT-Live prompting guide.
+- SOUL.md: our versioned, tested voice and behavior, shared by both providers.
 
 ## Competitors
 
