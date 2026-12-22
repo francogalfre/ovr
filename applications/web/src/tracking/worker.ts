@@ -7,7 +7,7 @@ function handleWorkerMessage(event: MessageEvent<TrackingWorkerCommand>): void {
   const command = event.data;
 
   if (command.type === "register") {
-    trackingEngine.addDrawing(command.drawing);
+    trackingEngine.addDrawing(command.drawing, command.reference);
     return;
   }
 

@@ -1,45 +1,96 @@
 import { describe, expect, test } from "bun:test";
 
-import { POINT_RETRY_INTERVAL_IN_MILLISECONDS } from "@/tracking/limits";
+import {
+  MAXIMUM_POINT_RETRY_COUNT,
+  POINT_RETRY_DELAY_IN_MILLISECONDS,
+  POINT_RETRY_INTERVAL_IN_MILLISECONDS,
+} from "@/tracking/limits";
 import { createPointRetry } from "@/tracking/retry";
 
-import { createRingDrawing } from "@tests/overlay/fakes";
+import { createFigureDrawing, createLabelDrawing, createRingDrawing } from "@tests/overlay/fakes";
 
-describe("createPointRetry", () => {
-  test("asks at most once every two seconds per drawing", () => {
-    let nowInMilliseconds = 0;
-    const requestedDrawingIds: string[] = [];
-    const pointRetry = createPointRetry({
-      requestPoint: (request) => requestedDrawingIds.push(request.drawingId),
-      nowInMilliseconds: () => nowInMilliseconds,
-    });
-    const drawing = createRingDrawing();
+function createRetryHarness() {
+  const requestedIds: string[] = [];
+  const releases: Array<() => void> = [];
+  const clock = { nowInMilliseconds: 0 };
+  const retry = createPointRetry({
+    requestPoint: (drawing) => {
+      requestedIds.push(drawing.id);
 
-    pointRetry.requestIfAllowed(drawing);
-    nowInMilliseconds = POINT_RETRY_INTERVAL_IN_MILLISECONDS - 1;
-    pointRetry.requestIfAllowed(drawing);
-
-    expect(requestedDrawingIds).toEqual(["ring-1"]);
-
-    nowInMilliseconds = POINT_RETRY_INTERVAL_IN_MILLISECONDS;
-    pointRetry.requestIfAllowed(drawing);
-
-    expect(requestedDrawingIds).toEqual(["ring-1", "ring-1"]);
+      return new Promise<void>((resolve) => releases.push(resolve));
+    },
+    nowInMilliseconds: () => clock.nowInMilliseconds,
   });
 
-  test("forgets the throttle when a drawing is removed", () => {
-    let nowInMilliseconds = 0;
-    const requestedDrawingIds: string[] = [];
-    const pointRetry = createPointRetry({
-      requestPoint: (request) => requestedDrawingIds.push(request.drawingId),
-      nowInMilliseconds: () => nowInMilliseconds,
-    });
-    const drawing = createRingDrawing();
+  async function finishRequest(): Promise<void> {
+    releases.shift()?.();
+    await Promise.resolve();
+  }
 
-    pointRetry.requestIfAllowed(drawing);
-    pointRetry.forgetDrawing(drawing.id);
-    pointRetry.requestIfAllowed(drawing);
+  return { retry, requestedIds, clock, finishRequest };
+}
 
-    expect(requestedDrawingIds).toEqual(["ring-1", "ring-1"]);
+describe("createPointRetry", () => {
+  test("waits before the first request and throttles the next ones", async () => {
+    const { retry, requestedIds, clock, finishRequest } = createRetryHarness();
+    const ring = createRingDrawing();
+
+    retry.considerLostDrawing(ring);
+    expect(requestedIds).toEqual([]);
+
+    clock.nowInMilliseconds = POINT_RETRY_DELAY_IN_MILLISECONDS;
+    retry.considerLostDrawing(ring);
+    await finishRequest();
+
+    clock.nowInMilliseconds += POINT_RETRY_INTERVAL_IN_MILLISECONDS - 1;
+    retry.considerLostDrawing(ring);
+    expect(requestedIds).toHaveLength(1);
+
+    clock.nowInMilliseconds += 1;
+    retry.considerLostDrawing(ring);
+    expect(requestedIds).toHaveLength(2);
+  });
+
+  test("runs one request at a time", () => {
+    const { retry, requestedIds, clock } = createRetryHarness();
+
+    retry.considerLostDrawing(createRingDrawing());
+    retry.considerLostDrawing(createLabelDrawing());
+    clock.nowInMilliseconds = POINT_RETRY_INTERVAL_IN_MILLISECONDS * 4;
+    retry.considerLostDrawing(createRingDrawing());
+    clock.nowInMilliseconds *= 2;
+    retry.considerLostDrawing(createLabelDrawing());
+
+    expect(requestedIds).toEqual(["ring-1"]);
+  });
+
+  test("stops after the maximum number of attempts for a drawing", async () => {
+    const { retry, requestedIds, clock, finishRequest } = createRetryHarness();
+
+    async function loseAgain(remainingCount: number): Promise<void> {
+      if (remainingCount === 0) {
+        return;
+      }
+
+      retry.considerLostDrawing(createRingDrawing());
+      clock.nowInMilliseconds += POINT_RETRY_INTERVAL_IN_MILLISECONDS;
+      await finishRequest();
+      await loseAgain(remainingCount - 1);
+    }
+
+    await loseAgain(MAXIMUM_POINT_RETRY_COUNT + 3);
+
+    expect(requestedIds).toHaveLength(MAXIMUM_POINT_RETRY_COUNT);
+  });
+
+  test("never asks for a freeform figure", () => {
+    const { retry, requestedIds, clock } = createRetryHarness();
+    const figure = createFigureDrawing([]);
+
+    retry.considerLostDrawing(figure);
+    clock.nowInMilliseconds = POINT_RETRY_INTERVAL_IN_MILLISECONDS;
+    retry.considerLostDrawing(figure);
+
+    expect(requestedIds).toEqual([]);
   });
 });

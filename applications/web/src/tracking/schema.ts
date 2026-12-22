@@ -1,15 +1,13 @@
-import type { NormalizedPoint, PixelPoint, PixelSize } from "@ovr/contracts/overlay/schema";
-import type { Drawing, DrawingStore } from "@ovr/contracts/overlay/drawing";
+import type { NormalizedPoint, PixelPoint } from "@ovr/contracts/overlay/schema";
+import type { Drawing, DrawingStore, ReferenceFrame } from "@ovr/contracts/overlay/drawing";
+import type { Logger } from "@ovr/observability/schema";
+import type { Provider } from "@ovr/contracts/provider/schema";
 
-export type GrayFrame = PixelSize & {
-  pixels: Uint8Array<ArrayBuffer>;
-};
+import type { OverlayCapture, OverlayPointLookup } from "@/overlay/schema";
 
-export type GrayPatch = {
-  width: number;
-  height: number;
-  pixels: Uint8Array;
-};
+export type GrayFrame = ReferenceFrame;
+
+export type GrayPatch = ReferenceFrame;
 
 export type TrackingRole = "center" | "from" | "to";
 
@@ -20,11 +18,23 @@ export type DrawingTarget = {
 };
 
 export type PatchTemplate = {
-  targetId: string;
-  drawingId: string;
   role: TrackingRole;
   patch: GrayPatch;
   center: PixelPoint;
+  offset: PixelPoint;
+};
+
+export type PreparedPatch = {
+  width: number;
+  height: number;
+  stride: number;
+  values: Float32Array;
+  energy: number;
+};
+
+export type SearchFrames = {
+  full: GrayFrame;
+  small: GrayFrame | null;
 };
 
 export type PatchMatch = {
@@ -39,18 +49,20 @@ export type TrackingUpdate = {
 };
 
 export type TrackingEngine = {
-  addDrawing: (drawing: Drawing) => void;
+  addDrawing: (drawing: Drawing, reference?: GrayFrame | null) => void;
   removeDrawing: (drawingId: string) => void;
   processFrame: (frame: GrayFrame) => readonly TrackingUpdate[];
 };
 
-export type TrackingEngineState = {
-  drawings: Map<string, Drawing>;
-  templatesByDrawingId: Map<string, PatchTemplate[]>;
+export type TrackedDrawing = {
+  drawing: Drawing;
+  templates: PatchTemplate[] | null;
+  lostFrameCount: number;
+  isVisible: boolean;
 };
 
 export type TrackingWorkerCommand =
-  | { type: "register"; drawing: Drawing }
+  | { type: "register"; drawing: Drawing; reference: GrayFrame | null }
   | { type: "unregister"; drawingId: string }
   | { type: "frame"; frame: GrayFrame };
 
@@ -72,16 +84,25 @@ export type TrackingWorker = {
   terminate: () => void;
 };
 
-export type PointingRequest = {
-  drawingId: string;
+export type Relocation = {
   drawing: Drawing;
+  reference: GrayFrame;
+};
+
+export type RelocationDependencies = {
+  provider: Provider;
+  apiKey: string;
+  capture: OverlayCapture;
+  captureReference: () => GrayFrame | null;
+  findPoints: OverlayPointLookup;
+  logger: Logger;
 };
 
 export type TrackingSessionRequest = {
   drawingStore: DrawingStore;
   worker: TrackingWorker;
   captureFrame: () => GrayFrame | null;
-  requestPoint: (request: PointingRequest) => void;
+  requestPoint: (drawing: Drawing) => Promise<Relocation | null>;
   schedule: (task: () => void, intervalInMilliseconds: number) => () => void;
   nowInMilliseconds: () => number;
 };
@@ -89,20 +110,32 @@ export type TrackingSessionRequest = {
 export type VideoTrackingRequest = {
   drawingStore: DrawingStore;
   videoElement: HTMLVideoElement;
-  requestPoint: (request: PointingRequest) => void;
+  requestPoint: (drawing: Drawing) => Promise<Relocation | null>;
 };
 
 export type TrackingRuntime = TrackingSessionRequest & {
   drawingsById: Map<string, Drawing>;
+  trackedIds: Set<string>;
+  lostIds: Set<string>;
+  isFrameInFlight: boolean;
+  isStopped: boolean;
   pointRetry: PointRetry;
 };
 
 export type PointRetryRequest = {
-  requestPoint: (request: PointingRequest) => void;
+  requestPoint: (drawing: Drawing) => Promise<void>;
   nowInMilliseconds: () => number;
 };
 
+export type PointRetryState = {
+  lostSinceById: Map<string, number>;
+  attemptCountById: Map<string, number>;
+  lastRequestAtInMilliseconds: number;
+  isRequestInFlight: boolean;
+};
+
 export type PointRetry = {
-  requestIfAllowed: (drawing: Drawing) => void;
+  considerLostDrawing: (drawing: Drawing) => void;
+  forgetLoss: (drawingId: string) => void;
   forgetDrawing: (drawingId: string) => void;
 };

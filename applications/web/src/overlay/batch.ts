@@ -161,10 +161,10 @@ function buildFigureDrawing(
   };
 }
 
-function normalizedPoint([y, x]: Coordinates): NormalizedPoint {
+export function normalizedPoint([y, x]: Coordinates): NormalizedPoint {
   return { x, y };
 }
 
-function normalizedBox([top, left, bottom, right]: Box): NormalizedBox {
+export function normalizedBox([top, left, bottom, right]: Box): NormalizedBox {
   return { x: left, y: top, width: right - left, height: bottom - top };
 }
