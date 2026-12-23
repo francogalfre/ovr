@@ -9,12 +9,17 @@ export const WORKER_FILE_NAME = "sw.js";
 
 export const ON_DEMAND_CHUNK_NAME = "solids";
 
+const SEGMENTER_CHUNK_NAME = "segmenter";
+
 const HTML_FILE_NAME = "index.html";
 const HTML_PATH = "/";
 const SHELL_VERSION_MARKER = "__OVR_SHELL_VERSION__";
 const SHELL_ASSETS_MARKER_PATTERN = /["'`]__OVR_SHELL_ASSETS__["'`]/u;
 const SHELL_VERSION_LENGTH = 12;
-const ON_DEMAND_PATH_PATTERN = new RegExp(`^(?:models/|assets/${ON_DEMAND_CHUNK_NAME}-)`, "u");
+const ON_DEMAND_PATH_PATTERN = new RegExp(
+  `^(?:models/|assets/(?:${ON_DEMAND_CHUNK_NAME}|${SEGMENTER_CHUNK_NAME})-)`,
+  "u",
+);
 const SHELL_FILE_EXTENSIONS = new Set([
   "css",
   "html",

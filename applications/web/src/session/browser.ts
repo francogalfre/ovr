@@ -9,6 +9,8 @@ import type { LiveToolOutput } from "@ovr/contracts/live/contract";
 import { startMicrophone } from "@/audio/microphone";
 import { watchBrowserMicrophone } from "@/audio/browser";
 import { createBrowserCameraCapture } from "@/camera/browser-capture";
+import { cutBrowserOutlines } from "@/contour/browser";
+import { addDeviceOutlines } from "@/contour/lookup";
 import { isShowingLiveVideo } from "@/camera/live";
 import { debugLogs } from "@/debug/client";
 import { createDebugIdentifier } from "@/debug/identifier";
@@ -91,7 +93,10 @@ function answerBrowserToolCall(
     drawingStore: guardDrawingStore(drawingStore, request.isCurrentSession, isSameCamera),
     capture: createBrowserCameraCapture(videoElement),
     captureReference: createReferenceCapture(videoElement),
-    findPoints: createOverlayPointLookup(browserFetch, logger),
+    findPoints: addDeviceOutlines(
+      createOverlayPointLookup(browserFetch, logger),
+      cutBrowserOutlines,
+    ),
     findSketch: createSketchLookup({ fetch: browserFetch, logger, loadLibrary }),
     checkStep: (input) => requestStepCheck({ ...input, fetch: browserFetch, logger }),
     readPhoto: (input) => requestPhotoGuide({ ...input, fetch: browserFetch, logger }),

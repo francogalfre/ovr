@@ -30,11 +30,6 @@ export const ModelFoundSchema = z.object({
   label: z.string(),
   point: CoordinatesSchema,
   box: BoxSchema.optional(),
-  ["outline"]: z
-    .array(CoordinatesSchema)
-    .max(MAXIMUM_OUTLINE_POINT_COUNT)
-    .optional()
-    .catch(undefined),
   confidence: coordinateSchema,
 });
 
@@ -76,7 +71,6 @@ export const PointInputSchema = z.object({
     .array(z.string().trim().min(1))
     .min(1)
     .max(MAXIMUM_LABEL_COUNT, `Point request accepts at most ${MAXIMUM_LABEL_COUNT} labels`),
-  outlineLabels: z.array(z.string().trim().min(1)).max(MAXIMUM_LABEL_COUNT).optional(),
 });
 
 export const SceneInputSchema = z.object({
