@@ -4,6 +4,7 @@ import type { ToolDependencies } from "@/tools/schema";
 import { answerToolCall } from "@/tools/dispatch";
 import { listRoomPlacements } from "@/room/placements";
 import { listRoomObjects } from "@/room/register";
+import { dropCameraDrawings } from "@/session/drop";
 import { removeSolidDrawings } from "@/solid/sync";
 import { PENDING_STROKES } from "@/solid/signs";
 
@@ -46,6 +47,7 @@ describe("objects that stay in the room", () => {
     await Bun.sleep(1);
     room.turnOff();
     camera.isSame = false;
+    dropCameraDrawings(harness.dependencies.drawingStore);
     scenes.build("a teapot");
     await Bun.sleep(1);
 

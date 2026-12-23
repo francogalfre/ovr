@@ -29,8 +29,14 @@ export function fillSlot(request: FillRequest): ObjectState {
   run.dependencies.solidStore.removeSign(entryId);
 
   if (slot === undefined || entry === undefined) {
-    if (slot?.kind === "room") {
+    if (slot?.kind === "room" && run.dependencies.room.getState().isOn) {
       removeRoomObject(entryId, run.dependencies);
+
+      return "replaced";
+    }
+
+    if (slot?.kind === "room") {
+      return fillRoomSlot(request, slot);
     }
 
     return "replaced";
