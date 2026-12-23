@@ -19,7 +19,18 @@ function readNoise(column: number, row: number): number {
   return (Math.imul(mixed ^ (mixed >>> 13), 1_274_126_177) >>> 0) % 200;
 }
 
+const scenes = new Map<string, ReferenceFrame>();
+
 export function createScene(offsetX = 0, offsetY = 0): ReferenceFrame {
+  const name = `${offsetX},${offsetY}`;
+  const scene = scenes.get(name) ?? paintScene(offsetX, offsetY);
+
+  scenes.set(name, scene);
+
+  return { ...scene, pixels: scene.pixels.slice() };
+}
+
+function paintScene(offsetX: number, offsetY: number): ReferenceFrame {
   const pixels = Uint8Array.from({ length: FRAME_WIDTH * FRAME_HEIGHT }, (_, index) => {
     const x = (index % FRAME_WIDTH) + offsetX;
     const y = Math.floor(index / FRAME_WIDTH) + offsetY;
