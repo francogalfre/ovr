@@ -105,6 +105,41 @@ How GPT-Live works, read on 2026-12-18 and still what the code relies on:
 - **Transport** ([WebRTC guide](https://developers.openai.com/api/docs/guides/voice-webrtc?api=live)): the browser makes the SDP offer. Video is H.264, added with a send-only transceiver and swapped with `replaceTrack`. A data channel carries JSON events.
 - **Delegation** ([delegation guide](https://developers.openai.com/api/docs/guides/live-delegation)): in Responses mode GPT-Live hands tool work to a Responses model with custom functions, MCP, web search or file search. In client mode the app runs the backend and returns results with `session.commentary.append` or `session.thinking.append`. Ovr uses Responses mode. Changing mode needs a new session.
 
+## Outlines cut on the device
+
+Measured on 2026-12-23 on a 12 core computer, not a phone: 11 objects with hand drawn reference polygons (pliers, cutter, hammer, screwdriver, level and red pliers in a real tool case seen in a phone screen recording; a mug, plant, remote, scissors and screw from public domain photos), with boxes 5 to 10 percent off. The score is intersection over union (IoU) with the reference, higher is better. Browser models ran in headless Chrome on single thread WebAssembly under our content security policy plus `wasm-unsafe-eval`.
+
+| method | mean IoU | time per object | download | license | needs |
+| --- | --- | --- | --- | --- | --- |
+| the box alone | 0.51 | none | 0 | | |
+| **color cut in TypeScript** (`applications/web/src/contour`) | **0.65, 0.67 with the box fallback** | median 70 ms, max 236 ms | 10 kB | ours | no change |
+| EdgeTAM, fp16 encoder | 0.63 | 1.7 s | 44 MB | Apache 2.0 | `wasm-unsafe-eval` |
+| MediaPipe MagicTouch v1, cropped to the box | 0.63 | 0.12 s | 18 MB | Apache 2.0 | `wasm-unsafe-eval` |
+| MediaPipe MagicTouch v2, cropped to the box | 0.56 | 5.5 s | 45 MB, one file over 25 MiB | Apache 2.0 | `wasm-unsafe-eval` |
+| SlimSAM 77, quantized, box as two points | 0.49 | 6 s | 27 MB | Apache 2.0 | `wasm-unsafe-eval` |
+
+Not measured: EdgeSAM (its license does not allow commercial use) and SAM 2.1 tiny (encoder over the 25 MiB asset limit). The table compares the first version of the cut, before the cleaning and the edge check below.
+
+**These 11 objects were used for tuning**: every threshold of the cut was chosen on them, so their numbers are optimistic. The comparison with the old polygons of `gemini-3.5-flash-lite` rests on two of them, from one real session: pliers 0.28 and cutter 0.03, against 0.45 and 0.67 for the cut.
+
+The cut is GrabCut style with one round: color mixtures for inside and outside the box, neighbor contrast links and a max flow. A second round with mixtures refitted on the first cut was measured and dropped (mean 0.64 against 0.65, the mug fell from 0.87 to 0.67). The mask is then closed (radius 2) and opened (radius 1) at working scale, which removes thin spurs and narrow bites. An outline with more than a tenth of its length, in one stretch, over a place with no color edge is drawn as a box. The share of area lost by the opening and the perimeter against the convex hull were measured as doubt signals and do not separate good cuts from bad ones (a plant scores like a leaked mug).
+
+On 2026-12-23 a held out set of 11 more everyday objects (public domain and CC0 photos of cutlery, knives, padlocks, a wrench, a whisk, a corkscrew, butter and an eggshell, mostly on plain backgrounds) got reference polygons before any run, and was run once, after tuning. Three boxes per object, 33 runs per set. "Shown" is what the app draws, a box scoring as a box.
+
+| | tuning, first version | tuning, now | held out, first version | held out, now |
+| --- | --- | --- | --- | --- |
+| mean IoU of the box alone | 0.51 | 0.51 | 0.53 | 0.53 |
+| mean IoU shown | 0.67 | 0.67 | 0.85 | 0.81 |
+| runs drawn as a box | 9 | 11 | 1 | 5 |
+| mean IoU of the outlines drawn | 0.73 | 0.74 | 0.85 | 0.86 |
+| outlines under 0.6 | 6 | 5 | 0 | 0 |
+
+The edge check did not generalize well. On the held out set it turned into boxes a good butter block (0.95), an eggshell with a small spur (0.91) and a loose corkscrew (0.62), and without it that set scores 0.85 with 1 box. It stays because what it removes on the tuning set (a mug with a bite out of it) is what a user notices most, and a box is never ugly. This should be decided again on real phone frames.
+
+It is not good everywhere. In the tool case, the hammer and part of the screwdriver and red pliers runs become a box, since black tools on a black case have no color edge. Some outlines that pass are still wrong: a brass padlock takes in part of the dark background, and the tines of a fork merge into a wavy end. The drawn outline keeps the 8 smoothing passes and 3 px gap of `overlay/smooth.ts`: at screen scale they scored 0.65, against 0.64 with 2 passes.
+
+Speed: in headless Chrome on the same computer the first outline takes about 150 to 300 ms with the worker load, three outlines about 180 ms. Chrome's CPU throttling does not reach a worker (a busy loop took 92 ms in the worker without it and 111 ms at 6x, against 442 ms on the main thread), so a slow phone was approximated by running the cut in Bun under a Linux CPU quota: at 4x, median 0.5 s and at most 1.1 s for one object, about 1 s for three; at 6x, median 0.65 s, at most 1.7 s, 1.3 to 2.4 s for three. A smaller working side was faster and clearly worse (at 160 px, 7 outlines under 0.6 against 5), so it stays 200 px.
+
 ## Locked decisions
 
 Each decision has a date. Changing one means writing a new line, not editing the old one.
@@ -167,3 +202,4 @@ Each decision has a date. Changing one means writing a new line, not editing the
 - **2026-12-23**: Feedback is a public GitHub issue form (`.github/ISSUE_TEMPLATE/feedback.yml`). The app links to it from the settings and prefills only the provider and the app language in the address: never keys, transcripts or diagnostics. There is no feedback server or telemetry.
 - **2026-12-23**: A `find` ring needs the sighting to be confirmed on the current frame against the movement of the whole view, or by a match with no rival anywhere in the frame. Something that moved while the camera did not is left unmarked, which is preferred over ringing a look-alike. The last frame sent is dropped 5 seconds after its request by a timer, the only time it is needed.
 - **2026-12-23**: On the key screen the data and cost notes are a disclosure above the key field, so the main button fits a 375x667 phone. Its summary line is always visible and states the catch, including Gemini's age limit; the full notice is unchanged inside. This replaces showing the whole notice expanded.
+- **2026-12-23**: An `outline` is cut on the device, in a web worker, from the box and point of the pointing request and the frame that request saw, with our own color cut and no model (see [Outlines cut on the device](#outlines-cut-on-the-device)). This replaces the polygon asked to the pointing model on 2026-12-22, which is no longer requested. No frame leaves the device or is stored. The worker loads on the first outline and is not precached. Cuts run one at a time and each outline has a 1000 ms deadline from its start; a late one is drawn as a box, its worker is terminated and the rest continue in a new one. The worker ends with the conversation and is not started again in a browser that cannot cut. A late, failed or doubtful cut (no piece at the point, under 75 percent in one piece, too small, spanning under 70 percent of the box, leaking to its limits, or a long stretch over no color edge) is drawn as a box. The overlay answer waits for the cut. It needs `OffscreenCanvas` 2D in a worker, iOS 16.4 ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/OffscreenCanvas), read 2026-12-23); without it the mark is a box. A real iPhone is not measured.

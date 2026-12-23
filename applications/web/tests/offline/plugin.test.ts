@@ -41,7 +41,12 @@ describe("fillWorkerSource", () => {
 
 describe("on demand files", () => {
   test("leaves the 3D chunk and the models out of the shell", () => {
-    const files = ["assets/main-1.js", "assets/solids-1.js", "models/food/colormap.png"];
+    const files = [
+      "assets/main-1.js",
+      "assets/solids-1.js",
+      "assets/segmenter-1.js",
+      "models/food/colormap.png",
+    ];
 
     expect(selectShellFiles(files)).toEqual(["assets/main-1.js"]);
   });

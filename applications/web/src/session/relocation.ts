@@ -1,4 +1,6 @@
 import { createBrowserCameraCapture } from "@/camera/browser-capture";
+import { cutBrowserOutlines } from "@/contour/browser";
+import { addDeviceOutlines } from "@/contour/lookup";
 import { debugLogs } from "@/debug/client";
 import { createOverlayPointLookup } from "@/overlay/tool";
 import { browserFetch } from "@/session/fetch";
@@ -17,7 +19,10 @@ export function createBrowserRelocation(
     apiKey: settings.apiKey,
     capture: createBrowserCameraCapture(videoElement),
     captureReference: createReferenceCapture(videoElement),
-    findPoints: createOverlayPointLookup(browserFetch, logger),
+    findPoints: addDeviceOutlines(
+      createOverlayPointLookup(browserFetch, logger),
+      cutBrowserOutlines,
+    ),
     logger,
   });
 }

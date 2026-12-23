@@ -24,6 +24,7 @@ Ovr points a camera and a microphone at people's homes. Read this before touchin
 - Nothing is captured in the background. Closing the session stops the tracks.
 - During a session, camera video and audio go to the selected provider: Google for Gemini or OpenAI for GPT-Live. What each provider may do with them is below.
 - Frames sent for a mark or a check are used for that call and dropped.
+- Outlines are cut on the device: a web worker reads the frame the pointing request already sent, keeps it only for that cut and sends nothing anywhere.
 - No analytics tool receives frames, audio or transcripts.
 - Memory keeps short text, never images, audio, transcripts, provider answers or keys, see below.
 
