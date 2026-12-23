@@ -60,6 +60,12 @@ function syncDrawings(runtime: TrackingRuntime): void {
   }
 }
 
+function moveStoredDrawing(runtime: TrackingRuntime, drawing: Drawing): void {
+  const color = runtime.drawingsById.get(drawing.id)?.color;
+
+  runtime.drawingStore.updateDrawing(color === undefined ? drawing : { ...drawing, color });
+}
+
 function applyUpdate(runtime: TrackingRuntime, update: TrackingUpdate): void {
   if (!runtime.trackedIds.has(update.drawingId)) {
     return;
@@ -73,7 +79,7 @@ function applyUpdate(runtime: TrackingRuntime, update: TrackingUpdate): void {
 
   runtime.lostIds.delete(update.drawingId);
   runtime.pointRetry.forgetLoss(update.drawingId);
-  runtime.drawingStore.updateDrawing(update.drawing);
+  moveStoredDrawing(runtime, update.drawing);
 }
 
 function handleWorkerMessage(
@@ -105,7 +111,7 @@ async function relocateDrawing(runtime: TrackingRuntime, drawing: Drawing): Prom
   runtime.lostIds.delete(drawing.id);
   runtime.pointRetry.forgetLoss(drawing.id);
   registerDrawing(runtime, relocation.drawing, relocation.reference);
-  runtime.drawingStore.updateDrawing(relocation.drawing);
+  moveStoredDrawing(runtime, relocation.drawing);
 }
 
 function captureAndSendFrame(runtime: TrackingRuntime): void {

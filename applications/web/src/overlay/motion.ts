@@ -2,6 +2,7 @@ import {
   DRAWING_DRAW_IN_IN_MILLISECONDS,
   DRAWING_ENTRANCE_INITIAL_SCALE,
   DRAWING_FADE_OUT_IN_MILLISECONDS,
+  DRAWING_LOST_FADE_OUT_IN_MILLISECONDS,
 } from "@/overlay/limits";
 import type { DrawingEntry } from "@ovr/contracts/overlay/drawing";
 import type { DrawingAppearance } from "@/overlay/schema";
@@ -50,8 +51,11 @@ function computeVisibilityOpacity(entry: DrawingEntry, nowInMilliseconds: number
     return entry.isVisible ? 1 : 0;
   }
 
+  const durationInMilliseconds = entry.isVisible
+    ? DRAWING_FADE_OUT_IN_MILLISECONDS
+    : DRAWING_LOST_FADE_OUT_IN_MILLISECONDS;
   const progress = clamp(
-    (nowInMilliseconds - changedAtInMilliseconds) / DRAWING_FADE_OUT_IN_MILLISECONDS,
+    (nowInMilliseconds - changedAtInMilliseconds) / durationInMilliseconds,
     0,
     1,
   );

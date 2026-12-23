@@ -9,6 +9,7 @@ import type {
   DrawingStore,
   ReferenceFrame,
 } from "@ovr/contracts/overlay/drawing";
+import type { FigureColor } from "@ovr/contracts/overlay/figures";
 
 function notifyListeners(state: DrawingStoreState): void {
   for (const listener of state.listeners) {
@@ -83,6 +84,15 @@ function updateDrawing(state: DrawingStoreState, drawing: Drawing): void {
     state,
     state.entries.map((entry) =>
       entry.drawing.id === drawing.id ? replaceDrawing(entry, drawing, state.clock()) : entry,
+    ),
+  );
+}
+
+function recolorDrawing(state: DrawingStoreState, id: string, color: FigureColor): void {
+  setEntries(
+    state,
+    state.entries.map((entry) =>
+      entry.drawing.id === id ? { ...entry, drawing: { ...entry.drawing, color } } : entry,
     ),
   );
 }
@@ -197,6 +207,7 @@ export function createDrawingStore(clock: () => number): DrawingStore {
       addDrawing(state, drawing, reference),
     takeReference: (id: string) => takeReference(state, id),
     updateDrawing: (drawing: Drawing) => updateDrawing(state, drawing),
+    recolorDrawing: (id: string, color: FigureColor) => recolorDrawing(state, id, color),
     hideDrawing: (id: string) => hideDrawing(state, id),
     keepDrawing: (id: string) => keepDrawing(state, id),
     removeDrawing: (id: string) => removeDrawing(state, id),

@@ -43,8 +43,11 @@ How to write here:
 - 2026-12-22: Memory is `applications/web/src/memory`, schema in `packages/contracts/src/memory`. `MEMORY_MIGRATIONS` is empty: version 1 is the first. Tests use `fake-indexeddb`. `database.load` and `update` never create the database (the upgrade is aborted), so nothing is left after deletion, even from a second tab.
 - 2026-12-22: The stored task schema must accept everything a running task can hold: photo tasks carry `confidence` and up to 40 items of 100 characters (`MAXIMUM_PHOTO_*` in `packages/contracts/src/guide/limits.ts`). Zod strips unknown keys, so add new `TaskStep` fields to `packages/contracts/src/memory/schema.ts` too.
 - 2026-12-22: Memory store changes go through the single write queue in `memory/store.ts`: publish state that a save depends on inside the queued job, not before it. `tests/memory/race.test.ts` holds the queue to check this. In fake-indexeddb a blocked delete works like a browser: hold a connection without a `versionchange` handler.
+- 2026-12-23: Headless Chrome crops a fake portrait video (720x1280 file, 720x1080 stream), so scale fake pointing coordinates to the stream. The fake pointing model must answer nothing while the video shows the wall, or the point retry places marks on it.
 
 ## Open
+
+- 2026-12-23: A mark whose patch has no texture is never tracked, so it stays on screen when the camera leaves (also after a relocation onto a flat spot). The iPhone report of a mark never drawn (#66) was not reproduced: a slow pointing request, a label the model rewrote (`live/point/label.ts` drops it) or a tool never called are all possible. Lost mark timing, inks and widths are not tried on a real phone.
 
 - 2026-12-22: Memory and `remember` were checked only in headless Chrome with a simulated Gemini: whether real models call `remember`, obey the never-health rule and announce it is unverified, as is IndexedDB on Safari or a phone.
 - 2026-12-22: The first deploy (#64) and its smoke test passed on `workers.dev`. Not tried: a narrower token role, a rollback, and the published app on a phone.

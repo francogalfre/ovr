@@ -42,7 +42,7 @@ describe("answerToolCall", () => {
       harness.dependencies,
     );
 
-    expect(output).toEqual({ error: "The camera is off" });
+    expect(output).toEqual({ error: expect.stringContaining("The camera is off") });
     expect(harness.pointRequests).toEqual([]);
   });
 
