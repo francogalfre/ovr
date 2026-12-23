@@ -2,7 +2,7 @@ import type { Logger } from "@ovr/observability/schema";
 
 import type { FigureColor } from "@ovr/contracts/overlay/figures";
 import type { Drawing, DrawingStore, ReferenceFrame } from "@ovr/contracts/overlay/drawing";
-import type { PixelPoint, PixelSize } from "@ovr/contracts/overlay/schema";
+import type { OverlayOutput, PixelPoint, PixelSize } from "@ovr/contracts/overlay/schema";
 import type { PointFound, PointResponse } from "@ovr/contracts/point/schema";
 import type { Provider } from "@ovr/contracts/provider/schema";
 
@@ -10,6 +10,8 @@ export type OverlayDrawingBatch = {
   drawings: readonly Drawing[];
   missing: string[];
 };
+
+export type MissingReport = Pick<OverlayOutput, "reason" | "error">;
 
 export type PixelBox = {
   x: number;

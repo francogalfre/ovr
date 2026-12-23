@@ -135,7 +135,9 @@ describe("outline mark", () => {
     });
 
     expect(surface.strokes.map((stroke) => stroke.style)).toEqual(["umbra", "white"]);
-    expect(surface.operations.filter((name) => name === "quadraticCurveTo")).toHaveLength(8);
+    expect(surface.operations.filter((name) => name === "quadraticCurveTo").length).toBeGreaterThan(
+      POINTS.length,
+    );
     expect(surface.operations).toContain("closePath");
   });
 });

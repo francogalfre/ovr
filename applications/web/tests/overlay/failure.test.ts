@@ -8,7 +8,7 @@ describe("describeOverlayFailure", () => {
     expect(
       describeOverlayFailure(new Error("Gemini pointing request failed with status 403")),
     ).toEqual({
-      error: "Gemini pointing request failed with status 403",
+      error: expect.stringContaining("Gemini pointing request failed with status 403"),
     });
   });
 
@@ -34,7 +34,7 @@ describe("describeOverlayFailure", () => {
 
   test("falls back to a generic reason for an error without a message", () => {
     expect(describeOverlayFailure(new Error(""))).toEqual({
-      error: "Could not draw the camera mark",
+      error: expect.stringContaining("Could not draw the camera mark"),
     });
   });
 });

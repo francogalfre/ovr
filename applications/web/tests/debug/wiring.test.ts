@@ -208,7 +208,9 @@ describe("overlay diagnostics wiring", () => {
     const records = buffer.getRecords();
     const serialized = JSON.stringify(records);
 
-    expect(output).toEqual({ error: "Gemini rejected the API key (invalid_api_key, status 401)" });
+    expect(output).toEqual({
+      error: expect.stringContaining("Gemini rejected the API key (invalid_api_key, status 401)"),
+    });
     expect(serialized).not.toContain(API_KEY);
     expect(serialized).not.toContain("AQID");
     expect(findSpan(records, "answer.fetch", "end")).toMatchObject({

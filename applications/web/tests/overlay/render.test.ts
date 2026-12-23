@@ -61,7 +61,7 @@ describe("drawing renderers", () => {
     expect(surface.strokes[0]?.style).toBe(TEST_PALETTE.outline);
     expect(surface.strokes[0]?.lineWidth).toBe(MARK_STROKE_IN_PIXELS + 2 * OUTLINE_WIDTH_IN_PIXELS);
     expect(surface.strokes[1]?.style).toBe(TEST_PALETTE.white);
-    expect(surface.strokes[1]?.lineWidth).toBe(2.5);
+    expect(surface.strokes[1]?.lineWidth).toBe(MARK_STROKE_IN_PIXELS);
     expect(surface.strokes.every((stroke) => stroke.shadowBlur === 0)).toBe(true);
     expect(surface.shadowColor).toBe("");
   });

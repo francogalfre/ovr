@@ -32,7 +32,11 @@ export function buildDrawingBatch(
   const itemDrawings = items.flatMap((item, index) => {
     const drawing = buildDrawing(toolCallId, item, index, points);
 
-    return drawing === null ? [] : [drawing];
+    if (drawing === null) {
+      return [];
+    }
+
+    return [item.color === undefined ? drawing : { ...drawing, color: item.color }];
   });
   const figureDrawings =
     figures.length === 0 ? [] : [buildFigureDrawing(toolCallId, items.length, figures)];
