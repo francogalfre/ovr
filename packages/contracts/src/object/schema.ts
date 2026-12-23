@@ -9,7 +9,7 @@ import { SketchPlacementSchema, SketchSizeSchema } from "@ovr/contracts/sketch/s
 
 export const MAXIMUM_OBJECT_COUNT = 6;
 
-export const MAXIMUM_OBJECT_NAME_LENGTH = 120;
+export const MAXIMUM_OBJECT_NAME_LENGTH = 200;
 
 export const MAXIMUM_OBJECT_LABEL_LENGTH = 20;
 
@@ -26,7 +26,7 @@ function createOptionalText(maximumLength: number) {
 }
 
 function createPlainObject(name: string) {
-  return { name, label: undefined, emoji: undefined, target: undefined };
+  return { name, label: undefined, emoji: undefined, target: undefined, fromCamera: false };
 }
 
 const RequestedObjectSchema = z.union([
@@ -36,6 +36,7 @@ const RequestedObjectSchema = z.union([
     label: createOptionalText(MAXIMUM_OBJECT_LABEL_LENGTH),
     emoji: createOptionalText(MAXIMUM_EMOJI_LENGTH),
     target: createOptionalText(MAXIMUM_TARGET_LENGTH),
+    fromCamera: z.boolean().default(false).catch(false),
   }),
 ]);
 

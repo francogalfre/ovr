@@ -1,9 +1,17 @@
 import type { ToolDependencies } from "@/tools/schema";
-import type { Group, Object3D, OrthographicCamera, Scene, WebGLRenderer } from "three";
+import type {
+  BufferGeometry,
+  Group,
+  Object3D,
+  OrthographicCamera,
+  Scene,
+  WebGLRenderer,
+} from "three";
 
 import type { DrawingStore, ReferenceFrame } from "@ovr/contracts/overlay/drawing";
 import type { NormalizedPoint, PixelPoint, PixelSize } from "@ovr/contracts/overlay/schema";
-import type { Piece, SceneAnswer } from "@ovr/contracts/object/scene";
+import type { SketchFigure } from "@ovr/contracts/overlay/figures";
+import type { Piece, SolidMaterial } from "@ovr/contracts/object/scene";
 import type { ObjectArguments, RequestedObject } from "@ovr/contracts/object/schema";
 import type { Provider } from "@ovr/contracts/provider/schema";
 import type { SketchStroke } from "@ovr/contracts/sketch/schema";
@@ -31,10 +39,11 @@ export type SolidStore = {
 export type SceneLookupRequest = {
   provider: Provider;
   apiKey: string;
-  names: readonly string[];
+  name: string;
+  image: string | null;
 };
 
-export type SceneLookup = (request: SceneLookupRequest) => Promise<SceneAnswer>;
+export type SceneLookup = (request: SceneLookupRequest) => Promise<readonly Piece[]>;
 
 export type SolidToolPorts = {
   findScene: SceneLookup;
@@ -49,13 +58,21 @@ export type PlannedObject = {
   model: Object3D | null;
 };
 
-export type ObjectPlan = {
-  objects: PlannedObject[];
-  reason: string | null;
-};
-
 export type ShownObject = PlannedObject & {
   strokes: readonly SketchStroke[];
+};
+
+export type BuildContext = {
+  dependencies: ToolDependencies;
+  deadline: Deadline;
+  failures: string[];
+  isSupported: boolean;
+  image: string | null;
+};
+
+export type ReferencePicture = {
+  image: string | null;
+  reason: string | null;
 };
 
 export type Deadline = {
@@ -100,19 +117,39 @@ export type LocatedObjects = {
   reference: ReferenceFrame | null;
 };
 
-export type ShowRequest = {
+export type SlotEntry = {
+  id: string;
+  index: number;
+  requested: RequestedObject;
+};
+
+export type ScreenSlot = {
+  kind: "screen";
+  id: string;
+  index: number;
+  figure: SketchFigure;
+};
+
+export type TargetSlot = {
+  kind: "target";
+  id: string;
+  index: number;
+  target: string;
+  point: NormalizedPoint;
+};
+
+export type Slot = ScreenSlot | TargetSlot;
+
+export type SlotRequest = {
   callId: string;
   objectArguments: ObjectArguments;
-  objects: readonly ShownObject[];
   located: LocatedObjects;
 };
 
-export type AnchoredObject = {
-  id: string;
-  target: string;
-  point: NormalizedPoint;
-  model: Object3D;
-  text: string;
+export type FillRequest = {
+  slot: Slot;
+  object: ShownObject;
+  objectArguments: ObjectArguments;
 };
 
 export type ReportRequest = {
@@ -125,6 +162,38 @@ export type ReportRequest = {
 export type SolidNode = {
   anchor: Group;
   spin: Group;
+  appearedAtInMilliseconds: number;
+};
+
+export type SunSetting = {
+  intensity: number;
+  direction: readonly [number, number, number];
+};
+
+export type Detail = {
+  round: number;
+  rings: number;
+  tube: number;
+  side: number;
+  corner: number;
+};
+
+export type TubeRequest = {
+  points: readonly (readonly [number, number, number])[];
+  thickness: number;
+  isSmooth: boolean;
+  radialSegments: number;
+};
+
+export type Budget = {
+  triangles: number;
+  copies: number;
+};
+
+export type MeshBucket = {
+  material: SolidMaterial;
+  color: string;
+  parts: BufferGeometry[];
 };
 
 export type StageEnvironment = {
@@ -146,17 +215,6 @@ export type StageState = {
   isDirty: boolean;
   signature: string;
   canvasSize: PixelSize;
-};
-
-export type BuildPorts = {
-  dependencies: ToolDependencies;
-  deadline: Deadline;
-  failures: string[];
-};
-
-export type PreparedObjects = {
-  objects: ShownObject[];
-  reason: string | null;
 };
 
 export type SyncState = {

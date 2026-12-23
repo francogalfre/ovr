@@ -1,0 +1,7 @@
+export const MAXIMUM_COPY_COUNT_PER_PIECE = 160;
+
+export const MAXIMUM_COPY_COUNT_PER_OBJECT = 320;
+
+export const MAXIMUM_TRIANGLE_COUNT_PER_OBJECT = 30_000;
+
+export const MANY_COPY_COUNT = 6;

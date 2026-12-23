@@ -1,7 +1,13 @@
 import type { LiveToolOutput } from "@ovr/contracts/live/contract";
 
 import { normalizeTarget } from "@/overlay/targets";
+import { DEADLINE_MESSAGE } from "@/solid/deadline";
 import type { ShownObject, ReportRequest } from "@/solid/schema";
+import { UNSUPPORTED_MESSAGE } from "@/solid/support";
+
+const UNBUILT_REASON = "some could not be shown in 3D";
+
+const KNOWN_REASONS = [DEADLINE_MESSAGE, UNSUPPORTED_MESSAGE];
 
 export function describeObjects(request: ReportRequest): LiveToolOutput {
   const { objects, reason, skippedNames } = request;
@@ -25,6 +31,10 @@ export function describeObjects(request: ReportRequest): LiveToolOutput {
   };
 
   return reason === null ? output : { ...output, reason };
+}
+
+export function describeFailures(failures: readonly string[]): string {
+  return KNOWN_REASONS.find((reason) => failures.includes(reason)) ?? failures[0] ?? UNBUILT_REASON;
 }
 
 function listNames(objects: readonly ShownObject[]): string[] {

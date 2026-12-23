@@ -1,14 +1,17 @@
 import type { Object3D } from "three";
 
 import type { AnswerFetcher } from "@ovr/contracts/answer/schema";
-import { requestScene } from "@ovr/live/object/object";
 import type { Logger } from "@ovr/observability/schema";
 
 import type { SceneLookup, SolidSource } from "@/solid/schema";
 import { checkStageSupport } from "@/solid/support";
 
 export function createSceneLookup(fetch: AnswerFetcher, logger: Logger): SceneLookup {
-  return (request) => requestScene({ ...request, fetch, logger });
+  return async (request) => {
+    const { requestScene } = await import("@ovr/live/object/object");
+
+    return requestScene({ ...request, fetch, logger });
+  };
 }
 
 export function createSupportCheck(): () => void {

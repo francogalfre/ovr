@@ -19,19 +19,29 @@ describe("ObjectArgumentsSchema", () => {
 });
 
 describe("findObjectModel", () => {
-  test("finds a ready model by emoji, with or without emoji style", () => {
-    expect(findObjectModel("🍅")).toBe("food/tomato");
-    expect(findObjectModel("🍽️")).toBe("food/plate");
+  test("finds a ready model only when the name is exactly that thing", () => {
+    expect(findObjectModel("tomato")).toBe("food/tomato");
+    expect(findObjectModel(" A Frying Pan ")).toBe("food/pan");
   });
 
-  test("returns null when there is none", () => {
-    expect(findObjectModel("🚲")).toBeNull();
+  test("returns null for anything more specific or unknown", () => {
+    expect(findObjectModel("coffee machine")).toBeNull();
+    expect(findObjectModel("hammer with a yellow handle")).toBeNull();
     expect(findObjectModel("__proto__")).toBeNull();
-    expect(findObjectModel(undefined)).toBeNull();
   });
 
   test("offers between 30 and 50 models", () => {
-    expect(Object.keys(OBJECT_MODELS).length).toBeGreaterThanOrEqual(30);
-    expect(Object.keys(OBJECT_MODELS).length).toBeLessThanOrEqual(50);
+    expect(new Set(Object.values(OBJECT_MODELS)).size).toBeGreaterThanOrEqual(30);
+    expect(new Set(Object.values(OBJECT_MODELS)).size).toBeLessThanOrEqual(50);
+  });
+});
+
+describe("fromCamera", () => {
+  test("is off unless the model sets it", () => {
+    const parsed = ObjectArgumentsSchema.parse({
+      objects: ["a mug", { name: "a cup", fromCamera: true }, { name: "a jar", fromCamera: "yes" }],
+    });
+
+    expect(parsed.objects.map((object) => object.fromCamera)).toEqual([false, true, false]);
   });
 });

@@ -1,6 +1,6 @@
 import type { Deadline } from "@/solid/schema";
 
-const SKETCH_SHARE_RATIO = 0.4;
+const SKETCH_SHARE_RATIO = 0.25;
 
 export const DEADLINE_MESSAGE = "it took too long";
 

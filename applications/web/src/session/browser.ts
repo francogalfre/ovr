@@ -39,7 +39,7 @@ import { createReferenceCapture } from "@/tracking/capture";
 
 const DRAWING_DEADLINE_IN_MILLISECONDS = 4000;
 
-const OBJECT_DEADLINE_IN_MILLISECONDS = 15_000;
+const OBJECT_DEADLINE_IN_MILLISECONDS = 32_000;
 
 const SEARCH_CLOCK = {
   now: () => performance.now(),

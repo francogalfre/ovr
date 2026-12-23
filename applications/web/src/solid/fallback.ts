@@ -1,43 +1,25 @@
+import type { RequestedObject } from "@ovr/contracts/object/schema";
+
+import type { BuildContext, ShownObject } from "@/solid/schema";
 import { describeSketchFailure } from "@/tools/reason";
-import type { ToolDependencies } from "@/tools/schema";
-import type { Deadline, ObjectPlan, ShownObject } from "@/solid/schema";
 
-export async function sketchUnbuiltObjects(
-  plan: ObjectPlan,
-  dependencies: ToolDependencies,
-  deadline: Deadline,
-): Promise<ShownObject[]> {
-  const unbuilt = plan.objects.filter((object) => object.model === null);
-  const strokes = await requestStrokes(unbuilt, dependencies, deadline);
-
-  return plan.objects.map((object) => ({
-    ...object,
-    strokes: object.model === null ? (strokes.shift() ?? []) : [],
-  }));
-}
-
-async function requestStrokes(
-  unbuilt: ObjectPlan["objects"],
-  dependencies: ToolDependencies,
-  deadline: Deadline,
-): Promise<ShownObject["strokes"][]> {
-  if (unbuilt.length === 0) {
-    return [];
-  }
-
+export async function sketchUnbuiltObject(
+  requested: RequestedObject,
+  { dependencies, deadline }: BuildContext,
+): Promise<ShownObject["strokes"]> {
   const { provider, apiKey } = dependencies;
-  const drawings = unbuilt.map(({ requested }) => ({
+  const drawing = {
     subject: requested.name,
     label: requested.label,
     emoji: requested.emoji,
     color: "white" as const,
-  }));
+  };
 
   try {
-    const request = dependencies.findSketch({ provider, apiKey, drawings });
+    const request = dependencies.findSketch({ provider, apiKey, drawings: [drawing] });
     const answer = await deadline.limit(request, 0);
 
-    return [...answer.drawings];
+    return answer.drawings[0] ?? [];
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
 

@@ -3,12 +3,13 @@ import { ObjectArgumentsSchema } from "@ovr/contracts/object/schema";
 import type { ObjectArguments } from "@ovr/contracts/object/schema";
 
 import { startDeadline } from "@/solid/deadline";
-import { sketchUnbuiltObjects } from "@/solid/fallback";
+import { fillSlot } from "@/solid/fill";
 import { locateObjectTargets } from "@/solid/locate";
-import { planObjects } from "@/solid/plan";
-import { describeObjects } from "@/solid/report";
-import type { Deadline, LocatedObjects, PreparedObjects } from "@/solid/schema";
-import { showObjects } from "@/solid/show";
+import { prepareObject, reportFailure } from "@/solid/plan";
+import { captureReferencePicture } from "@/solid/reference";
+import { describeFailures, describeObjects } from "@/solid/report";
+import type { BuildContext, Deadline, LocatedObjects, ShownObject, Slot } from "@/solid/schema";
+import { openSlots } from "@/solid/slots";
 import type { ToolDependencies } from "@/tools/schema";
 
 const INVALID_ARGUMENTS_MESSAGE =
@@ -36,34 +37,67 @@ async function presentObjects(
 ): Promise<LiveToolOutput> {
   const clearCount = dependencies.solidStore.readClearCount();
   const deadline = startDeadline(dependencies.objectDeadlineInMilliseconds);
-  const [{ objects, reason }, located] = await Promise.all([
-    prepareObjects(objectArguments, dependencies, deadline),
-    locateInTime(objectArguments, dependencies, deadline),
-  ]);
+  const reference = await captureReferencePicture(objectArguments.objects, dependencies);
+  const context = createContext(dependencies, deadline, reference.image);
+  const pending = objectArguments.objects.map((requested) => prepareObject(requested, context));
+  const located = await locateInTime(objectArguments, dependencies, deadline);
 
   if (dependencies.solidStore.readClearCount() !== clearCount) {
     return { error: CLEARED_MESSAGE };
   }
 
-  showObjects({ callId, objectArguments, objects, located }, dependencies);
+  const slots = openSlots({ callId, objectArguments, located }, dependencies);
+  const objects = await fillSlots(slots, pending, objectArguments, dependencies);
+
+  if (dependencies.solidStore.readClearCount() !== clearCount) {
+    return { error: CLEARED_MESSAGE };
+  }
+
+  const isIncomplete = objects.some((object) => object.model === null);
 
   return describeObjects({
     objects,
     located,
-    reason,
+    reason: reference.reason ?? (isIncomplete ? describeFailures(context.failures) : null),
     skippedNames: objectArguments.skippedNames,
   });
 }
 
-async function prepareObjects(
-  { objects }: ObjectArguments,
+function createContext(
   dependencies: ToolDependencies,
   deadline: Deadline,
-): Promise<PreparedObjects> {
-  const plan = await planObjects(objects, dependencies, deadline);
-  const shown = await sketchUnbuiltObjects(plan, dependencies, deadline);
+  image: string | null,
+): BuildContext {
+  const context = { dependencies, deadline, failures: [], image, isSupported: true };
 
-  return { objects: shown, reason: plan.reason };
+  try {
+    dependencies.checkSolidSupport();
+  } catch (error) {
+    context.isSupported = false;
+    reportFailure(error instanceof Error ? error.message : "", context);
+  }
+
+  return context;
+}
+
+async function fillSlots(
+  slots: readonly Slot[],
+  pending: readonly Promise<ShownObject>[],
+  objectArguments: ObjectArguments,
+  dependencies: ToolDependencies,
+): Promise<ShownObject[]> {
+  const filled = pending.map(async (preparing, index) => {
+    const object = await preparing;
+    const slot = slots.find((candidate) => candidate.index === index);
+
+    if (slot !== undefined) {
+      fillSlot({ slot, object, objectArguments }, dependencies);
+    }
+
+    return object;
+  });
+
+  return Promise.all(filled);
 }
 
 async function locateInTime(

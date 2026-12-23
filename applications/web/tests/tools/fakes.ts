@@ -12,13 +12,15 @@ import { createHarness } from "@tests/overlay/harness";
 
 export const SQUARE_STROKES = [{ path: "M10 10 H90 V90 H10 Z", color: "white" }] as const;
 
-export const BOX_PIECE = {
+export const BOX_PIECE: Extract<Piece, { solid: "box" }> = {
   solid: "box",
   position: [0, 0, 0],
   rotation: [0, 0, 0],
   size: [10, 10, 10],
   color: "gray",
-} as const satisfies Piece;
+  material: "plastic",
+  copies: [],
+};
 
 const CAMERA_SOURCE = new Blob();
 
@@ -49,7 +51,7 @@ export function createToolHarness(overrides: Partial<ToolDependencies> = {}) {
     isCameraLive: () => true,
     readCameraSource: () => CAMERA_SOURCE,
     readViewport: () => LANDSCAPE_VIEWPORT,
-    findScene: async (request) => ({ objects: request.names.map(() => [BOX_PIECE]) }),
+    findScene: async () => [BOX_PIECE],
     checkSolidSupport: () => {},
     buildSolid: async () => new Group(),
     solidStore: createSolidStore(),
