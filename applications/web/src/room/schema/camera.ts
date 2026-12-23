@@ -64,13 +64,13 @@ export type EngineWindow = {
 
 export type EngineScript = {
   src: string;
-  dataset: { preloadChunks?: string };
+  setAttribute: (name: string, value: string) => void;
   addEventListener: (eventName: string, listener: () => void) => void;
   removeEventListener: (eventName: string, listener: () => void) => void;
   remove: () => void;
 };
 
-export type EngineDocument = {
-  createElement: (tagName: "script") => EngineScript;
-  head: { append: (script: EngineScript) => void };
+export type EngineDocument<Script extends EngineScript = EngineScript> = {
+  createElement: (tagName: "script") => Script;
+  head: { append: (script: Script) => void };
 };
