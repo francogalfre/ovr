@@ -47,6 +47,7 @@ How to write here:
 - 2026-12-23: Headless Chrome crops a fake portrait video (720x1280 file, 720x1080 stream), so scale fake pointing coordinates to the stream. The fake pointing model must answer nothing while the video shows the wall, or the point retry places marks on it.
 - 2026-12-22: `find` is `applications/web/src/find`. Checked in headless Chrome with a simulated Gemini and `getUserMedia` replaced by a canvas stream, at 1280x800 and 390x844: a 34x16 object placed into a still view was asked about 2.6 s into the call and ringed 1 px off; a plain 120 px square under a 20 px/s pan was ringed 5 px off, then stayed put because tracking cannot follow it. In such scripts select the key with `input[name=apiKey]` and run vite as a background task. Headless Chrome may show the app in Spanish: press the button labelled "Iniciar conversación". Identical things on a plain surface are deliberately never ringed by `find`, even with a still camera.
 - 2026-12-23: Test fakes that call a tool from inside `findPoints` must do it once: `overlay` calls `findPoints` again and the test hangs with no output.
+- 2026-12-23: `find` compares every camera frame on the main thread: walk frames with index loops, never `pixels.entries()` (37 ms against 5 ms per comparison on a computer). Slow frame code first shows up as `find` tests over 5 seconds on a busy machine.
 
 ## Open
 
