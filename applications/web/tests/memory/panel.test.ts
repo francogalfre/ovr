@@ -1,0 +1,38 @@
+import { describe, expect, test } from "bun:test";
+
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+
+import { selectMemoryMessages } from "@/memory/messages";
+import type { MemorySnapshot } from "@/memory/schema";
+import { EMPTY_SNAPSHOT } from "@/memory/snapshot";
+import { StoredMemory } from "@/memory/stored";
+
+const messages = selectMemoryMessages("en");
+const noop = () => undefined;
+
+function renderStored(changes: Partial<MemorySnapshot>): string {
+  return renderToStaticMarkup(
+    createElement(StoredMemory, {
+      snapshot: { ...EMPTY_SNAPSHOT, ...changes },
+      machine: null,
+      messages,
+      onDeleteFact: noop,
+      onDeleteTask: noop,
+    }),
+  );
+}
+
+describe("StoredMemory", () => {
+  test("says once that there is nothing yet", () => {
+    expect(renderStored({}).split(messages.nothing)).toHaveLength(2);
+  });
+
+  test("does not claim it is empty when the stored memory could not be read", () => {
+    expect(renderStored({ isSavedMemoryUnread: true })).toBe("");
+  });
+
+  test("shows a known profile", () => {
+    expect(renderStored({ profile: { hand: "left" } })).toContain(messages.values.left);
+  });
+});

@@ -30,6 +30,7 @@ describe("KeyScreen", () => {
     expect(markup).toContain('value="openai"');
     expect(markup).toContain("Recordar en este dispositivo");
     expect(markup).toContain("van directo a Google");
+    expect(markup).toContain("hacerlos ver por personas. Desde los 18 años");
     expect(markup).toContain('type="radio"');
     expect(markup).not.toContain("<select");
     expect(markup).not.toContain("Volver a");
@@ -51,8 +52,28 @@ describe("KeyScreen", () => {
     expect(markup).toContain("Send feedback");
     expect(markup).toContain("free plan with a small daily quota");
     expect(markup.indexOf("https://aistudio.google.com/apikey")).toBeLessThan(
-      markup.indexOf("<form"),
+      markup.indexOf('type="password"'),
     );
+  });
+
+  test("folds the data and cost notes under an honest summary above the form", () => {
+    const markup = renderToStaticMarkup(
+      createElement(KeyScreen, {
+        store,
+        memory,
+        language: "en-US",
+        provider: "gemini",
+        onProviderChange: noop,
+        onLanguageChange: noop,
+      }),
+    );
+
+    expect(markup.indexOf("people may see them. Ages 18 and up")).toBeLessThan(
+      markup.indexOf("go straight to Google"),
+    );
+    expect(markup.indexOf("</details>")).toBeLessThan(markup.indexOf("<form"));
+    expect(markup).toContain("set a spending limit");
+    expect(markup).toContain("on this device and shares them with the provider when you talk");
   });
 
   test("offers a way back to the provider that has a key", () => {

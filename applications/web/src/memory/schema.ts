@@ -112,6 +112,7 @@ export type EraseEverythingRequest = {
 
 export type MemoryLanguageMessages = {
   title: string;
+  summary: string;
   remember: string;
   kept: string;
   failed: string;

@@ -27,7 +27,7 @@ export function KeyBackButton(props: KeyBackButtonProps): ReactElement | null {
     <button
       type="button"
       onClick={() => props.onProviderChange(otherProvider)}
-      className="mt-6 text-sm text-gris underline underline-offset-4 hover:text-corona focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-corona"
+      className="self-center text-sm text-gris underline underline-offset-4 hover:text-corona focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-corona"
     >
       {`${selectKeyMessages(props.language).backLabel} ${PROVIDER_NAMES[otherProvider]}`}
     </button>

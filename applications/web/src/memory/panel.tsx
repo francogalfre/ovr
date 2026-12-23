@@ -35,7 +35,7 @@ export function MemoryPanel({ ports, language, onErased }: MemoryPanelProps): Re
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       <MemoryToggle
         label={messages.remember}
         hint={messages.kept}

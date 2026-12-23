@@ -27,7 +27,7 @@ export type SessionHeaderProps = {
 };
 
 const PANEL_CLASS_NAME =
-  "flex-col items-end gap-3 sm:flex sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:gap-4";
+  "w-64 flex-col items-stretch gap-2 sm:flex sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:gap-4";
 
 const OPEN_PANEL_CLASS_NAME = `pointer-events-auto flex rounded-2xl border border-gris/50 bg-umbra p-3 ${PANEL_CLASS_NAME} sm:pointer-events-none sm:border-0 sm:bg-transparent sm:p-0`;
 

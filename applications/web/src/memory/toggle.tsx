@@ -11,7 +11,7 @@ export type MemoryToggleProps = {
 
 export function MemoryToggle(props: MemoryToggleProps): ReactElement {
   return (
-    <label htmlFor={REMEMBER_INPUT_ID} className="flex items-start gap-3 py-2 text-sm">
+    <label htmlFor={REMEMBER_INPUT_ID} className="flex min-h-11 items-start gap-3 py-2 text-sm">
       <input
         id={REMEMBER_INPUT_ID}
         type="checkbox"

@@ -16,19 +16,23 @@ export type StoredMemoryProps = {
   onDeleteTask: () => void;
 };
 
-export function StoredMemory(props: StoredMemoryProps): ReactElement {
+export function StoredMemory(props: StoredMemoryProps): ReactElement | null {
   const { snapshot, machine, messages } = props;
   const liveTask = machine?.done === false ? machine : null;
+  const shownTask = machine === null ? snapshot.parkedTask : liveTask;
+  const hasProfile = Object.values(snapshot.profile).some((choice) => choice !== undefined);
+
+  if (!hasProfile && snapshot.facts.length === 0 && shownTask === null) {
+    return snapshot.isSavedMemoryUnread ? null : (
+      <p className="border-t border-gris/25 pt-4 text-sm text-gris">{messages.nothing}</p>
+    );
+  }
 
   return (
-    <div className="flex flex-col gap-5 text-sm">
+    <div className="flex flex-col gap-4 border-t border-gris/25 pt-4 text-sm">
       <ProfileSection profile={snapshot.profile} messages={messages} />
       <FactSection facts={snapshot.facts} messages={messages} onDelete={props.onDeleteFact} />
-      <MemoryTask
-        current={machine === null ? snapshot.parkedTask : liveTask}
-        messages={messages}
-        onDelete={props.onDeleteTask}
-      />
+      <MemoryTask current={shownTask} messages={messages} onDelete={props.onDeleteTask} />
     </div>
   );
 }

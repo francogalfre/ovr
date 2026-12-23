@@ -28,7 +28,7 @@ export function MemoryEraser({ messages, isBusy, onErase }: MemoryEraserProps): 
   }
 
   return (
-    <div className="flex flex-col items-start gap-2">
+    <div className="flex flex-col items-start gap-2 border-t border-gris/25 pt-4">
       <button
         type="button"
         onClick={press}
