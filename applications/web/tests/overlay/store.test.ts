@@ -6,6 +6,8 @@ import {
 } from "@/overlay/limits";
 import { createDrawingStore } from "@/overlay/store";
 
+import type { OutlineDrawing } from "@ovr/contracts/overlay/drawing";
+
 import { createRingDrawing } from "@tests/overlay/fakes";
 
 describe("drawing store", () => {
@@ -82,5 +84,72 @@ describe("drawing store", () => {
     store.removeDrawing("ring-1");
 
     expect(store.getDrawings()).toHaveLength(0);
+  });
+
+  test("morphs an outline replaced under the same id and keeps its lifetime and ink", () => {
+    let nowInMilliseconds = 100;
+    const store = createDrawingStore(() => nowInMilliseconds);
+    const oldOutline: OutlineDrawing = {
+      id: "outline-1",
+      kind: "outline",
+      style: "normal",
+      target: "mug",
+      points: [
+        { x: 200, y: 200 },
+        { x: 400, y: 200 },
+        { x: 400, y: 400 },
+      ],
+    };
+    const newOutline: OutlineDrawing = {
+      ...oldOutline,
+      points: [
+        { x: 220, y: 220 },
+        { x: 420, y: 220 },
+        { x: 420, y: 420 },
+      ],
+    };
+
+    store.addDrawing(oldOutline);
+    store.recolorDrawing(oldOutline.id, "blue");
+    nowInMilliseconds = 200;
+    store.addDrawing({ ...newOutline, color: "blue" });
+
+    const entry = store.getDrawings()[0];
+
+    expect(entry?.drawing).toEqual({ ...newOutline, color: "blue" });
+    expect(entry?.createdAtInMilliseconds).toBe(100);
+    expect(entry?.morph).toEqual({
+      points: oldOutline.points,
+      startedAtInMilliseconds: 200,
+    });
+
+    nowInMilliseconds = 250;
+    store.updateDrawing({
+      ...newOutline,
+      color: "blue",
+      points: [
+        { x: 230, y: 230 },
+        { x: 430, y: 230 },
+        { x: 430, y: 430 },
+      ],
+    });
+
+    expect(store.getDrawings()[0]?.morph?.startedAtInMilliseconds).toBe(200);
+  });
+
+  test("does not start a morph when tracking only moves an outline", () => {
+    const store = createDrawingStore(() => 0);
+    const outline: OutlineDrawing = {
+      id: "outline-1",
+      kind: "outline",
+      style: "normal",
+      target: "mug",
+      points: [{ x: 100, y: 100 }],
+    };
+
+    store.addDrawing(outline);
+    store.updateDrawing({ ...outline, points: [{ x: 150, y: 150 }] });
+
+    expect(store.getDrawings()[0]?.morph).toBeUndefined();
   });
 });
