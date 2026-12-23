@@ -107,38 +107,61 @@ How GPT-Live works, read on 2026-12-18 and still what the code relies on:
 
 ## Outlines cut on the device
 
-Measured on 2026-12-23 on a 12 core computer, not a phone: 11 objects with hand drawn reference polygons (pliers, cutter, hammer, screwdriver, level and red pliers in a real tool case seen in a phone screen recording; a mug, plant, remote, scissors and screw from public domain photos), with boxes 5 to 10 percent off. The score is intersection over union (IoU) with the reference, higher is better. Browser models ran in headless Chrome on single thread WebAssembly under our content security policy plus `wasm-unsafe-eval`.
+Measured on 2026-12-23 on a 12 core computer, not a phone. The tuning and held out sets now have 17 public domain photos each, with reference polygons and real pointing boxes (`boxes.json`), and each point request asks for one object. The score is intersection over union (IoU) with the reference, higher is better. The parameters below were frozen on the tuning set; the held out set was run afterwards.
+
+With the real pointing boxes:
+
+| | tuning, color cut | tuning, color plus model | held out, color cut | held out, color plus model |
+| --- | --- | --- | --- | --- |
+| mean IoU of the box alone | 0.550 | 0.550 | 0.620 | 0.620 |
+| mean IoU of the outlines drawn | 0.821 | 0.888 | 0.791 | 0.848 |
+| runs drawn as a box (of 17) | 0 | 0 | 0 | 0 |
+| outlines under 0.6 | 1 | 0 | 2 | 2 |
+
+The color cut takes a GrabCut style single round: color mixtures inside and outside the box, neighbor contrast links and a max flow. A second round with mixtures refitted on the first cut was measured earlier and dropped. The mask is closed (radius 2) and opened (radius 1) at working scale. MediaPipe MagicTouch v1 runs on the device as a prior in the same cut, weighted by 0.5 log odds and clamped between 0.02 and 0.98 (`contour/prior.ts`, `contour/limits.ts`). The color cut alone stood at 0.821 and 0.791; adding the model prior raised them to 0.888 and 0.848, with no boxes in either set. The model is Apache 2.0 (`applications/web/public/segmentation/magic_touch.tflite`, unchanged). The worker starts the model fetch with the first cut and never awaits it: in headless Chrome with the production build and CSP, the first outline answered 177 to 188 ms after the worker command both normally and with the model delayed 8 seconds or blocked with a 404. No key or frame leaves the device.
+
+Self correction cuts again from the tracked ring (or from a doubtful box) on a steady frame, with the same model prior and a trimap band of 0.06 of the object side (at least 2 pixels). It scores the old and new rings with the edge share and model agreement and takes the new outline only when the score is higher by 0.02. The tuning set had 62 starting views and the held out set 64 (real, loose, shifted and tight boxes); all are in the table below, measured with `recut-eval.ts` on the saved masks.
+
+| | tuning | held out |
+| --- | --- | --- |
+| mean IoU before recut | 0.845 | 0.822 |
+| mean IoU after recut, margin 0.02 | 0.857 | 0.830 |
+| recuts taken (of starting views) | 21 of 62 | 20 of 64 |
+| better by more than 0.02 | 17 | 15 |
+| worse by more than 0.02 | 1 | 2 |
+| worst change | -0.04 | -0.05 |
+
+Scoring without the model (edge share only, same 0.02 margin) gave 0.852 and 0.828: the model agreement is what makes the comparison useful, so self correction answers null when the model is unavailable. The controller (`contour/controller.ts`, `contour/attempt.ts`) samples a 64 px wide gray view every 150 ms, asks after 600 ms steady, one request at a time, at most 3 attempts per mark, only after the view moves again between failed attempts, and stops once the mark is good, gone, or the camera or conversation ends. A new outline replaces the drawing under the same id, keeps its ink and lifetime, stores a new gray reference from the same frame so tracking registers again, and ignores late tracking answers from the old registration. The renderer eases from the old ring to the new one in 300 ms (`overlay/morph.ts`), resampling both to the same point count; reduced motion jumps. A doubtful box can take the same path (`correctBox`): it is cut again from the box and point with the model prior and scored against the box ring, and becomes an outline only when it wins by the same margin.
+
+A cut is drawn as a box when there is no piece at the point, the main piece has under 75 percent of the mask area, the piece has under 15 percent of the box area, or it spans under 70 percent of the box width or height (`contour/doubt.ts`). The old edge check (`contour/support.ts`) was removed in 0eb8a7a: it had turned good held out outlines into boxes, and its own numbers did not justify it.
+
+Earlier on 2026-12-23, on an 11 object subset and the first version of the cut, browser models were compared with the color cut. These are the numbers written before the current sets were completed; keep them separate from the 17 object tables above:
 
 | method | mean IoU | time per object | download | license | needs |
 | --- | --- | --- | --- | --- | --- |
 | the box alone | 0.51 | none | 0 | | |
-| **color cut in TypeScript** (`applications/web/src/contour`) | **0.65, 0.67 with the box fallback** | median 70 ms, max 236 ms | 10 kB | ours | no change |
+| color cut in TypeScript (`applications/web/src/contour`) | 0.65, 0.67 with the box fallback | median 70 ms, max 236 ms | 10 kB | ours | no change |
 | EdgeTAM, fp16 encoder | 0.63 | 1.7 s | 44 MB | Apache 2.0 | `wasm-unsafe-eval` |
 | MediaPipe MagicTouch v1, cropped to the box | 0.63 | 0.12 s | 18 MB | Apache 2.0 | `wasm-unsafe-eval` |
 | MediaPipe MagicTouch v2, cropped to the box | 0.56 | 5.5 s | 45 MB, one file over 25 MiB | Apache 2.0 | `wasm-unsafe-eval` |
 | SlimSAM 77, quantized, box as two points | 0.49 | 6 s | 27 MB | Apache 2.0 | `wasm-unsafe-eval` |
 
-Not measured: EdgeSAM (its license does not allow commercial use) and SAM 2.1 tiny (encoder over the 25 MiB asset limit). The table compares the first version of the cut, before the cleaning and the edge check below.
+Not measured: EdgeSAM (its license does not allow commercial use) and SAM 2.1 tiny (encoder over the 25 MiB asset limit). The download for the chosen model and its runtime is: model `magic_touch.tflite` 6.23 MB raw (5.78 MB gzip -9); MediaPipe wasm runtime 11.15 MB raw (3.28 MB gzip -9, 3.33 MB in the Vite build); loader JS 322 kB raw (77 kB gzip); segmenter worker chunk 149 kB raw (45 kB gzip). None of these are precached by the service worker.
 
-**These 11 objects were used for tuning**: every threshold of the cut was chosen on them, so their numbers are optimistic. The comparison with the old polygons of `gemini-3.5-flash-lite` rests on two of them, from one real session: pliers 0.28 and cutter 0.03, against 0.45 and 0.67 for the cut.
+It is not good everywhere: on the earlier tool case subset the hammer and parts of the screwdriver and red pliers become a box because black tools on a black case have no color edge, and some outlines that pass are still wrong (a brass padlock takes in part of the dark background; fork tines merge). The drawn outline keeps the 8 smoothing passes and 3 px gap of `overlay/smooth.ts`.
 
-The cut is GrabCut style with one round: color mixtures for inside and outside the box, neighbor contrast links and a max flow. A second round with mixtures refitted on the first cut was measured and dropped (mean 0.64 against 0.65, the mug fell from 0.87 to 0.67). The mask is then closed (radius 2) and opened (radius 1) at working scale, which removes thin spurs and narrow bites. An outline with more than a tenth of its length, in one stretch, over a place with no color edge is drawn as a box. The share of area lost by the opening and the perimeter against the convex hull were measured as doubt signals and do not separate good cuts from bad ones (a plant scores like a leaked mug).
+Speed measured now on the same 12 core computer (Bun, saved model masks, so model inference and worker transfer are excluded): cut from a real box, cut with the model prior, and recut from a tracked ring with scoring, median and maximum in milliseconds:
 
-On 2026-12-23 a held out set of 11 more everyday objects (public domain and CC0 photos of cutlery, knives, padlocks, a wrench, a whisk, a corkscrew, butter and an eggshell, mostly on plain backgrounds) got reference polygons before any run, and was run once, after tuning. Three boxes per object, 33 runs per set. "Shown" is what the app draws, a box scoring as a box.
-
-| | tuning, first version | tuning, now | held out, first version | held out, now |
+| set | work | this computer | 25 percent CPU quota (4x) | 17 percent CPU quota (6x) |
 | --- | --- | --- | --- | --- |
-| mean IoU of the box alone | 0.51 | 0.51 | 0.53 | 0.53 |
-| mean IoU shown | 0.67 | 0.67 | 0.85 | 0.81 |
-| runs drawn as a box | 9 | 11 | 1 | 5 |
-| mean IoU of the outlines drawn | 0.73 | 0.74 | 0.85 | 0.86 |
-| outlines under 0.6 | 6 | 5 | 0 | 0 |
+| tuning | cut, color | 83 / 344 | 319 / 1889 | 586 / 2707 |
+| tuning | cut, color plus model | 69 / 177 | 311 / 1091 | 499 / 1604 |
+| tuning | recut, color plus model | 180 / 277 | 800 / 1292 | 1199 / 1809 |
+| held out | cut, color | 82 / 237 | 314 / 994 | 587 / 1402 |
+| held out | cut, color plus model | 72 / 139 | 385 / 781 | 588 / 996 |
+| held out | recut, color plus model | 173 / 247 | 793 / 1190 | 1203 / 1697 |
 
-The edge check did not generalize well. On the held out set it turned into boxes a good butter block (0.95), an eggshell with a small spur (0.91) and a loose corkscrew (0.62), and without it that set scores 0.85 with 1 box. It stays because what it removes on the tuning set (a mug with a bite out of it) is what a user notices most, and a box is never ugly. This should be decided again on real phone frames.
-
-It is not good everywhere. In the tool case, the hammer and part of the screwdriver and red pliers runs become a box, since black tools on a black case have no color edge. Some outlines that pass are still wrong: a brass padlock takes in part of the dark background, and the tines of a fork merge into a wavy end. The drawn outline keeps the 8 smoothing passes and 3 px gap of `overlay/smooth.ts`: at screen scale they scored 0.65, against 0.64 with 2 passes.
-
-Speed: in headless Chrome on the same computer the first outline takes about 150 to 300 ms with the worker load, three outlines about 180 ms. Chrome's CPU throttling does not reach a worker (a busy loop took 92 ms in the worker without it and 111 ms at 6x, against 442 ms on the main thread), so a slow phone was approximated by running the cut in Bun under a Linux CPU quota: at 4x, median 0.5 s and at most 1.1 s for one object, about 1 s for three; at 6x, median 0.65 s, at most 1.7 s, 1.3 to 2.4 s for three. A smaller working side was faster and clearly worse (at 160 px, 7 outlines under 0.6 against 5), so it stays 200 px.
+The 4x and 6x rows were taken under a Linux CPU quota with `systemd-run --user --scope -p CPUQuota=25%` and `CPUQuota=17%`, as before; Chrome's CPU throttling does not reach a worker. The recut deadline is 1500 ms, so on a slow phone the slowest recuts can be late and the mark stays on its old shape. A cut that is late, failed or doubtful is drawn as a box.
 
 ## Locked decisions
 
@@ -203,3 +226,4 @@ Each decision has a date. Changing one means writing a new line, not editing the
 - **2026-12-23**: A `find` ring needs the sighting to be confirmed on the current frame against the movement of the whole view, or by a match with no rival anywhere in the frame. Something that moved while the camera did not is left unmarked, which is preferred over ringing a look-alike. The last frame sent is dropped 5 seconds after its request by a timer, the only time it is needed.
 - **2026-12-23**: On the key screen the data and cost notes are a disclosure above the key field, so the main button fits a 375x667 phone. Its summary line is always visible and states the catch, including Gemini's age limit; the full notice is unchanged inside. This replaces showing the whole notice expanded.
 - **2026-12-23**: An `outline` is cut on the device, in a web worker, from the box and point of the pointing request and the frame that request saw, with our own color cut and no model (see [Outlines cut on the device](#outlines-cut-on-the-device)). This replaces the polygon asked to the pointing model on 2026-12-22, which is no longer requested. No frame leaves the device or is stored. The worker loads on the first outline and is not precached. Cuts run one at a time and each outline has a 1000 ms deadline from its start; a late one is drawn as a box, its worker is terminated and the rest continue in a new one. The worker ends with the conversation and is not started again in a browser that cannot cut. A late, failed or doubtful cut (no piece at the point, under 75 percent in one piece, too small, spanning under 70 percent of the box, leaking to its limits, or a long stretch over no color edge) is drawn as a box. The overlay answer waits for the cut. It needs `OffscreenCanvas` 2D in a worker, iOS 16.4 ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/OffscreenCanvas), read 2026-12-23); without it the mark is a box. A real iPhone is not measured.
+- **2026-12-23**: An `outline` is cut on the device in a web worker from the box and point of the pointing request and the frame that request saw, with our color cut plus MediaPipe MagicTouch v1 as a prior once its model is loaded (`public/segmentation/magic_touch.tflite`, Apache 2.0, 6.2 MB, runtime wasm 11.2 MB raw, not precached, needs `wasm-unsafe-eval`). No key and no frame leaves the device or is stored; the model fetch never blocks the first cut. A cut becomes a box only when no piece is at the point, the main piece is under 75 percent of the mask, the piece is under 15 percent of the box or its span is under 70 percent of the box width or height; the edge check is removed. After a steady view (600 ms, sampled every 150 ms at 64 px wide) the controller cuts again on the device from the tracked ring, or from a doubtful box, scores the old and new shapes with the model and replaces the outline only when the score wins by 0.02, one at a time, at most 3 attempts per mark, only after motion between failed attempts, and stops when good or when the mark, camera or conversation is gone. The new outline replaces the mark under the same id, keeps its ink and lifetime, eases from the old ring in 300 ms and jumps under reduced motion, stores a new gray reference from the same frame so tracking registers again, and ignores late tracking answers from the old registration. No provider request is added. Each cut has a 1500 ms deadline and the worker ends with the conversation. Needs `OffscreenCanvas` 2D in a worker (iOS 16.4). This replaces the 2026-12-23 decision that cut outlines with the color cut only and kept the edge check.
