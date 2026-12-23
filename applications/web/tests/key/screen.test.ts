@@ -67,9 +67,9 @@ describe("KeyScreen", () => {
       }),
     );
 
-    expect(markup.indexOf("Google may use and review what you send")).toBeLessThan(
-      markup.indexOf("go straight to Google"),
-    );
+    expect(
+      markup.indexOf("For 18 or older. On the free plan, Google may use and review"),
+    ).toBeLessThan(markup.indexOf("go straight to Google"));
     expect(markup.indexOf("</details>")).toBeLessThan(markup.indexOf("<form"));
     expect(markup).toContain("set a spending limit");
     expect(markup).toContain("keeps your profile, facts and task on this device only");

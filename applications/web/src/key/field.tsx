@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 
+import { KeyLink } from "@/key/link";
 import type { ProviderLinkMessages } from "@/key/messages";
 
 const API_KEY_INPUT_ID = "api-key";
@@ -22,14 +23,7 @@ export function KeyField(props: KeyFieldProps): ReactElement {
         <label htmlFor={API_KEY_INPUT_ID} className="text-sm">
           {props.label}
         </label>
-        <a
-          href={props.link.url}
-          target="_blank"
-          rel="noreferrer"
-          className="flex min-h-11 items-center rounded-full text-sm text-corona underline underline-offset-4 hover:text-gris focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-corona"
-        >
-          {props.link.text}
-        </a>
+        <KeyLink text={props.link.text} url={props.link.url} />
       </div>
       <input
         id={API_KEY_INPUT_ID}
