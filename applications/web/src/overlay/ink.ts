@@ -3,7 +3,7 @@ import type { FigureColor } from "@ovr/contracts/overlay/figures";
 
 import { normalizeTarget } from "@/overlay/targets";
 
-const INK_ORDER = ["white", "yellow", "blue", "pink", "green", "orange"] as const;
+const INK_ORDER = ["white", "yellow", "blue", "green", "pink", "orange"] as const;
 
 function isMark(drawing: Drawing): boolean {
   return drawing.kind !== "figure" && drawing.kind !== "diagram" && drawing.style !== "error";
