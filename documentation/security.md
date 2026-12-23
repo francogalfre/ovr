@@ -93,7 +93,7 @@ Long version, for the README or a public page. It is not in the app.
 
 ## Notice before the first session
 
-The key screen carries the notice of the chosen provider, in Spanish and English, above the key field. One line is always visible: the catch (for Gemini, that users must be 18 or older and that Google may use and review what is sent on the free plan; for OpenAI, that it bills per minute and may keep what is sent). The full text opens from that line, before a key is sent. A remembered key skips that screen. The text lives in `applications/web/src/key/messages.ts`. It says where the camera, voice and text go, what the provider may do with them, and for Gemini that the provider asks for users to be 18 or older. There is no separate button to accept it.
+The key screen carries the notice of the chosen provider, in Spanish and English, above the key field. One line is always visible: the catch (where camera, voice and text go; for Gemini, that on the free plan Google may use them and people may see them, and the age of 18; for OpenAI, that it bills per minute and may keep them). The full text opens from that line, before a key is sent. A remembered key skips that screen. The text lives in `applications/web/src/key/messages.ts`. It says where the camera, voice and text go, what the provider may do with them, and for Gemini that the provider asks for users to be 18 or older. There is no separate button to accept it.
 
 ## Local diagnostics
 

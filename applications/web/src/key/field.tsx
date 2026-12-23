@@ -34,7 +34,6 @@ export function KeyField(props: KeyFieldProps): ReactElement {
         autoComplete="off"
         autoCapitalize="none"
         spellCheck={false}
-        autoFocus
         aria-invalid={hasError}
         aria-describedby={hasError ? ERROR_MESSAGE_ID : undefined}
         className="h-12 rounded-full border border-gris bg-umbra px-4 text-corona focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-corona"

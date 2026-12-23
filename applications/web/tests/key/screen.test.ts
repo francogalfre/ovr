@@ -30,6 +30,7 @@ describe("KeyScreen", () => {
     expect(markup).toContain('value="openai"');
     expect(markup).toContain("Recordar en este dispositivo");
     expect(markup).toContain("van directo a Google");
+    expect(markup).toContain("hacerlos ver por personas. Desde los 18 años");
     expect(markup).toContain('type="radio"');
     expect(markup).not.toContain("<select");
     expect(markup).not.toContain("Volver a");
@@ -67,12 +68,12 @@ describe("KeyScreen", () => {
       }),
     );
 
-    expect(
-      markup.indexOf("For 18 or older. On the free plan, Google may use and review"),
-    ).toBeLessThan(markup.indexOf("go straight to Google"));
+    expect(markup.indexOf("people may see them. Ages 18 and up")).toBeLessThan(
+      markup.indexOf("go straight to Google"),
+    );
     expect(markup.indexOf("</details>")).toBeLessThan(markup.indexOf("<form"));
     expect(markup).toContain("set a spending limit");
-    expect(markup).toContain("keeps your profile, facts and task on this device only");
+    expect(markup).toContain("on this device and shares them with the provider when you talk");
   });
 
   test("offers a way back to the provider that has a key", () => {

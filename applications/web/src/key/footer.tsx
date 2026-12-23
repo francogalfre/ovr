@@ -23,7 +23,7 @@ export function KeyFooter(props: KeyFooterProps): ReactElement {
   return (
     <div className="mt-4 flex flex-col gap-3 border-t border-gris/25 pt-3">
       <p className="text-sm text-gris">{selectMemoryMessages(language).summary}</p>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid gap-2 min-[20rem]:grid-cols-2">
         <MemoryButton ports={props.memory} language={language} />
         <FeedbackLink provider={provider} language={language} />
       </div>

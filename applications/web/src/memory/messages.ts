@@ -5,9 +5,10 @@ import type { LanguageChoice } from "@/preference/schema";
 const MESSAGES = {
   es: {
     title: "Memoria",
-    summary: "Memoria, si la activás, guarda tu perfil, datos y tarea solo en este dispositivo.",
+    summary:
+      "Memoria, si la activás, guarda tu perfil, datos y tarea en este dispositivo y se los pasa al proveedor al conversar.",
     remember: "Recordar en este dispositivo",
-    kept: "Guarda tu nivel, mano hábil, unidades, hasta 20 datos y la tarea en curso solo en este dispositivo. Apagarlo lo borra.",
+    kept: "Guarda tu nivel, mano hábil, unidades, hasta 20 datos y la tarea en curso en este dispositivo. El proveedor los recibe al conversar. Apagarlo lo borra.",
     failed: "No pude guardar en este dispositivo.",
     eraseFailed: "No pude borrar lo guardado. No se borró nada más. Se reintenta al abrir la app.",
     unread: "No pude leer lo guardado en este dispositivo. Para reintentar, activá la opción.",
@@ -38,9 +39,10 @@ const MESSAGES = {
   },
   en: {
     title: "Memory",
-    summary: "Memory, if you turn it on, keeps your profile, facts and task on this device only.",
+    summary:
+      "Memory, if you turn it on, keeps your profile, facts and task on this device and shares them with the provider when you talk.",
     remember: "Remember on this device",
-    kept: "Keeps your level, dominant hand, units, up to 20 facts and the task in progress on this device only. Turning it off deletes it.",
+    kept: "Keeps your level, dominant hand, units, up to 20 facts and the task in progress on this device. The provider receives them when you talk. Turning it off deletes it.",
     failed: "I couldn't save on this device.",
     eraseFailed:
       "I couldn't delete what was stored. Nothing else was deleted. It is retried at the next start.",

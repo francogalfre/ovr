@@ -40,8 +40,9 @@ const SPANISH_MESSAGES = {
   openaiPrivacyNote:
     "Tu cámara, tu voz y tus textos van directo a OpenAI. No entrena con ellos salvo que lo actives, pero puede guardarlos 30 días o más y revisarlos por abuso. La sesión se cobra por minuto.",
   geminiTermsSummary:
-    "Para mayores de 18. En el plan gratuito, Google puede usar y revisar lo que envíes.",
-  openaiTermsSummary: "OpenAI cobra por minuto y puede guardar lo que envíes.",
+    "Tu cámara, voz y textos van a Google, que en el plan gratuito puede usarlos y hacerlos ver por personas. Desde los 18 años.",
+  openaiTermsSummary:
+    "Tu cámara, voz y textos van a OpenAI, que cobra por minuto y puede guardarlos 30 días o más.",
   rememberLabel: "Recordar en este dispositivo",
   rememberHint: "Si no lo marcás, se borra al cerrar la pestaña.",
   submitLabel: "Usar esta clave",
@@ -67,8 +68,10 @@ const ENGLISH_MESSAGES = {
     "Your camera, voice and text go straight to Google. On the free plan, Google may use them to improve its products and a person may review them. On a paid plan it only keeps them for a while to detect abuse. Do not show or say anything private. Google requires you to be 18 or older.",
   openaiPrivacyNote:
     "Your camera, voice and text go straight to OpenAI. It does not train on them unless you opt in, but may keep them 30 days or more and review them for abuse. The session is billed per minute.",
-  geminiTermsSummary: "For 18 or older. On the free plan, Google may use and review what you send.",
-  openaiTermsSummary: "OpenAI bills per minute and may keep what you send.",
+  geminiTermsSummary:
+    "Your camera, voice and text go to Google. On the free plan it may use them and people may see them. Ages 18 and up.",
+  openaiTermsSummary:
+    "Your camera, voice and text go to OpenAI, which bills per minute and may keep them 30 days or more.",
   rememberLabel: "Remember on this device",
   rememberHint: "If you leave it unchecked, it is erased when you close the tab.",
   submitLabel: "Use this key",
