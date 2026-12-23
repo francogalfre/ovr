@@ -30,6 +30,7 @@ export type NameTag = {
 export type RoomNode = {
   node: SolidNode;
   tag: Sprite;
+  aspect: number;
   extent: number;
   height: number;
 };

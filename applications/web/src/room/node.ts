@@ -6,6 +6,7 @@ import { buildSolidNode, disposeSolidNode } from "@/solid/node";
 
 export function buildRoomNode({ model, label }: RoomPlacement): RoomNode {
   const node = buildSolidNode(model);
+  const nameTag = buildNameTag(label);
 
   node.spin.parent?.rotation.set(0, 0, 0);
   node.anchor.updateMatrixWorld(true);
@@ -14,7 +15,8 @@ export function buildRoomNode({ model, label }: RoomPlacement): RoomNode {
 
   return {
     node,
-    tag: buildNameTag(label),
+    tag: nameTag.sprite,
+    aspect: nameTag.aspect,
     extent: Math.max(size.x, size.y, size.z),
     height: size.y,
   };

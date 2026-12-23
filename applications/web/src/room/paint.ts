@@ -95,9 +95,7 @@ function scaleTags(state: PainterState, pose: RoomPose, { height }: PixelSize): 
   const verticalScale = pose.projection[5] ?? 1;
   const tagHeight = (2 * TAG_HEIGHT_IN_CANVAS_PIXELS) / (height * verticalScale);
 
-  for (const { tag } of state.nodes.values()) {
-    const aspect: number = tag.userData["aspect"];
-
+  for (const { tag, aspect } of state.nodes.values()) {
     tag.scale.set(tagHeight * aspect, tagHeight, 1);
   }
 }

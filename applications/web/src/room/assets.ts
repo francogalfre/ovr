@@ -1,4 +1,6 @@
-export const ENGINE_DIRECTORY = "room/1.0.0";
+export const ENGINE_VERSION = "1.0.0";
+
+export const ENGINE_DIRECTORY = `room/${ENGINE_VERSION}`;
 
 export const ENGINE_SCRIPT_PATH = `/${ENGINE_DIRECTORY}/xr.js`;
 

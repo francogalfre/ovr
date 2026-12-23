@@ -1,6 +1,6 @@
 import { CanvasTexture, Sprite, SpriteMaterial, SRGBColorSpace } from "three";
 
-import type { NameTagText } from "@/room/schema/paint";
+import type { NameTag, NameTagText } from "@/room/schema/paint";
 
 const FONT_SIZE_IN_PIXELS = 30;
 
@@ -8,7 +8,7 @@ const PADDING_IN_PIXELS = 18;
 
 const HEIGHT_IN_PIXELS = 56;
 
-export function buildNameTag(text: string): Sprite {
+export function buildNameTag(text: string): NameTag {
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("2d");
   const font = `500 ${FONT_SIZE_IN_PIXELS}px "Geist Variable", sans-serif`;
@@ -27,9 +27,8 @@ export function buildNameTag(text: string): Sprite {
   const sprite = new Sprite(new SpriteMaterial({ map, sizeAttenuation: false, depthTest: false }));
 
   sprite.center.set(0.5, 0);
-  sprite.userData["aspect"] = canvas.width / canvas.height;
 
-  return sprite;
+  return { sprite, aspect: canvas.width / canvas.height };
 }
 
 function drawNameTag(context: CanvasRenderingContext2D, request: NameTagText): void {
