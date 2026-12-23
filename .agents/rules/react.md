@@ -13,5 +13,5 @@ Full rules: `documentation/code.md` and `documentation/design.md`.
 - Effects only to sync with the outside world: the camera, the microphone, the live session. Always stop tracks and close sessions in the cleanup.
 - Browser APIs (`navigator.mediaDevices`, `AudioContext`, canvas) are reached through a small module that receives them as a parameter, so tests pass fakes.
 - Styling with Tailwind and the theme tokens in `src/styles/global.css`. No hex values in components.
-- Signal (`#D9FF3F`) is only for marks drawn on the camera.
+- Ink colors are only for marks and drawings on the camera.
 - No project-owned model key is bundled in `applications/web`. A user's key is supplied at runtime and kept in browser memory by default. `VITE_` variables are public.

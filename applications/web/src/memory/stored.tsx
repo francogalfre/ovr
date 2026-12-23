@@ -21,9 +21,10 @@ export function StoredMemory(props: StoredMemoryProps): ReactElement | null {
   const liveTask = machine?.done === false ? machine : null;
   const shownTask = machine === null ? snapshot.parkedTask : liveTask;
   const hasProfile = Object.values(snapshot.profile).some((choice) => choice !== undefined);
+  const mayHoldUnseenMemory = snapshot.isSavedMemoryUnread || snapshot.hasEraseFailed;
 
   if (!hasProfile && snapshot.facts.length === 0 && shownTask === null) {
-    return snapshot.isSavedMemoryUnread ? null : (
+    return mayHoldUnseenMemory ? null : (
       <p className="border-t border-gris/25 pt-4 text-sm text-gris">{messages.nothing}</p>
     );
   }

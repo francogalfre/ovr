@@ -32,6 +32,10 @@ describe("StoredMemory", () => {
     expect(renderStored({ isSavedMemoryUnread: true })).toBe("");
   });
 
+  test("does not claim it is empty when deleting it failed", () => {
+    expect(renderStored({ hasEraseFailed: true })).toBe("");
+  });
+
   test("shows a known profile", () => {
     expect(renderStored({ profile: { hand: "left" } })).toContain(messages.values.left);
   });
