@@ -21,7 +21,7 @@ In version 1, every tool runs in the browser. Tool names in the code are English
 | `find` | Looks for 1 to 3 things on fresh frames while the user pans, with the pointing model, and marks the first that appears with a ring and its name |
 | `sketch` | Draws up to six things from ideas as line drawings: ready ones by emoji, the rest with one answer model request |
 | `object` | Shows up to six things in 3D: ready models by emoji, the rest built from simple solids by one answer model request, with a sketch as fallback; on screen, on a spot or above a thing the camera sees |
-| `room` | In room mode, moves or removes a thing that stays in the room |
+| `room` | In room mode, moves, resizes or removes a thing that stays in the room |
 | `diagram` | Draws boxes and arrows with names, laid out by the browser |
 | `clear` | Erases marks |
 | `start_task` | Starts a step by step task from a title, items and 2 to 12 steps the live model writes, and returns step 1 |
@@ -84,9 +84,9 @@ This is the part general assistants do not do, and the part a brand pays for.
 ## Room mode
 
 - Only the user turns it on, with the cube button, because the motion permission needs a tap. The `anchoring` skill tells the model to ask for it and when to say a thing stays.
-- In room mode `object` puts each thing on the surface at its `target` or near the center of the view. It takes an optional `centimeters` per thing. The answer lists `inRoom`, and `noSurface` when a thing is only on screen. A thing with the same name replaces the earlier one.
-- `room` takes `action` (`move` or `remove`), `name` and, for a move, `target` or `at`. With room mode off it answers with how to turn it on.
-- Things stay until removed, cleared, the conversation stops or room mode ends.
+- In room mode `object` puts each thing on the surface at its `target` or near the center of the view. It takes an optional approximate `centimeters` per thing, 15 cm when missing. The answer lists `inRoom`, and `noSurface` when a thing is only on screen. A thing with the same name replaces the earlier one.
+- `room` takes `action` (`move`, `resize` or `remove`), `name` and, for a move, `target` or `at`; for a resize, `factor` (`1.25` by default, above 1 for "más grande", below 1 for "más chico"). With room mode off it answers with how to turn it on.
+- Things stay until removed, cleared, the conversation stops or room mode ends. They hide while tracking is lost instead of staying at a held pose.
 
 ## Voice: SOUL.md
 

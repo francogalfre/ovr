@@ -17,6 +17,7 @@ How to write here:
 - 2026-12-23: Feedback link is `applications/web/src/feedback`; the form ids `provider` and `language` must match `address.ts`. The `feedback.yml` form and its prefill were not tried on GitHub (it must be on `main`).
 - 2026-12-23: The key screen, settings sheet and memory panel follow "Screens and panels" in design.md; the main button ends at 552 px of 667, or 576 px with an error (`scratchpad` CDP harness, fake key). PWA checks in headless Chrome: no installability errors, offline and update work; a new shell takes over on the next open and old caches go on the open after that (no skipWaiting on purpose). Headless Chrome only flips `navigator.onLine` with `Network.overrideNetworkState`. Nothing was tried on a real iPhone or Android, and iOS Add to Home Screen is unverified.
 - 2026-12-23: Room mode (`applications/web/src/room`, issue 77) is checked only in headless Chrome with a synthetic camera and synthetic motion events: scripts and screenshots in `~/.cache/ovr/room` (`app/harness.ts` runs the production build under `_headers` with a simulated OpenAI peer). Not tried on a phone, nor with a real model.
+- 2026-12-23: Room size is meters: responsive engine scale, origin height 1.35 m, and a 2.7 correction when the only plane is within 0.25 units of y=0 (desk scene). Measured in synthetic room and desk videos: old 60 cm rule was 1.65 to 1.82 times too large in the room and 0.91 to 1.04 in the desk; new rule is within 5 percent in both. `centimeters` is approximate (default 15 cm) and `room` action `resize` takes a factor (default 1.25).
 
 ## Learned
 
@@ -50,6 +51,9 @@ How to write here:
 - 2026-12-23: Test fakes that call a tool from inside `findPoints` must do it once: `overlay` calls `findPoints` again and the test hangs with no output.
 - 2026-12-23: `find` compares every camera frame on the main thread: walk frames with index loops, never `pixels.entries()` (37 ms against 5 ms per comparison on a computer). Slow frame code first shows up as `find` tests over 5 seconds on a busy machine.
 - 2026-12-23: The 8th Wall engine needs a fake camera at least 640 px wide and `DeviceMotion`/`DeviceOrientation` events to track; desktop user agents get no camera. Never read the engine files. In headless Chrome it logs refused `data:` fetches and still works.
+- 2026-12-23: Room mode contact shadow is not in `room/`: `room/node.ts` calls `solid/node.ts` `buildSolidNode`, which builds `buildContactShadow`; docs mention it in design and engineering.
+- 2026-12-23: Room schema and use are split into `room/schema/{camera,geometry,paint,scene,state}.ts` and `room/use/{mode,enter,leave,dismiss}.ts`. Engine license and notice ship as `/room/1.0.0/LICENSE.txt` and `NOTICE.txt` (text/plain in dev and build); engine script loads once per loader.
+- 2026-12-23: Room mode stops engine stream tracks after `adapter.stop()` on leave and every failure, ignores late engine events of a closed run, cancels an entry when camera turns off or page leaves during the motion prompt, hides objects while tracking is lost, and logs failures as `room.*` logger events.
 
 ## Open
 
