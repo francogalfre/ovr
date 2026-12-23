@@ -7,7 +7,7 @@ import type { Provider } from "@ovr/contracts/provider/schema";
 
 import { describeKeyError } from "@/key/error";
 import { KeyField } from "@/key/field";
-import { selectKeyMessages } from "@/key/messages";
+import { selectKeyMessages, selectProviderLinkMessages } from "@/key/messages";
 import { KeyRemember } from "@/key/remember";
 
 export type KeyFormProps = {
@@ -37,9 +37,10 @@ export function KeyForm({ store, language, provider }: KeyFormProps): ReactEleme
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="mt-5 flex flex-col gap-5">
+    <form onSubmit={handleSubmit} noValidate className="mt-1 flex flex-col gap-3">
       <KeyField
         label={messages.label}
+        link={selectProviderLinkMessages(messages, provider)}
         draftKey={draftKey}
         errorMessage={errorMessage}
         onDraftKeyChange={setDraftKey}
@@ -53,7 +54,7 @@ export function KeyForm({ store, language, provider }: KeyFormProps): ReactEleme
 
       <button
         type="submit"
-        className="rounded-md bg-corona px-4 py-3 font-medium text-umbra hover:bg-corona/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-corona"
+        className="mt-1 h-12 rounded-full bg-corona px-4 font-medium text-umbra hover:bg-corona/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-corona"
       >
         {messages.submitLabel}
       </button>

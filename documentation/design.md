@@ -79,6 +79,17 @@ The tokens live in `applications/web/src/styles/global.css` as Tailwind theme va
 - A visible indicator shows when audio or a frame is leaving the device.
 - No gradients, glow, glassmorphism, or icons inside colored tiles.
 
+## Screens and panels
+
+The key screen, the settings sheet and the memory panel share one rhythm.
+
+- Controls (buttons, fields, segmented choices) are pills. Surfaces (sheet, panel, dialog, open disclosure) have a 16 px radius.
+- Borders are 1 px Gris at 50 percent, dividers Gris at 25 percent. A field to type in has a solid Gris border.
+- Screen and dialog titles are 20 px medium, everything else 14 px. Fields are 16 px on touch.
+- Spacing steps are 4, 8, 12 and 16 px. Inputs and the main button are 48 px tall.
+- On a phone the main button is in view without scrolling at 375x667, with room left for the browser bars.
+- Long notes about data and cost sit behind a disclosure above the button they concern. Its summary line says the catch, never only the reassuring part.
+
 ## Voice
 
 Ovr talks like a friend who knows how to do it and has busy hands.

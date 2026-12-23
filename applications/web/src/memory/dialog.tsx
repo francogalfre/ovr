@@ -28,10 +28,10 @@ export function MemoryDialog({ ports, language, onClose }: MemoryDialogProps): R
       ref={dialogRef}
       aria-labelledby="memory-title"
       onClose={onClose}
-      className="pointer-events-auto m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl border border-gris/50 bg-umbra p-5 text-left text-corona backdrop:bg-umbra/70"
+      className="pointer-events-auto m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-sm overflow-y-auto rounded-2xl border border-gris/50 bg-umbra p-4 text-left text-corona backdrop:bg-umbra/70"
     >
-      <div className="mb-3 flex items-center justify-between gap-4">
-        <h2 id="memory-title" className="text-lg font-medium">
+      <div className="mb-2 flex items-center justify-between gap-4">
+        <h2 id="memory-title" className="text-xl font-medium">
           {messages.title}
         </h2>
         <button

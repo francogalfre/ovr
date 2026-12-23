@@ -12,6 +12,8 @@ export type KeyMessages = {
   geminiCostNote: string;
   geminiPrivacyNote: string;
   openaiPrivacyNote: string;
+  geminiTermsSummary: string;
+  openaiTermsSummary: string;
   rememberLabel: string;
   rememberHint: string;
   submitLabel: string;
@@ -26,7 +28,7 @@ const SPANISH_MESSAGES = {
   title: "Tu clave de Gemini",
   openaiTitle: "Tu clave de OpenAI",
   introduction:
-    "Apuntá la cámara y preguntá: Ovr responde por voz y te lo marca en pantalla. Usa tu propia clave, que queda en este navegador y solo la recibe el proveedor.",
+    "Apuntá la cámara y preguntá: Ovr responde por voz y te lo marca. Tu clave queda en este navegador y solo la recibe el proveedor.",
   label: "Clave de API",
   backLabel: "Volver a",
   geminiLinkText: "Crear una clave en Google AI Studio",
@@ -37,6 +39,8 @@ const SPANISH_MESSAGES = {
     "Tu cámara, tu voz y tus textos van directo a Google. En el plan gratuito, Google puede usarlos para mejorar sus productos y puede revisarlos una persona. En el plan pago solo los guarda un tiempo para detectar abusos. No muestres ni digas nada privado. Google pide ser mayor de 18.",
   openaiPrivacyNote:
     "Tu cámara, tu voz y tus textos van directo a OpenAI. No entrena con ellos salvo que lo actives, pero puede guardarlos 30 días o más y revisarlos por abuso. La sesión se cobra por minuto.",
+  geminiTermsSummary: "En el plan gratuito, Google puede usar y revisar lo que envíes.",
+  openaiTermsSummary: "OpenAI cobra por minuto y puede guardar lo que envíes.",
   rememberLabel: "Recordar en este dispositivo",
   rememberHint: "Si no lo marcás, se borra al cerrar la pestaña.",
   submitLabel: "Usar esta clave",
@@ -51,7 +55,7 @@ const ENGLISH_MESSAGES = {
   title: "Your Gemini key",
   openaiTitle: "Your OpenAI key",
   introduction:
-    "Point your camera and ask: Ovr answers by voice and marks it on screen. It uses your own key, which stays in this browser and only the provider receives it.",
+    "Point your camera and ask: Ovr answers by voice and marks it. Your key stays in this browser and only the provider receives it.",
   label: "API key",
   backLabel: "Back to",
   geminiLinkText: "Create a key in Google AI Studio",
@@ -62,6 +66,8 @@ const ENGLISH_MESSAGES = {
     "Your camera, voice and text go straight to Google. On the free plan, Google may use them to improve its products and a person may review them. On a paid plan it only keeps them for a while to detect abuse. Do not show or say anything private. Google requires you to be 18 or older.",
   openaiPrivacyNote:
     "Your camera, voice and text go straight to OpenAI. It does not train on them unless you opt in, but may keep them 30 days or more and review them for abuse. The session is billed per minute.",
+  geminiTermsSummary: "On the free plan, Google may use and review what you send.",
+  openaiTermsSummary: "OpenAI bills per minute and may keep what you send.",
   rememberLabel: "Remember on this device",
   rememberHint: "If you leave it unchecked, it is erased when you close the tab.",
   submitLabel: "Use this key",
@@ -86,6 +92,10 @@ export function selectProviderTitle(messages: KeyMessages, provider: Provider): 
 
 export function selectPrivacyNote(messages: KeyMessages, provider: Provider): string {
   return provider === "openai" ? messages.openaiPrivacyNote : messages.geminiPrivacyNote;
+}
+
+export function selectTermsSummary(messages: KeyMessages, provider: Provider): string {
+  return provider === "openai" ? messages.openaiTermsSummary : messages.geminiTermsSummary;
 }
 
 export type ProviderLinkMessages = {

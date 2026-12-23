@@ -11,14 +11,14 @@ export type KeyRememberProps = {
 
 export function KeyRemember(props: KeyRememberProps): ReactElement {
   return (
-    <label htmlFor={REMEMBER_KEY_INPUT_ID} className="flex items-start gap-3 text-sm">
+    <label htmlFor={REMEMBER_KEY_INPUT_ID} className="flex min-h-11 items-start gap-3 text-sm">
       <input
         id={REMEMBER_KEY_INPUT_ID}
         name="shouldRemember"
         type="checkbox"
         checked={props.isChecked}
         onChange={(event) => props.onCheckedChange(event.target.checked)}
-        className="mt-0.5 size-4 accent-corona focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-corona"
+        className="mt-0.5 size-4 shrink-0 accent-corona focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-corona"
       />
       <span className="flex flex-col gap-1">
         <span>{props.label}</span>

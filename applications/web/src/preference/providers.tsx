@@ -14,14 +14,12 @@ const PROVIDER_CHOICES: readonly Choice<Provider>[] = [
 export type ProviderControlProps = {
   provider: Provider;
   language: string;
-  variant?: "compact" | "wide";
   onProviderChange: (provider: Provider) => void;
 };
 
 export function ProviderControl({
   provider,
   language,
-  variant = "compact",
   onProviderChange,
 }: ProviderControlProps): ReactElement {
   return (
@@ -30,7 +28,6 @@ export function ProviderControl({
       name="provider"
       choices={PROVIDER_CHOICES}
       selected={provider}
-      variant={variant}
       onSelect={onProviderChange}
     />
   );

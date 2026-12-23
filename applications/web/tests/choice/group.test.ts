@@ -16,7 +16,6 @@ describe("ChoiceGroup", () => {
           { value: "b", label: "Second" },
         ],
         selected: "b",
-        variant: "wide",
         onSelect: () => {},
       }),
     );

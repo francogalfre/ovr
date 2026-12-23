@@ -3,14 +3,12 @@ import type { ReactElement } from "react";
 import type { KeyStore } from "@ovr/contracts/key/schema";
 import type { Provider } from "@ovr/contracts/provider/schema";
 
-import { KeyBackButton } from "@/key/back";
-import { FeedbackLink } from "@/feedback/link";
+import { KeyFooter } from "@/key/footer";
 import { KeyForm } from "@/key/form";
-import { selectKeyMessages, selectPrivacyNote, selectProviderTitle } from "@/key/messages";
+import { selectKeyMessages, selectProviderTitle } from "@/key/messages";
 import { KeyNotes } from "@/key/notes";
-import { browserConnection } from "@/offline/connection";
-import { MemoryButton } from "@/memory/button";
 import type { MemoryPorts } from "@/memory/schema";
+import { browserConnection } from "@/offline/connection";
 import { OfflineNotice } from "@/offline/notice";
 import { useOnline } from "@/offline/use";
 import { LanguageControl } from "@/preference/languages";
@@ -30,36 +28,31 @@ export function KeyScreen(props: KeyScreenProps): ReactElement {
   const { store, language, provider, onProviderChange, onLanguageChange } = props;
   const isOnline = useOnline(browserConnection);
   const messages = selectKeyMessages(language);
+
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-umbra p-6 text-corona">
-      <section className="w-full max-w-md">
-        <div className="mb-8 flex items-center justify-between gap-4">
+    <main className="flex min-h-dvh justify-center bg-umbra px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] text-corona sm:items-center">
+      <section className="w-full max-w-sm">
+        <div className="mb-4 flex items-center justify-between gap-4 sm:mb-8">
           <img src="/icon.svg" alt="Ovr" className="size-9" />
           <LanguageControl language={language} onLanguageChange={onLanguageChange} />
         </div>
-        <div className="mb-6 empty:hidden">
+        <div className="mb-4 empty:hidden">
           <OfflineNotice isOnline={isOnline} language={language} provider={provider} />
         </div>
-        <h1 className="text-2xl font-medium">{selectProviderTitle(messages, provider)}</h1>
-        <p className="mt-3 mb-8 text-gris">{messages.introduction}</p>
+        <h1 className="text-xl font-medium">{selectProviderTitle(messages, provider)}</h1>
+        <p className="mt-2 mb-4 text-sm text-gris">{messages.introduction}</p>
 
         <ProviderControl
           provider={provider}
           language={language}
-          variant="wide"
           onProviderChange={onProviderChange}
         />
-        <p className="mt-4 text-sm text-gris">{selectPrivacyNote(messages, provider)}</p>
         <KeyNotes language={language} provider={provider} />
         <KeyForm key={provider} store={store} language={language} provider={provider} />
 
-        <div className="mt-6 flex flex-wrap gap-2">
-          <MemoryButton ports={props.memory} language={language} />
-          <FeedbackLink provider={provider} language={language} />
-        </div>
-
-        <KeyBackButton
+        <KeyFooter
           store={store}
+          memory={props.memory}
           language={language}
           provider={provider}
           onProviderChange={onProviderChange}

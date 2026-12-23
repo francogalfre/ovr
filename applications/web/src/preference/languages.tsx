@@ -26,7 +26,6 @@ export function LanguageControl({
       name="language"
       choices={LANGUAGE_CHOICES}
       selected={detectLanguage(language)}
-      variant="compact"
       onSelect={onLanguageChange}
     />
   );
