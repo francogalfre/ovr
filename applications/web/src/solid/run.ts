@@ -8,7 +8,7 @@ import { announceFailures } from "@/solid/notice";
 import { reportFailure } from "@/solid/reason";
 import { captureReferencePicture } from "@/solid/reference";
 import type { LocatedObjects, ObjectRun, Slot, SlotEntry } from "@/solid/schema";
-import { listEntries, openEarlySlots, settleSlots } from "@/solid/slots";
+import { listEntries, openRoomEarlySlots, openScreenSlots, settleSlots } from "@/solid/slots";
 import type { ToolDependencies } from "@/tools/schema";
 
 export function startRun(
@@ -49,10 +49,10 @@ export function startRun(
 
 export async function buildObjects(run: ObjectRun): Promise<void> {
   const entries = listEntries(run);
-  const early = openEarlySlots(
-    entries.filter(({ requested }) => requested.target === undefined),
-    run,
-  );
+  const screenEntries = entries.filter(({ requested }) => requested.target === undefined);
+  const early = run.room.isOn
+    ? await openRoomEarlySlots(screenEntries, run)
+    : openScreenSlots(screenEntries, run);
 
   run.jobs = entries.map((entry) => joinJob(entry, run));
 

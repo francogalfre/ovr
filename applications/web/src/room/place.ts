@@ -1,5 +1,3 @@
-import { Group } from "three";
-
 import { addRoomObject, findRoomObjects } from "@/room/register";
 import type { RoomAnchor } from "@/room/schema/geometry";
 import type {
@@ -8,8 +6,9 @@ import type {
   RoomWriteRequest,
 } from "@/room/schema/scene";
 
-export function openRoomPlaceholder(request: RoomPlaceholderRequest): boolean {
+export async function openRoomPlaceholder(request: RoomPlaceholderRequest): Promise<boolean> {
   const { id, callId, requested, anchor, dependencies } = request;
+  const { Group } = await import("three");
 
   removeEarlierRoomObjects(requested.name, callId, dependencies);
 

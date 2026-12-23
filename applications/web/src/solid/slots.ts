@@ -6,6 +6,7 @@ import type { RequestedObject } from "@ovr/contracts/object/schema";
 import { normalizeTarget } from "@/overlay/targets";
 import { openRoomPlaceholder } from "@/room/place";
 import { planRoomAnchors } from "@/room/plan";
+import type { RoomSlotPlan } from "@/room/schema/scene";
 import type {
   LocatedObjects,
   ObjectRun,
@@ -29,8 +30,11 @@ export function listEntries({ callId, objectArguments }: ObjectRun): SlotEntry[]
   }));
 }
 
-export function openEarlySlots(entries: readonly SlotEntry[], run: ObjectRun): Slot[] {
-  const roomSlots = openRoomSlots(entries, run, null);
+export async function openRoomEarlySlots(
+  entries: readonly SlotEntry[],
+  run: ObjectRun,
+): Promise<Slot[]> {
+  const roomSlots = await openRoomSlots(entries, run, null);
   const roomIds = new Set(roomSlots.map((slot) => slot.id));
   const screenEntries = entries.filter((entry) => !roomIds.has(entry.id));
   const screenSlots = openScreenSlots(screenEntries, run);
@@ -63,35 +67,34 @@ export function openScreenSlots(entries: readonly SlotEntry[], run: ObjectRun): 
   });
 }
 
-export function settleSlots(
+export async function settleSlots(
   early: readonly Slot[],
   entries: readonly SlotEntry[],
   run: ObjectRun,
-): Slot[] {
-  const targeted: Slot[] = [];
-
-  for (const entry of entries) {
+): Promise<Slot[]> {
+  const located = entries.flatMap((entry) => {
     const point = findPoint(entry.requested, run.located);
 
-    if (point === undefined) {
-      continue;
-    }
-
-    const roomSlot = openRoomTargetSlot(entry, point, run);
+    return point === undefined ? [] : [{ entry, point }];
+  });
+  const roomSlots = run.room.isOn
+    ? await Promise.all(located.map(({ entry, point }) => openRoomTargetSlot(entry, point, run)))
+    : [];
+  const targeted: Slot[] = located.map(({ entry, point }, position) => {
+    const roomSlot = roomSlots[position];
 
     if (roomSlot !== undefined) {
-      targeted.push(roomSlot);
-      continue;
+      return roomSlot;
     }
 
-    targeted.push({
+    return {
       kind: "target",
       id: entry.id,
       index: entry.index,
       target: entry.requested.target ?? "",
       point,
-    });
-  }
+    };
+  });
 
   const targetedIds = new Set(targeted.map((slot) => slot.id));
   const onScreen = entries.filter((entry) => !targetedIds.has(entry.id));
@@ -111,11 +114,11 @@ export function settleSlots(
   return sortSlots([...screenSlots, ...roomEarly, ...targeted]);
 }
 
-function openRoomSlots(
+async function openRoomSlots(
   entries: readonly SlotEntry[],
   run: ObjectRun,
   points: ReadonlyMap<string, NormalizedPoint> | null,
-): RoomSlot[] {
+): Promise<RoomSlot[]> {
   if (!run.room.isOn) {
     return [];
   }
@@ -137,54 +140,60 @@ function openRoomSlots(
     videoSize: run.dependencies.readViewport().videoSize,
     points,
   });
-  const slots: RoomSlot[] = [];
+  const slots = await Promise.all(
+    entries.map((entry) => openRoomSlot(entry, plans.get(entry.index), run)),
+  );
 
-  for (const entry of entries) {
-    const plan = plans.get(entry.index);
-
-    if (plan === undefined) {
-      run.room.retry[entry.index] = true;
-      continue;
-    }
-
-    const isOpened = openRoomPlaceholder({
-      id: entry.id,
-      callId: run.callId,
-      requested: entry.requested,
-      anchor: plan.anchor,
-      dependencies: run.dependencies,
-    });
-
-    if (!isOpened) {
-      run.room.retry[entry.index] = true;
-      continue;
-    }
-
-    slots.push({
-      kind: "room",
-      id: entry.id,
-      index: entry.index,
-      anchor: plan.anchor,
-      target: entry.requested.target,
-      point: plan.point,
-    });
-  }
-
-  return slots;
+  return slots.filter((slot): slot is RoomSlot => slot !== null);
 }
 
-function openRoomTargetSlot(
+async function openRoomTargetSlot(
   entry: SlotEntry,
   point: NormalizedPoint,
   run: ObjectRun,
-): RoomSlot | undefined {
+): Promise<RoomSlot | undefined> {
   if (entry.requested.target === undefined) {
     return undefined;
   }
 
   const points = new Map([[normalizeTarget(entry.requested.target), point]]);
 
-  return openRoomSlots([entry], run, points)[0];
+  return (await openRoomSlots([entry], run, points))[0];
+}
+
+async function openRoomSlot(
+  entry: SlotEntry,
+  plan: RoomSlotPlan | undefined,
+  run: ObjectRun,
+): Promise<RoomSlot | null> {
+  if (plan === undefined) {
+    run.room.retry[entry.index] = true;
+
+    return null;
+  }
+
+  const isOpened = await openRoomPlaceholder({
+    id: entry.id,
+    callId: run.callId,
+    requested: entry.requested,
+    anchor: plan.anchor,
+    dependencies: run.dependencies,
+  });
+
+  if (!isOpened) {
+    run.room.retry[entry.index] = true;
+
+    return null;
+  }
+
+  return {
+    kind: "room",
+    id: entry.id,
+    index: entry.index,
+    anchor: plan.anchor,
+    target: entry.requested.target,
+    point: plan.point,
+  };
 }
 
 function hasNewerPicture({ callId, earlierDrawingIds, dependencies }: ObjectRun): boolean {
