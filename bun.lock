@@ -40,6 +40,7 @@
       "name": "@ovr/web",
       "version": "0.0.0",
       "dependencies": {
+        "@8thwall/engine-binary": "1.0.0",
         "@fontsource-variable/geist": "5.3.1",
         "@fontsource-variable/geist-mono": "5.3.1",
         "@ovr/contracts": "workspace:*",
@@ -148,6 +149,8 @@
     },
   },
   "packages": {
+    "@8thwall/engine-binary": ["@8thwall/engine-binary@1.0.0", "", {}, "sha512-qH0WH7+HHQFtwzKL+TDEg8RT+RadC2eR3c2v+GcJW3Z+7ZedJYadHmA0lZcOXwntBbcQZkeKkj1HYuUKcZanrA=="],
+
     "@babel/code-frame": ["@babel/code-frame@8.1.5", "", { "dependencies": { "@babel/helper-validator-identifier": "^8.1.5", "js-tokens": "^10.0.0" } }, "sha512-17l1zOyhEd2QopJWkvr3vhg0r5ocqchm3vGfSYx2ehswZe3TWPwggvv/5YymwNWi5ZXwq/9R/PisbCtQDY9v+A=="],
 
     "@babel/compat-data": ["@babel/compat-data@8.1.5", "", {}, "sha512-TxpR6ijt8re3zdg0iKFzL7IENTGVOc5x4/dMx7uZbOiOocycU4sFEZ4ZPo9LSq8gq3Wur3np1MyTqxeSa2gg4A=="],

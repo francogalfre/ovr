@@ -1,0 +1,55 @@
+import { RoomArgumentsSchema } from "@ovr/contracts/room/schema";
+import type { RoomArguments } from "@ovr/contracts/room/schema";
+import type { LiveToolCall, LiveToolOutput } from "@ovr/contracts/live/contract";
+
+import { findRoomObjects, listRoomObjects } from "@/room/register";
+import { moveRoomObjects } from "@/room/move";
+import type { RoomObject } from "@/room/schema";
+import type { ToolDependencies } from "@/tools/schema";
+
+const INVALID_ARGUMENTS_MESSAGE = "Room arguments are invalid. Send action and name.";
+
+const ROOM_OFF_MESSAGE =
+  "Room mode is off. Ask the user to tap the cube button left of the microphone, if they see it.";
+
+const NOT_FOUND_MESSAGE = "Nothing with that name stays in the room.";
+
+export async function answerRoomToolCall(
+  toolCall: LiveToolCall,
+  dependencies: ToolDependencies,
+): Promise<LiveToolOutput> {
+  const parsedArguments = RoomArgumentsSchema.safeParse(toolCall.arguments);
+
+  if (!parsedArguments.success) {
+    return { error: INVALID_ARGUMENTS_MESSAGE };
+  }
+
+  if (!dependencies.room.getState().isOn) {
+    return { error: ROOM_OFF_MESSAGE };
+  }
+
+  return changeObjects(parsedArguments.data, dependencies);
+}
+
+async function changeObjects(
+  roomArguments: RoomArguments,
+  dependencies: ToolDependencies,
+): Promise<LiveToolOutput> {
+  const found = findRoomObjects(dependencies, roomArguments.name);
+
+  if (found.length === 0) {
+    return { error: NOT_FOUND_MESSAGE, inRoom: listNames(listRoomObjects(dependencies)) };
+  }
+
+  if (roomArguments.action === "remove") {
+    found.forEach(({ id }) => dependencies.drawingStore.removeDrawing(id));
+
+    return { removed: listNames(found) };
+  }
+
+  return moveRoomObjects(found, roomArguments, dependencies);
+}
+
+function listNames(objects: readonly RoomObject[]): string[] {
+  return objects.map(({ anchor }) => anchor.name);
+}

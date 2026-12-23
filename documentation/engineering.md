@@ -35,6 +35,7 @@ browser (applications/web)                    edge (applications/edge)
 | Edge | Cloudflare Workers, Hono, Wrangler |
 | Validation | Zod 4 at every boundary |
 | 3D | Three.js 0.187, loaded on the first 3D object; CC0 GLB models from our own origin |
+| Room mode | 8th Wall engine binary `@8thwall/engine-binary` 1.0.0, self hosted, loaded only when room mode starts |
 | Model access | `fetch`, WebRTC and WebSocket, without a provider SDK. Gemini requests use `v1beta` |
 | Lint and format | Oxlint with warnings as errors and the vendored anti-slop plugin, Oxfmt |
 | Tests | `bun test` |
@@ -140,6 +141,29 @@ It is not good everywhere. In the tool case, the hammer and part of the screwdri
 
 Speed: in headless Chrome on the same computer the first outline takes about 150 to 300 ms with the worker load, three outlines about 180 ms. Chrome's CPU throttling does not reach a worker (a busy loop took 92 ms in the worker without it and 111 ms at 6x, against 442 ms on the main thread), so a slow phone was approximated by running the cut in Bun under a Linux CPU quota: at 4x, median 0.5 s and at most 1.1 s for one object, about 1 s for three; at 6x, median 0.65 s, at most 1.7 s, 1.3 to 2.4 s for three. A smaller working side was faster and clearly worse (at 160 px, 7 outlines under 0.6 against 5), so it stays 200 px.
 
+## Room mode on iPhone
+
+Measured on 2026-12-23. Safari on iPhone has no WebXR. The 8th Wall engine binary 1.0.0 ([docs](https://8thwall.org/docs/engine/overview), [license](https://8thwall.org/docs/engine/license)) tracks the world in the page. Only its public API and what it does from outside were used: the files were not read.
+
+| file | size | gzip | needed |
+| --- | --- | --- | --- |
+| `xr.js` | 1,036,695 B | 348,341 B | yes |
+| `xr-slam.js` | 5,538,007 B | 1,861,458 B | yes |
+| `xr-face.js` and `resources/` | over 17 MB together | | no |
+
+Both needed files are under the 25 MiB asset limit. In headless Chrome under our content security policy:
+
+- The only change the policy needs is `'wasm-unsafe-eval'` in `script-src`. Full `'unsafe-eval'` is not needed. The engine also tries to fetch its WebAssembly from `data:` URLs, which `connect-src` refuses; it works anyway, so `data:` is not allowed. It starts no workers.
+- With every other host blocked, it requested nothing outside our origin.
+- The engine opens the camera itself and there is no documented way to hand it a stream. It opens twice and stops the first, so one stream is live. The app takes that stream from `onCameraStatusChange` and uses it for the preview, the live session and captures. It asks for at least 640 px of width.
+- World tracking needs motion events. Without them the pose did not follow a synthetic camera path. With synthetic events the error was 2 to 5 cm over a 1.7 m path in good runs and up to 26 cm in others.
+- Main thread time was 6.5 to 12.4 ms per frame on a 12 core computer with a GPU.
+- A covered camera reports limited tracking after about 2 s, holds the position and recovers about 1.5 s after.
+- The engine's `hitTest` returns feature points with wrong depth. Over 81 placements on a flat table the drift on screen was 12 px median (75th percentile 43 px) with `hitTest` and 5 px (11 px) with a horizontal plane fitted to the world points near the target, which is what the app does.
+- `scale: "absolute"` never left initializing, so the scale is relative: the app assumes the first thing placed is 60 cm from the phone. Sizes in centimeters are wrong by the ratio of the real distance to that.
+
+In the whole app, with a simulated provider, a placed object stayed at the same screen position across four loops of the camera path (64 s), also with the camera covered for 6 s in each loop. None of this was run on a phone: tracking with real sensors and a real camera, frame rate, heat, the motion permission prompt and the true size of things are not measured.
+
 ## Locked decisions
 
 Each decision has a date. Changing one means writing a new line, not editing the old one.
@@ -203,3 +227,7 @@ Each decision has a date. Changing one means writing a new line, not editing the
 - **2026-12-23**: A `find` ring needs the sighting to be confirmed on the current frame against the movement of the whole view, or by a match with no rival anywhere in the frame. Something that moved while the camera did not is left unmarked, which is preferred over ringing a look-alike. The last frame sent is dropped 5 seconds after its request by a timer, the only time it is needed.
 - **2026-12-23**: On the key screen the data and cost notes are a disclosure above the key field, so the main button fits a 375x667 phone. Its summary line is always visible and states the catch, including Gemini's age limit; the full notice is unchanged inside. This replaces showing the whole notice expanded.
 - **2026-12-23**: An `outline` is cut on the device, in a web worker, from the box and point of the pointing request and the frame that request saw, with our own color cut and no model (see [Outlines cut on the device](#outlines-cut-on-the-device)). This replaces the polygon asked to the pointing model on 2026-12-22, which is no longer requested. No frame leaves the device or is stored. The worker loads on the first outline and is not precached. Cuts run one at a time and each outline has a 1000 ms deadline from its start; a late one is drawn as a box, its worker is terminated and the rest continue in a new one. The worker ends with the conversation and is not started again in a browser that cannot cut. A late, failed or doubtful cut (no piece at the point, under 75 percent in one piece, too small, spanning under 70 percent of the box, leaking to its limits, or a long stretch over no color edge) is drawn as a box. The overlay answer waits for the cut. It needs `OffscreenCanvas` 2D in a worker, iOS 16.4 ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/OffscreenCanvas), read 2026-12-23); without it the mark is a box. A real iPhone is not measured.
+- **2026-12-23**: Room mode puts 3D objects in the room on phones with the 8th Wall engine binary 1.0.0. The maintainer accepted its license on 2026-12-23: the engine is used and served in its original form, never modified, decompiled or reverse engineered, its license and notices ship next to it, and it is not the main value of a paid product. The license can be revoked. It sits behind the `RoomAdapter` interface in `applications/web/src/room`, and only `room/engine.ts` knows it, so WebXR or a native app can replace it. A Vite plugin copies it unmodified from the exact npm dependency into `dist/room/1.0.0/`; it is not committed, not precached and loaded only when room mode starts.
+- **2026-12-23**: Room mode starts only from a tap on its button, shown on a touch device with motion sensors and WebGL2, because iOS asks for motion access only inside a tap. While it is on the engine owns the single camera stream, the rear camera, and there is no camera switch. Entering or leaving drops the marks on the camera as a camera switch does, and leaving removes the objects in the room. Turning the camera off, a failed engine or an ended track leaves room mode. The conversation is not reconnected.
+- **2026-12-23**: In room mode only 3D objects stay in the room. Marks and sketches stay on 2D tracking. An object stands on a horizontal plane fitted to the engine's world points, at the named target or near the center of the view, with an optional size in centimeters and a contact shadow; without a surface it is shown on screen and the answer says `noSurface`. The `room` tool moves or removes it.
+

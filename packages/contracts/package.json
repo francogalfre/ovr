@@ -31,6 +31,7 @@
     "./object/schema": "./src/object/schema.ts",
     "./object/scene": "./src/object/scene.ts",
     "./object/models": "./src/object/models.ts",
+    "./room/schema": "./src/room/schema.ts",
     "./memory/schema": "./src/memory/schema.ts",
     "./memory/limits": "./src/memory/limits.ts",
     "./memory/migrate": "./src/memory/migrate.ts",

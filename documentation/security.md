@@ -24,6 +24,7 @@ Ovr points a camera and a microphone at people's homes. Read this before touchin
 - Nothing is captured in the background. Closing the session stops the tracks.
 - During a session, camera video and audio go to the selected provider: Google for Gemini or OpenAI for GPT-Live. What each provider may do with them is below.
 - Frames sent for a mark or a check are used for that call and dropped.
+- Room mode tracks the room on the device. The engine gets camera frames and motion events and, as observed, sends neither.
 - Outlines are cut on the device: a web worker reads the frame the pointing request already sent, keeps it only for that cut and sends nothing anywhere.
 - No analytics tool receives frames, audio or transcripts.
 - Memory keeps short text, never images, audio, transcripts, provider answers or keys, see below.
@@ -111,8 +112,19 @@ Text the model reads from the world (a manual photo, a web page found by search)
 ## The web app
 
 - A strict Content Security Policy allows only our origin and the provider endpoints. `connect-src` includes `https://generativelanguage.googleapis.com` and `https://api.openai.com`.
-- No third party scripts on the camera page.
+- `script-src` is `'self' 'wasm-unsafe-eval'`, for the room mode engine. It allows compiling WebAssembly, not running strings as JavaScript. `'unsafe-eval'` and `data:` are never added, because the page holds the user's key.
+- No script from another origin runs on the camera page. The only third party code served next to our bundle is the room mode engine, see below.
 - The app is served over HTTPS only. Camera access requires it.
+
+## The room mode engine
+
+The 8th Wall engine binary is closed code we may not read ([license](https://8thwall.org/docs/engine/license)). It runs in the page, so it can reach what the page can, including the camera frames and the key in memory.
+
+- It is an exact version of an npm package, copied unmodified and served from our origin, and loaded only when the user turns room mode on.
+- What it may do: open the camera, read motion events, draw on its canvas.
+- What it may not do: send anything. `connect-src` allows only our origin and the two providers, and in headless Chrome with other hosts blocked it asked for nothing else (2026-12-23). The policy does not stop it from calling a provider, and this was not observed on a phone.
+- A new version needs that check again before it ships.
+- Never modify, decompile or reverse engineer it, and keep its license and notices.
 
 ## The repository and CI
 

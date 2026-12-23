@@ -16,6 +16,7 @@ How to write here:
 - 2026-12-22: The maintainer used the published site on their phone with a real Gemini key: conversation, recognizing tools and marking them worked.
 - 2026-12-23: Feedback link is `applications/web/src/feedback`; the form ids `provider` and `language` must match `address.ts`. The `feedback.yml` form and its prefill were not tried on GitHub (it must be on `main`).
 - 2026-12-23: The key screen, settings sheet and memory panel follow "Screens and panels" in design.md; the main button ends at 552 px of 667, or 576 px with an error (`scratchpad` CDP harness, fake key). PWA checks in headless Chrome: no installability errors, offline and update work; a new shell takes over on the next open and old caches go on the open after that (no skipWaiting on purpose). Headless Chrome only flips `navigator.onLine` with `Network.overrideNetworkState`. Nothing was tried on a real iPhone or Android, and iOS Add to Home Screen is unverified.
+- 2026-12-23: Room mode (`applications/web/src/room`, issue 77) is checked only in headless Chrome with a synthetic camera and synthetic motion events: scripts and screenshots in `~/.cache/ovr/room` (`app/harness.ts` runs the production build under `_headers` with a simulated OpenAI peer). Not tried on a phone, nor with a real model.
 
 ## Learned
 
@@ -48,6 +49,7 @@ How to write here:
 - 2026-12-22: `find` is `applications/web/src/find`. Checked in headless Chrome with a simulated Gemini and `getUserMedia` replaced by a canvas stream, at 1280x800 and 390x844: a 34x16 object placed into a still view was asked about 2.6 s into the call and ringed 1 px off; a plain 120 px square under a 20 px/s pan was ringed 5 px off, then stayed put because tracking cannot follow it. In such scripts select the key with `input[name=apiKey]` and run vite as a background task. Headless Chrome may show the app in Spanish: press the button labelled "Iniciar conversación". Identical things on a plain surface are deliberately never ringed by `find`, even with a still camera.
 - 2026-12-23: Test fakes that call a tool from inside `findPoints` must do it once: `overlay` calls `findPoints` again and the test hangs with no output.
 - 2026-12-23: `find` compares every camera frame on the main thread: walk frames with index loops, never `pixels.entries()` (37 ms against 5 ms per comparison on a computer). Slow frame code first shows up as `find` tests over 5 seconds on a busy machine.
+- 2026-12-23: The 8th Wall engine needs a fake camera at least 640 px wide and `DeviceMotion`/`DeviceOrientation` events to track; desktop user agents get no camera. Never read the engine files. In headless Chrome it logs refused `data:` fetches and still works.
 
 ## Open
 

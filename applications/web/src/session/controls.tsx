@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import type { Provider } from "@ovr/contracts/provider/schema";
 
 import { OfflineNotice } from "@/offline/notice";
+import type { RoomControls } from "@/room/schema";
 import { SessionCaption } from "@/session/caption";
 import type { SessionState } from "@/session/machine";
 import { selectSessionMessages } from "@/session/messages";
@@ -21,6 +22,7 @@ export type SessionControlsProps = {
   isOnline: boolean;
   language: string;
   provider: Provider;
+  room: RoomControls;
   onToggleListening: () => void;
   onToggleMute: () => void;
   onToggleCamera: () => void;

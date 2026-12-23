@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 
 import type { SessionControlsProps } from "@/session/controls";
+import { RoomButton } from "@/room/button";
 import { FlipButton } from "@/session/flip";
 import { LookButton } from "@/session/look";
 import { isSessionActiveIn } from "@/session/machine";
@@ -13,7 +14,11 @@ export function ControlRow(props: SessionControlsProps): ReactElement {
 
   return (
     <div className="grid grid-cols-[3rem_3rem_5rem_3rem_3rem] items-center gap-3 sm:gap-4">
-      <span aria-hidden="true" />
+      {props.room.isSupported && props.isCameraEnabled ? (
+        <RoomButton room={props.room} language={props.language} />
+      ) : (
+        <span aria-hidden="true" />
+      )}
       {isSessionActiveIn(props.state) ? (
         <MuteButton
           isMuted={props.isMuted}

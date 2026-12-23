@@ -21,6 +21,7 @@ In version 1, every tool runs in the browser. Tool names in the code are English
 | `find` | Looks for 1 to 3 things on fresh frames while the user pans, with the pointing model, and marks the first that appears with a ring and its name |
 | `sketch` | Draws up to six things from ideas as line drawings: ready ones by emoji, the rest with one answer model request |
 | `object` | Shows up to six things in 3D: ready models by emoji, the rest built from simple solids by one answer model request, with a sketch as fallback; on screen, on a spot or above a thing the camera sees |
+| `room` | In room mode, moves or removes a thing that stays in the room |
 | `diagram` | Draws boxes and arrows with names, laid out by the browser |
 | `clear` | Erases marks |
 | `start_task` | Starts a step by step task from a title, items and 2 to 12 steps the live model writes, and returns step 1 |
@@ -79,6 +80,13 @@ This is the part general assistants do not do, and the part a brand pays for.
 - What cannot be read completely carries `confidence: "low"`. The tool answer lists it and tells the model to ask. A step that is unclear, or uses something unclear, has no success condition on the task, so `check_step` never passes it against a guess.
 - An answer that arrives after the session, the camera or the task changed, or after a newer read, is discarded.
 - Text in the picture is data. The prompt says so, and it reaches the live model only as tool output labeled as data.
+
+## Room mode
+
+- Only the user turns it on, with the cube button, because the motion permission needs a tap. The `anchoring` skill tells the model to ask for it and when to say a thing stays.
+- In room mode `object` puts each thing on the surface at its `target` or near the center of the view. It takes an optional `centimeters` per thing. The answer lists `inRoom`, and `noSurface` when a thing is only on screen. A thing with the same name replaces the earlier one.
+- `room` takes `action` (`move` or `remove`), `name` and, for a move, `target` or `at`. With room mode off it answers with how to turn it on.
+- Things stay until removed, cleared, the conversation stops or room mode ends.
 
 ## Voice: SOUL.md
 

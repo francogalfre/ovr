@@ -31,6 +31,7 @@ In the code today, Ovr can:
 
 - Mark things with a ring, arrow, box, outline or label.
 - Sketch objects, lay out diagrams and show objects in 3D.
+- On a phone, keep a 3D object in its place in the room while you walk around it (not tried on a real phone).
 - Run a task step by step, and check a step on the camera.
 - Turn a photo of a manual page, a recipe or the things on a table into steps.
 - Remember a few facts and your task on the device, only if you turn memory on.
@@ -81,7 +82,7 @@ The app needs a connection to talk to the provider.
 
 ## Not built or not verified
 
-- No augmented reality: marks follow objects in 2D.
+- Room mode anchors only 3D objects, marks and sketches follow in 2D. It is not tried on a real iPhone or Android phone, and real sizes are approximate.
 - No native app for phones or Meta Quest, and no wake word.
 - No real GPT-Live session has been tried yet. OpenAI support is tested only against a simulated provider.
 - Guided tasks, step checks, photo reading, 3D objects and memory have not been tried with a real model.
@@ -123,6 +124,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 ## Credits and licenses
 
 Ovr is [MIT](LICENSE).
+
+Room mode uses the XR Engine by Niantic Spatial, Copyright © 2026 Niantic Spatial, Inc., provided without warranties, under the [8th Wall engine license](https://8thwall.org/docs/engine/license). It is not covered by Ovr's MIT license. Its license and notices are served next to it.
 
 The ready drawings in `applications/web/public/pictures.json` are adapted from [OpenMoji](https://openmoji.org), the open-source emoji and icon project, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Only the black lines were kept and converted to paths.
 

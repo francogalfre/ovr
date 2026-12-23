@@ -22,6 +22,7 @@ import { memoryStore } from "@/memory/client";
 import { selectFrameSize } from "@/overlay/project";
 import { drawingStore } from "@/overlay/store";
 import { createOverlayPointLookup } from "@/overlay/tool";
+import { roomStore } from "@/room/store";
 import { buildSolid, createSceneLookup, createSupportCheck } from "@/solid/browser";
 import { solidStore } from "@/solid/store";
 import { answerOnLiveCamera } from "@/session/bound";
@@ -127,6 +128,7 @@ function answerBrowserToolCall(
     searchClock: SEARCH_CLOCK,
     isPageHidden: () => document.hidden,
     memoryStore,
+    room: roomStore,
     readHeldKeys,
     drawingDeadlineInMilliseconds: DRAWING_DEADLINE_IN_MILLISECONDS,
     logger,

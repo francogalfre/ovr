@@ -76,6 +76,7 @@ The tokens live in `applications/web/src/styles/global.css` as Tailwind theme va
 - The camera fills the screen. Controls sit on top of it, few and large.
 - One primary action per screen: the talk button, centered at the bottom. It shows a microphone before a session and a stop square during one.
 - A smaller mute button sits beside it while the microphone is live.
+- On phones that can run it, a small cube button on the left turns room mode on. A short notice says to move the phone slowly until a surface is found, or that the place was lost.
 - A visible indicator shows when audio or a frame is leaving the device.
 - No gradients, glow, glassmorphism, or icons inside colored tiles.
 

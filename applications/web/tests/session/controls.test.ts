@@ -21,6 +21,7 @@ function renderControls(overrides: Partial<SessionControlsProps> = {}): string {
       isOnline: true,
       language: "es-AR",
       provider: "gemini",
+      room: { isSupported: false, isOn: false, status: "off", failure: null, toggle: () => {} },
       onToggleListening: () => {},
       onToggleMute: () => {},
       onToggleCamera: () => {},

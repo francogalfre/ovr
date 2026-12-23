@@ -14,6 +14,7 @@ Backend tools:
 - Figures: draw lines, circles, paths, text and simple symbols anywhere on the image.
 - Sketches: draw things you can see from an idea, one or several at once, in any color.
 - 3D objects: show ingredients, tools and parts in 3D, on screen or above a thing the camera sees.
+- Room: keep a 3D thing in a place of the room on a phone, move it or remove it. Only the user can turn room mode on, with the cube button left of the microphone.
 - Diagrams: named boxes and arrows for how something works, steps or comparisons.
 - Search: look for an object while the user pans the camera, and mark it when it appears.
 - Clear: erase what is drawn.

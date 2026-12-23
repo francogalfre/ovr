@@ -2,6 +2,7 @@ import type { LiveToolCall, LiveToolOutput } from "@ovr/contracts/live/contract"
 import { ObjectArgumentsSchema } from "@ovr/contracts/object/schema";
 import type { ObjectArguments } from "@ovr/contracts/object/schema";
 
+import { placeObjectsInRoom } from "@/room/objects";
 import { startDeadline } from "@/solid/deadline";
 import { sketchUnbuiltObjects } from "@/solid/fallback";
 import { locateObjectTargets } from "@/solid/locate";
@@ -26,15 +27,16 @@ export async function answerObjectToolCall(
     return { error: INVALID_ARGUMENTS_MESSAGE };
   }
 
-  return presentObjects(toolCall.callId, parsedArguments.data, dependencies);
+  return presentObjects(toolCall, parsedArguments.data, dependencies);
 }
 
 async function presentObjects(
-  callId: string,
+  { callId, arguments: rawArguments }: LiveToolCall,
   objectArguments: ObjectArguments,
   dependencies: ToolDependencies,
 ): Promise<LiveToolOutput> {
   const clearCount = dependencies.solidStore.readClearCount();
+  const startView = dependencies.room.readView();
   const deadline = startDeadline(dependencies.objectDeadlineInMilliseconds);
   const [{ objects, reason }, located] = await Promise.all([
     prepareObjects(objectArguments, dependencies, deadline),
@@ -45,14 +47,18 @@ async function presentObjects(
     return { error: CLEARED_MESSAGE };
   }
 
-  showObjects({ callId, objectArguments, objects, located }, dependencies);
+  const request = { callId, objectArguments, rawArguments, objects, located, startView };
+  const { remaining, inRoom, isWithoutSurface } = placeObjectsInRoom(request, dependencies);
 
-  return describeObjects({
-    objects,
-    located,
-    reason,
-    skippedNames: objectArguments.skippedNames,
-  });
+  showObjects({ callId, objectArguments, objects: remaining, located }, dependencies);
+
+  const { skippedNames } = objectArguments;
+
+  return {
+    ...describeObjects({ objects, located, reason, skippedNames }),
+    ...(inRoom.length > 0 && { inRoom }),
+    ...(isWithoutSurface && { noSurface: true }),
+  };
 }
 
 async function prepareObjects(

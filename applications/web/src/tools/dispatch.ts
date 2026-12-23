@@ -7,6 +7,7 @@ import { OBJECT_TOOL_NAME } from "@ovr/shared/tools/object";
 import { OVERLAY_TOOL_NAME } from "@ovr/shared/tools/overlay";
 import { READ_PHOTO_TOOL_NAME } from "@ovr/shared/tools/photo";
 import { REMEMBER_TOOL_NAME } from "@ovr/shared/tools/remember";
+import { ROOM_TOOL_NAME } from "@ovr/shared/tools/room";
 import { SKETCH_TOOL_NAME } from "@ovr/shared/tools/sketch";
 import {
   CHECK_STEP_TOOL_NAME,
@@ -23,6 +24,7 @@ import { NOOP_LOGGER } from "@ovr/observability/logger";
 
 import { answerFindToolCall } from "@/find/tool";
 import { answerOverlayToolCall } from "@/overlay/tool";
+import { answerRoomToolCall } from "@/room/tool";
 import { answerObjectToolCall } from "@/solid/tool";
 import { answerCheckStepToolCall } from "@/tools/check";
 import { answerClearToolCall } from "@/tools/clear";
@@ -38,7 +40,7 @@ import {
 } from "@/tools/task";
 
 const UNKNOWN_TOOL_MESSAGE =
-  "Unknown tool. Use start_task, next_step, check_step, read_photo, overlay, find, sketch, diagram, object, clear or remember.";
+  "Unknown tool. Use start_task, next_step, check_step, read_photo, overlay, find, sketch, diagram, object, room, clear or remember.";
 
 const SEARCH_ENDING_ARGUMENTS: ReadonlyMap<string, z.ZodType> = new Map<string, z.ZodType>([
   [OVERLAY_TOOL_NAME, OverlayArgumentsSchema],
@@ -88,6 +90,8 @@ async function routeToolCall(
       return answerDiagramToolCall(toolCall, dependencies.drawingStore);
     case OBJECT_TOOL_NAME:
       return answerObjectToolCall(toolCall, dependencies);
+    case ROOM_TOOL_NAME:
+      return answerRoomToolCall(toolCall, dependencies);
     case CLEAR_TOOL_NAME:
       dependencies.solidStore.markCleared();
       dependencies.searchStore.cancel();

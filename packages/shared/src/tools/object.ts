@@ -7,6 +7,10 @@ import {
   MAXIMUM_TARGET_LENGTH,
 } from "@ovr/contracts/object/schema";
 import { NORMALIZED_COORDINATE_MAXIMUM } from "@ovr/contracts/overlay/limits";
+import {
+  MAXIMUM_SIZE_IN_CENTIMETERS,
+  MINIMUM_SIZE_IN_CENTIMETERS,
+} from "@ovr/contracts/room/schema";
 import { SKETCH_PLACEMENTS, SKETCH_SIZES } from "@ovr/contracts/sketch/schema";
 
 export const OBJECT_TOOL_NAME = "object";
@@ -47,6 +51,12 @@ export const OBJECT_TOOL_DEFINITION: LiveToolDefinition = {
               type: "string",
               maxLength: MAXIMUM_OBJECT_LABEL_LENGTH,
               description: "Short name written under it, in the user's language",
+            },
+            centimeters: {
+              type: "number",
+              minimum: MINIMUM_SIZE_IN_CENTIMETERS,
+              maximum: MAXIMUM_SIZE_IN_CENTIMETERS,
+              description: "Real size of its longest side, used when it stays in the room",
             },
             target: {
               type: "string",
