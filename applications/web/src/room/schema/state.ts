@@ -30,12 +30,11 @@ export type RoomStore = {
   readView: () => RoomView | null;
   connectPoints: (readPoints: () => readonly RoomVector[]) => void;
   onFrame: (listener: RoomFrameListener) => () => void;
-  scaleFor: (distanceInUnits: number) => number;
 };
 
 export type RoomFrameListener = (pose: RoomPose, canvasSize: PixelSize) => void;
 
-export type RoomTools = Pick<RoomStore, "getState" | "readView" | "scaleFor">;
+export type RoomTools = Pick<RoomStore, "getState" | "readView">;
 
 export type RoomControls = {
   isSupported: boolean;

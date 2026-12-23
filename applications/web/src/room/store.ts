@@ -1,4 +1,3 @@
-import { ASSUMED_VIEWING_DISTANCE_IN_METERS } from "@/room/limits";
 import type { RoomPose, RoomVector, RoomView } from "@/room/schema/geometry";
 import type { RoomFrameListener, RoomState, RoomStore } from "@/room/schema/state";
 import type { PixelSize } from "@ovr/contracts/overlay/schema";
@@ -10,7 +9,6 @@ const readNoPoints = (): readonly RoomVector[] => [];
 export function createRoomStore(): RoomStore {
   let state = OFF_STATE;
   let latest: (RoomPose & { canvasSize: PixelSize }) | null = null;
-  let unitsPerMeter: number | null = null;
   let readPoints = readNoPoints;
   let entry = 0;
   const listeners = new Set<() => void>();
@@ -23,7 +21,6 @@ export function createRoomStore(): RoomStore {
 
   function forget(): void {
     latest = null;
-    unitsPerMeter = null;
     readPoints = readNoPoints;
   }
 
@@ -71,11 +68,6 @@ export function createRoomStore(): RoomStore {
     },
     connectPoints: (read) => {
       readPoints = read;
-    },
-    scaleFor: (distanceInUnits) => {
-      unitsPerMeter ??= distanceInUnits / ASSUMED_VIEWING_DISTANCE_IN_METERS;
-
-      return unitsPerMeter;
     },
   };
 }

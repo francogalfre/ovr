@@ -6,7 +6,7 @@ import { listRoomObjects } from "@/room/register";
 import type { RoomStore } from "@/room/schema/state";
 import { answerToolCall } from "@/tools/dispatch";
 
-import { createReadyRoom } from "@tests/room/fakes";
+import { createReadyRoom, TABLE_POINTS } from "@tests/room/fakes";
 import { createToolCall, createToolHarness } from "@tests/tools/fakes";
 
 const CUBE: JsonObject = { objects: [{ name: "a cube", emoji: "🍅", centimeters: 12 }] };
@@ -28,8 +28,39 @@ describe("object in room mode", () => {
 
     const [placed] = list();
 
-    expect(placed?.anchor.spot[1]).toBeCloseTo(0);
-    expect(placed?.anchor.widthInUnits).toBeGreaterThan(0);
+    expect(placed?.anchor.spot[1]).toBeCloseTo(0.7);
+    expect(placed?.anchor.widthInUnits).toBeCloseTo(0.12);
+  });
+
+  test("uses a sensible default size when centimeters is missing", async () => {
+    const { call, list } = createRoom();
+
+    await call("object", { objects: [{ name: "a cube", emoji: "🍅" }] });
+    const [placed] = list();
+
+    expect(placed?.anchor.widthInUnits).toBeCloseTo(0.15);
+  });
+
+  test("corrects sizes when the only surface is close to the floor", async () => {
+    const room = createReadyRoom();
+    room.connectPoints(() => TABLE_POINTS.map(([horizontal, , depth]) => [horizontal, 0, depth]));
+    const { call, list } = createRoom(room);
+
+    await call("object", CUBE);
+    const [placed] = list();
+
+    expect(placed?.anchor.widthInUnits).toBeCloseTo(0.12 * 2.7);
+  });
+
+  test("keeps a placed object size when the room scale changes", async () => {
+    const room = createReadyRoom();
+    const { call, list } = createRoom(room);
+
+    await call("object", CUBE);
+    const before = list()[0]?.anchor.widthInUnits;
+
+    room.connectPoints(() => TABLE_POINTS.map(([horizontal, , depth]) => [horizontal, 0, depth]));
+    expect(list()[0]?.anchor.widthInUnits).toBe(before);
   });
 
   test("keeps the same place when the camera moves", async () => {
@@ -92,6 +123,36 @@ describe("room tool", () => {
       moved: "a cube",
     });
     expect(list()[0]?.anchor.spot).not.toEqual(before);
+  });
+
+  test("resizes an object bigger and smaller", async () => {
+    const { call, list } = createRoom();
+
+    await call("object", CUBE);
+    const before = list()[0]?.anchor.widthInUnits ?? 0;
+
+    expect(await call("room", { action: "resize", name: "a cube", factor: 1.5 })).toEqual({
+      resized: "a cube",
+      factor: 1.5,
+    });
+    expect(list()[0]?.anchor.widthInUnits).toBeCloseTo(before * 1.5);
+
+    expect(await call("room", { action: "resize", name: "a cube", factor: 0.8 })).toEqual({
+      resized: "a cube",
+      factor: 0.8,
+    });
+    expect(list()[0]?.anchor.widthInUnits).toBeCloseTo(before * 1.5 * 0.8);
+  });
+
+  test("uses a small default resize factor", async () => {
+    const { call, list } = createRoom();
+
+    await call("object", CUBE);
+    const before = list()[0]?.anchor.widthInUnits ?? 0;
+
+    await call("room", { action: "resize", name: "a cube" });
+
+    expect(list()[0]?.anchor.widthInUnits).toBeCloseTo(before * 1.25);
   });
 
   test("removes an object by name", async () => {

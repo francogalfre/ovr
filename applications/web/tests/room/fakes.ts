@@ -16,7 +16,7 @@ export const LOOKING_DOWN_POSE: RoomPose = {
 
 export const TABLE_POINTS: readonly RoomVector[] = Array.from({ length: 40 }, (_entry, index) => [
   ((index % 8) - 3.5) * 0.2,
-  0,
+  0.7,
   -0.6 - Math.floor(index / 8) * 0.25,
 ]);
 

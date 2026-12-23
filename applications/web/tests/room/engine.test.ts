@@ -56,6 +56,20 @@ describe("createEngineAdapter", () => {
     expect(adapter.readPoints()).toEqual([[1, 0, -1]]);
   });
 
+  test("ignores world points with zero confidence", async () => {
+    const { fake, adapter } = await startAdapter();
+
+    fake.update({
+      ...REALITY,
+      worldPoints: [
+        { position: { x: 4, y: 5, z: 6 }, confidence: 0 },
+        { position: { x: 1, y: 0, z: -1 }, confidence: 0.8 },
+      ],
+    });
+
+    expect(adapter.readPoints()).toEqual([[1, 0, -1]]);
+  });
+
   test("reports a camera that fails", async () => {
     const { fake, events } = await startAdapter();
 

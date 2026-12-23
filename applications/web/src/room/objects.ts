@@ -4,6 +4,7 @@ import { ObjectSizesSchema } from "@ovr/contracts/room/schema";
 import { normalizeTarget } from "@/overlay/targets";
 import { selectDestination } from "@/room/destination";
 import { SIZE_IN_CENTIMETERS } from "@/room/limits";
+import { selectUnitsPerMeter } from "@/room/scale";
 import { addRoomObject, findRoomObjects } from "@/room/register";
 import type { RoomObjects, RoomObjectsRequest, RoomPlacementPlan } from "@/room/schema/scene";
 import { findSpot } from "@/room/spot";
@@ -61,7 +62,7 @@ function placeObject(
     return false;
   }
 
-  const unitsPerMeter = dependencies.room.scaleFor(spot.distanceInUnits);
+  const unitsPerMeter = selectUnitsPerMeter(view, spot.spot[1]);
   const widths = readWidths(buildable, request, unitsPerMeter);
   const offset = located === undefined ? spreadSideways({ view, widths })[index] : undefined;
   const position = [

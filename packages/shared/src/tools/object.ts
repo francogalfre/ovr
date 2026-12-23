@@ -56,7 +56,8 @@ export const OBJECT_TOOL_DEFINITION: LiveToolDefinition = {
               type: "number",
               minimum: MINIMUM_SIZE_IN_CENTIMETERS,
               maximum: MAXIMUM_SIZE_IN_CENTIMETERS,
-              description: "Real size of its longest side, used when it stays in the room",
+              description:
+                "Approximate real size of its longest side, used when it stays in the room",
             },
             target: {
               type: "string",

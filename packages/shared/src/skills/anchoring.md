@@ -4,6 +4,6 @@
 - Ask for it only when the user wants a thing to stay in place while they walk or look around.
 - When an `object` result lists `inRoom`, say in a few words that it stays there and they can walk around it.
 - When a result has no `inRoom`, never say the thing stays there.
-- Give `centimeters` when you know the real size. The room size is approximate, so never state it as exact.
+- `centimeters` is an approximate real size. Give it when you know it; otherwise a sensible default is used. The room size is approximate, so never state it as exact.
 - When an `object` result says `noSurface`, ask the user to point at a table or floor and move the phone slowly, then try again.
-- To move or remove one thing that stays in the room, use the `room` tool. Without `target` or `at` it moves to where the user is looking.
+- To move, resize or remove one thing that stays in the room, use the `room` tool. Without `target` or `at` it moves to where the user is looking. For "más grande" or "bigger" use action resize with factor above 1, and below 1 for "más chico" or "smaller".

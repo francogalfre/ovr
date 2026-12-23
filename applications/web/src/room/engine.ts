@@ -9,7 +9,7 @@ import type {
 import {
   FAR_PLANE_IN_UNITS,
   NEAR_PLANE_IN_UNITS,
-  STARTING_CAMERA_HEIGHT_IN_UNITS,
+  HELD_CAMERA_HEIGHT_IN_METERS,
 } from "@/room/limits";
 import { readPose, readWorldPoints } from "@/room/reality";
 import type { RoomAdapter, RoomListeners, RoomStartRequest } from "@/room/schema/camera";
@@ -76,7 +76,7 @@ function placeCamera(engine: Engine, widthInPixels: number, heightInPixels: numb
       nearClipPlane: NEAR_PLANE_IN_UNITS,
       farClipPlane: FAR_PLANE_IN_UNITS,
     },
-    origin: { x: 0, y: STARTING_CAMERA_HEIGHT_IN_UNITS, z: 0 },
+    origin: { x: 0, y: HELD_CAMERA_HEIGHT_IN_METERS, z: 0 },
     facing: { w: 1, x: 0, y: 0, z: 0 },
   });
 }

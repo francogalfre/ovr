@@ -27,7 +27,7 @@ export type EngineReality = {
   rotation?: EngineVector & { w: number };
   intrinsics?: ArrayLike<number>;
   trackingStatus?: string;
-  worldPoints?: readonly { position: EngineVector }[];
+  worldPoints?: readonly { position: EngineVector; confidence?: number }[];
 };
 
 export type EngineDisplay = {

@@ -1,9 +1,10 @@
-import { RoomArgumentsSchema } from "@ovr/contracts/room/schema";
+import { DEFAULT_RESIZE_FACTOR, RoomArgumentsSchema } from "@ovr/contracts/room/schema";
 import type { RoomArguments } from "@ovr/contracts/room/schema";
 import type { LiveToolCall, LiveToolOutput } from "@ovr/contracts/live/contract";
 
 import { findRoomObjects, listRoomObjects } from "@/room/register";
 import { moveRoomObjects } from "@/room/move";
+import { resizeRoomObjects } from "@/room/resize";
 import type { RoomObject } from "@/room/schema/scene";
 import type { ToolDependencies } from "@/tools/schema";
 
@@ -45,6 +46,14 @@ async function changeObjects(
     found.forEach(({ id }) => dependencies.drawingStore.removeDrawing(id));
 
     return { removed: listNames(found) };
+  }
+
+  if (roomArguments.action === "resize") {
+    const factor = roomArguments.factor ?? DEFAULT_RESIZE_FACTOR;
+
+    resizeRoomObjects(found, factor, dependencies);
+
+    return { resized: roomArguments.name, factor };
   }
 
   return moveRoomObjects(found, roomArguments, dependencies);

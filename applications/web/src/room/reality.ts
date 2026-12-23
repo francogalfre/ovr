@@ -16,8 +16,13 @@ const PoseSchema = z.object({
   trackingStatus: z.string(),
 });
 
+const PointSchema = z.object({
+  position: VectorSchema,
+  confidence: z.number().optional(),
+});
+
 const PointsSchema = z.object({
-  worldPoints: z.array(z.object({ position: VectorSchema })),
+  worldPoints: z.array(PointSchema),
 });
 
 export function readPose(reality: EngineReality | undefined): PoseReading | null {
@@ -44,5 +49,7 @@ export function readWorldPoints(reality: EngineReality | undefined): readonly Ro
     return [];
   }
 
-  return parsed.data.worldPoints.map(({ position }) => [position.x, position.y, position.z]);
+  return parsed.data.worldPoints
+    .filter(({ confidence }) => (confidence ?? 1) > 0)
+    .map(({ position }) => [position.x, position.y, position.z]);
 }
