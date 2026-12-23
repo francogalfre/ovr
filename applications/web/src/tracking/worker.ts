@@ -1,7 +1,7 @@
 import { createTrackingEngine } from "@/tracking/engine";
 import type { TrackingWorkerCommand, TrackingWorkerResponse } from "@/tracking/schema";
 
-const trackingEngine = createTrackingEngine();
+const trackingEngine = createTrackingEngine(() => performance.now());
 
 function handleWorkerMessage(event: MessageEvent<TrackingWorkerCommand>): void {
   const command = event.data;

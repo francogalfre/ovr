@@ -8,7 +8,7 @@ import { findGrayPatchInFrame, isTrackingMatchConfident } from "@/tracking/match
 import type { PatchTemplate, SearchFrames } from "@/tracking/schema";
 import { findGrayPatchAnywhere, shrinkGrayFrame } from "@/tracking/wide";
 
-function locateAnywhere(frames: SearchFrames, template: PatchTemplate): PixelPoint | null {
+export function locateAnywhere(frames: SearchFrames, template: PatchTemplate): PixelPoint | null {
   frames.small ??= shrinkGrayFrame(frames.full);
 
   const match = findGrayPatchAnywhere(frames.full, frames.small, template.patch);

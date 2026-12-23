@@ -31,6 +31,10 @@ bun run test
 bun run build
 ```
 
+## Feedback and bugs
+
+Tried Ovr? Use the [feedback form](https://github.com/francogalfre/ovr/issues/new?template=feedback.yml). Something broken and reproducible? Use the bug report template. Issues are public: no keys, photos or private data.
+
 ## Security
 
 Report vulnerabilities privately, see [SECURITY.md](./SECURITY.md).

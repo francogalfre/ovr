@@ -12,7 +12,7 @@ describe("answerToolCall", () => {
 
     expect(output).toEqual({
       error:
-        "Unknown tool. Use start_task, next_step, check_step, read_photo, overlay, sketch, diagram, object, clear or remember.",
+        "Unknown tool. Use start_task, next_step, check_step, read_photo, overlay, find, sketch, diagram, object, clear or remember.",
     });
   });
 
@@ -42,7 +42,7 @@ describe("answerToolCall", () => {
       harness.dependencies,
     );
 
-    expect(output).toEqual({ error: "The camera is off" });
+    expect(output).toEqual({ error: expect.stringContaining("The camera is off") });
     expect(harness.pointRequests).toEqual([]);
   });
 

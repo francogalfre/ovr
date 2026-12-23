@@ -4,7 +4,6 @@ import type { Drawing } from "@ovr/contracts/overlay/drawing";
 
 import { doesDrawingTrack } from "@/tracking/eligibility";
 import { createTrackingEngine } from "@/tracking/engine";
-import { TRACKING_LOST_FRAME_TOLERANCE } from "@/tracking/limits";
 import type { TrackingEngine, TrackingUpdate } from "@/tracking/schema";
 import { listDrawingTargets } from "@/tracking/targets";
 
@@ -15,7 +14,7 @@ import {
   createLabelDrawing,
   createRingDrawing,
 } from "@tests/overlay/fakes";
-import { createFlatFrame, createNoiseFrame } from "@tests/tracking/fakes";
+import { createFlatFrame, createNoiseFrame, createSteppingClock } from "@tests/tracking/fakes";
 
 const DRAWINGS: readonly Drawing[] = [
   createRingDrawing(),
@@ -33,8 +32,10 @@ const DRAWINGS: readonly Drawing[] = [
   ]),
 ];
 
+const LOST_FRAME_COUNT = 3;
+
 function loseFrames(engine: TrackingEngine): TrackingUpdate[] {
-  return Array.from({ length: TRACKING_LOST_FRAME_TOLERANCE }).flatMap(() =>
+  return Array.from({ length: LOST_FRAME_COUNT }).flatMap(() =>
     engine.processFrame(createFlatFrame(640, 360, 120)),
   );
 }
@@ -55,7 +56,7 @@ function expectShift(before: Drawing, after: Drawing, offsetX: number, offsetY: 
 describe("following marks", () => {
   test("moves every kind of mark by the same amount as the image", () => {
     for (const drawing of DRAWINGS) {
-      const engine = createTrackingEngine();
+      const engine = createTrackingEngine(createSteppingClock(250));
 
       engine.addDrawing(drawing, createNoiseFrame(0, 0));
 
@@ -67,7 +68,7 @@ describe("following marks", () => {
   });
 
   test("finds the mark after the camera moved between the captured and the current frame", () => {
-    const engine = createTrackingEngine();
+    const engine = createTrackingEngine(createSteppingClock(250));
     const drawing = createRingDrawing();
 
     engine.addDrawing(drawing, createNoiseFrame(0, 0));
@@ -78,7 +79,7 @@ describe("following marks", () => {
   });
 
   test("fades a lost mark without moving it and recovers it far away", () => {
-    const engine = createTrackingEngine();
+    const engine = createTrackingEngine(createSteppingClock(250));
     const drawing = createRingDrawing();
 
     engine.addDrawing(drawing, createNoiseFrame(0, 0));
@@ -94,12 +95,12 @@ describe("following marks", () => {
   });
 
   test("never jumps to an unrelated image", () => {
-    const engine = createTrackingEngine();
+    const engine = createTrackingEngine(createSteppingClock(250));
     const drawing = createRingDrawing();
 
     engine.addDrawing(drawing, createNoiseFrame(0, 0));
 
-    const updates = Array.from({ length: TRACKING_LOST_FRAME_TOLERANCE }).flatMap(() =>
+    const updates = Array.from({ length: LOST_FRAME_COUNT }).flatMap(() =>
       engine.processFrame(createNoiseFrame(5000, 3000)),
     );
 
@@ -107,7 +108,7 @@ describe("following marks", () => {
   });
 
   test("leaves a mark over a flat surface where it is, visible", () => {
-    const engine = createTrackingEngine();
+    const engine = createTrackingEngine(createSteppingClock(250));
 
     engine.addDrawing(createRingDrawing(), createFlatFrame(640, 360, 120));
 

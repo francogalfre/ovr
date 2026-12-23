@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { FiguresSchema } from "@ovr/contracts/overlay/figures";
+import { FigureColorSchema, FiguresSchema } from "@ovr/contracts/overlay/figures";
 import {
   MAXIMUM_OVERLAY_ITEM_COUNT,
   MINIMUM_OVERLAY_ITEM_COUNT,
@@ -46,34 +46,41 @@ export type PixelSize = {
 
 const shortTextSchema = z.string().trim().min(1);
 
+const inkSchema = FigureColorSchema.optional().catch(undefined);
+
 export const OverlayItemSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("ring"),
     target: shortTextSchema,
     style: DrawingStyleSchema.default("normal"),
+    color: inkSchema,
   }),
   z.object({
     kind: z.literal("arrow"),
     target: shortTextSchema,
     to: shortTextSchema,
     style: DrawingStyleSchema.default("normal"),
+    color: inkSchema,
   }),
   z.object({
     kind: z.literal("box"),
     target: shortTextSchema,
     style: DrawingStyleSchema.default("normal"),
+    color: inkSchema,
   }),
   z.object({
     kind: z.literal("outline"),
     target: shortTextSchema,
     text: z.string().trim().optional(),
     style: DrawingStyleSchema.default("normal"),
+    color: inkSchema,
   }),
   z.object({
     kind: z.literal("label"),
     target: shortTextSchema,
     text: shortTextSchema,
     style: DrawingStyleSchema.default("normal"),
+    color: inkSchema,
   }),
 ]);
 
@@ -111,5 +118,7 @@ export type OverlayArguments = z.infer<typeof OverlayArgumentsSchema>;
 export type OverlayOutput = {
   drawn: string[];
   missing: string[];
+  reason?: string;
+  error?: string;
   droppedFigureCount?: number;
 };

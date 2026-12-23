@@ -39,5 +39,6 @@ describe("SessionHeader", () => {
     expect(markup).toContain('checked="" value="en"');
     expect(markup).toContain("Español");
     expect(markup).toContain("Memory");
+    expect(markup).toContain("Send feedback");
   });
 });

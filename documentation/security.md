@@ -46,7 +46,7 @@ Read on 2026-12-22. The provider's page wins over this summary.
 | --- | --- | --- |
 | Microphone audio | browser to Google, live session | browser to OpenAI, live session |
 | Camera video | about 1 frame per second to Google while the camera is on | live video track to OpenAI, plus up to eight sampled frames per delegation to `gpt-6-luna` |
-| Single frames for marks and step checks | to `gemini-3.5-flash-lite` | to `gpt-6-luna` |
+| Single frames for marks, step checks and object searches | to `gemini-3.5-flash-lite` | to `gpt-6-luna` |
 | The frame of a page, recipe or table to read | to `gemini-helium`, then `gemini-3.5-flash-lite` if it fails | to `gpt-6-luna` |
 | Instructions, tool calls, sketch requests | to Google | to OpenAI |
 
@@ -101,6 +101,7 @@ The key screen shows the notice of the chosen provider, in Spanish and English, 
 - Logs are redacted before any sink: no API keys, auth headers, tokens, SDP, audio, images, base64 or frames. Raw request and response bodies are never logged.
 - Transcript text and tool arguments or results are kept only while local diagnostics are enabled, in a bounded in-memory buffer.
 - There is no remote telemetry; a future remote sink requires a new review and explicit consent.
+- "Send feedback" opens a public GitHub issue form. The address carries only the provider name and the app language, never a key, a transcript or diagnostics.
 
 ## Model input is untrusted
 

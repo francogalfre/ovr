@@ -1,11 +1,12 @@
 import type { Diagram } from "@ovr/contracts/diagram/schema";
-import type { Figure } from "@ovr/contracts/overlay/figures";
+import type { Figure, FigureColor } from "@ovr/contracts/overlay/figures";
 import type { DrawingStyle, NormalizedBox, NormalizedPoint } from "@ovr/contracts/overlay/schema";
 
 type DrawingBase = {
   id: string;
   style: DrawingStyle;
   target: string;
+  color?: FigureColor;
 };
 
 export type RingDrawing = DrawingBase & {
@@ -76,6 +77,7 @@ export type DrawingStore = {
   addDrawing: (drawing: Drawing, reference?: ReferenceFrame | null) => void;
   takeReference: (id: string) => ReferenceFrame | null;
   updateDrawing: (drawing: Drawing) => void;
+  recolorDrawing: (id: string, color: FigureColor) => void;
   hideDrawing: (id: string) => void;
   keepDrawing: (id: string) => void;
   removeDrawing: (id: string) => void;

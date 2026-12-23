@@ -1,3 +1,4 @@
+import { FIND_TOOL_NAME } from "@ovr/shared/tools/find";
 import { OBJECT_TOOL_NAME } from "@ovr/shared/tools/object";
 import { OVERLAY_TOOL_NAME } from "@ovr/shared/tools/overlay";
 import { SKETCH_TOOL_NAME } from "@ovr/shared/tools/sketch";
@@ -15,6 +16,7 @@ const CAMERA_CHANGED_OUTPUT = {
 
 const CAMERA_BOUND_TOOL_NAMES: ReadonlySet<string> = new Set([
   OVERLAY_TOOL_NAME,
+  FIND_TOOL_NAME,
   SKETCH_TOOL_NAME,
   OBJECT_TOOL_NAME,
 ]);

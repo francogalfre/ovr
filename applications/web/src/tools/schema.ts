@@ -15,6 +15,7 @@ import type {
   SketchStroke,
 } from "@ovr/contracts/sketch/schema";
 
+import type { SearchClock, SearchStore } from "@/find/schema";
 import type { TaskStore } from "@/guide/schema";
 import type { PictureLibraryLoader } from "@/library/schema";
 import type { MemoryStore } from "@/memory/schema";
@@ -57,6 +58,9 @@ export type ToolDependencies = OverlayToolDependencies &
     readViewport: () => Viewport;
     isMirrored: boolean;
     taskStore: TaskStore;
+    searchStore: SearchStore;
+    searchClock: SearchClock;
+    isPageHidden: () => boolean;
     memoryStore: Pick<MemoryStore, "remember">;
     readHeldKeys: () => readonly string[];
     drawingDeadlineInMilliseconds: number;

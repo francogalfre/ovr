@@ -4,6 +4,7 @@ import {
   DRAWING_DRAW_IN_IN_MILLISECONDS,
   DRAWING_ENTRANCE_INITIAL_SCALE,
   DRAWING_FADE_OUT_IN_MILLISECONDS,
+  DRAWING_LOST_FADE_OUT_IN_MILLISECONDS,
   DRAWING_LIFETIME_IN_MILLISECONDS,
 } from "@/overlay/limits";
 import { computeDrawingAppearance } from "@/overlay/motion";
@@ -87,10 +88,11 @@ describe("visibility fade", () => {
       visibilityChangedAtInMilliseconds: 1000,
     };
     const shown = { ...hidden, isVisible: true };
-    const halfway = 1000 + DRAWING_FADE_OUT_IN_MILLISECONDS / 2;
+    const halfwayOut = 1000 + DRAWING_LOST_FADE_OUT_IN_MILLISECONDS / 2;
+    const halfwayIn = 1000 + DRAWING_FADE_OUT_IN_MILLISECONDS / 2;
 
-    expect(computeDrawingAppearance(hidden, halfway, false).opacity).toBeCloseTo(0.5, 5);
-    expect(computeDrawingAppearance(shown, halfway, false).opacity).toBeCloseTo(0.5, 5);
+    expect(computeDrawingAppearance(hidden, halfwayOut, false).opacity).toBeCloseTo(0.5, 5);
+    expect(computeDrawingAppearance(shown, halfwayIn, false).opacity).toBeCloseTo(0.5, 5);
     expect(computeDrawingAppearance(hidden, 5000, false).opacity).toBe(0);
   });
 });

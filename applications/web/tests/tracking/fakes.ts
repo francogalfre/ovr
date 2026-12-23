@@ -173,3 +173,13 @@ export function createNoiseFrame(offsetX: number, offsetY: number): GrayFrame {
 
   return { width, height, pixels };
 }
+
+export function createSteppingClock(stepInMilliseconds: number): () => number {
+  let nowInMilliseconds = 0;
+
+  return () => {
+    nowInMilliseconds += stepInMilliseconds;
+
+    return nowInMilliseconds;
+  };
+}

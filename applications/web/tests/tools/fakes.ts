@@ -3,6 +3,7 @@ import { Group } from "three";
 import type { LiveToolCall, JsonObject } from "@ovr/contracts/live/contract";
 import type { Piece } from "@ovr/contracts/object/scene";
 
+import { createSearchStore } from "@/find/store";
 import { createSolidStore } from "@/solid/store";
 import { createTaskStore } from "@/guide/store";
 import type { SketchLookupRequest, ToolDependencies, Viewport } from "@/tools/schema";
@@ -55,6 +56,9 @@ export function createToolHarness(overrides: Partial<ToolDependencies> = {}) {
     objectDeadlineInMilliseconds: 60_000,
     isMirrored: false,
     taskStore: createTaskStore(),
+    searchStore: createSearchStore(),
+    searchClock: { now: () => 0, wait: async () => {} },
+    isPageHidden: () => false,
     memoryStore: { remember: async () => "session" },
     readHeldKeys: () => [],
     drawingDeadlineInMilliseconds: 60_000,
