@@ -1,10 +1,28 @@
-import type { Solid, SolidStore } from "@/solid/schema";
+import type { Solid, SolidJob, SolidStore } from "@/solid/schema";
 
 export function createSolidStore(): SolidStore {
   const solidsById = new Map<string, Solid>();
+  const jobsByKey = new Map<string, SolidJob>();
+  const signIds = new Set<string>();
   let clearCount = 0;
 
   return {
+    findJob: (key) => jobsByKey.get(key) ?? null,
+    addJob: (key, job) => {
+      jobsByKey.set(key, job);
+    },
+    removeJob: (key, job) => {
+      if (jobsByKey.get(key) === job) {
+        jobsByKey.delete(key);
+      }
+    },
+    addSign: (id) => {
+      signIds.add(id);
+    },
+    removeSign: (id) => {
+      signIds.delete(id);
+    },
+    listSignIds: () => [...signIds],
     addSolid: (id, solid) => {
       solidsById.set(id, solid);
     },

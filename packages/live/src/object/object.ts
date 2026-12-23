@@ -1,4 +1,4 @@
-import type { SceneAnswer } from "@ovr/contracts/object/scene";
+import type { Piece } from "@ovr/contracts/object/scene";
 import { NOOP_LOGGER } from "@ovr/observability/logger";
 
 import { parseSceneAnswer } from "@ovr/live/object/answer";
@@ -7,35 +7,35 @@ import { buildScenePrompt } from "@ovr/live/object/prompt";
 import type { SceneRequest } from "@ovr/live/object/schema";
 import { selectAnswerService } from "@ovr/live/provider/answer";
 
-const SCENE_TIMEOUT_IN_MILLISECONDS = 15_000;
+const SCENE_TIMEOUT_IN_MILLISECONDS = 20_000;
 
-export async function requestScene(request: SceneRequest): Promise<SceneAnswer> {
+export async function requestScene(request: SceneRequest): Promise<Piece[]> {
   const logger = (request.logger ?? NOOP_LOGGER).withScope("object");
   const span = logger.span("object.request", {
     provider: request.provider,
-    objectCount: request.names.length,
+    hasImage: request.image !== null,
   });
 
   try {
-    const answer = await askForScene(request, span.spanId);
+    const pieces = await askForScene(request, span.spanId);
 
-    span.end({ pieceCount: answer.objects.flat().length });
+    span.end({ pieceCount: pieces.length });
 
-    return answer;
+    return pieces;
   } catch (error) {
     span.fail(error instanceof Error ? error : new Error("Scene request failed"));
     throw error;
   }
 }
 
-async function askForScene(request: SceneRequest, spanId: string | null): Promise<SceneAnswer> {
+async function askForScene(request: SceneRequest, spanId: string | null): Promise<Piece[]> {
   const requestAnswer = selectAnswerService(request.provider);
   const answerText = await requestAnswer({
     quality: "detailed",
     fetch: request.fetch,
     apiKey: request.apiKey,
-    prompt: buildScenePrompt(request.names),
-    image: null,
+    prompt: buildScenePrompt({ name: request.name, hasImage: request.image !== null }),
+    image: request.image,
     responseName: SCENE_RESPONSE_NAME,
     responseSchema: SCENE_RESPONSE_SCHEMA,
     timeoutInMilliseconds: SCENE_TIMEOUT_IN_MILLISECONDS,
@@ -43,5 +43,5 @@ async function askForScene(request: SceneRequest, spanId: string | null): Promis
     parentSpanId: spanId,
   });
 
-  return parseSceneAnswer(answerText, request.names.length);
+  return parseSceneAnswer(answerText);
 }

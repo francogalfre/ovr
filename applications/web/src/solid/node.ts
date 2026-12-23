@@ -19,13 +19,15 @@ const FLAT_HEIGHT_RATIO = 0.25;
 
 const FILL_RATIO = 0.92;
 
-const SHADOW_SPREAD = 1.15;
+const SHADOW_SPREAD = 1.3;
+
+const SHADOW_DEPTH_RATIO = 0.35;
 
 const SHADOW_TEXTURE_SIZE = 128;
 
-const SHADOW_OPACITY = 0.4;
+const SHADOW_OPACITY = 0.45;
 
-export function buildSolidNode(model: Object3D): SolidNode {
+export function buildSolidNode(model: Object3D, appearedAtInMilliseconds: number): SolidNode {
   model.removeFromParent();
 
   const bounds = new Box3().setFromObject(model);
@@ -44,18 +46,21 @@ export function buildSolidNode(model: Object3D): SolidNode {
   const spin = new Group();
   const tilt = new Group();
   const anchor = new Group();
-  const shadow = buildContactShadow(footprint * scale * SHADOW_SPREAD);
+  const shadow = buildContactShadow(
+    size.x * scale * SHADOW_SPREAD,
+    Math.max(size.z, size.x * SHADOW_DEPTH_RATIO) * scale * SHADOW_SPREAD,
+  );
 
   shadow.position.y = (-size.y * scale) / 2;
-  spin.add(fitted);
+  spin.add(shadow, fitted);
   tilt.rotation.x = tiltAngle;
-  tilt.add(shadow, spin);
+  tilt.add(spin);
   anchor.add(tilt);
 
-  return { anchor, spin };
+  return { anchor, spin, appearedAtInMilliseconds };
 }
 
-function buildContactShadow(diameter: number): Mesh {
+function buildContactShadow(width: number, depth: number): Mesh {
   const canvas = document.createElement("canvas");
 
   canvas.width = SHADOW_TEXTURE_SIZE;
@@ -79,7 +84,7 @@ function buildContactShadow(diameter: number): Mesh {
     opacity: SHADOW_OPACITY,
     depthWrite: false,
   });
-  const shadow = new Mesh(new PlaneGeometry(diameter, diameter), material);
+  const shadow = new Mesh(new PlaneGeometry(width, depth), material);
 
   shadow.rotation.x = -Math.PI / 2;
 

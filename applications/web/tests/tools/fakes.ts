@@ -4,6 +4,7 @@ import type { LiveToolCall, JsonObject } from "@ovr/contracts/live/contract";
 import type { Piece } from "@ovr/contracts/object/scene";
 
 import { createSearchStore } from "@/find/store";
+import { createSceneQueue } from "@/solid/queue";
 import { createSolidStore } from "@/solid/store";
 import { createTaskStore } from "@/guide/store";
 import type { SketchLookupRequest, ToolDependencies, Viewport } from "@/tools/schema";
@@ -12,13 +13,15 @@ import { createHarness } from "@tests/overlay/harness";
 
 export const SQUARE_STROKES = [{ path: "M10 10 H90 V90 H10 Z", color: "white" }] as const;
 
-export const BOX_PIECE = {
+export const BOX_PIECE: Extract<Piece, { solid: "box" }> = {
   solid: "box",
   position: [0, 0, 0],
   rotation: [0, 0, 0],
   size: [10, 10, 10],
   color: "gray",
-} as const satisfies Piece;
+  material: "plastic",
+  copies: [],
+};
 
 const CAMERA_SOURCE = new Blob();
 
@@ -49,11 +52,14 @@ export function createToolHarness(overrides: Partial<ToolDependencies> = {}) {
     isCameraLive: () => true,
     readCameraSource: () => CAMERA_SOURCE,
     readViewport: () => LANDSCAPE_VIEWPORT,
-    findScene: async (request) => ({ objects: request.names.map(() => [BOX_PIECE]) }),
+    findScene: async () => [BOX_PIECE],
     checkSolidSupport: () => {},
     buildSolid: async () => new Group(),
     solidStore: createSolidStore(),
     objectDeadlineInMilliseconds: 60_000,
+    solidClock: { now: () => performance.now(), wait: (milliseconds) => Bun.sleep(milliseconds) },
+    sceneQueue: createSceneQueue(2),
+    showNotice: () => {},
     isMirrored: false,
     taskStore: createTaskStore(),
     searchStore: createSearchStore(),
