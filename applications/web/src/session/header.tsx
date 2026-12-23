@@ -5,6 +5,7 @@ import type { Provider } from "@ovr/contracts/provider/schema";
 
 import { DebugExport } from "@/debug/export";
 import type { DebugLogs } from "@/debug/schema";
+import { FeedbackLink } from "@/feedback/link";
 import { KeyForgetButton } from "@/key/forget";
 import type { KeyStore } from "@ovr/contracts/key/schema";
 import { MemoryButton } from "@/memory/button";
@@ -56,6 +57,7 @@ export function SessionHeader(props: SessionHeaderProps): ReactElement {
             provider={props.provider}
             language={props.language}
           />
+          <FeedbackLink provider={props.provider} language={props.language} />
         </div>
       </div>
     </header>

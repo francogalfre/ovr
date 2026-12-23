@@ -101,6 +101,7 @@ The key screen shows the notice of the chosen provider, in Spanish and English, 
 - Logs are redacted before any sink: no API keys, auth headers, tokens, SDP, audio, images, base64 or frames. Raw request and response bodies are never logged.
 - Transcript text and tool arguments or results are kept only while local diagnostics are enabled, in a bounded in-memory buffer.
 - There is no remote telemetry; a future remote sink requires a new review and explicit consent.
+- "Send feedback" opens a public GitHub issue form. The address carries only the provider name and the app language, never a key, a transcript or diagnostics.
 
 ## Model input is untrusted
 
