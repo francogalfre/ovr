@@ -115,6 +115,17 @@ describe("SessionControls", () => {
     expect(muted).toContain("seguir cobrando");
   });
 
+  test("keeps the talk button centered with the room and camera buttons balanced", () => {
+    const markup = renderControls({
+      isCameraEnabled: true,
+      room: { isSupported: true, isOn: false, status: "off", failure: null, toggle: () => {} },
+    });
+
+    expect(markup).toContain("grid-cols-[1fr_auto_1fr]");
+    expect(markup).toContain('aria-label="Dejar las cosas en la sala"');
+    expect(markup).toContain('aria-label="Dejar de compartir cámara"');
+  });
+
   test("offers the camera switch only with more than one camera", () => {
     expect(renderControls({ isCameraEnabled: true })).not.toContain("Cambiar de cámara");
     expect(renderControls({ isCameraEnabled: true, canSwitchCamera: true })).toContain(

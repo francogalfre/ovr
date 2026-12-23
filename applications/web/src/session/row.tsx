@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 
-import type { SessionControlsProps } from "@/session/controls";
 import { RoomButton } from "@/room/button";
+import type { SessionControlsProps } from "@/session/controls";
 import { FlipButton } from "@/session/flip";
 import { LookButton } from "@/session/look";
 import { isSessionActiveIn } from "@/session/machine";
@@ -11,29 +11,30 @@ import { TalkButton } from "@/session/talk";
 
 export function ControlRow(props: SessionControlsProps): ReactElement {
   const messages = selectSessionMessages(props.language);
+  const isMuteVisible = isSessionActiveIn(props.state);
 
   return (
-    <div className="grid grid-cols-[3rem_3rem_5rem_3rem_3rem] items-center gap-3 sm:gap-4">
-      {props.room.isSupported && props.isCameraEnabled ? (
-        <RoomButton room={props.room} language={props.language} />
-      ) : (
-        <span aria-hidden="true" />
-      )}
-      {isSessionActiveIn(props.state) ? (
-        <MuteButton
-          isMuted={props.isMuted}
-          label={props.isMuted ? messages.mute.unmute : messages.mute.mute}
-          onPress={props.onToggleMute}
-        />
-      ) : (
-        <span aria-hidden="true" />
-      )}
+    <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-4">
+      <div className="flex items-center justify-end gap-3 sm:gap-4">
+        {props.room.isSupported && props.isCameraEnabled && (
+          <RoomButton room={props.room} language={props.language} />
+        )}
+        {isMuteVisible && (
+          <MuteButton
+            isMuted={props.isMuted}
+            label={props.isMuted ? messages.mute.unmute : messages.mute.mute}
+            onPress={props.onToggleMute}
+          />
+        )}
+      </div>
       <TalkButton
         state={props.state}
         label={messages.microphone[props.state]}
         onPress={props.onToggleListening}
       />
-      <CameraButtons {...props} />
+      <div className="flex items-center justify-start gap-3 sm:gap-4">
+        <CameraButtons {...props} />
+      </div>
     </div>
   );
 }
