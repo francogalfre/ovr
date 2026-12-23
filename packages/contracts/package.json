@@ -30,6 +30,8 @@
     "./diagram/limits": "./src/diagram/limits.ts",
     "./object/schema": "./src/object/schema.ts",
     "./object/scene": "./src/object/scene.ts",
+    "./object/copies": "./src/object/copies.ts",
+    "./object/limits": "./src/object/limits.ts",
     "./object/models": "./src/object/models.ts",
     "./room/schema": "./src/room/schema.ts",
     "./memory/schema": "./src/memory/schema.ts",

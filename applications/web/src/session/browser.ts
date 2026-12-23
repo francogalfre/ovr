@@ -24,6 +24,7 @@ import { drawingStore } from "@/overlay/store";
 import { createOverlayPointLookup } from "@/overlay/tool";
 import { roomStore } from "@/room/store";
 import { buildSolid, createSceneLookup, createSupportCheck } from "@/solid/browser";
+import { createSceneQueue } from "@/solid/queue";
 import { solidStore } from "@/solid/store";
 import { answerOnLiveCamera } from "@/session/bound";
 import { browserFetch } from "@/session/fetch";
@@ -40,15 +41,19 @@ import { createReferenceCapture } from "@/tracking/capture";
 
 const DRAWING_DEADLINE_IN_MILLISECONDS = 4000;
 
-const OBJECT_DEADLINE_IN_MILLISECONDS = 15_000;
+const OBJECT_DEADLINE_IN_MILLISECONDS = 32_000;
 
-const SEARCH_CLOCK = {
+const BROWSER_CLOCK = {
   now: () => performance.now(),
   wait: (milliseconds: number) =>
     new Promise<void>((resolve) => {
       window.setTimeout(resolve, milliseconds);
     }),
 };
+
+const MAXIMUM_SCENE_REQUEST_COUNT = 2;
+
+const sceneQueue = createSceneQueue(MAXIMUM_SCENE_REQUEST_COUNT);
 
 const checkSolidSupport = createSupportCheck();
 
@@ -91,7 +96,7 @@ export function createBrowserSessionDependencies(ports: BrowserSessionPorts): Se
 
 function answerBrowserToolCall(
   request: SessionToolRequest,
-  { readVideoElement, isCameraStarting }: BrowserSessionPorts,
+  { readVideoElement, isCameraStarting, showCaption }: BrowserSessionPorts,
   isSameCamera: () => boolean,
 ): Promise<LiveToolOutput> {
   const { toolCall, settings, sessionId } = request;
@@ -125,7 +130,10 @@ function answerBrowserToolCall(
     isMirrored: videoElement?.dataset["mirrored"] !== "false",
     taskStore,
     searchStore,
-    searchClock: SEARCH_CLOCK,
+    searchClock: BROWSER_CLOCK,
+    solidClock: BROWSER_CLOCK,
+    sceneQueue,
+    showNotice: showCaption,
     isPageHidden: () => document.hidden,
     memoryStore,
     room: roomStore,
