@@ -1,0 +1,42 @@
+import type { Drawing } from "@ovr/contracts/overlay/drawing";
+import type { PixelPoint } from "@ovr/contracts/overlay/schema";
+
+import {
+  TRACKING_DETAIL_PATCH_SIZE_IN_PIXELS,
+  TRACKING_PATCH_SIZE_IN_PIXELS,
+} from "@/tracking/limits";
+import { extractGrayPatch } from "@/tracking/match";
+import { STILL_POSE } from "@/tracking/pose";
+import type { GrayFrame, PatchCluster, PatchTemplate, TrackedPatch } from "@/tracking/schema";
+import { pickDetailSpots } from "@/tracking/spots";
+import { buildTemplates } from "@/tracking/templates";
+import { cropSource } from "@/tracking/warp";
+
+function createPatch(frame: GrayFrame, center: PixelPoint, size: number): TrackedPatch[] {
+  const template = extractGrayPatch(frame, center, size);
+
+  return template === null
+    ? []
+    : [{ center, template, source: cropSource(frame, center, size), warpedBy: STILL_POSE }];
+}
+
+function buildCluster(drawing: Drawing, anchor: PatchTemplate, frame: GrayFrame): PatchCluster[] {
+  const target = { x: anchor.center.x + anchor.offset.x, y: anchor.center.y + anchor.offset.y };
+  const spots = pickDetailSpots(drawing, target, anchor.center, frame);
+  const others = spots.flatMap((spot) =>
+    createPatch(frame, spot, TRACKING_DETAIL_PATCH_SIZE_IN_PIXELS),
+  );
+
+  return createPatch(frame, anchor.center, TRACKING_PATCH_SIZE_IN_PIXELS).map((main) => ({
+    role: anchor.role,
+    target,
+    main,
+    others,
+    pose: STILL_POSE,
+    reportedPose: STILL_POSE,
+  }));
+}
+
+export function buildClusters(drawing: Drawing, frame: GrayFrame): PatchCluster[] {
+  return buildTemplates(drawing, frame).flatMap((anchor) => buildCluster(drawing, anchor, frame));
+}

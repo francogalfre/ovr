@@ -37,6 +37,7 @@ export type LabelDrawing = DrawingBase & {
   kind: "label";
   point: NormalizedPoint;
   text: string;
+  scale?: number;
 };
 
 export type FigureDrawing = DrawingBase & {

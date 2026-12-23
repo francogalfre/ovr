@@ -12,7 +12,7 @@ export function computeSolidBox(
 ): SolidBox | null {
   if (solid.anchor.kind === "point" && drawing.kind === "label") {
     const { width, height } = projection.canvasSize;
-    const sideInPixels = Math.min(width, height) * solid.anchor.sideRatio;
+    const sideInPixels = Math.min(width, height) * solid.anchor.sideRatio * (drawing.scale ?? 1);
     const point = projectPoint(drawing.point, projection);
     const labelTop = point.y - LABEL_OFFSET_ABOVE_POINT_IN_PIXELS - LABEL_HEIGHT_IN_PIXELS / 2;
     const y = Math.max(labelTop - sideInPixels / 2, sideInPixels / 2);
