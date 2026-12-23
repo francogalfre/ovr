@@ -5,7 +5,6 @@ import {
   COORDINATE_MINIMUM,
 } from "@ovr/contracts/point/limits";
 import { findRequestedLabel } from "@ovr/live/point/label";
-import { keepUsableOutline } from "@ovr/live/point/outline";
 import { ModelAnswerSchema } from "@ovr/contracts/point/schema";
 import type {
   Box,
@@ -51,13 +50,11 @@ function createPointFound(modelFound: ModelFound): PointFound {
   const point = clampPoint(modelFound.point);
   const confidence = clampConfidence(modelFound.confidence);
 
-  const boxed =
-    modelFound.box === undefined
-      ? { label, point, confidence }
-      : { label, point, box: clampBox(modelFound.box), confidence };
-  const outline = keepUsableOutline((modelFound["outline"] ?? []).map(clampPoint), point);
+  if (modelFound.box === undefined) {
+    return { label, point, confidence };
+  }
 
-  return outline === null ? boxed : { ...boxed, outline };
+  return { label, point, box: clampBox(modelFound.box), confidence };
 }
 
 function clampCoordinate(coordinate: number): number {
