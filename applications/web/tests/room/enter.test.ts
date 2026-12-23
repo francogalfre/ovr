@@ -79,6 +79,17 @@ describe("enterRoom", () => {
     expect(events).toEqual(["room.entry.failed"]);
   });
 
+  test("clears an earlier failure when a new entry begins", () => {
+    const store = createRoomStore();
+
+    store.turnOff("denied");
+    expect(store.getState().failure).toBe("denied");
+
+    store.beginEntry();
+
+    expect(store.getState()).toEqual({ isOn: false, status: "off", failure: null });
+  });
+
   test("turns a refusal into the denied state", async () => {
     const { calls, request, store } = createEntryHarness();
 

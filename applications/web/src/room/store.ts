@@ -44,6 +44,10 @@ export function createRoomStore(): RoomStore {
     beginEntry: () => {
       entry += 1;
 
+      if (state.failure !== null) {
+        publish({ ...state, failure: null });
+      }
+
       return entry;
     },
     isEntryCurrent: (candidate) => candidate === entry,

@@ -18,6 +18,7 @@ export function createEngineLoader<Script extends EngineScript>(
 
   return function loadEngine(): Promise<Engine> {
     pending ??= injectEngine(browserWindow, browserDocument).catch((error: Error) => {
+      pending = null;
       logger.warn("room.engine.failed", { reason: error.message });
       throw error;
     });
