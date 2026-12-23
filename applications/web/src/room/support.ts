@@ -1,22 +1,28 @@
+import type { Logger } from "@ovr/observability/schema";
+
 import { TOUCH_DEVICE_QUERY } from "@/camera/limits";
 import { checkStageSupport } from "@/solid/support";
 
-export function canRunRoom(browser: Window): boolean {
+export function canRunRoom(browser: Window, logger: Logger): boolean {
   if (!browser.isSecureContext || !browser.matchMedia(TOUCH_DEVICE_QUERY).matches) {
     return false;
   }
 
   const hasSensors = "DeviceMotionEvent" in browser && "DeviceOrientationEvent" in browser;
 
-  return hasSensors && "WebAssembly" in browser && canDraw(browser);
+  return hasSensors && "WebAssembly" in browser && canDraw(browser, logger);
 }
 
-function canDraw(browser: Window): boolean {
+function canDraw(browser: Window, logger: Logger): boolean {
   try {
     checkStageSupport(browser.document.createElement("canvas"));
 
     return true;
-  } catch {
+  } catch (error) {
+    logger.warn("room.support.failed", {
+      reason: error instanceof Error ? error.message : "",
+    });
+
     return false;
   }
 }

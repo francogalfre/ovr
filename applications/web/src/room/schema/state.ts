@@ -1,4 +1,5 @@
 import type { PixelSize } from "@ovr/contracts/overlay/schema";
+import type { Logger } from "@ovr/observability/schema";
 
 import type { RoomPose, RoomVector, RoomView } from "@/room/schema/geometry";
 
@@ -22,6 +23,8 @@ export type RoomStore = {
   getState: () => RoomState;
   turnOn: () => void;
   turnOff: (failure?: RoomFailure) => void;
+  beginEntry: () => number;
+  isEntryCurrent: (entry: number) => boolean;
   reportStatus: (status: RoomStatus) => void;
   recordPose: (pose: RoomPose, canvasSize: PixelSize) => void;
   readView: () => RoomView | null;
@@ -44,4 +47,11 @@ export type RoomControls = {
 
 export type RoomModeRequest = {
   releaseCamera: () => void;
+};
+
+export type RoomEntryRequest = {
+  store: RoomStore;
+  releaseCamera: () => void;
+  requestPermission: () => Promise<boolean>;
+  logger: Logger;
 };

@@ -12,6 +12,7 @@ export function createRoomStore(): RoomStore {
   let latest: (RoomPose & { canvasSize: PixelSize }) | null = null;
   let unitsPerMeter: number | null = null;
   let readPoints = readNoPoints;
+  let entry = 0;
   const listeners = new Set<() => void>();
   const frameListeners = new Set<RoomFrameListener>();
 
@@ -34,13 +35,21 @@ export function createRoomStore(): RoomStore {
     },
     getState: () => state,
     turnOn: () => {
+      entry += 1;
       forget();
       publish({ isOn: true, status: "loading", failure: null });
     },
     turnOff: (failure) => {
+      entry += 1;
       forget();
       publish({ ...OFF_STATE, failure: failure ?? null });
     },
+    beginEntry: () => {
+      entry += 1;
+
+      return entry;
+    },
+    isEntryCurrent: (candidate) => candidate === entry,
     reportStatus: (status) => {
       if (state.isOn && state.status !== status) {
         publish({ ...state, status });
