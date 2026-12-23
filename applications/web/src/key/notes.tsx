@@ -14,7 +14,8 @@ export function KeyNotes({ language, provider }: KeyNotesProps): ReactElement {
   const link = selectProviderLinkMessages(messages, provider);
 
   return (
-    <div className="mt-6 flex flex-col gap-2 text-sm text-gris">
+    <div className="mt-4 flex flex-col gap-2 text-sm text-gris">
+      {provider === "gemini" && <p>{messages.geminiCostNote}</p>}
       <p>{messages.spendingNote}</p>
       <p>
         <a

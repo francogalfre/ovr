@@ -49,8 +49,8 @@ export function KeyScreen(props: KeyScreenProps): ReactElement {
           onProviderChange={onProviderChange}
         />
         <p className="mt-4 text-sm text-gris">{selectPrivacyNote(messages, provider)}</p>
-        <KeyForm key={provider} store={store} language={language} provider={provider} />
         <KeyNotes language={language} provider={provider} />
+        <KeyForm key={provider} store={store} language={language} provider={provider} />
 
         <div className="mt-6">
           <MemoryButton ports={props.memory} language={language} />
