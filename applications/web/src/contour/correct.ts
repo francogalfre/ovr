@@ -1,6 +1,10 @@
+import type { Coordinates } from "@ovr/contracts/point/schema";
+
+import { toWorkingRing } from "@/contour/frame";
 import { MINIMUM_RECUT_GAIN_RATIO } from "@/contour/limits";
+import { cutOutline } from "@/contour/outline";
 import { cutFromRing } from "@/contour/recut";
-import type { PixelImage, Position, Probability } from "@/contour/schema";
+import type { PixelImage, Position, Probability, ViewRequest, WorkingView } from "@/contour/schema";
 import { scoreRing } from "@/contour/score";
 
 export function correctRing(
@@ -21,4 +25,28 @@ export function correctRing(
   const gain = scoreRing(image, ring, prior) - scoreRing(image, seed, prior);
 
   return gain > MINIMUM_RECUT_GAIN_RATIO ? ring : null;
+}
+
+export function correctBox(
+  image: PixelImage,
+  view: WorkingView,
+  request: ViewRequest,
+  seed: readonly Coordinates[],
+  prior: Probability | null,
+): Coordinates[] | null {
+  if (prior === null) {
+    return null;
+  }
+
+  const outline = cutOutline(image, view, request, prior);
+
+  if (outline === null) {
+    return null;
+  }
+
+  const oldRing = toWorkingRing(seed, view, request);
+  const newRing = toWorkingRing(outline, view, request);
+  const gain = scoreRing(image, newRing, prior) - scoreRing(image, oldRing, prior);
+
+  return gain > MINIMUM_RECUT_GAIN_RATIO ? outline : null;
 }

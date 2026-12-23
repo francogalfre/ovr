@@ -7,7 +7,7 @@ import type { Coordinates } from "@ovr/contracts/point/schema";
 import { POINT_IMAGE_MIME_TYPE } from "@ovr/contracts/point/limits";
 
 import { MAXIMUM_MODEL_SIDE_IN_PIXELS, SLOWEST_MODEL_IN_MILLISECONDS } from "@/contour/limits";
-import { correctRing } from "@/contour/correct";
+import { correctBox, correctRing } from "@/contour/correct";
 import { toFrameRing, toWorkingRing } from "@/contour/frame";
 import { loadModel } from "@/contour/magic";
 import { cutOutline } from "@/contour/outline";
@@ -93,6 +93,10 @@ function cutTarget(picture: ImageBitmap, target: OutlineTarget): Coordinates[] |
 
   if (target.seed === undefined) {
     return cutOutline(image, view, request, prior);
+  }
+
+  if (target.isBoxSeed === true) {
+    return correctBox(image, view, request, target.seed, prior);
   }
 
   return recutTarget(image, view, request, target.seed, prior);

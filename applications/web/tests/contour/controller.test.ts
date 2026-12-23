@@ -204,6 +204,7 @@ describe("createOutlineCorrection", () => {
     await harness.tick(0);
     await harness.tick(CORRECTION_STEADY_IN_MILLISECONDS);
 
+    expect(harness.targets[0]?.isBoxSeed).toBe(true);
     expect(harness.targets[0]?.seed).toEqual([
       [200, 200],
       [200, 800],

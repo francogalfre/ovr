@@ -56,6 +56,7 @@ describe("buildCorrectionTarget", () => {
     const target = buildCorrectionTarget(DOUBTFUL_BOX);
 
     expect(target?.box).toEqual([200, 200, 800, 800]);
+    expect(target?.isBoxSeed).toBe(true);
     expect(target?.seed).toEqual([
       [200, 200],
       [200, 800],

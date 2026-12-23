@@ -23,6 +23,7 @@ export type OutlineTarget = {
   box: Box;
   point: Coordinates;
   seed?: readonly Coordinates[];
+  isBoxSeed?: boolean;
 };
 
 export type WorkingView = {

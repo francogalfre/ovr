@@ -65,6 +65,10 @@ export function buildCorrectionTarget(drawing: Drawing): OutlineTarget | null {
 
   const point: Coordinates = [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2];
 
+  if (drawing.kind === "box") {
+    return { box, point, seed, isBoxSeed: true };
+  }
+
   return { box, point, seed };
 }
 
