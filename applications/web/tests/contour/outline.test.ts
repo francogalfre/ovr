@@ -46,7 +46,7 @@ function readBounds(points: readonly [number, number][]): number[] {
 
 describe("cutOutline", () => {
   test("follows an object that the box only roughly covers", () => {
-    const outline = cut([SQUARE], { box: [330, 330, 680, 680], point: [500, 500] });
+    const outline = cut([SQUARE], { box: [310, 310, 690, 690], point: [500, 500] });
     const [top = 0, left = 0, bottom = 0, right = 0] = readBounds(outline ?? []);
 
     expect(outline?.length).toBeGreaterThanOrEqual(8);

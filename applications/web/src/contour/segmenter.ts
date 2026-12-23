@@ -6,12 +6,27 @@
 import type { Coordinates } from "@ovr/contracts/point/schema";
 import { POINT_IMAGE_MIME_TYPE } from "@ovr/contracts/point/limits";
 
+import { MAXIMUM_MODEL_SIDE_IN_PIXELS, SLOWEST_MODEL_IN_MILLISECONDS } from "@/contour/limits";
+import { loadModel } from "@/contour/magic";
 import { cutOutline } from "@/contour/outline";
+import { resizeProbability } from "@/contour/prior";
 import { buildWorkingView } from "@/contour/region";
 import { answerCommand } from "@/contour/respond";
-import type { OutlineTarget, SegmentationCommand, SegmentationResponse } from "@/contour/schema";
+import type {
+  ModelReader,
+  ModelState,
+  Position,
+  OutlineTarget,
+  Probability,
+  Rectangle,
+  SegmentationCommand,
+  SegmentationResponse,
+  WorkingView,
+} from "@/contour/schema";
 
 const isSupported = canCutHere();
+
+const model: ModelState = { read: null, isRequested: false };
 
 function canCutHere(): boolean {
   try {
@@ -27,7 +42,23 @@ async function handleCommand({ data }: MessageEvent<SegmentationCommand>): Promi
     return;
   }
 
+  requestModel();
+
   await answerCommand(data, { decodePicture, cutTarget, reply });
+}
+
+async function requestModel(): Promise<void> {
+  if (model.isRequested) {
+    return;
+  }
+
+  model.isRequested = true;
+
+  try {
+    model.read = await loadModel();
+  } catch {
+    model.read = null;
+  }
 }
 
 function reply(response: SegmentationResponse): void {
@@ -48,7 +79,63 @@ function cutTarget(picture: ImageBitmap, target: OutlineTarget): Coordinates[] |
     return null;
   }
 
-  const { crop, width, height } = view;
+  const image = readPixels(picture, view.crop, view.width, view.height);
+
+  if (image === null) {
+    return null;
+  }
+
+  return cutOutline(image, view, request, readPrior(picture, view));
+}
+
+function readPrior(picture: ImageBitmap, view: WorkingView): Probability | null {
+  if (model.read === null) {
+    return null;
+  }
+
+  const { crop, width, height, point } = view;
+  const across = crop.right - crop.left;
+  const down = crop.bottom - crop.top;
+  const scale = Math.min(1, MAXIMUM_MODEL_SIDE_IN_PIXELS / Math.max(across, down));
+  const input = readPixels(
+    picture,
+    crop,
+    Math.max(1, Math.round(across * scale)),
+    Math.max(1, Math.round(down * scale)),
+  );
+
+  if (input === null) {
+    return null;
+  }
+
+  const probability = readModel(model.read, input, { x: point.x / width, y: point.y / height });
+
+  return probability === null ? null : resizeProbability(probability, width, height);
+}
+
+function readModel(read: ModelReader, input: ImageData, point: Position): Probability | null {
+  const startedAt = performance.now();
+
+  try {
+    const probability = read(input, point);
+
+    if (performance.now() - startedAt > SLOWEST_MODEL_IN_MILLISECONDS) {
+      model.read = null;
+    }
+
+    return probability;
+  } catch {
+    model.read = null;
+    return null;
+  }
+}
+
+function readPixels(
+  picture: ImageBitmap,
+  crop: Rectangle,
+  width: number,
+  height: number,
+): ImageData | null {
   const context = new OffscreenCanvas(width, height).getContext("2d", { willReadFrequently: true });
 
   if (context === null) {
@@ -68,7 +155,7 @@ function cutTarget(picture: ImageBitmap, target: OutlineTarget): Coordinates[] |
     height,
   );
 
-  return cutOutline(context.getImageData(0, 0, width, height), view, request);
+  return context.getImageData(0, 0, width, height);
 }
 
 self.addEventListener("message", handleCommand);

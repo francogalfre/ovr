@@ -4,29 +4,36 @@ import type { Coordinates } from "@ovr/contracts/point/schema";
 import { cleanMask } from "@/contour/clean";
 import { isDoubtfulCut } from "@/contour/doubt";
 import { keepPieceAt } from "@/contour/piece";
-import type { Mask, PixelImage, Position, ViewRequest, WorkingView } from "@/contour/schema";
+import type {
+  Mask,
+  PixelImage,
+  Position,
+  Probability,
+  ViewRequest,
+  WorkingView,
+} from "@/contour/schema";
 import { segmentObject } from "@/contour/segment";
 import { simplifyRing } from "@/contour/simplify";
-import { isDrawnOffEdges } from "@/contour/support";
 import { traceBoundary } from "@/contour/trace";
 
 export function cutOutline(
   image: PixelImage,
   view: WorkingView,
   request: ViewRequest,
+  prior: Probability | null = null,
 ): Coordinates[] | null {
-  const piece = cutTidyPiece(image, view);
+  const piece = cutTidyPiece(image, view, prior);
   const ring = piece === null ? null : simplifyRing(traceBoundary(piece));
 
-  if (ring === null || isDrawnOffEdges(image, ring)) {
-    return null;
-  }
-
-  return ring.map((corner) => toFrame(corner, view, request));
+  return ring === null ? null : ring.map((corner) => toFrame(corner, view, request));
 }
 
-function cutTidyPiece(image: PixelImage, { box, point }: WorkingView): Mask | null {
-  const mask = segmentObject({ image, box, point });
+function cutTidyPiece(
+  image: PixelImage,
+  { box, point }: WorkingView,
+  prior: Probability | null,
+): Mask | null {
+  const mask = segmentObject({ image, box, point, prior });
   const piece = mask === null ? null : keepPieceAt(mask, point);
 
   if (mask === null || piece === null || isDoubtfulCut(mask, piece, box)) {

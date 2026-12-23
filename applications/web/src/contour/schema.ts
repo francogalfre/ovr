@@ -41,6 +41,8 @@ export type SegmentRequest = {
   image: PixelImage;
   box: Rectangle;
   point: Position;
+  prior?: Probability | null;
+  trimap?: Uint8Array | null;
 };
 
 export type Mask = {
@@ -53,7 +55,12 @@ export type Color = readonly [number, number, number];
 
 export type Extent = Rectangle & {
   area: number;
-  contact: number;
+};
+
+export type Probability = {
+  width: number;
+  height: number;
+  values: Float32Array;
 };
 
 export type ColorModel = {
@@ -142,4 +149,11 @@ export type CutterState = OutlineCutterRequest & {
   deadline: ReturnType<typeof setTimeout> | undefined;
   nextId: number;
   isUnsupported: boolean;
+};
+
+export type ModelReader = (image: ImageData, point: Position) => Probability | null;
+
+export type ModelState = {
+  read: ModelReader | null;
+  isRequested: boolean;
 };
