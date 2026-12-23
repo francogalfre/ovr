@@ -4,7 +4,7 @@ import { selectFigureColor } from "@/overlay/figures/style";
 import { renderLabelText } from "@/overlay/kinds/label";
 import {
   LABEL_HEIGHT_IN_PIXELS,
-  MARK_STROKE_IN_PIXELS,
+  FIGURE_STROKE_IN_PIXELS,
   OUTLINE_WIDTH_IN_PIXELS,
   SKETCH_DASH_LENGTH_IN_VIEW_UNITS,
   SKETCH_LABEL_GAP_IN_PIXELS,
@@ -46,13 +46,13 @@ function strokePicture(figure: SketchFigure, box: SketchBox, context: DrawingRen
   applyDrawingDash(surface, SKETCH_DASH_LENGTH_IN_VIEW_UNITS, context.progress);
 
   surface.strokeStyle = context.palette.outline;
-  surface.lineWidth = (MARK_STROKE_IN_PIXELS + 2 * OUTLINE_WIDTH_IN_PIXELS) / scale;
+  surface.lineWidth = (FIGURE_STROKE_IN_PIXELS + 2 * OUTLINE_WIDTH_IN_PIXELS) / scale;
 
   for (const stroke of strokes) {
     surface.stroke(stroke.path);
   }
 
-  surface.lineWidth = MARK_STROKE_IN_PIXELS / scale;
+  surface.lineWidth = FIGURE_STROKE_IN_PIXELS / scale;
 
   for (const stroke of strokes) {
     surface.strokeStyle = stroke.color;

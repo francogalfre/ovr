@@ -59,6 +59,7 @@ export type TrackedDrawing = {
   drawing: Drawing;
   templates: PatchTemplate[] | null;
   lostFrameCount: number;
+  lastSeenAtInMilliseconds: number;
   isVisible: boolean;
 };
 

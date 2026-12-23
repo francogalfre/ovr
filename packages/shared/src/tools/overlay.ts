@@ -71,6 +71,12 @@ export const OVERLAY_TOOL_DEFINITION: LiveToolDefinition = {
               enum: ["normal", "error"],
               description: "Use error to mark a problem",
             },
+            color: {
+              type: "string",
+              enum: [...FIGURE_COLORS],
+              description:
+                "Ink for this mark, only when the user asks for a color. Without it each object gets its own",
+            },
           },
           required: ["kind", "target"],
         },

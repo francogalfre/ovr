@@ -39,6 +39,16 @@ describe("find tool", () => {
     expect(harness.drawingStore.takeReference("find-call-1-1")).not.toBeNull();
   });
 
+  test("gives a second thing its own ink, name included", async () => {
+    const harness = createFindHarness();
+    harness.world.answer = async () => [seen("wallet"), seen("keys")];
+
+    await harness.call({ things: ["wallet", "keys"] });
+
+    const inks = harness.drawingStore.getDrawings().map((entry) => entry.drawing.color);
+    expect(inks).toEqual([undefined, undefined, "yellow", "yellow"]);
+  });
+
   test("finds it after the view changes", async () => {
     const harness = createFindHarness();
     harness.world.frame = () => createScene(harness.world.now < 3000 ? 0 : 200);

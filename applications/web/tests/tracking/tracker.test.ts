@@ -110,6 +110,23 @@ describe("startDrawingTracking", () => {
     stopTracking();
   });
 
+  test("keeps a new ink when the worker answers with the drawing it knew", () => {
+    const harness = createTrackerHarness();
+    const stopTracking = harness.start();
+    const drawing = createRingDrawing();
+
+    harness.drawingStore.addDrawing(drawing, REFERENCE);
+    harness.drawingStore.recolorDrawing(drawing.id, "green");
+    harness.worker.emit({
+      type: "tracked",
+      updates: [{ drawingId: drawing.id, drawing, isVisible: true }],
+    });
+
+    expect(harness.drawingStore.getDrawings()[0]?.drawing.color).toBe("green");
+
+    stopTracking();
+  });
+
   test("fades a lost mark, asks for it again and follows the new answer", async () => {
     const relocated = { ...createRingDrawing(), center: { x: 100, y: 200 } };
     const harness = createTrackerHarness({ drawing: relocated, reference: REFERENCE });

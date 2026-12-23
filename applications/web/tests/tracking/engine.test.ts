@@ -1,14 +1,16 @@
 import { describe, expect, test } from "bun:test";
 
 import { createTrackingEngine } from "@/tracking/engine";
-import { TRACKING_LOST_FRAME_TOLERANCE } from "@/tracking/limits";
 
 import { createBoxDrawing, createRingDrawing } from "@tests/overlay/fakes";
 import {
   createFlatFrame,
+  createSteppingClock,
   createTexturedFrame,
   normalizedPointFromPixel,
 } from "@tests/tracking/fakes";
+
+const LOST_FRAME_COUNT = 3;
 
 function createRingAtPixel(x: number, y: number, width: number, height: number) {
   return {
@@ -21,7 +23,7 @@ describe("tracking engine", () => {
   test("tracks a ring to a shifted position and hides it when the patch is missing", () => {
     const width = 160;
     const height = 120;
-    const engine = createTrackingEngine();
+    const engine = createTrackingEngine(createSteppingClock(250));
     const drawing = createRingAtPixel(80, 60, width, height);
 
     engine.addDrawing(drawing);
@@ -58,7 +60,7 @@ describe("tracking engine", () => {
       1000 / height + 0.001,
     );
 
-    const missingUpdates = Array.from({ length: TRACKING_LOST_FRAME_TOLERANCE }).flatMap(() =>
+    const missingUpdates = Array.from({ length: LOST_FRAME_COUNT }).flatMap(() =>
       engine.processFrame(createFlatFrame(width, height, 120)),
     );
 
@@ -68,7 +70,7 @@ describe("tracking engine", () => {
   test("moves a box with its tracked center and keeps its size", () => {
     const width = 160;
     const height = 120;
-    const engine = createTrackingEngine();
+    const engine = createTrackingEngine(createSteppingClock(250));
     const drawing = {
       ...createBoxDrawing(),
       box: {
@@ -100,7 +102,7 @@ describe("tracking engine", () => {
   test("removes a drawing from future frames", () => {
     const width = 160;
     const height = 120;
-    const engine = createTrackingEngine();
+    const engine = createTrackingEngine(createSteppingClock(250));
 
     engine.addDrawing(createRingAtPixel(80, 60, width, height));
     engine.removeDrawing("ring-1");

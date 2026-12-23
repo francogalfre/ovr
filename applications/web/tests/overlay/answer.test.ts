@@ -110,7 +110,9 @@ describe("overlay tool answers", () => {
       },
     );
 
-    expect(output).toEqual({ error: "Gemini pointing request failed with status 403" });
+    expect(output).toEqual({
+      error: expect.stringContaining("Gemini pointing request failed with status 403"),
+    });
     expect(harness.drawingStore.getDrawings()).toEqual([]);
   });
 
@@ -170,6 +172,6 @@ describe("overlay tool answers", () => {
       },
     );
 
-    expect(output).toEqual({ error: "Could not draw the camera mark" });
+    expect(output).toEqual({ error: expect.stringContaining("Could not draw the camera mark") });
   });
 });

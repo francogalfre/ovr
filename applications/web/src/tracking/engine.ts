@@ -2,7 +2,10 @@ import type { Drawing } from "@ovr/contracts/overlay/drawing";
 import type { NormalizedPoint, PixelPoint } from "@ovr/contracts/overlay/schema";
 
 import { normalizedPointFromVideoPoint } from "@/overlay/project";
-import { TRACKING_LOST_FRAME_TOLERANCE } from "@/tracking/limits";
+import {
+  TRACKING_LOST_GRACE_IN_MILLISECONDS,
+  TRACKING_MINIMUM_LOST_FRAME_COUNT,
+} from "@/tracking/limits";
 import { locateTemplate } from "@/tracking/locate";
 import type {
   GrayFrame,
@@ -15,8 +18,13 @@ import type {
 import { listDrawingTargets, updateDrawingWithTargets } from "@/tracking/targets";
 import { buildTemplates } from "@/tracking/templates";
 
-function createTrackedDrawing(drawing: Drawing, reference: GrayFrame | null): TrackedDrawing {
+function createTrackedDrawing(
+  drawing: Drawing,
+  reference: GrayFrame | null,
+  nowInMilliseconds: number,
+): TrackedDrawing {
   return {
+    lastSeenAtInMilliseconds: nowInMilliseconds,
     drawing,
     templates: reference === null ? null : buildTemplates(drawing, reference),
     lostFrameCount: 0,
@@ -53,10 +61,17 @@ function moveTargets(
   return updateDrawingWithTargets(drawing, allPoints);
 }
 
-function markLost(tracked: TrackedDrawing): TrackingUpdate[] {
+function isLostForTooLong(tracked: TrackedDrawing, nowInMilliseconds: number): boolean {
+  return (
+    tracked.lostFrameCount >= TRACKING_MINIMUM_LOST_FRAME_COUNT &&
+    nowInMilliseconds - tracked.lastSeenAtInMilliseconds >= TRACKING_LOST_GRACE_IN_MILLISECONDS
+  );
+}
+
+function markLost(tracked: TrackedDrawing, nowInMilliseconds: number): TrackingUpdate[] {
   tracked.lostFrameCount += 1;
 
-  if (!tracked.isVisible || tracked.lostFrameCount < TRACKING_LOST_FRAME_TOLERANCE) {
+  if (!tracked.isVisible || !isLostForTooLong(tracked, nowInMilliseconds)) {
     return [];
   }
 
@@ -69,6 +84,7 @@ function followCenters(
   tracked: TrackedDrawing,
   centers: readonly PixelPoint[],
   frame: GrayFrame,
+  nowInMilliseconds: number,
 ): TrackingUpdate[] {
   const trackedPoints = new Map<TrackingRole, NormalizedPoint>();
   let hasMoved = false;
@@ -85,6 +101,7 @@ function followCenters(
   const hasReturned = !tracked.isVisible;
 
   tracked.lostFrameCount = 0;
+  tracked.lastSeenAtInMilliseconds = nowInMilliseconds;
   tracked.isVisible = true;
 
   if (!hasMoved && !hasReturned) {
@@ -96,7 +113,11 @@ function followCenters(
   return [{ drawingId: tracked.drawing.id, drawing: tracked.drawing, isVisible: true }];
 }
 
-function processDrawing(tracked: TrackedDrawing, frames: SearchFrames): TrackingUpdate[] {
+function processDrawing(
+  tracked: TrackedDrawing,
+  frames: SearchFrames,
+  nowInMilliseconds: number,
+): TrackingUpdate[] {
   tracked.templates ??= buildTemplates(tracked.drawing, frames.full);
 
   if (tracked.templates.length === 0) {
@@ -110,18 +131,20 @@ function processDrawing(tracked: TrackedDrawing, frames: SearchFrames): Tracking
   });
 
   if (centers.length < tracked.templates.length) {
-    return markLost(tracked);
+    return markLost(tracked, nowInMilliseconds);
   }
 
-  return followCenters(tracked, centers, frames.full);
+  return followCenters(tracked, centers, frames.full, nowInMilliseconds);
 }
 
-export function createTrackingEngine(): TrackingEngine {
+export function createTrackingEngine(readNowInMilliseconds: () => number): TrackingEngine {
   const trackedById = new Map<string, TrackedDrawing>();
 
   return {
     addDrawing: (drawing, reference = null) => {
-      trackedById.set(drawing.id, createTrackedDrawing(drawing, reference));
+      const tracked = createTrackedDrawing(drawing, reference, readNowInMilliseconds());
+
+      trackedById.set(drawing.id, tracked);
     },
     removeDrawing: (drawingId) => {
       trackedById.delete(drawingId);
@@ -129,7 +152,11 @@ export function createTrackingEngine(): TrackingEngine {
     processFrame: (frame) => {
       const frames: SearchFrames = { full: frame, small: null };
 
-      return [...trackedById.values()].flatMap((tracked) => processDrawing(tracked, frames));
+      const nowInMilliseconds = readNowInMilliseconds();
+
+      return [...trackedById.values()].flatMap((tracked) =>
+        processDrawing(tracked, frames, nowInMilliseconds),
+      );
     },
   };
 }

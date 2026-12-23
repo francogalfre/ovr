@@ -4,7 +4,7 @@ The visual system and the voice. Read it before any UI, copy, image, README or p
 
 ## Idea
 
-Ovr draws on top of reality. The logo, the interface and the marks are the same shape: a ring of light around the thing that matters. Marks and drawings are clean thin lines, white by default.
+Ovr draws on top of reality. The logo, the interface and the marks are the same shape: a ring of light around the thing that matters. Marks and drawings are clean thin lines, white first.
 
 ## Logo
 
@@ -44,7 +44,7 @@ Ink is what Ovr draws on the camera:
 Rules:
 
 - Dark by default. Color is rare.
-- Marks are white. Another ink appears when the user asks for it or when a small accent helps recognize a drawing, at most two inks per drawing.
+- One marked object is white. Each further object on screen gets its own ink, in this order: yellow, blue, green, pink, orange. Every mark of an object, its label included, has that ink for its whole life. An ink repeats only when all are in use. Red is never chosen, it means error. The user can ask for any ink. In a sketch, another ink appears when the user asks for it or when a small accent helps recognize it, at most two inks per drawing.
 - Ink colors belong to the camera. No button, link or badge uses them.
 - OK and Error only mean a step result.
 - No purple. It gets lost in real shadows and half the industry uses it.
@@ -61,15 +61,15 @@ The tokens live in `applications/web/src/styles/global.css` as Tailwind theme va
 
 - Ring: around an object to touch. Default mark.
 - Arrow: a direction or a movement ("turn this way").
-- Outline: a smoothed closed line along the contour of a real object, with an optional name above it. It answers about that object.
+- Outline: a closed curve 3 px outside the contour of a real object, smoothed so it has no kinks or tiny zigzags, with an optional name above it. It answers about that object.
 - Label: a short name next to a mark, the letter of the manual when there is one. A small pill, Umbra at 70 percent, white text (red for an error), weight 500, 15 px.
 - Path: the trajectory of a movement.
 - Sketch: a minimalist line icon of something the camera does not show, with its name under it. Several sketches sit in an even grid inside the visible frame.
 - Diagram: rounded boxes on the label backdrop (Umbra at 70 percent) with a 1 px white border, a white label and a dimmer detail line, so text reads over any camera image. Text is 13 to 18 px and never mirrored. Links are 1.5 px white lines from border to border with one small solid arrowhead: the tip touches the box and the line stops at its base. Link labels sit beside the line and never cover a box. Boxes draw in by layer, then links, in under 900 ms, and reduced motion shows it at once.
 - 3D object: low poly solids in their real colors under one soft light, seen slightly from above (more for flat things), with a soft contact shadow and a turn of about ten seconds. Its label is the sketch label. No glow. Reduced motion holds it still. Rings, arrows and labels always stay above it.
-- Lines are 2.5 px (thin 1.5, thick 4) with round ends and a quiet outline: 1 px of Umbra at 45 percent on each side, so white reads on white.
+- Lines of ring, arrow, box and outline are 1.75 px. Freeform shapes and sketches are 2.5 px (thin 1.5, thick 4). All have round ends and a quiet outline: 0.75 px of Umbra at 55 percent on each side, so white reads on white.
 - No glow and no pulse. A mark draws in once and fades out.
-- Marks fade out when tracking is lost. They never jump to a wrong place.
+- A mark whose object is not found for half a second fades out in 200 ms and comes back when it is found. A shorter blur or a passing hand changes nothing. Marks never jump to a wrong place.
 
 ## Interface
 

@@ -12,7 +12,7 @@ export type DrawingStrokeRequest = {
 };
 
 export function selectDrawingColor(drawing: Drawing, palette: DrawingPalette): string {
-  return drawing.style === "error" ? palette.red : palette.white;
+  return drawing.style === "error" ? palette.red : palette[drawing.color ?? "white"];
 }
 
 export function applyDrawingDash(

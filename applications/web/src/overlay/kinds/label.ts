@@ -1,6 +1,7 @@
 import {
   LABEL_FONT,
   LABEL_HEIGHT_IN_PIXELS,
+  LABEL_OFFSET_ABOVE_RING_IN_PIXELS,
   LABEL_OFFSET_ABOVE_POINT_IN_PIXELS,
   LABEL_PADDING_HORIZONTAL_IN_PIXELS,
 } from "@/overlay/limits";
@@ -59,5 +60,7 @@ export function renderLabel(drawing: LabelDrawing, context: DrawingRenderContext
   const color = selectDrawingColor(drawing, context.palette);
   const point = projectPoint(drawing.point, context.projection);
 
-  renderLabelAbove(point, drawing.text, color, context);
+  const center = { x: point.x, y: point.y - LABEL_OFFSET_ABOVE_RING_IN_PIXELS };
+
+  renderLabelText(center, drawing.text, color, context);
 }

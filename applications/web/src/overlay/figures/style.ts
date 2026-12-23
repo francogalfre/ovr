@@ -1,4 +1,4 @@
-import { MARK_STROKE_IN_PIXELS } from "@/overlay/limits";
+import { FIGURE_STROKE_IN_PIXELS } from "@/overlay/limits";
 import type { FigureColor, FigureTextSize, FigureWidth } from "@ovr/contracts/overlay/figures";
 import type { DrawingPalette } from "@/overlay/schema";
 
@@ -11,7 +11,7 @@ const FIGURE_FONT_WEIGHT = 600;
 
 const STROKE_WIDTH_IN_PIXELS = {
   thin: THIN_STROKE_WIDTH_IN_PIXELS,
-  medium: MARK_STROKE_IN_PIXELS,
+  medium: FIGURE_STROKE_IN_PIXELS,
   thick: THICK_STROKE_WIDTH_IN_PIXELS,
 } satisfies Record<FigureWidth, number>;
 

@@ -81,6 +81,7 @@ describe("overlay tool", () => {
       {
         id: "call-1-arrow-2",
         kind: "arrow",
+        color: "yellow",
         style: "normal",
         target: "the screw",
         toTarget: "the hole",
@@ -90,6 +91,7 @@ describe("overlay tool", () => {
       {
         id: "call-1-box-3",
         kind: "box",
+        color: "blue",
         style: "normal",
         target: "the left panel",
         box: { x: 150, y: 100, width: 400, height: 300 },
@@ -138,6 +140,7 @@ describe("overlay tool", () => {
     expect(output).toEqual({
       drawn: ["call-2-ring-1"],
       missing: ["the hex nut", "the wrong hole", "the left panel", "the dial"],
+      reason: expect.stringContaining("the hex nut"),
     });
     expect(harness.drawingStore.getDrawings().map((entry) => entry.drawing.id)).toEqual([
       "call-2-ring-1",

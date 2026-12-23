@@ -1,6 +1,7 @@
 import type { Drawing, DrawingStore } from "@ovr/contracts/overlay/drawing";
 
 import type { Marking, SearchOutcome } from "@/find/schema";
+import { assignInks } from "@/overlay/ink";
 import { normalizeTarget } from "@/overlay/targets";
 
 const FIND_MARK_PREFIX = "find-";
@@ -13,7 +14,9 @@ export function markFound(
   for (const [index, marking] of markings.entries()) {
     removeEarlierMarks(marking.target.name, drawingStore);
 
-    for (const drawing of buildFindDrawings(`${FIND_MARK_PREFIX}${callId}-${index + 1}`, marking)) {
+    const drawings = buildFindDrawings(`${FIND_MARK_PREFIX}${callId}-${index + 1}`, marking);
+
+    for (const drawing of assignInks(drawings, drawingStore.getDrawings())) {
       drawingStore.addDrawing(drawing, frame);
     }
   }
