@@ -41,6 +41,33 @@ describe("answering before the objects are built", () => {
     expect(notices).toEqual(["No pude mostrar: Taladro. Pedímelo de nuevo."]);
   });
 
+  test("does not repeat an earlier failed name in a second notice", async () => {
+    const scenes = createSceneBoard();
+    const { notices, show, answerNow } = startShow({
+      findScene: scenes.findScene,
+      findSketch: async () => {
+        throw new Error("no drawing");
+      },
+    });
+    const output = show([
+      { name: "a drill", label: "Taladro" },
+      { name: "a lamp", label: "Lámpara" },
+    ]);
+
+    await Bun.sleep(1);
+    answerNow();
+    await output;
+    scenes.fail("a drill", "Scene answer is malformed");
+    await Bun.sleep(1);
+    scenes.fail("a lamp", "Scene answer is malformed");
+    await Bun.sleep(1);
+
+    expect(notices).toEqual([
+      "No pude mostrar: Taladro. Pedímelo de nuevo.",
+      "No pude mostrar: Lámpara. Pedímelo de nuevo.",
+    ]);
+  });
+
   test("shows no notice when the model can still say it", async () => {
     const { notices, show } = startShow({
       findScene: async () => {
@@ -54,6 +81,30 @@ describe("answering before the objects are built", () => {
     await show([{ name: "a drill" }]);
 
     expect(notices).toEqual([]);
+  });
+
+  test("finds a shown thing again even when it was not the first shown", async () => {
+    const scenes = createSceneBoard();
+    const { harness, show, answerNow } = startShow({ findScene: scenes.findScene });
+
+    void show([
+      { name: "a drill", fromCamera: true },
+      { name: "a lamp", fromCamera: true },
+    ]);
+    await Bun.sleep(1);
+    answerNow();
+
+    const output = await show([
+      { name: "a drill", fromCamera: true },
+      { name: "a lamp", fromCamera: true },
+    ]);
+
+    expect(output).toMatchObject({ building: ["a drill", "a lamp"] });
+    expect(harness.drawingStore.getDrawings().map((entry) => entry.drawing.id)).toEqual([
+      "call-1-object-1",
+      "call-1-object-2",
+    ]);
+    expect(scenes.names.toSorted()).toEqual(["a drill", "a lamp"]);
   });
 
   test("does not start the same thing twice", async () => {

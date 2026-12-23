@@ -34,11 +34,13 @@ async function presentObjects(
   objectArguments: ObjectArguments,
   dependencies: ToolDependencies,
 ): Promise<LiveToolOutput> {
-  if (isShowingAll(objectArguments.objects, dependencies)) {
-    return describeBuilding(objectArguments.objects.map((requested) => requested.name));
+  const objects = keepOneFromCamera(objectArguments.objects);
+
+  if (isShowingAll(objects, dependencies)) {
+    return describeBuilding(objects.map((requested) => requested.name));
   }
 
-  const run = startRun(callId, objectArguments, dependencies);
+  const run = startRun(callId, { ...objectArguments, objects }, dependencies);
   const building = buildObjects(run).catch((error: Error) => logBrokenRun(error, run));
 
   await Promise.race([building, dependencies.solidClock.wait(ANSWER_WITHIN_IN_MILLISECONDS)]);
@@ -55,4 +57,10 @@ function logBrokenRun(error: Error, { callId, dependencies }: ObjectRun): void {
   (dependencies.logger ?? NOOP_LOGGER)
     .withScope("object")
     .warn("object.run.failed", { callId, reason: error.message });
+}
+
+function keepOneFromCamera(objects: ObjectArguments["objects"]): ObjectArguments["objects"] {
+  const shownIndex = objects.findIndex((requested) => requested.fromCamera);
+
+  return objects.map((requested, index) => ({ ...requested, fromCamera: index === shownIndex }));
 }

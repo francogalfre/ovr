@@ -1,8 +1,4 @@
-type NoticeMessages = {
-  unshown: string;
-  retry: string;
-  rateLimit: string;
-};
+import type { NoticeMessages } from "@/solid/schema";
 
 const SPANISH_MESSAGES = {
   unshown: "No pude mostrar",

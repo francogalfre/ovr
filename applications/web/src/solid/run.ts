@@ -16,17 +16,19 @@ export function startRun(
   objectArguments: ObjectArguments,
   dependencies: ToolDependencies,
 ): ObjectRun {
-  const objects = keepOneFromCamera(objectArguments.objects);
   const run: ObjectRun = {
     callId,
-    objectArguments: { ...objectArguments, objects },
+    objectArguments,
     dependencies,
     clearCount: dependencies.solidStore.readClearCount(),
-    earlierDrawingIds: new Set(dependencies.drawingStore.getDrawings().map((e) => e.drawing.id)),
-    states: objects.map(() => "building"),
+    earlierDrawingIds: new Set(
+      dependencies.drawingStore.getDrawings().map((drawingEntry) => drawingEntry.drawing.id),
+    ),
+    states: objectArguments.objects.map(() => "building"),
     jobs: [],
     failures: [],
-    reference: captureReferencePicture(objects, dependencies),
+    announcedFailureIndices: new Set(),
+    reference: captureReferencePicture(objectArguments.objects, dependencies),
     referenceReason: null,
     located: null,
     isSupported: true,
@@ -51,12 +53,6 @@ export async function buildObjects(run: ObjectRun): Promise<void> {
   const placing = placeSlots(early, entries, run);
 
   await Promise.all(entries.map((entry) => settleObject(entry, placing, run)));
-}
-
-function keepOneFromCamera(objects: ObjectArguments["objects"]): ObjectArguments["objects"] {
-  const shownIndex = objects.findIndex((requested) => requested.fromCamera);
-
-  return objects.map((requested, index) => ({ ...requested, fromCamera: index === shownIndex }));
 }
 
 function checkSupport(run: ObjectRun): void {
@@ -100,17 +96,19 @@ async function settleObject(
   const job = run.jobs[entry.index];
 
   if (job === undefined) {
+    run.dependencies.solidStore.removeSign(entry.id);
+
     return;
   }
 
-  const [object, slots] = await Promise.all([job.preparing, placing]);
+  const [shown, slots] = await Promise.all([job.preparing, placing]);
   const slot = slots.find((candidate) => candidate.index === entry.index);
-  const state = fillSlot({ slot, job, entryId: entry.id, object, run });
+  const state = fillSlot({ slot, job, entryId: entry.id, shown, run });
 
   run.states[entry.index] = state;
 
-  if (object.failure !== null) {
-    run.failures.push(object.failure);
+  if (shown.failure !== null) {
+    run.failures.push(shown.failure);
   }
 
   if (state === "failed" && run.hasAnswered) {

@@ -1,12 +1,24 @@
 import { selectNoticeMessages } from "@/solid/messages";
 import type { ObjectRun } from "@/solid/schema";
 
-export function announceFailures({ states, objectArguments, ...run }: ObjectRun): void {
-  const messages = selectNoticeMessages(run.dependencies.language);
-  const names = objectArguments.objects
-    .filter((_, index) => states[index] === "failed")
-    .map(({ label, name }) => label ?? name);
+export function announceFailures(run: ObjectRun): void {
+  const { states, objectArguments, dependencies, announcedFailureIndices } = run;
+  const messages = selectNoticeMessages(dependencies.language);
+  const names = objectArguments.objects.flatMap(({ label, name }, index) => {
+    if (states[index] !== "failed" || announcedFailureIndices.has(index)) {
+      return [];
+    }
+
+    announcedFailureIndices.add(index);
+
+    return [label ?? name];
+  });
+
+  if (names.length === 0) {
+    return;
+  }
+
   const advice = run.isRateLimited ? messages.rateLimit : messages.retry;
 
-  run.dependencies.showNotice(`${messages.unshown}: ${names.join(", ")}. ${advice}`);
+  dependencies.showNotice(`${messages.unshown}: ${names.join(", ")}. ${advice}`);
 }

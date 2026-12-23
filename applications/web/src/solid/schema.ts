@@ -94,6 +94,7 @@ export type ObjectRun = {
   states: ObjectState[];
   jobs: SolidJob[];
   failures: string[];
+  announcedFailureIndices: Set<number>;
   reference: Promise<ReferencePicture>;
   referenceReason: string | null;
   located: LocatedObjects | null;
@@ -183,8 +184,14 @@ export type FillRequest = {
   slot: Slot | undefined;
   job: SolidJob;
   entryId: string;
-  object: ShownObject;
+  shown: ShownObject;
   run: ObjectRun;
+};
+
+export type NoticeMessages = {
+  unshown: string;
+  retry: string;
+  rateLimit: string;
 };
 
 export type VertexAttribute = ReturnType<BufferGeometry["getAttribute"]>;

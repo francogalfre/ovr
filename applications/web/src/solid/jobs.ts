@@ -37,7 +37,8 @@ export function joinJob(entry: SlotEntry, run: ObjectRun): SolidJob {
   };
 
   solidStore.addJob(key, job);
-  void job.preparing.finally(() => solidStore.removeJob(key, job));
+  const remove = () => solidStore.removeJob(key, job);
+  void job.preparing.then(remove, remove);
 
   return job;
 }
@@ -51,7 +52,7 @@ function takeOver(job: SolidJob, { id }: SlotEntry, { dependencies }: ObjectRun)
 }
 
 function buildJobKey({ name, target, fromCamera }: RequestedObject): string {
-  const thing = normalizeTarget(name).replace(LEADING_ARTICLE, "");
+  const normalizedName = normalizeTarget(name).replace(LEADING_ARTICLE, "");
 
-  return [thing, normalizeTarget(target ?? ""), fromCamera].join("|");
+  return [normalizedName, normalizeTarget(target ?? ""), fromCamera].join("|");
 }

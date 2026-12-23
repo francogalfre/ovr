@@ -21,14 +21,14 @@ const TARGET_SIDE_RATIOS = { small: 0.12, medium: 0.18, large: 0.26 } as const;
 const OBJECT_ID_MARKER = "-object-";
 
 export function fillSlot(request: FillRequest): ObjectState {
-  const { slot, object, run } = request;
+  const { slot, entryId, shown, run } = request;
   const entry = findEntry(slot?.id, run);
+
+  run.dependencies.solidStore.removeSign(entryId);
 
   if (slot === undefined || entry === undefined) {
     return "replaced";
   }
-
-  run.dependencies.solidStore.removeSign(slot.id);
 
   if (isOutdated(request, slot)) {
     run.dependencies.drawingStore.removeDrawing(slot.id);
@@ -36,19 +36,15 @@ export function fillSlot(request: FillRequest): ObjectState {
     return "replaced";
   }
 
-  if (object.model === null && object.strokes.length === 0) {
+  if (shown.model === null && shown.strokes.length === 0) {
     run.dependencies.drawingStore.removeDrawing(slot.id);
 
     return "failed";
   }
 
-  if (slot.kind === "screen") {
-    fillScreenSlot(slot, entry, object, run);
-  } else {
-    fillTargetSlot(slot, entry, object, run);
-  }
-
-  return object.model === null ? "sketched" : "shown";
+  return slot.kind === "screen"
+    ? fillScreenSlot(slot, entry, shown, run)
+    : fillTargetSlot(slot, entry, shown, run);
 }
 
 function findEntry(id: string | undefined, { dependencies }: ObjectRun): DrawingEntry | undefined {
@@ -80,43 +76,49 @@ function hasNewerObjectAt(slot: TargetSlot, run: ObjectRun): boolean {
 function fillScreenSlot(
   slot: ScreenSlot,
   { drawing }: DrawingEntry,
-  { model, strokes }: ShownObject,
+  shown: ShownObject,
   { dependencies }: ObjectRun,
-): void {
+): ObjectState {
   if (drawing.kind !== "figure") {
-    return;
+    dependencies.drawingStore.removeDrawing(slot.id);
+
+    return "replaced";
   }
 
-  if (model !== null) {
-    dependencies.solidStore.addSolid(slot.id, { model, anchor: { kind: "figure" } });
+  if (shown.model !== null) {
+    dependencies.solidStore.addSolid(slot.id, { model: shown.model, anchor: { kind: "figure" } });
   }
 
   dependencies.drawingStore.updateDrawing({
     ...drawing,
-    figures: [{ ...slot.figure, strokes }],
+    figures: [{ ...slot.figure, strokes: shown.strokes }],
   });
+
+  return shown.model === null ? "sketched" : "shown";
 }
 
 function fillTargetSlot(
   slot: TargetSlot,
   { drawing }: DrawingEntry,
-  object: ShownObject,
+  shown: ShownObject,
   run: ObjectRun,
-): void {
+): ObjectState {
   if (drawing.kind !== "label") {
-    return;
+    run.dependencies.drawingStore.removeDrawing(slot.id);
+
+    return "replaced";
   }
 
-  if (object.model === null) {
-    replaceWithSketch(slot.id, drawing.point, object, run);
+  if (shown.model === null) {
+    const isSketchAdded = replaceWithSketch(slot.id, drawing.point, shown, run);
 
-    return;
+    return isSketchAdded ? "sketched" : "failed";
   }
 
-  const { label, name } = object.requested;
+  const { label, name } = shown.requested;
   const sideRatio = TARGET_SIDE_RATIOS[run.objectArguments.size];
   const solid: Solid = {
-    model: object.model,
+    model: shown.model,
     anchor: { kind: "point", target: slot.target, sideRatio },
   };
 
@@ -126,6 +128,8 @@ function fillTargetSlot(
     ...drawing,
     text: label ?? name.slice(0, MAXIMUM_OBJECT_LABEL_LENGTH),
   });
+
+  return "shown";
 }
 
 function replaceWithSketch(
@@ -133,7 +137,7 @@ function replaceWithSketch(
   at: NormalizedPoint,
   { requested, strokes }: ShownObject,
   { dependencies, objectArguments }: ObjectRun,
-): void {
+): boolean {
   const [figure] = placeSketches({
     pictures: [{ subject: requested.name, label: requested.label, strokes }],
     placement: objectArguments.placement,
@@ -145,16 +149,20 @@ function replaceWithSketch(
 
   dependencies.drawingStore.removeDrawing(id);
 
-  if (figure !== undefined) {
-    dependencies.drawingStore.addDrawing({
-      id,
-      kind: "figure",
-      style: "normal",
-      target: requested.name,
-      figures: [figure],
-    });
-    dependencies.drawingStore.keepDrawing(id);
+  if (figure === undefined) {
+    return false;
   }
+
+  dependencies.drawingStore.addDrawing({
+    id,
+    kind: "figure",
+    style: "normal",
+    target: requested.name,
+    figures: [figure],
+  });
+  dependencies.drawingStore.keepDrawing(id);
+
+  return true;
 }
 
 function removeOtherObjectsAt(slot: TargetSlot, { dependencies }: ObjectRun): void {

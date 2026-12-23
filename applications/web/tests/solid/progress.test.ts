@@ -6,6 +6,7 @@ import { answerToolCall } from "@/tools/dispatch";
 import { PENDING_STROKES, PENDING_TEXT } from "@/solid/signs";
 
 import { BOX_PIECE, createToolCall, createToolHarness } from "@tests/tools/fakes";
+import { startShow } from "@tests/solid/building";
 
 const FRAME = {
   width: 8,
@@ -75,6 +76,27 @@ describe("waiting for an object", () => {
     expect(harness.drawingStore.getDrawings()).toEqual([]);
   });
 
+  test("does not report shown when its drawing has the wrong kind", async () => {
+    const scene = Promise.withResolvers<(typeof BOX_PIECE)[]>();
+    const { harness, output } = show([{ name: "a drill" }], { findScene: () => scene.promise });
+
+    await Bun.sleep(1);
+    harness.drawingStore.updateDrawing({
+      id: "call-1-object-1",
+      kind: "label",
+      style: "normal",
+      target: "a drill",
+      point: { x: 500, y: 500 },
+      text: "x",
+    });
+    scene.resolve([BOX_PIECE]);
+
+    expect(await output).toEqual({
+      error:
+        "Could not show anything: the screen changed before they could be shown. Tell the user.",
+    });
+  });
+
   test("marks the target while it waits", async () => {
     const scene = Promise.withResolvers<(typeof BOX_PIECE)[]>();
     const { harness, output } = show([{ name: "a drill", target: "board", label: "Drill" }], {
@@ -140,6 +162,48 @@ describe("reference picture", () => {
       reason: "built from the name only, because the camera is off or not ready",
     });
     expect(images).toEqual([null]);
+  });
+
+  test("builds from the name and asks again when the camera reference fails", async () => {
+    const images: (string | null)[] = [];
+    let hasFailed = false;
+    const {
+      harness,
+      show: showObject,
+      answerNow,
+    } = startShow({
+      captureReference: () => {
+        if (hasFailed) {
+          return FRAME;
+        }
+
+        hasFailed = true;
+        throw new Error("no camera frame");
+      },
+      findScene: async ({ image }) => {
+        images.push(image);
+
+        return [BOX_PIECE];
+      },
+    });
+    const first = showObject([{ name: "a drill", fromCamera: true }]);
+
+    await Bun.sleep(1);
+    answerNow();
+
+    expect(await first).toMatchObject({
+      shown: ["a drill"],
+      reason: "built from the name only, because the picture could not be taken",
+    });
+    expect(harness.dependencies.solidStore.listSignIds()).toEqual([]);
+
+    await showObject([{ name: "a drill", fromCamera: true }]);
+    await Bun.sleep(5);
+
+    expect(images).toHaveLength(2);
+    expect(images[0]).toBeNull();
+    expect(images[1]).toBeString();
+    expect(harness.dependencies.solidStore.listSignIds()).toEqual([]);
   });
 
   test("takes no picture while the app is hidden", async () => {
