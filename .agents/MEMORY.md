@@ -13,6 +13,8 @@ How to write here:
 ## State
 
 - 2026-12-22: `main` has both live providers, clean white drawings, sketches and 2D tracking. A real Gemini session worked for the maintainer (voice, smileys, pointing); a real OpenAI session is still unverified.
+- 2026-12-22: The maintainer used the published site on their phone with a real Gemini key: conversation, recognizing tools and marking them worked.
+- 2026-12-23: Feedback link is `applications/web/src/feedback`; the form ids `provider` and `language` must match `address.ts`. The `feedback.yml` form and its prefill were not tried on GitHub (it must be on `main`). The key screen was checked in headless Chrome at 1280x800 and 390x844. Open: nothing on the first screen explains the Memory button, and on a 390x844 phone the submit button is partly below the fold.
 
 ## Learned
 

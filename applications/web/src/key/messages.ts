@@ -9,6 +9,7 @@ export type KeyMessages = {
   geminiLinkText: string;
   openaiLinkText: string;
   spendingNote: string;
+  geminiCostNote: string;
   geminiPrivacyNote: string;
   openaiPrivacyNote: string;
   rememberLabel: string;
@@ -24,12 +25,14 @@ export type KeyMessages = {
 const SPANISH_MESSAGES = {
   title: "Tu clave de Gemini",
   openaiTitle: "Tu clave de OpenAI",
-  introduction: "Ovr usa tu propia clave. Queda en este navegador y solo la recibe el proveedor.",
+  introduction:
+    "Apuntá la cámara y preguntá: Ovr responde por voz y te lo marca en pantalla. Usa tu propia clave, que queda en este navegador y solo la recibe el proveedor.",
   label: "Clave de API",
   backLabel: "Volver a",
   geminiLinkText: "Crear una clave en Google AI Studio",
   openaiLinkText: "Crear una clave en OpenAI",
   spendingNote: "Creá una clave solo para Ovr y ponele un límite de gasto.",
+  geminiCostNote: "Gemini tiene un plan gratuito con un cupo diario chico.",
   geminiPrivacyNote:
     "Tu cámara, tu voz y tus textos van directo a Google. En el plan gratuito, Google puede usarlos para mejorar sus productos y puede revisarlos una persona. En el plan pago solo los guarda un tiempo para detectar abusos. No muestres ni digas nada privado. Google pide ser mayor de 18.",
   openaiPrivacyNote:
@@ -48,12 +51,13 @@ const ENGLISH_MESSAGES = {
   title: "Your Gemini key",
   openaiTitle: "Your OpenAI key",
   introduction:
-    "Ovr uses your own key. It stays in this browser and only the provider receives it.",
+    "Point your camera and ask: Ovr answers by voice and marks it on screen. It uses your own key, which stays in this browser and only the provider receives it.",
   label: "API key",
   backLabel: "Back to",
   geminiLinkText: "Create a key in Google AI Studio",
   openaiLinkText: "Create a key in OpenAI",
   spendingNote: "Create a key only for Ovr and set a spending limit on it.",
+  geminiCostNote: "Gemini has a free plan with a small daily quota.",
   geminiPrivacyNote:
     "Your camera, voice and text go straight to Google. On the free plan, Google may use them to improve its products and a person may review them. On a paid plan it only keeps them for a while to detect abuse. Do not show or say anything private. Google requires you to be 18 or older.",
   openaiPrivacyNote:

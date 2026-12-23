@@ -21,28 +21,81 @@
   </p>
 </div>
 
-## The problem
+## What it does
 
-Help for physical things lives in text. A manual says "loosen the second screw from the left" and you are holding a phone in one hand and a screwdriver in the other. A video shows someone else's machine. A chatbot cannot see what you see.
+Help for physical things lives in text, and your hands are busy. Ovr is open source: you point a camera at the thing, talk, and it answers out loud and draws on the live image. It runs in the browser, in Spanish or English.
 
-## The solution
+Open it: **[ovr.francogalfre-code.workers.dev](https://ovr.francogalfre-code.workers.dev)**
 
-**Ovr** sees through your camera, listens to your voice and answers out loud. When it needs you to look at something, it marks it on the live image: a ring on the right screw, an arrow to the right port, an outline around the right part. It can also draw things and diagrams on the video.
+In the code today, Ovr can:
 
-Version one runs in the browser with the computer webcam. Guided tasks can check a step on the camera. Guides from a manual, phones and headsets come later.
+- Mark things with a ring, arrow, box, outline or label.
+- Sketch objects, lay out diagrams and show objects in 3D.
+- Run a task step by step, and check a step on the camera.
+- Turn a photo of a manual page, a recipe or the things on a table into steps.
+- Remember a few facts and your task on the device, only if you turn memory on.
 
-## How it works
+On 2026-12-22 the maintainer used the published site on their phone with a real Gemini key: conversation, recognizing tools and marking them worked.
 
-1. You pick Gemini or OpenAI in the app and paste your own API key.
-2. The web app opens the camera and the microphone after you allow them.
-3. The browser talks to the provider directly, over WebRTC. Ovr has no model key and no server that receives your audio or video.
-4. When Ovr needs to point at something, the browser asks the provider's vision model for coordinates and draws the mark over the video.
+## Start in a minute
 
-Read more in [context](documentation/context.md), [engineering](documentation/engineering.md), [agent](documentation/agent.md), [costs](documentation/costs.md) and [security](documentation/security.md). The roadmap is in [plan](documentation/plan.md).
+1. Open the [site](https://ovr.francogalfre-code.workers.dev).
+2. Choose Gemini or OpenAI, create a key, paste it.
+3. Allow the camera and microphone, and tap the microphone.
 
-## Getting started
+| provider | create a key | cost |
+| --- | --- | --- |
+| Gemini | [Google AI Studio](https://aistudio.google.com/apikey) | free tier with a small quota, or paid by tokens |
+| OpenAI | [OpenAI platform](https://platform.openai.com/api-keys) | paid: $0.05 per active minute, $0.07 while sharing video, plus small model calls |
 
-You need [Bun](https://bun.sh) 1.4, Chrome with a webcam and a microphone, and one API key. Other browsers are not tested yet. No environment variables or `.env` files are needed.
+Create a key only for Ovr and set a spending limit on it.
+
+## What it costs
+
+Ovr charges nothing. Your provider bills your key. Figures read on 2026-12-22.
+
+| 10 minutes with the camera on | estimate from list prices |
+| --- | --- |
+| Gemini, free tier | $0, within the quota |
+| Gemini, paid tier | $0.27 to $3.15 |
+| OpenAI | about $0.71 |
+
+The Gemini free tier for the live model allows 5 requests per minute, 65,000 tokens per minute, 20 requests per day and 5 sessions at once, per project. These totals were not compared with a bill. Details and sources in [costs](documentation/costs.md).
+
+## Camera, voice and keys
+
+- Your key stays in memory and is gone when you close the tab, unless you choose "Remember on this device", which saves it in the browser.
+- The browser sends your camera, voice and text straight to Google or OpenAI. Ovr has no server that receives them and stores no frames.
+- Gemini free tier: Google may use your content to improve its products, and people may review it.
+- OpenAI: not used for training unless you opt in. It may be kept 30 days or more for abuse monitoring.
+- Gemini's terms require users to be 18 or older, limit the API to professional or business use, and allow only paid use for apps offered in the European Economic Area, Switzerland or the United Kingdom.
+
+Read [security](documentation/security.md) before you show or say anything private. To report a vulnerability, see [SECURITY.md](SECURITY.md).
+
+## Install on your phone
+
+- **iPhone (Safari):** open the site, open the Share menu, tap "Add to Home Screen", turn on "Open as Web App", tap "Add" ([Apple guide](https://support.apple.com/guide/iphone/iphea86e5236/ios)).
+- **Android (Chrome):** open the site, tap the menu, "Install and create shortcut", then "Install" ([Google guide](https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DAndroid)).
+
+The app needs a connection to talk to the provider.
+
+## Not built or not verified
+
+- No augmented reality: marks follow objects in 2D.
+- No native app for phones or Meta Quest, and no wake word.
+- No real GPT-Live session has been tried yet. OpenAI support is tested only against a simulated provider.
+- Guided tasks, step checks, photo reading, 3D objects and memory have not been tried with a real model.
+- Tracking, latency and pointing accuracy are not measured. Installing on a home screen is not tried.
+
+The roadmap is in [plan](documentation/plan.md).
+
+## Feedback
+
+Use "Send feedback" on the key screen or in the app settings, or [open the feedback form](https://github.com/francogalfre/ovr/issues/new?template=feedback.yml). Issues are public: never paste keys, photos or private data.
+
+## Run it locally
+
+You need [Bun](https://bun.sh) 1.4, a browser with a camera and microphone, and one key. No `.env` files.
 
 ```bash
 git clone https://github.com/francogalfre/ovr.git
@@ -51,35 +104,25 @@ bun install
 bun run dev
 ```
 
-Open `http://localhost:5173`, choose a provider, paste the key and allow the camera and microphone.
+Open `http://localhost:5173`. Other commands are in [workflow](documentation/workflow.md).
 
-| provider | get a key | cost |
-| --- | --- | --- |
-| Gemini | [Google AI Studio](https://aistudio.google.com/apikey) | has a free tier with a small daily quota; free content is used to improve Google's products |
-| OpenAI | [OpenAI platform](https://platform.openai.com/api-keys) | paid, billed per minute. A full session with a real key is not verified yet |
-
-The key stays in memory and is forgotten when you close the tab, unless you choose "Remember on this device". Create a key only for Ovr and set a spending limit on it. Details in [keys](documentation/keys.md), prices in [costs](documentation/costs.md).
-
-Gemini's terms require users to be 18 or older and allow only paid use for apps offered in the European Economic Area, Switzerland or the United Kingdom, see [security](documentation/security.md).
-
-Other commands are in [workflow](documentation/workflow.md).
-
-## Repository
+## Project layout
 
 | path | what it is |
 | --- | --- |
 | [`applications/web`](applications/web) | The PWA: camera, voice, marks. Vite, React 19, Tailwind 4 |
-| [`applications/edge`](applications/edge) | The Cloudflare Worker: serves the static PWA |
+| [`applications/edge`](applications/edge) | The Cloudflare Worker that serves the PWA |
 | [`applications/mobile`](applications/mobile), [`applications/meta-quest`](applications/meta-quest) | Empty shells for later apps |
-| [`packages/gemini`](packages/gemini), [`packages/openai`](packages/openai) | One provider each: live session and model calls |
-| [`packages/live`](packages/live), [`packages/shared`](packages/shared), [`packages/contracts`](packages/contracts) | Provider choice, Ovr's voice and tools, shared types |
-| [`packages/observability`](packages/observability), [`packages/configuration`](packages/configuration) | Local logs, tool configuration |
-| [`documentation`](documentation) | The source of truth for humans and agents |
-| [`.agents`](.agents) | Agent rules, skills, subagents and shared memory |
+| [`packages`](packages) | Providers, Ovr's voice and tools, shared types, logs and configuration |
+| [`documentation`](documentation) | The source of truth: [context](documentation/context.md), [engineering](documentation/engineering.md), [agent](documentation/agent.md) |
 
-## License
+## Contributing
 
-[MIT](LICENSE). Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Credits and licenses
+
+Ovr is [MIT](LICENSE).
 
 The ready drawings in `applications/web/public/pictures.json` are adapted from [OpenMoji](https://openmoji.org), the open-source emoji and icon project, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Only the black lines were kept and converted to paths.
 
