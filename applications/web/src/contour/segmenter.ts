@@ -7,6 +7,8 @@ import type { Coordinates } from "@ovr/contracts/point/schema";
 import { POINT_IMAGE_MIME_TYPE } from "@ovr/contracts/point/limits";
 
 import { MAXIMUM_MODEL_SIDE_IN_PIXELS, SLOWEST_MODEL_IN_MILLISECONDS } from "@/contour/limits";
+import { correctRing } from "@/contour/correct";
+import { toFrameRing, toWorkingRing } from "@/contour/frame";
 import { loadModel } from "@/contour/magic";
 import { cutOutline } from "@/contour/outline";
 import { resizeProbability } from "@/contour/prior";
@@ -15,12 +17,14 @@ import { answerCommand } from "@/contour/respond";
 import type {
   ModelReader,
   ModelState,
-  Position,
   OutlineTarget,
+  PixelImage,
+  Position,
   Probability,
   Rectangle,
   SegmentationCommand,
   SegmentationResponse,
+  ViewRequest,
   WorkingView,
 } from "@/contour/schema";
 
@@ -85,7 +89,26 @@ function cutTarget(picture: ImageBitmap, target: OutlineTarget): Coordinates[] |
     return null;
   }
 
-  return cutOutline(image, view, request, readPrior(picture, view));
+  const prior = readPrior(picture, view);
+
+  if (target.seed === undefined) {
+    return cutOutline(image, view, request, prior);
+  }
+
+  return recutTarget(image, view, request, target.seed, prior);
+}
+
+function recutTarget(
+  image: PixelImage,
+  view: WorkingView,
+  request: ViewRequest,
+  seed: readonly Coordinates[],
+  prior: Probability | null,
+): Coordinates[] | null {
+  const workingSeed = toWorkingRing(seed, view, request);
+  const ring = correctRing(image, workingSeed, prior);
+
+  return ring === null ? null : toFrameRing(ring, view, request);
 }
 
 function readPrior(picture: ImageBitmap, view: WorkingView): Probability | null {

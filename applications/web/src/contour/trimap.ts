@@ -1,4 +1,4 @@
-import { TRIMAP_BAND_RATIO } from "@/contour/limits";
+import { MINIMUM_BAND_IN_PIXELS } from "@/contour/limits";
 import type { Position } from "@/contour/schema";
 
 export const UNKNOWN = 0;
@@ -43,11 +43,16 @@ function isNearRing(ring: readonly Position[], x: number, y: number, reach: numb
   );
 }
 
-export function buildTrimap(ring: readonly Position[], width: number, height: number): Uint8Array {
+export function buildTrimap(
+  ring: readonly Position[],
+  width: number,
+  height: number,
+  bandRatio: number,
+): Uint8Array {
   const xs = ring.map((corner) => corner.x);
   const ys = ring.map((corner) => corner.y);
   const side = Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
-  const reach = Math.max(2, side * TRIMAP_BAND_RATIO);
+  const reach = bandRatio === 0 ? 0 : Math.max(MINIMUM_BAND_IN_PIXELS, side * bandRatio);
 
   return new Uint8Array(width * height).map((_value, pixel) => {
     const x = (pixel % width) + 0.5;

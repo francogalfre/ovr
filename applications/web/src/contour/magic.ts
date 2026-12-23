@@ -1,9 +1,15 @@
-import { InteractiveSegmenter, type MPMask } from "@mediapipe/tasks-vision";
+import { InteractiveSegmenter } from "@mediapipe/tasks-vision";
 import loaderPath from "@mediapipe/tasks-vision/vision_wasm_module_internal.js?url";
 import binaryPath from "@mediapipe/tasks-vision/vision_wasm_module_internal.wasm?url";
 
 import { MODEL_PATH } from "@/contour/limits";
-import type { ModelReader, Position, Probability } from "@/contour/schema";
+import type {
+  ConfidenceMask,
+  ModelReader,
+  PointSegmenter,
+  Position,
+  Probability,
+} from "@/contour/schema";
 
 export async function loadModel(): Promise<ModelReader> {
   const fileset = { wasmLoaderPath: loaderPath, wasmBinaryPath: binaryPath };
@@ -16,8 +22,8 @@ export async function loadModel(): Promise<ModelReader> {
   return (image, point) => readProbability(segmenter, image, point);
 }
 
-function readProbability(
-  segmenter: InteractiveSegmenter,
+export function readProbability(
+  segmenter: PointSegmenter,
   image: ImageData,
   point: Position,
 ): Probability | null {
@@ -34,7 +40,7 @@ function readProbability(
   return masks[0] ?? null;
 }
 
-function copyMask(mask: MPMask): Probability {
+function copyMask(mask: ConfidenceMask): Probability {
   const values = Float32Array.from(mask.getAsFloat32Array());
 
   return { width: mask.width, height: mask.height, values };

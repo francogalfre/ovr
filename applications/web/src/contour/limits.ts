@@ -54,8 +54,24 @@ export const MAXIMUM_MODEL_PROBABILITY = 0.98;
 
 export const MAXIMUM_MODEL_SIDE_IN_PIXELS = 512;
 
-export const TRIMAP_BAND_RATIO = 0.12;
+export const TRIMAP_BAND_RATIO = 0.06;
+
+export const MINIMUM_BAND_IN_PIXELS = 2;
 
 export const MODEL_PATH = "/segmentation/magic_touch.tflite";
 
 export const SLOWEST_MODEL_IN_MILLISECONDS = 700;
+
+export const MINIMUM_RECUT_GAIN_RATIO = 0.02;
+
+export const CORRECTION_VIEW_WIDTH_IN_PIXELS = 64;
+
+export const CORRECTION_SAMPLE_INTERVAL_IN_MILLISECONDS = 150;
+
+export const CORRECTION_STEADY_IN_MILLISECONDS = 600;
+
+export const CORRECTION_MOTION_THRESHOLD = 2;
+
+export const MAXIMUM_CORRECTION_ATTEMPT_COUNT = 3;
+
+export const MINIMUM_CORRECTION_SIDE = 20;

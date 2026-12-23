@@ -1,4 +1,5 @@
 import type { Box, Coordinates } from "@ovr/contracts/point/schema";
+import type { DrawingStore, ReferenceFrame } from "@ovr/contracts/overlay/drawing";
 
 export type PixelImage = {
   width: number;
@@ -21,6 +22,7 @@ export type Rectangle = {
 export type OutlineTarget = {
   box: Box;
   point: Coordinates;
+  seed?: readonly Coordinates[];
 };
 
 export type WorkingView = {
@@ -156,4 +158,55 @@ export type ModelReader = (image: ImageData, point: Position) => Probability | n
 export type ModelState = {
   read: ModelReader | null;
   isRequested: boolean;
+};
+
+export type CorrectionFrame = {
+  image: string;
+  reference: ReferenceFrame;
+};
+
+export type CorrectionCapture = {
+  captureView: () => ReferenceFrame | null;
+  captureFrame: () => Promise<CorrectionFrame | null>;
+};
+
+export type CorrectionRequest = CorrectionCapture & {
+  drawingStore: DrawingStore;
+  cut: OutlineCutter;
+  schedule: (task: () => void, intervalInMilliseconds: number) => () => void;
+  nowInMilliseconds: () => number;
+};
+
+export type CorrectionState = {
+  steadySinceInMilliseconds: number | null;
+  previousView: ReferenceFrame | null;
+  attemptsById: Map<string, number>;
+  doneIds: Set<string>;
+  needsMotionIds: Set<string>;
+  isRequestInFlight: boolean;
+  isStopped: boolean;
+  requestToken: number;
+  stopSchedule: (() => void) | null;
+};
+
+export type OutlineCorrection = {
+  stop: () => void;
+};
+
+export type ConfidenceMask = {
+  width: number;
+  height: number;
+  getAsFloat32Array: () => Float32Array;
+};
+
+export type MaskResult = {
+  confidenceMasks?: readonly ConfidenceMask[];
+};
+
+export type PointSegmenter = {
+  segment: (
+    image: ImageData,
+    region: { keypoint: Position },
+    callback: (result: MaskResult) => void,
+  ) => void;
 };
