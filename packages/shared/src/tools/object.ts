@@ -24,7 +24,7 @@ const COORDINATE_PARAMETERS = {
 
 export const OBJECT_TOOL_DEFINITION: LiveToolDefinition = {
   name: OBJECT_TOOL_NAME,
-  description: `Show things in 3D on top of the camera image. ${CHOICE_RULE} ${UNLIMITED_RULE} When the user asks for something in 3D without saying what, pick a thing related to what you see and show it. Put every thing of one request in one call. A call without at replaces the previous picture, so send everything that should be visible. Each thing is built in a few seconds.`,
+  description: `Show things in 3D on top of the camera image. ${CHOICE_RULE} ${UNLIMITED_RULE} When the user asks for something in 3D without saying what, pick a thing related to what you see and show it. Put every thing of one request in one call. A call without at replaces the previous picture, so send everything that should be visible. Building takes 10 to 20 seconds. The answer comes back first, with what is still being built under building, and those appear by themselves: say so, keep talking and do not call again for them.`,
   parameters: {
     type: "object",
     properties: {

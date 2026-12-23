@@ -7,6 +7,11 @@ const SEGMENTS_PER_SPAN = 8;
 
 export function buildTubeGeometries(request: TubeRequest): BufferGeometry[] {
   const points = request.points.map(([x, y, z]) => new Vector3(x, y, z));
+
+  if (points.every((point) => point.equals(points[0] ?? point))) {
+    return [];
+  }
+
   const joints = request.isSmooth ? [points[0], points.at(-1)] : points;
 
   return [

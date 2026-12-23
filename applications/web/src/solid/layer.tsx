@@ -44,6 +44,7 @@ export function SolidLayer(props: SolidLayerProps): ReactElement {
             pixelRatio: window.devicePixelRatio,
             reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)"),
             onContextLost,
+            readTimeInMilliseconds: () => performance.now(),
           });
         },
         reportFailure,

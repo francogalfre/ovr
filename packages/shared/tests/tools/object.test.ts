@@ -24,4 +24,9 @@ describe("object tool", () => {
   test("offers the picture from the camera", () => {
     expect(JSON.stringify(OBJECT_TOOL_DEFINITION.parameters)).toContain("fromCamera");
   });
+
+  test("says the answer comes before the objects are built", () => {
+    expect(OBJECT_TOOL_DEFINITION.description).toContain("10 to 20 seconds");
+    expect(OBJECT_TOOL_DEFINITION.description).not.toContain("a few seconds");
+  });
 });

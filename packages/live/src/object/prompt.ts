@@ -10,7 +10,7 @@ const TASK_LINES = [
 ];
 
 const METHOD_LINES = [
-  "Method: first the main volumes in real proportions, then the 3 to 6 details people recognize it by (handle, keys, spokes, buttons, spout, legs), each in its real color and material.",
+  "Method: write the big volumes first, in real proportions, then the 3 to 6 details people recognize it by (handle, keys, spokes, buttons, spout, legs), each in its real color and material.",
   "Every piece touches or overlaps another one: nothing floats. A detail on a face sticks out of it, it is never hidden inside.",
   `Use 6 to 30 pieces, never more than ${MAXIMUM_PIECE_COUNT}. Use copies instead of writing the same piece again. Answer fast: no more pieces than the look needs.`,
 ];

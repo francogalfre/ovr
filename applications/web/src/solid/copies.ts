@@ -3,9 +3,8 @@ import { Matrix4, Vector3 } from "three";
 import type { Axis, Copy } from "@ovr/contracts/object/copies";
 import type { Piece } from "@ovr/contracts/object/scene";
 
+import { RADIANS_PER_DEGREE } from "@/solid/angles";
 import { MAXIMUM_COPY_COUNT_PER_PIECE } from "@/solid/limits";
-
-const RADIANS_PER_DEGREE = Math.PI / 180;
 
 const AXIS_VECTORS = {
   x: new Vector3(1, 0, 0),

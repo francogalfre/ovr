@@ -130,6 +130,40 @@ describe("buildPieceGroup", () => {
     expect(countTriangles(group)).toBeLessThanOrEqual(MAXIMUM_TRIANGLE_COUNT_PER_OBJECT);
   });
 
+  test("drops a piece with no drawable geometry and keeps the others", () => {
+    const stuck: Piece = {
+      ...BASE,
+      solid: "curve",
+      size: [2],
+      points: [
+        [1, 1, 1],
+        [1, 1, 1],
+      ],
+    };
+
+    const broken: Piece = { ...BOX_PIECE, size: [Number.NaN, 10, 10] };
+    const group = build([stuck, BOX_PIECE, broken]);
+
+    expect(countTriangles(group)).toBe(countTriangles(build([BOX_PIECE])));
+  });
+
+  test("spends the triangle budget on the large pieces first", () => {
+    const beads: Piece = {
+      ...BASE,
+      solid: "sphere",
+      size: [1, 1, 1],
+      color: "red",
+      copies: [{ kind: "grid", count: [8, 8, 2], step: [2, 2, 2] }],
+    };
+    const body: Piece = { ...BASE, solid: "sphere", size: [40, 40, 40], color: "blue" };
+    const alone = countTriangles(build([body]));
+    const group = build([beads, beads, beads, body]);
+
+    expect(countTriangles(group)).toBeLessThanOrEqual(MAXIMUM_TRIANGLE_COUNT_PER_OBJECT);
+    expect(measure(group)).toEqual([40, 40, 40]);
+    expect(countTriangles(group)).toBeGreaterThan(alone);
+  });
+
   test("keeps a mirrored surface facing outward", () => {
     const mirrored = build([
       { ...BOX_PIECE, position: [20, 0, 0], copies: [{ kind: "mirror", axis: "x" }] },

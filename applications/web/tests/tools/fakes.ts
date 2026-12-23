@@ -4,6 +4,7 @@ import type { LiveToolCall, JsonObject } from "@ovr/contracts/live/contract";
 import type { Piece } from "@ovr/contracts/object/scene";
 
 import { createSearchStore } from "@/find/store";
+import { createSceneQueue } from "@/solid/queue";
 import { createSolidStore } from "@/solid/store";
 import { createTaskStore } from "@/guide/store";
 import type { SketchLookupRequest, ToolDependencies, Viewport } from "@/tools/schema";
@@ -56,6 +57,9 @@ export function createToolHarness(overrides: Partial<ToolDependencies> = {}) {
     buildSolid: async () => new Group(),
     solidStore: createSolidStore(),
     objectDeadlineInMilliseconds: 60_000,
+    solidClock: { now: () => performance.now(), wait: (milliseconds) => Bun.sleep(milliseconds) },
+    sceneQueue: createSceneQueue(2),
+    showNotice: () => {},
     isMirrored: false,
     taskStore: createTaskStore(),
     searchStore: createSearchStore(),

@@ -2,6 +2,7 @@ import type { ToolDependencies } from "@/tools/schema";
 import type {
   BufferGeometry,
   Group,
+  Matrix4,
   Object3D,
   OrthographicCamera,
   Scene,
@@ -27,7 +28,19 @@ export type Solid = {
   anchor: SolidAnchor;
 };
 
+export type SolidJob = {
+  preparing: Promise<ShownObject>;
+  slotId: string;
+  isWanted: () => boolean;
+};
+
 export type SolidStore = {
+  findJob: (key: string) => SolidJob | null;
+  addJob: (key: string, job: SolidJob) => void;
+  removeJob: (key: string, job: SolidJob) => void;
+  addSign: (id: string) => void;
+  removeSign: (id: string) => void;
+  listSignIds: () => string[];
   addSolid: (id: string, solid: Solid) => void;
   findSolid: (id: string) => Solid | null;
   removeSolid: (id: string) => void;
@@ -51,23 +64,42 @@ export type SolidToolPorts = {
   buildSolid: (source: SolidSource) => Promise<Object3D>;
   solidStore: SolidStore;
   objectDeadlineInMilliseconds: number;
+  solidClock: SolidClock;
+  sceneQueue: SceneQueue;
+  showNotice: (text: string) => void;
 };
 
-export type PlannedObject = {
+export type SolidClock = {
+  now: () => number;
+  wait: (milliseconds: number) => Promise<void>;
+};
+
+export type SceneQueue = <Answer>(work: () => Promise<Answer>) => Promise<Answer>;
+
+export type ShownObject = {
   requested: RequestedObject;
   model: Object3D | null;
-};
-
-export type ShownObject = PlannedObject & {
   strokes: readonly SketchStroke[];
+  failure: string | null;
 };
 
-export type BuildContext = {
+export type ObjectState = "building" | "shown" | "sketched" | "failed" | "replaced";
+
+export type ObjectRun = {
+  callId: string;
+  objectArguments: ObjectArguments;
   dependencies: ToolDependencies;
-  deadline: Deadline;
+  clearCount: number;
+  earlierDrawingIds: ReadonlySet<string>;
+  states: ObjectState[];
+  jobs: SolidJob[];
   failures: string[];
+  reference: Promise<ReferencePicture>;
+  referenceReason: string | null;
+  located: LocatedObjects | null;
   isSupported: boolean;
-  image: string | null;
+  isRateLimited: boolean;
+  hasAnswered: boolean;
 };
 
 export type ReferencePicture = {
@@ -140,23 +172,28 @@ export type TargetSlot = {
 
 export type Slot = ScreenSlot | TargetSlot;
 
-export type SlotRequest = {
-  callId: string;
-  objectArguments: ObjectArguments;
-  located: LocatedObjects;
+export type SignRequest = {
+  id: string;
+  target: string;
+  figure: SketchFigure;
+  isScreenWide: boolean;
 };
 
 export type FillRequest = {
-  slot: Slot;
+  slot: Slot | undefined;
+  job: SolidJob;
+  entryId: string;
   object: ShownObject;
-  objectArguments: ObjectArguments;
+  run: ObjectRun;
 };
 
-export type ReportRequest = {
-  objects: readonly ShownObject[];
-  located: LocatedObjects;
-  reason: string | null;
-  skippedNames: readonly string[];
+export type VertexAttribute = ReturnType<BufferGeometry["getAttribute"]>;
+
+export type MeshPart = {
+  piece: Piece;
+  matrices: Matrix4[];
+  geometries: BufferGeometry[];
+  areaInSquareUnits: number;
 };
 
 export type SolidNode = {
@@ -171,11 +208,11 @@ export type SunSetting = {
 };
 
 export type Detail = {
-  round: number;
-  rings: number;
-  tube: number;
-  side: number;
-  corner: number;
+  aroundSegments: number;
+  sphereRings: number;
+  torusRingSegments: number;
+  crossSectionSegments: number;
+  cornerSegments: number;
 };
 
 export type TubeRequest = {
@@ -201,6 +238,7 @@ export type StageEnvironment = {
   pixelRatio: number;
   reducedMotion: MediaQueryList;
   onContextLost: () => void;
+  readTimeInMilliseconds: () => number;
 };
 
 export type StageState = {

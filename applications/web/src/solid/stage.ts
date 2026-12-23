@@ -178,7 +178,7 @@ function removeStaleNodes(state: StageState): void {
 function addNewNodes(state: StageState): void {
   for (const { id, model } of state.placements) {
     if (!state.nodes.has(id)) {
-      const node = buildSolidNode(model, performance.now());
+      const node = buildSolidNode(model, state.environment.readTimeInMilliseconds());
 
       state.nodes.set(id, node);
       state.scene.add(node.anchor);

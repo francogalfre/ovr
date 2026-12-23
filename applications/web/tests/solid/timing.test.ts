@@ -70,9 +70,10 @@ describe("answerObjectToolCall loading", () => {
   });
 
   test("stores no solid when the session ends while a model loads", async () => {
-    const { harness, output } = show([TOMATO], {});
+    let isCurrent = true;
+    const { harness, output } = show([TOMATO], { isCurrentSession: () => isCurrent });
 
-    harness.dependencies.drawingStore.addDrawing = () => {};
+    isCurrent = false;
     await output;
 
     expect(harness.dependencies.solidStore.listSolidIds()).toEqual([]);

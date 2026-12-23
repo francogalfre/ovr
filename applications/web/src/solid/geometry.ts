@@ -13,16 +13,27 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 
 import type { Piece } from "@ovr/contracts/object/scene";
 
+import { RADIANS_PER_DEGREE } from "@/solid/angles";
 import { buildExtrudedPath } from "@/solid/extrusion";
 import { MANY_COPY_COUNT } from "@/solid/limits";
 import type { Detail } from "@/solid/schema";
 import { buildTubeGeometries } from "@/solid/tube";
 
-const FINE_DETAIL: Detail = { round: 28, rings: 18, tube: 40, side: 12, corner: 2 };
+const FINE_DETAIL: Detail = {
+  aroundSegments: 28,
+  sphereRings: 18,
+  torusRingSegments: 40,
+  crossSectionSegments: 12,
+  cornerSegments: 2,
+};
 
-const COARSE_DETAIL: Detail = { round: 12, rings: 8, tube: 20, side: 8, corner: 1 };
-
-const RADIANS_PER_DEGREE = Math.PI / 180;
+const COARSE_DETAIL: Detail = {
+  aroundSegments: 12,
+  sphereRings: 8,
+  torusRingSegments: 20,
+  crossSectionSegments: 8,
+  cornerSegments: 1,
+};
 
 const FULL_TURN_IN_DEGREES = 360;
 
@@ -36,7 +47,7 @@ export function buildPieceGeometries(piece: Piece, copyCount: number): BufferGeo
       points: piece.points,
       thickness,
       isSmooth: piece.solid === "curve",
-      radialSegments: detail.side,
+      radialSegments: detail.crossSectionSegments,
     });
   }
 
@@ -51,11 +62,13 @@ function buildGeometry(
     case "box":
       return buildBox(piece.size, detail);
     case "sphere":
-      return new SphereGeometry(0.5, detail.round, detail.rings).scale(...trim(piece.size));
+      return new SphereGeometry(0.5, detail.aroundSegments, detail.sphereRings).scale(
+        ...trim(piece.size),
+      );
     case "cylinder":
-      return new CylinderGeometry(0.5, 0.5, 1, detail.round).scale(...trim(piece.size));
+      return new CylinderGeometry(0.5, 0.5, 1, detail.aroundSegments).scale(...trim(piece.size));
     case "cone":
-      return new ConeGeometry(0.5, 1, detail.round).scale(...trim(piece.size));
+      return new ConeGeometry(0.5, 1, detail.aroundSegments).scale(...trim(piece.size));
     case "capsule":
       return buildCapsule(piece.size, detail);
     case "torus":
@@ -63,7 +76,7 @@ function buildGeometry(
     case "lathe":
       return new LatheGeometry(
         piece.points.map(([radius, height]) => new Vector2(radius, height)),
-        detail.round,
+        detail.aroundSegments,
       );
     case "extrude":
       return buildExtrudedPath(piece.path, piece.size);
@@ -79,7 +92,7 @@ function buildBox(size: Extract<Piece, { solid: "box" }>["size"], detail: Detail
   const radius = Math.min(corner, Math.min(width, height, depth) / 2);
 
   return radius > 0
-    ? new RoundedBoxGeometry(width, height, depth, detail.corner, radius)
+    ? new RoundedBoxGeometry(width, height, depth, detail.cornerSegments, radius)
     : new BoxGeometry(width, height, depth);
 }
 
@@ -90,7 +103,7 @@ function buildCapsule(
   const [width, height, depth] = size;
   const straight = Math.max(height / width - 1, 0);
 
-  return new CapsuleGeometry(0.5, straight, detail.rings / 2, detail.round).scale(
+  return new CapsuleGeometry(0.5, straight, detail.sphereRings / 2, detail.aroundSegments).scale(
     width,
     height / (straight + 1),
     depth,
@@ -104,5 +117,11 @@ function buildTorus(
   const [diameter, thickness, arc = FULL_TURN_IN_DEGREES] = size;
   const sweep = Math.min(Math.abs(arc), FULL_TURN_IN_DEGREES) * RADIANS_PER_DEGREE;
 
-  return new TorusGeometry(diameter / 2, thickness / 2, detail.side, detail.tube, sweep);
+  return new TorusGeometry(
+    diameter / 2,
+    thickness / 2,
+    detail.crossSectionSegments,
+    detail.torusRingSegments,
+    sweep,
+  );
 }

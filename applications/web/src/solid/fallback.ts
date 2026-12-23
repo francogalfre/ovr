@@ -1,13 +1,19 @@
 import type { RequestedObject } from "@ovr/contracts/object/schema";
 
-import type { BuildContext, ShownObject } from "@/solid/schema";
-import { describeSketchFailure } from "@/tools/reason";
+import { reportFailure } from "@/solid/reason";
+import type { Deadline, ObjectRun, ShownObject } from "@/solid/schema";
+import { canStillAsk } from "@/solid/wanted";
 
 export async function sketchUnbuiltObject(
   requested: RequestedObject,
-  { dependencies, deadline }: BuildContext,
+  run: ObjectRun,
+  deadline: Deadline,
 ): Promise<ShownObject["strokes"]> {
-  const { provider, apiKey } = dependencies;
+  if (!canStillAsk(run)) {
+    return [];
+  }
+
+  const { provider, apiKey } = run.dependencies;
   const drawing = {
     subject: requested.name,
     label: requested.label,
@@ -16,16 +22,12 @@ export async function sketchUnbuiltObject(
   };
 
   try {
-    const request = dependencies.findSketch({ provider, apiKey, drawings: [drawing] });
+    const request = run.dependencies.findSketch({ provider, apiKey, drawings: [drawing] });
     const answer = await deadline.limit(request, 0);
 
     return answer.drawings[0] ?? [];
   } catch (error) {
-    const message = error instanceof Error ? error.message : "";
-
-    dependencies.logger?.warn("object.sketch.failed", {
-      reason: describeSketchFailure(message).reason,
-    });
+    reportFailure(error instanceof Error ? error.message : "", run);
 
     return [];
   }

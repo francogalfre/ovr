@@ -6,4 +6,5 @@
 - The user shows a thing and wants it in 3D: set `fromCamera`.
 - One call for all of it, such as the missing ingredients, with labels in the user's language.
 - An `object` call without `at` replaces the diagram and every sketch and object without `at`. Objects above a `target` stay.
+- Building takes 10 to 20 seconds. When the answer lists `building`, say they will appear in a moment and keep talking. Do not call again for them.
 - If some were sketched or are missing, say so in a few words.

@@ -1,66 +1,81 @@
 import { findObjectModel } from "@ovr/contracts/object/models";
 import type { RequestedObject } from "@ovr/contracts/object/schema";
-import { NOOP_LOGGER } from "@ovr/observability/logger";
 
+import { startDeadline } from "@/solid/deadline";
 import { sketchUnbuiltObject } from "@/solid/fallback";
-import type { BuildContext, ShownObject, SolidSource } from "@/solid/schema";
+import { RATE_LIMIT_REASON, reportFailure } from "@/solid/reason";
+import type { Deadline, ObjectRun, ShownObject, SolidSource } from "@/solid/schema";
+import { canStillAsk } from "@/solid/wanted";
 
-export async function prepareObject(
-  requested: RequestedObject,
-  context: BuildContext,
-): Promise<ShownObject> {
-  const model = context.isSupported ? await buildModel(requested, context) : null;
+const SKIPPED_REASON = "it was no longer wanted";
 
-  if (model !== null) {
-    return { requested, model, strokes: [] };
+export function prepareObject(requested: RequestedObject, run: ObjectRun): Promise<ShownObject> {
+  const needsScene = run.isSupported && selectModelPath(requested) === null;
+
+  return needsScene
+    ? run.dependencies.sceneQueue(() => attemptObject(requested, run))
+    : attemptObject(requested, run);
+}
+
+async function attemptObject(requested: RequestedObject, run: ObjectRun): Promise<ShownObject> {
+  const { objectDeadlineInMilliseconds, solidClock } = run.dependencies;
+  const deadline = startDeadline(objectDeadlineInMilliseconds, solidClock);
+  let failure: string | null = null;
+
+  if (run.isSupported) {
+    try {
+      const model = await buildModel(requested, run, deadline);
+
+      return { requested, model, strokes: [], failure };
+    } catch (error) {
+      failure = reportFailure(error instanceof Error ? error.message : "", run);
+    }
   }
 
-  return { requested, model, strokes: await sketchUnbuiltObject(requested, context) };
+  const strokes = await sketchUnbuiltObject(requested, run, deadline);
+
+  if (run.isRateLimited) {
+    return { requested, model: null, strokes, failure: RATE_LIMIT_REASON };
+  }
+
+  return { requested, model: null, strokes, failure };
 }
 
 async function buildModel(
   requested: RequestedObject,
-  context: BuildContext,
-): Promise<ShownObject["model"]> {
-  const { dependencies, deadline } = context;
+  run: ObjectRun,
+  deadline: Deadline,
+): Promise<NonNullable<ShownObject["model"]>> {
+  const source = await selectSource(requested, run, deadline);
+  const build = run.dependencies.buildSolid(source);
 
-  try {
-    const source = await selectSource(requested, context);
-    const build = dependencies.buildSolid(source);
+  return deadline.limit(build, deadline.sketchReserveInMilliseconds);
+}
 
-    return await deadline.limit(build, deadline.sketchReserveInMilliseconds);
-  } catch (error) {
-    reportFailure(error instanceof Error ? error.message : "", context);
-
-    return null;
-  }
+function selectModelPath({ name, fromCamera }: RequestedObject): string | null {
+  return fromCamera ? null : findObjectModel(name);
 }
 
 async function selectSource(
-  { name, fromCamera }: RequestedObject,
-  { dependencies, deadline, image }: BuildContext,
+  requested: RequestedObject,
+  run: ObjectRun,
+  deadline: Deadline,
 ): Promise<SolidSource> {
-  const path = fromCamera ? null : findObjectModel(name);
+  const path = selectModelPath(requested);
 
   if (path !== null) {
     return { kind: "model", path };
   }
 
-  const { provider, apiKey } = dependencies;
-  const request = dependencies.findScene({
-    provider,
-    apiKey,
-    name,
-    image: fromCamera ? image : null,
-  });
+  const image = requested.fromCamera ? (await run.reference).image : null;
+
+  if (!canStillAsk(run)) {
+    throw new Error(run.isRateLimited ? RATE_LIMIT_REASON : SKIPPED_REASON);
+  }
+
+  const { provider, apiKey } = run.dependencies;
+  const request = run.dependencies.findScene({ provider, apiKey, name: requested.name, image });
   const pieces = await deadline.limit(request, deadline.sketchReserveInMilliseconds);
 
   return { kind: "pieces", pieces };
-}
-
-export function reportFailure(message: string, { dependencies, failures }: BuildContext): void {
-  failures.push(message);
-  (dependencies.logger ?? NOOP_LOGGER)
-    .withScope("object")
-    .warn("object.fallback", { reason: message });
 }
