@@ -1,0 +1,57 @@
+name: Feedback
+description: Tell us what you tried with Ovr and how it went
+title: "Feedback: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue is public.** Do not paste API keys, photos, camera frames, recordings, names, addresses or anything private. You can write in English or Spanish.
+
+        For security problems use [private vulnerability reporting](https://github.com/francogalfre/ovr/security/advisories/new), not this form.
+  - type: textarea
+    id: tried
+    attributes:
+      label: What did you try
+      placeholder: I pointed the camera at a shelf and asked which screw goes next.
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: What Ovr did, and what you expected instead.
+    validations:
+      required: true
+  - type: input
+    id: provider
+    attributes:
+      label: Provider
+      description: Gemini or OpenAI.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: iPhone 13, Safari. Or a Windows laptop, Chrome.
+    validations:
+      required: true
+  - type: input
+    id: language
+    attributes:
+      label: App language
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics (optional)
+      description: >-
+        Open the app with `?debug=1` to get an export button. The export can contain what you and Ovr said,
+        so read it and remove anything private before you paste it.
+      render: text
+  - type: checkboxes
+    id: confirmation
+    attributes:
+      label: Before you send
+      options:
+        - label: This issue has no API keys, photos, recordings or private data. I know it is public.
+          required: true
