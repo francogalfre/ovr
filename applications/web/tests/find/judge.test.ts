@@ -264,6 +264,18 @@ describe("judging the answers", () => {
     expect(harness.drawingStore.getDrawings()).toEqual([]);
   });
 
+  test("stops asking to hold still after three calls that cannot mark", async () => {
+    const harness = createFindHarness();
+    harness.world.frame = () => createTiledScene();
+    harness.world.answer = async () => [seen("keys")];
+
+    const outputs = [await harness.find(), await harness.find(), await harness.find()];
+
+    const giveUp = { advice: expect.stringMatching("Stop calling find") };
+    expect(outputs[1]).not.toMatchObject({ advice: expect.stringMatching("Stop calling find") });
+    expect(outputs[2]).toMatchObject(giveUp);
+  });
+
   test("tells which side of the screen to move toward", async () => {
     const harness = createFindHarness();
     let offset = 0;

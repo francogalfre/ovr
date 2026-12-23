@@ -70,7 +70,8 @@ function countMissedCall(
   { searchStore, searchClock }: ToolDependencies,
 ): number {
   const now = searchClock.now();
-  const count = outcome.kind === "missed" ? searchStore.countMissedCalls(key, now) + 1 : 0;
+  const isUnmarkedCall = outcome.kind === "missed" || outcome.kind === "unmarked";
+  const count = isUnmarkedCall ? searchStore.countMissedCalls(key, now) + 1 : 0;
   const hasGivenUp = count >= MAXIMUM_SEARCH_CALL_COUNT;
 
   searchStore.recordMissedCalls({

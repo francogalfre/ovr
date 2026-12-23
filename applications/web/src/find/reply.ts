@@ -11,6 +11,9 @@ const UNSURE_ADVICE =
 const UNMARKED_ADVICE =
   "Nothing is marked. Say you saw it a moment ago, ask the user to hold still, then call find again.";
 
+const CANNOT_MARK_ADVICE =
+  "Stop calling find. Say you see it but cannot mark it, and ask the user to point at it.";
+
 const KEEP_PANNING_ADVICE = "Ask the user to keep panning slowly, then call find again.";
 
 const LIMIT_REASON = "too many looks in the last half minute";
@@ -39,7 +42,11 @@ export function describeSearch(outcome: SearchOutcome, missedCallCount: number):
         advice: `Nothing is marked. Ask the user to move the camera toward the ${outcome.side} of the screen, slowly, then call find again.`,
       };
     case "unmarked":
-      return { search: "seen", seen: outcome.target.name, advice: UNMARKED_ADVICE };
+      return {
+        search: "seen",
+        seen: outcome.target.name,
+        advice: missedCallCount < MAXIMUM_SEARCH_CALL_COUNT ? UNMARKED_ADVICE : CANNOT_MARK_ADVICE,
+      };
     case "missed":
       return {
         search: "not found yet",
