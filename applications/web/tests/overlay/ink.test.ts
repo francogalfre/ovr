@@ -75,6 +75,19 @@ describe("mark inks", () => {
     expect(listInks()).toEqual(["ring pliers green"]);
   });
 
+  test("gives the asked ink to the other marks of the same object", async () => {
+    const { mark, listInks } = createMarking();
+
+    await mark([
+      { kind: "ring", target: "pliers" },
+      { kind: "label", target: "pliers", text: "Pliers" },
+      { kind: "ring", target: "cutter" },
+    ]);
+    await mark([{ kind: "ring", target: "pliers", color: "green" }]);
+
+    expect(listInks()).toEqual(["label pliers green", "ring cutter yellow", "ring pliers green"]);
+  });
+
   test("keeps red for errors when it chooses", async () => {
     const { mark, listInks } = createMarking();
 

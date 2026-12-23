@@ -77,6 +77,7 @@ export type DrawingStore = {
   addDrawing: (drawing: Drawing, reference?: ReferenceFrame | null) => void;
   takeReference: (id: string) => ReferenceFrame | null;
   updateDrawing: (drawing: Drawing) => void;
+  recolorDrawing: (id: string, color: FigureColor) => void;
   hideDrawing: (id: string) => void;
   keepDrawing: (id: string) => void;
   removeDrawing: (id: string) => void;

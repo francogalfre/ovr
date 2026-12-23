@@ -1,3 +1,5 @@
+export const MARK_INK_ORDER = ["white", "yellow", "blue", "green", "pink", "orange"] as const;
+
 export const RING_RADIUS_IN_PIXELS = 34;
 
 export const MARK_STROKE_IN_PIXELS = 1.75;

@@ -7,7 +7,7 @@ import { describeOverlayFailure, OverlayFailureSchema } from "@/overlay/failure"
 import { OVERLAY_CAPTURE_WIDTH_IN_PIXELS } from "@ovr/contracts/overlay/limits";
 import type { Drawing, DrawingStore } from "@ovr/contracts/overlay/drawing";
 import { encodeImage } from "@/overlay/encode";
-import { assignInks, removeRecoloredMarks } from "@/overlay/ink";
+import { assignInks, recolorMarks } from "@/overlay/ink";
 import { reportMissing } from "@/overlay/report";
 import type {
   DrawingAddition,
@@ -85,7 +85,7 @@ export async function handleOverlayToolCall(
     const { points, reference } = await locateTargets(lookup, dependencies, span);
     const batch = buildDrawingBatch(toolCall.callId, overlayArguments.items, points, figures);
 
-    removeRecoloredMarks(batch.drawings, dependencies.drawingStore);
+    recolorMarks(batch.drawings, dependencies.drawingStore);
 
     const addition = {
       drawings: assignInks(batch.drawings, dependencies.drawingStore.getDrawings()),

@@ -1,12 +1,15 @@
 import type { Drawing, DrawingEntry, DrawingStore } from "@ovr/contracts/overlay/drawing";
 import type { FigureColor } from "@ovr/contracts/overlay/figures";
 
+import { MARK_INK_ORDER } from "@/overlay/limits";
 import { normalizeTarget } from "@/overlay/targets";
-
-const INK_ORDER = ["white", "yellow", "blue", "green", "pink", "orange"] as const;
 
 function isMark(drawing: Drawing): boolean {
   return drawing.kind !== "figure" && drawing.kind !== "diagram" && drawing.style !== "error";
+}
+
+function describeMark(drawing: Drawing): string {
+  return `${drawing.kind}:${normalizeTarget(drawing.target)}`;
 }
 
 function collectInks(drawings: readonly Drawing[]): Map<string, FigureColor> {
@@ -20,7 +23,7 @@ function collectInks(drawings: readonly Drawing[]): Map<string, FigureColor> {
 function selectFreeInk(inksByTarget: ReadonlyMap<string, FigureColor>): FigureColor {
   const usedInks = [...inksByTarget.values()];
   const countUses = (ink: FigureColor): number => usedInks.filter((used) => used === ink).length;
-  const [leastUsedInk] = INK_ORDER.toSorted(
+  const [leastUsedInk] = MARK_INK_ORDER.toSorted(
     (first, second) => countUses(first) - countUses(second),
   );
 
@@ -51,16 +54,18 @@ export function assignInks(
   });
 }
 
-export function removeRecoloredMarks(drawings: readonly Drawing[], store: DrawingStore): void {
-  const recolored = new Set(
-    drawings
-      .filter((drawing) => isMark(drawing) && drawing.color !== undefined)
-      .map((drawing) => `${drawing.kind}:${normalizeTarget(drawing.target)}`),
-  );
+export function recolorMarks(drawings: readonly Drawing[], store: DrawingStore): void {
+  const coloredMarks = drawings.filter((drawing) => isMark(drawing) && drawing.color !== undefined);
+  const inksByTarget = collectInks(coloredMarks);
+  const replacedMarks = new Set(coloredMarks.map(describeMark));
 
-  for (const { drawing } of store.getDrawings()) {
-    if (isMark(drawing) && recolored.has(`${drawing.kind}:${normalizeTarget(drawing.target)}`)) {
+  for (const { drawing } of store.getDrawings().filter((entry) => isMark(entry.drawing))) {
+    const color = inksByTarget.get(normalizeTarget(drawing.target));
+
+    if (replacedMarks.has(describeMark(drawing))) {
       store.removeDrawing(drawing.id);
+    } else if (color !== undefined) {
+      store.recolorDrawing(drawing.id, color);
     }
   }
 }
