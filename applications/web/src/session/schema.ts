@@ -55,6 +55,7 @@ export type SessionDependencies = {
   readTaskContext: () => string | null;
   readMemoryContext: () => string | null;
   endTask: () => void;
+  forgetSearchView: () => void;
   dispatch: (event: SessionEvent) => void;
   showCaption: (caption: string) => void;
   showFailure: (failure: SessionFailure | null) => void;

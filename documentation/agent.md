@@ -18,6 +18,7 @@ In version 1, every tool runs in the browser. Tool names in the code are English
 | tool | what it does |
 | --- | --- |
 | `overlay` | Draws on objects the camera sees: ring, arrow, box, outline and label items, plus free geometry shapes. An outline asks the pointing request for a contour and falls back to a box. An item takes an optional `color`; anything not drawn is answered with the reason |
+| `find` | Looks for 1 to 3 things on fresh frames while the user pans, with the pointing model, and marks the first that appears with a ring and its name |
 | `sketch` | Draws up to six things from ideas as line drawings: ready ones by emoji, the rest with one answer model request |
 | `object` | Shows up to six things in 3D: ready models by emoji, the rest built from simple solids by one answer model request, with a sketch as fallback; on screen, on a spot or above a thing the camera sees |
 | `diagram` | Draws boxes and arrows with names, laid out by the browser |
@@ -54,6 +55,19 @@ The model writes the steps once, then the state machine in `packages/shared/src/
 - Ovr advises and the user decides: after a `fail` or `uncertain`, `next_step` still works.
 
 This is the part general assistants do not do, and the part a brand pays for.
+
+### Finding an object
+
+- The live model looks at its own video first and uses `overlay` when the thing is there. Otherwise it asks the user to pan slowly and calls `find` with `things`: 1 to 3 names, each with an optional description.
+- `things` also takes one name or a list of names.
+- One call searches in `applications/web/src/find`. It sends one pointing request at a time with `findPoints`, at most 6, at least 1.2 seconds apart, none after 8 seconds, and answers by 10 seconds. The gap holds across calls, and a rolling cap allows 15 requests in 30 seconds whatever their outcome. At the cap the answer says so and tells the model to ask the user.
+- A frame is sent when it is the first one, when the view changed since the last frame sent, or 5 seconds after it. Views are compared as averages of a 64 by 36 grid of the gray frame, so a small thing of enough contrast counts as a change. A dark or blank frame is never sent, and a blurred one waits up to 1.5 seconds for a sharper one. With no frame to read, the answer is that the camera is not ready. The last frame sent stays in memory only while it can hold back a repeat: it is dropped after 5 seconds, or earlier on a find, the end of the session, a camera change, a key change or "Delete everything". `clear` and other tools keep it for those 5 seconds, so they cannot be used to ask about the same view again.
+- The answer is as old as the request, so the spot is located again on the current frame. The movement of the whole view is estimated first. When that is reliable, the tracking patch must match within 8 pixels of where the movement puts it, and a thing with no texture is ringed at the moved point only if the spot looks the same. When it is not reliable, only a patch match with no rival anywhere in the frame counts. So one of several identical things is not mistaken for its neighbor, and something that moved on its own is reported as seen, not ringed. A wall with no texture is never marked. If the spot left the screen, the answer says toward which side of the screen. A ring drawn on a thing with no texture does not follow it afterwards.
+- A new ring replaces the earlier `find` ring of the same name.
+- A confidence under 0.7 is not a find: nothing is drawn and the model asks the user. With several things, a doubtful one does not stop the search for the others; the most confident doubt is reported at the end, without a side of the screen.
+- After 3 calls in a row that see a thing but cannot mark it (several identical ones on a plain surface, for example), the answer says to stop calling `find` and ask the user to point at it.
+- After 3 calls that find nothing for the same things within a minute, the answer says to ask the user where it might be.
+- A rate limit, a rejected key or no access to the model ends the search with the reason, including one seen by an older search still in flight. `overlay`, `sketch`, `diagram`, `object`, `start_task`, `next_step`, `read_photo`, `clear`, a newer `find`, the end of the session, a camera that changed, went off or froze and a hidden page end it within 200 ms and nothing is drawn. "Delete everything" in the memory panel and a key change end it too. `check_step`, `remember` and a call with invalid arguments do not. A late failure of a request sent with an old key is ignored.
 
 ### Reading a photo
 

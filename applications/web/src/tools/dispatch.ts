@@ -1,5 +1,8 @@
+import type { z } from "zod";
+
 import { CLEAR_TOOL_NAME } from "@ovr/shared/tools/clear";
 import { DIAGRAM_TOOL_NAME } from "@ovr/shared/tools/diagram";
+import { FIND_TOOL_NAME } from "@ovr/shared/tools/find";
 import { OBJECT_TOOL_NAME } from "@ovr/shared/tools/object";
 import { OVERLAY_TOOL_NAME } from "@ovr/shared/tools/overlay";
 import { READ_PHOTO_TOOL_NAME } from "@ovr/shared/tools/photo";
@@ -10,22 +13,42 @@ import {
   NEXT_STEP_TOOL_NAME,
   START_TASK_TOOL_NAME,
 } from "@ovr/shared/tools/task";
+import { DiagramArgumentsSchema } from "@ovr/contracts/diagram/schema";
+import { StartTaskArgumentsSchema } from "@ovr/contracts/guide/task";
 import type { LiveToolCall, LiveToolOutput } from "@ovr/contracts/live/contract";
+import { ObjectArgumentsSchema } from "@ovr/contracts/object/schema";
+import { OverlayArgumentsSchema } from "@ovr/contracts/overlay/schema";
+import { SketchArgumentsSchema } from "@ovr/contracts/sketch/schema";
 import { NOOP_LOGGER } from "@ovr/observability/logger";
 
+import { answerFindToolCall } from "@/find/tool";
 import { answerOverlayToolCall } from "@/overlay/tool";
 import { answerObjectToolCall } from "@/solid/tool";
 import { answerCheckStepToolCall } from "@/tools/check";
 import { answerClearToolCall } from "@/tools/clear";
 import { answerDiagramToolCall } from "@/tools/diagram";
-import { answerReadPhotoToolCall } from "@/tools/photo";
+import { answerReadPhotoToolCall, ReadPhotoArgumentsSchema } from "@/tools/photo";
 import { answerRememberToolCall } from "@/tools/remember";
 import type { ToolDependencies } from "@/tools/schema";
 import { answerSketchToolCall } from "@/tools/sketch";
-import { answerNextStepToolCall, answerStartTaskToolCall } from "@/tools/task";
+import {
+  answerNextStepToolCall,
+  answerStartTaskToolCall,
+  NextStepArgumentsSchema,
+} from "@/tools/task";
 
 const UNKNOWN_TOOL_MESSAGE =
-  "Unknown tool. Use start_task, next_step, check_step, read_photo, overlay, sketch, diagram, object, clear or remember.";
+  "Unknown tool. Use start_task, next_step, check_step, read_photo, overlay, find, sketch, diagram, object, clear or remember.";
+
+const SEARCH_ENDING_ARGUMENTS: ReadonlyMap<string, z.ZodType> = new Map<string, z.ZodType>([
+  [OVERLAY_TOOL_NAME, OverlayArgumentsSchema],
+  [SKETCH_TOOL_NAME, SketchArgumentsSchema],
+  [DIAGRAM_TOOL_NAME, DiagramArgumentsSchema],
+  [OBJECT_TOOL_NAME, ObjectArgumentsSchema],
+  [START_TASK_TOOL_NAME, StartTaskArgumentsSchema],
+  [NEXT_STEP_TOOL_NAME, NextStepArgumentsSchema],
+  [READ_PHOTO_TOOL_NAME, ReadPhotoArgumentsSchema],
+]);
 
 const TOOL_FAILED_MESSAGE = "The tool failed. Tell the user or try once more.";
 
@@ -48,9 +71,17 @@ async function routeToolCall(
   toolCall: LiveToolCall,
   dependencies: ToolDependencies,
 ): Promise<LiveToolOutput> {
+  const endingArguments = SEARCH_ENDING_ARGUMENTS.get(toolCall.name);
+
+  if (endingArguments?.safeParse(toolCall.arguments).success) {
+    dependencies.searchStore.supersede();
+  }
+
   switch (toolCall.name) {
     case OVERLAY_TOOL_NAME:
       return answerOverlayToolCall(toolCall, dependencies);
+    case FIND_TOOL_NAME:
+      return answerFindToolCall(toolCall, dependencies);
     case SKETCH_TOOL_NAME:
       return answerSketchToolCall(toolCall, dependencies);
     case DIAGRAM_TOOL_NAME:
@@ -59,6 +90,7 @@ async function routeToolCall(
       return answerObjectToolCall(toolCall, dependencies);
     case CLEAR_TOOL_NAME:
       dependencies.solidStore.markCleared();
+      dependencies.searchStore.cancel();
 
       return answerClearToolCall(dependencies.drawingStore);
     case START_TASK_TOOL_NAME:

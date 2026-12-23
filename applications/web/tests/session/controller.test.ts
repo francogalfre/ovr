@@ -19,6 +19,7 @@ describe("createSessionController", () => {
     expect(harness.readClearCount()).toBe(1);
     expect(options?.tools.map((tool) => tool.name)).toEqual([
       "overlay",
+      "find",
       "sketch",
       "diagram",
       "object",
@@ -31,6 +32,24 @@ describe("createSessionController", () => {
     ]);
     expect(options?.systemInstruction).toContain("SKILL");
     expect(options?.language).toBe("es-AR");
+  });
+
+  test("drops the remembered camera view on a camera change and at the end", async () => {
+    let forgetCount = 0;
+    const harness = createSessionHarness();
+    const controller = createSessionController({
+      ...harness.dependencies,
+      forgetSearchView: () => {
+        forgetCount += 1;
+      },
+    });
+    await controller.start(SETTINGS);
+    const afterStart = forgetCount;
+
+    controller.shareCamera(null);
+    controller.stop();
+
+    expect(forgetCount - afterStart).toBe(2);
   });
 
   test("gives OpenAI a voice instruction and a backend instruction", async () => {

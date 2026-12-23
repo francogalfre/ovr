@@ -81,6 +81,7 @@ export function createSessionHarness(
     readTaskContext: () => null,
     readMemoryContext: () => null,
     endTask: () => {},
+    forgetSearchView: () => {},
     dispatch: (event) => events.push(event),
     showCaption: (caption) => captions.push(caption),
     showFailure: (failure) => failures.push(failure),

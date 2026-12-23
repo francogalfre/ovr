@@ -22,7 +22,7 @@ const STILL_DRAWING_MESSAGE =
 const UNCLEAR_STEP_MESSAGE =
   "This step or something it uses was hard to read in the picture. Ask the user to confirm it. Never fill in what is missing.";
 
-const NextStepArgumentsSchema = z.object({
+export const NextStepArgumentsSchema = z.object({
   go: z.enum(TASK_MOVES).default("next"),
   from: z.number().int().optional().catch(undefined),
 });

@@ -1,5 +1,7 @@
 import { findBrowserStorage } from "@/browser/storage";
 import { debugLogs } from "@/debug/client";
+import { endSearchWhenMemoryIsErased } from "@/find/owner";
+import { searchStore } from "@/find/store";
 import { taskStore } from "@/guide/store";
 import { keyStore } from "@/key/store";
 import { createMemoryDatabase } from "@/memory/database";
@@ -16,6 +18,8 @@ export const memoryStore = createMemoryStore({
   taskStore,
   marker: createEraseMarker(findBrowserStorage()),
 });
+
+endSearchWhenMemoryIsErased(searchStore, memoryStore);
 
 export const memoryPorts: MemoryPorts = {
   memoryStore,

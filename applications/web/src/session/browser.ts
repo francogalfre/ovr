@@ -12,6 +12,7 @@ import { createBrowserCameraCapture } from "@/camera/browser-capture";
 import { isShowingLiveVideo } from "@/camera/live";
 import { debugLogs } from "@/debug/client";
 import { createDebugIdentifier } from "@/debug/identifier";
+import { searchStore } from "@/find/store";
 import { taskOwnership, taskStore } from "@/guide/store";
 import { readHeldKeys } from "@/key/held";
 import { createLibraryLoader } from "@/library/load";
@@ -37,6 +38,14 @@ import { createReferenceCapture } from "@/tracking/capture";
 const DRAWING_DEADLINE_IN_MILLISECONDS = 4000;
 
 const OBJECT_DEADLINE_IN_MILLISECONDS = 15_000;
+
+const SEARCH_CLOCK = {
+  now: () => performance.now(),
+  wait: (milliseconds: number) =>
+    new Promise<void>((resolve) => {
+      window.setTimeout(resolve, milliseconds);
+    }),
+};
 
 const checkSolidSupport = createSupportCheck();
 
@@ -73,6 +82,7 @@ export function createBrowserSessionDependencies(ports: BrowserSessionPorts): Se
     readTaskContext: () => describeTask(taskStore.getMachine()),
     readMemoryContext: () => describeMemory(memoryStore.getSnapshot()),
     endTask: memoryStore.endConversation,
+    forgetSearchView: searchStore.forgetView,
   };
 }
 
@@ -108,6 +118,9 @@ function answerBrowserToolCall(
     objectDeadlineInMilliseconds: OBJECT_DEADLINE_IN_MILLISECONDS,
     isMirrored: videoElement?.dataset["mirrored"] !== "false",
     taskStore,
+    searchStore,
+    searchClock: SEARCH_CLOCK,
+    isPageHidden: () => document.hidden,
     memoryStore,
     readHeldKeys,
     drawingDeadlineInMilliseconds: DRAWING_DEADLINE_IN_MILLISECONDS,

@@ -23,6 +23,8 @@
     "./overlay/limits": "./src/overlay/limits.ts",
     "./overlay/bounds": "./src/overlay/bounds.ts",
     "./overlay/figures": "./src/overlay/figures.ts",
+    "./find/schema": "./src/find/schema.ts",
+    "./find/limits": "./src/find/limits.ts",
     "./sketch/schema": "./src/sketch/schema.ts",
     "./diagram/schema": "./src/diagram/schema.ts",
     "./diagram/limits": "./src/diagram/limits.ts",

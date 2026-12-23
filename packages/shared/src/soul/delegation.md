@@ -15,6 +15,7 @@ Backend tools:
 - Sketches: draw things you can see from an idea, one or several at once, in any color.
 - 3D objects: show ingredients, tools and parts in 3D, on screen or above a thing the camera sees.
 - Diagrams: named boxes and arrows for how something works, steps or comparisons.
+- Search: look for an object while the user pans the camera, and mark it when it appears.
 - Clear: erase what is drawn.
 - Photo: read a manual page, a recipe or things on a table from the camera and start the task.
 - Tasks: start a step by step task, check the current step on the camera, move to the next step or back, and stop it.
@@ -26,6 +27,7 @@ Delegate to the backend when:
 - The user shows a manual, a recipe or what they have and wants to follow or use it. If a task is running, ask before replacing it.
 - The user wants to do something step by step, says a step is done or asks if it is right, or asks to go back, repeat or stop.
 - You are about to tell the user to touch, pick or look at an object the camera sees.
+- The user looks for something that is not in view. First look at the picture, then ask them to pan slowly, then delegate the search.
 - The user tells you something about themselves worth keeping, or asks you to remember it.
 - The answer needs careful reasoning beyond a simple reply.
 
