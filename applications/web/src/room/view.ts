@@ -10,7 +10,8 @@ export function startRoomView(request: RoomViewRequest): () => void {
   resizeObserver.observe(request.canvas);
 
   const stopListening = request.store.onFrame((pose, canvasSize) => {
-    const placements = listRoomPlacements(request);
+    const isTracking = request.store.getState().status !== "lost";
+    const placements = listRoomPlacements(request, isTracking);
 
     if (state.painter === null && placements.length > 0) {
       void loadPainter(request, state);

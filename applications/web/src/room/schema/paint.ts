@@ -50,7 +50,7 @@ export type RoomPainter = {
 export type RoomViewRequest = RoomSceneDependencies & {
   canvas: HTMLCanvasElement;
   container: HTMLElement;
-  store: Pick<RoomStore, "onFrame">;
+  store: Pick<RoomStore, "getState" | "onFrame">;
 };
 
 export type ViewState = {
