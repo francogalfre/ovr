@@ -40,17 +40,19 @@ export function measureSharpness({ pixels, width, height }: ReferenceFrame): num
   return sampleCount === 0 ? 0 : stepSum / sampleCount;
 }
 
-function averageCells({ pixels, width, height }: ReferenceFrame): number[] {
-  const sums = Array.from({ length: VIEW_GRID_COLUMNS * VIEW_GRID_ROWS }, () => 0);
-  const counts = sums.slice();
+function averageCells({ pixels, width, height }: ReferenceFrame): Float64Array {
+  const sums = new Float64Array(VIEW_GRID_COLUMNS * VIEW_GRID_ROWS);
+  const counts = new Float64Array(sums.length);
 
-  for (const [index, pixel] of pixels.entries()) {
-    const column = Math.floor(((index % width) * VIEW_GRID_COLUMNS) / width);
-    const row = Math.floor((Math.floor(index / width) * VIEW_GRID_ROWS) / height);
-    const cell = row * VIEW_GRID_COLUMNS + column;
+  for (let row = 0; row < height; row += 1) {
+    const firstCell = Math.floor((row * VIEW_GRID_ROWS) / height) * VIEW_GRID_COLUMNS;
 
-    sums[cell] = (sums[cell] ?? 0) + pixel;
-    counts[cell] = (counts[cell] ?? 0) + 1;
+    for (let column = 0; column < width; column += 1) {
+      const cell = firstCell + Math.floor((column * VIEW_GRID_COLUMNS) / width);
+
+      sums[cell] = (sums[cell] ?? 0) + (pixels[row * width + column] ?? 0);
+      counts[cell] = (counts[cell] ?? 0) + 1;
+    }
   }
 
   return sums.map((sum, cell) => sum / Math.max(1, counts[cell] ?? 0));
