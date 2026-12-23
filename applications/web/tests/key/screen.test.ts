@@ -48,6 +48,7 @@ describe("KeyScreen", () => {
     );
 
     expect(markup).toContain("Point your camera and ask");
+    expect(markup).toContain("Send feedback");
     expect(markup).toContain("free plan with a small daily quota");
     expect(markup.indexOf("https://aistudio.google.com/apikey")).toBeLessThan(
       markup.indexOf("<form"),

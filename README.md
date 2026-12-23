@@ -91,7 +91,7 @@ The roadmap is in [plan](documentation/plan.md).
 
 ## Feedback
 
-Use "Send feedback" in the app settings, or [open the feedback form](https://github.com/francogalfre/ovr/issues/new?template=feedback.yml). Issues are public: never paste keys, photos or private data.
+Use "Send feedback" on the key screen or in the app settings, or [open the feedback form](https://github.com/francogalfre/ovr/issues/new?template=feedback.yml). Issues are public: never paste keys, photos or private data.
 
 ## Run it locally
 

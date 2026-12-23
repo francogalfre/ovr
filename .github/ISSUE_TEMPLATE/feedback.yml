@@ -1,6 +1,7 @@
 name: Feedback
 description: Tell us what you tried with Ovr and how it went
 title: "Feedback: "
+labels: [feedback]
 body:
   - type: markdown
     attributes:

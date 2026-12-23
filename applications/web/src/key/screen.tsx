@@ -4,6 +4,7 @@ import type { KeyStore } from "@ovr/contracts/key/schema";
 import type { Provider } from "@ovr/contracts/provider/schema";
 
 import { KeyBackButton } from "@/key/back";
+import { FeedbackLink } from "@/feedback/link";
 import { KeyForm } from "@/key/form";
 import { selectKeyMessages, selectPrivacyNote, selectProviderTitle } from "@/key/messages";
 import { KeyNotes } from "@/key/notes";
@@ -52,8 +53,9 @@ export function KeyScreen(props: KeyScreenProps): ReactElement {
         <KeyNotes language={language} provider={provider} />
         <KeyForm key={provider} store={store} language={language} provider={provider} />
 
-        <div className="mt-6">
+        <div className="mt-6 flex flex-wrap gap-2">
           <MemoryButton ports={props.memory} language={language} />
+          <FeedbackLink provider={provider} language={language} />
         </div>
 
         <KeyBackButton
