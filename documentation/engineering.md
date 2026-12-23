@@ -169,7 +169,7 @@ Both needed files are under the 25 MiB asset limit. In headless Chrome under our
 | room, camera 1.35 m over floor, table at 0.75 m, table 1.0 to 1.1 m away | 1.65 to 1.82 times too large (about +80 percent) | about 0 to 5 percent |
 | desk, camera 0.5 m over table, 0.55 to 0.63 m away | 0.91 to 1.04 times (about -9 to +4 percent) | about 2.68 measured against 2.70 assumed (within 5 percent) |
 
-The 60 cm assumption is gone. A placed object keeps its `widthInUnits` when the scene scale changes; only the `room` tool `resize` action changes it. `centimeters` is approximate and defaults to 15 cm when missing. The 0.5 m correction underestimates objects on a floor that is the only visible plane, which is the known limit of this rule.
+The 60 cm assumption is gone. A placed object keeps its `widthInUnits` when the scene scale changes; only the `room` tool `resize` action changes it. `centimeters` is approximate and defaults to 15 cm when missing. The 0.5 m correction makes objects 2.7 times too large on a floor that is the only visible plane, which is the known limit of this rule.
 
 The contact shadow in room screenshots comes from `applications/web/src/solid/node.ts` (`buildContactShadow`), called by `room/node.ts` through `buildSolidNode`; `room/` has no shadow code of its own.
 
