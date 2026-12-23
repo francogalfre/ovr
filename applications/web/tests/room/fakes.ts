@@ -1,6 +1,7 @@
 import type { Engine, EngineModule, EngineReality } from "@/room/binding";
 import { createRoomStore } from "@/room/store";
-import type { RoomPose, RoomStore, RoomVector } from "@/room/schema";
+import type { RoomPose, RoomVector } from "@/room/schema/geometry";
+import type { RoomStore } from "@/room/schema/state";
 
 export const CANVAS_SIZE = { width: 390, height: 844 };
 

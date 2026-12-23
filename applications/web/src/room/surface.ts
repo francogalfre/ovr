@@ -5,7 +5,7 @@ import {
   NEAR_POINT_RADIUS,
   SURFACE_TOLERANCE_RATIO,
 } from "@/room/limits";
-import type { CanvasPoint, RoomVector, RoomView } from "@/room/schema";
+import type { CanvasPoint, RoomVector, RoomView } from "@/room/schema/geometry";
 
 export function estimateSurfaceHeight(view: RoomView, point: CanvasPoint): number | null {
   const below = view.points.filter((candidate) => candidate[1] < view.position[1]);

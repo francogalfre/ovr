@@ -12,7 +12,7 @@ import {
   STARTING_CAMERA_HEIGHT_IN_UNITS,
 } from "@/room/limits";
 import { readPose, readWorldPoints } from "@/room/reality";
-import type { RoomAdapter, RoomListeners, RoomStartRequest } from "@/room/schema";
+import type { RoomAdapter, RoomListeners, RoomStartRequest } from "@/room/schema/camera";
 
 const MODULE_NAME = "ovr";
 

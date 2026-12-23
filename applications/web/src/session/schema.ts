@@ -1,4 +1,4 @@
-import type { RoomControls } from "@/room/schema";
+import type { RoomControls } from "@/room/schema/state";
 import type { RefObject } from "react";
 
 import type { LiveSession, LiveToolCall, LiveToolOutput } from "@ovr/contracts/live/contract";

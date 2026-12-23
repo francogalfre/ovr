@@ -4,7 +4,7 @@ import type { LiveToolCall, LiveToolOutput } from "@ovr/contracts/live/contract"
 
 import { findRoomObjects, listRoomObjects } from "@/room/register";
 import { moveRoomObjects } from "@/room/move";
-import type { RoomObject } from "@/room/schema";
+import type { RoomObject } from "@/room/schema/scene";
 import type { ToolDependencies } from "@/tools/schema";
 
 const INVALID_ARGUMENTS_MESSAGE = "Room arguments are invalid. Send action and name.";

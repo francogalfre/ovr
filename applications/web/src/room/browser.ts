@@ -1,6 +1,6 @@
 import { createEngineAdapter } from "@/room/engine";
 import { createEngineLoader } from "@/room/loader";
-import type { RoomAdapter } from "@/room/schema";
+import type { RoomAdapter } from "@/room/schema/camera";
 
 let adapter: RoomAdapter | null = null;
 

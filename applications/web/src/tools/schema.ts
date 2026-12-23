@@ -18,7 +18,7 @@ import type {
 import type { SearchClock, SearchStore } from "@/find/schema";
 import type { TaskStore } from "@/guide/schema";
 import type { PictureLibraryLoader } from "@/library/schema";
-import type { RoomTools } from "@/room/schema";
+import type { RoomTools } from "@/room/schema/state";
 import type { MemoryStore } from "@/memory/schema";
 import type { OverlayToolDependencies } from "@/overlay/schema";
 import type { SolidToolPorts } from "@/solid/schema";

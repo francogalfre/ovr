@@ -1,4 +1,4 @@
-import type { MotionSource } from "@/room/schema";
+import type { MotionSource } from "@/room/schema/state";
 
 const GRANTED_ANSWER = "granted";
 

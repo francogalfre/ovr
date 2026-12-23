@@ -1,7 +1,7 @@
 import { createRef, useEffect, useReducer, useState } from "react";
 
 import { roomStore } from "@/room/store";
-import { useRoomMode } from "@/room/use";
+import { useRoomMode } from "@/room/use/mode";
 import { useSessionActions } from "@/session/actions";
 import { createBrowserSessionDependencies } from "@/session/browser";
 import { useSessionCamera } from "@/session/camera";

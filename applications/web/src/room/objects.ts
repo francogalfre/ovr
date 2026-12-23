@@ -5,7 +5,7 @@ import { normalizeTarget } from "@/overlay/targets";
 import { selectDestination } from "@/room/destination";
 import { SIZE_IN_CENTIMETERS } from "@/room/limits";
 import { addRoomObject, findRoomObjects } from "@/room/register";
-import type { RoomObjects, RoomObjectsRequest, RoomPlacementPlan } from "@/room/schema";
+import type { RoomObjects, RoomObjectsRequest, RoomPlacementPlan } from "@/room/schema/scene";
 import { findSpot } from "@/room/spot";
 import { spreadSideways, turnToward } from "@/room/spread";
 import type { ShownObject } from "@/solid/schema";

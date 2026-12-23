@@ -1,6 +1,6 @@
 import { CanvasTexture, Sprite, SpriteMaterial, SRGBColorSpace } from "three";
 
-import type { NameTagText } from "@/room/schema";
+import type { NameTagText } from "@/room/schema/paint";
 
 const FONT_SIZE_IN_PIXELS = 30;
 

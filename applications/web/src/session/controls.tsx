@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 import type { Provider } from "@ovr/contracts/provider/schema";
 
 import { OfflineNotice } from "@/offline/notice";
-import type { RoomControls } from "@/room/schema";
+import type { RoomControls } from "@/room/schema/state";
 import { SessionCaption } from "@/session/caption";
 import type { SessionState } from "@/session/machine";
 import { selectSessionMessages } from "@/session/messages";

@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 
 import { selectRoomLabel } from "@/room/messages";
-import type { RoomControls } from "@/room/schema";
+import type { RoomControls } from "@/room/schema/state";
 import { PRIMARY_TOGGLE_CLASS_NAME, QUIET_TOGGLE_CLASS_NAME } from "@/session/toggle";
 
 export type RoomButtonProps = {

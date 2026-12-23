@@ -1,7 +1,7 @@
 import { Box3, Vector3 } from "three";
 
 import { buildNameTag } from "@/room/tag";
-import type { RoomNode, RoomPlacement } from "@/room/schema";
+import type { RoomNode, RoomPlacement } from "@/room/schema/paint";
 import { buildSolidNode, disposeSolidNode } from "@/solid/node";
 
 export function buildRoomNode({ model, label }: RoomPlacement): RoomNode {

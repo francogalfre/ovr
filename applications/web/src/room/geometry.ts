@@ -1,4 +1,10 @@
-import type { CanvasPoint, RoomPose, RoomRay, RoomRotation, RoomVector } from "@/room/schema";
+import type {
+  CanvasPoint,
+  RoomPose,
+  RoomRay,
+  RoomRotation,
+  RoomVector,
+} from "@/room/schema/geometry";
 
 export function rotate(rotation: RoomRotation, vector: RoomVector): RoomVector {
   const [x, y, z, w] = rotation;

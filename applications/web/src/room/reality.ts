@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import type { EngineReality } from "@/room/binding";
-import type { PoseReading, RoomPose, RoomVector } from "@/room/schema";
+import type { PoseReading, RoomPose, RoomVector } from "@/room/schema/geometry";
 
 const MATRIX_LENGTH = 16;
 

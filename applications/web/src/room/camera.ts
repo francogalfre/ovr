@@ -1,5 +1,5 @@
 import { CENTER_POINT, SURFACE_SEARCH_INTERVAL_IN_MILLISECONDS } from "@/room/limits";
-import type { RoomCameraRequest, RoomListeners } from "@/room/schema";
+import type { RoomCameraRequest, RoomListeners } from "@/room/schema/camera";
 import { findSpot } from "@/room/spot";
 
 export function openRoomCamera(request: RoomCameraRequest): () => void {

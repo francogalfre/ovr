@@ -2,7 +2,7 @@ import { useEffect } from "react";
 
 import { readBrowserRoomAdapter } from "@/room/browser";
 import { openRoomCamera } from "@/room/camera";
-import type { RoomConnectionProps } from "@/room/schema";
+import type { RoomConnectionProps } from "@/room/schema/camera";
 import { roomStore } from "@/room/store";
 
 export function useRoomConnection(props: RoomConnectionProps): void {

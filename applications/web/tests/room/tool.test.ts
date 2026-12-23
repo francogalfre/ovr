@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import type { JsonObject } from "@ovr/contracts/live/contract";
 
 import { listRoomObjects } from "@/room/register";
-import type { RoomStore } from "@/room/schema";
+import type { RoomStore } from "@/room/schema/state";
 import { answerToolCall } from "@/tools/dispatch";
 
 import { createReadyRoom } from "@tests/room/fakes";

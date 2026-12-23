@@ -1,5 +1,5 @@
 import { normalizeTarget } from "@/overlay/targets";
-import type { RoomObject, RoomSceneDependencies } from "@/room/schema";
+import type { RoomObject, RoomSceneDependencies } from "@/room/schema/scene";
 
 export function listRoomObjects({ drawingStore, solidStore }: RoomSceneDependencies): RoomObject[] {
   return drawingStore.getDrawings().flatMap(({ drawing }) => {

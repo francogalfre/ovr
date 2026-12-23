@@ -1,4 +1,5 @@
-import type { RoomPlacement, RoomSceneDependencies } from "@/room/schema";
+import type { RoomPlacement } from "@/room/schema/paint";
+import type { RoomSceneDependencies } from "@/room/schema/scene";
 
 export function listRoomPlacements(dependencies: RoomSceneDependencies): RoomPlacement[] {
   const { drawingStore, solidStore } = dependencies;

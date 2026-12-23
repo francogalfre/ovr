@@ -1,6 +1,6 @@
 import { MAXIMUM_PIXEL_RATIO } from "@/room/limits";
 import { listRoomPlacements } from "@/room/placements";
-import type { RoomPainter, RoomViewRequest, ViewState } from "@/room/schema";
+import type { RoomPainter, RoomViewRequest, ViewState } from "@/room/schema/paint";
 
 export function startRoomView(request: RoomViewRequest): () => void {
   const state: ViewState = { painter: null, isLoading: false, isStopped: false };

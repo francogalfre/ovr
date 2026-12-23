@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { createEngineAdapter } from "@/room/engine";
-import type { RoomListeners } from "@/room/schema";
+import type { RoomListeners } from "@/room/schema/camera";
 
 import { createFakeEngine } from "@tests/room/fakes";
 

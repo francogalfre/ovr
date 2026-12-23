@@ -1,12 +1,6 @@
 import { ASSUMED_VIEWING_DISTANCE_IN_METERS } from "@/room/limits";
-import type {
-  RoomFrameListener,
-  RoomPose,
-  RoomState,
-  RoomStore,
-  RoomVector,
-  RoomView,
-} from "@/room/schema";
+import type { RoomPose, RoomVector, RoomView } from "@/room/schema/geometry";
+import type { RoomFrameListener, RoomState, RoomStore } from "@/room/schema/state";
 import type { PixelSize } from "@ovr/contracts/overlay/schema";
 
 const OFF_STATE: RoomState = { isOn: false, status: "off", failure: null };

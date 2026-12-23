@@ -1,6 +1,6 @@
 import { rotate } from "@/room/geometry";
 import { SPACING_RATIO } from "@/room/limits";
-import type { RoomVector, SpreadRequest } from "@/room/schema";
+import type { RoomVector, SpreadRequest } from "@/room/schema/geometry";
 
 export function spreadSideways({ view, widths }: SpreadRequest): RoomVector[] {
   const [horizontal, , depth] = rotate(view.rotation, [1, 0, 0]);

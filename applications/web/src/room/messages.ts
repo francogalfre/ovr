@@ -1,5 +1,5 @@
 import { detectLanguage } from "@/preference/language";
-import type { RoomControls } from "@/room/schema";
+import type { RoomControls } from "@/room/schema/state";
 
 const MESSAGES = {
   es: {

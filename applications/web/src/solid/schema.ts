@@ -8,7 +8,7 @@ import type { ObjectArguments, RequestedObject } from "@ovr/contracts/object/sch
 import type { Provider } from "@ovr/contracts/provider/schema";
 import type { SketchStroke } from "@ovr/contracts/sketch/schema";
 
-import type { RoomAnchor } from "@/room/schema";
+import type { RoomAnchor } from "@/room/schema/geometry";
 
 export type SolidSource =
   | { kind: "model"; path: string }
