@@ -8,10 +8,9 @@ export function RoomCredit(): ReactElement {
       href={ENGINE_LICENSE_PATH}
       target="_blank"
       rel="noreferrer"
-      className="pointer-events-auto max-w-64 text-xs text-gris underline"
+      className="pointer-events-auto whitespace-nowrap text-xs text-gris underline decoration-gris/50 underline-offset-2 hover:text-corona"
     >
-      XR Engine by Niantic Spatial, Copyright © 2026 Niantic Spatial, Inc., provided without
-      warranties
+      XR Engine by Niantic Spatial, © 2026
     </a>
   );
 }
