@@ -1,6 +1,7 @@
 import type { KeyStore } from "@ovr/contracts/key/schema";
 
 import type { SearchStore } from "@/find/schema";
+import type { MemoryStore } from "@/memory/schema";
 
 export function resetSearchWhenKeyChanges(searchStore: SearchStore, keyStore: KeyStore): void {
   let keys = readKeys(keyStore);
@@ -12,6 +13,24 @@ export function resetSearchWhenKeyChanges(searchStore: SearchStore, keyStore: Ke
       keys = nextKeys;
       searchStore.reset();
     }
+  });
+}
+
+export function endSearchWhenMemoryIsErased(
+  searchStore: SearchStore,
+  memoryStore: Pick<MemoryStore, "getSnapshot" | "subscribe">,
+): void {
+  let wasErasing = false;
+
+  memoryStore.subscribe(() => {
+    const { isErasing } = memoryStore.getSnapshot();
+
+    if (isErasing && !wasErasing) {
+      searchStore.cancel();
+      searchStore.forgetView();
+    }
+
+    wasErasing = isErasing;
   });
 }
 

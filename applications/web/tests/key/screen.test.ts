@@ -6,14 +6,18 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { KeyScreen } from "@/key/screen";
 import { createKeyStore } from "@/key/store";
 
+import { createMemoryHarness } from "@tests/memory/fakes";
+
 const store = createKeyStore();
 const noop = () => undefined;
+const memory = createMemoryHarness().ports;
 
 describe("KeyScreen", () => {
   test("shows the Spanish setup form with a provider selector, password field and Gemini key link", () => {
     const markup = renderToStaticMarkup(
       createElement(KeyScreen, {
         store,
+        memory,
         language: "es-AR",
         provider: "gemini",
         onProviderChange: noop,
@@ -31,6 +35,26 @@ describe("KeyScreen", () => {
     expect(markup).not.toContain("Volver a");
   });
 
+  test("says what Ovr does, what Gemini costs and where to get the key before the field", () => {
+    const markup = renderToStaticMarkup(
+      createElement(KeyScreen, {
+        store,
+        memory,
+        language: "en-US",
+        provider: "gemini",
+        onProviderChange: noop,
+        onLanguageChange: noop,
+      }),
+    );
+
+    expect(markup).toContain("Point your camera and ask");
+    expect(markup).toContain("Send feedback");
+    expect(markup).toContain("free plan with a small daily quota");
+    expect(markup.indexOf("https://aistudio.google.com/apikey")).toBeLessThan(
+      markup.indexOf("<form"),
+    );
+  });
+
   test("offers a way back to the provider that has a key", () => {
     const storeWithGemini = createKeyStore();
     storeWithGemini.saveKey({ provider: "gemini", apiKey: "AIzaSyStored", shouldRemember: false });
@@ -38,6 +62,7 @@ describe("KeyScreen", () => {
     const markup = renderToStaticMarkup(
       createElement(KeyScreen, {
         store: storeWithGemini,
+        memory,
         language: "en-US",
         provider: "openai",
         onProviderChange: noop,
@@ -52,6 +77,7 @@ describe("KeyScreen", () => {
     const markup = renderToStaticMarkup(
       createElement(KeyScreen, {
         store,
+        memory,
         language: "en-US",
         provider: "openai",
         onProviderChange: noop,

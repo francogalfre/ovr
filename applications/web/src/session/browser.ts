@@ -2,6 +2,7 @@ import { requestStepCheck } from "@ovr/live/check/check";
 import { requestPhotoGuide } from "@ovr/live/photo/photo";
 import { createLiveSession } from "@ovr/live/session/factory";
 import { describeTask } from "@ovr/shared/guide/context";
+import { describeMemory } from "@ovr/shared/memory/context";
 import { INSTRUCTION_DOCUMENTS } from "@ovr/shared/soul/documents";
 import type { LiveToolOutput } from "@ovr/contracts/live/contract";
 
@@ -12,8 +13,10 @@ import { isShowingLiveVideo } from "@/camera/live";
 import { debugLogs } from "@/debug/client";
 import { createDebugIdentifier } from "@/debug/identifier";
 import { searchStore } from "@/find/store";
-import { taskStore } from "@/guide/store";
+import { taskOwnership, taskStore } from "@/guide/store";
+import { readHeldKeys } from "@/key/held";
 import { createLibraryLoader } from "@/library/load";
+import { memoryStore } from "@/memory/client";
 import { selectFrameSize } from "@/overlay/project";
 import { drawingStore } from "@/overlay/store";
 import { createOverlayPointLookup } from "@/overlay/tool";
@@ -56,7 +59,12 @@ export function createBrowserSessionDependencies(ports: BrowserSessionPorts): Se
       startMicrophone({
         mediaDevices: window.isSecureContext ? navigator.mediaDevices : undefined,
       }),
-    createSession: createLiveSession,
+    createSession: (options) => {
+      memoryStore.noteSessionStart();
+      taskOwnership.noteSessionStart();
+
+      return createLiveSession(options);
+    },
     createSessionIdentifier: createDebugIdentifier,
     createLogger: (settings, sessionId) => {
       debugLogs.addSecret(settings.apiKey);
@@ -72,7 +80,8 @@ export function createBrowserSessionDependencies(ports: BrowserSessionPorts): Se
     watchMicrophone: watchBrowserMicrophone,
     clearDrawings: drawingStore.clearDrawings,
     readTaskContext: () => describeTask(taskStore.getMachine()),
-    endTask: () => taskStore.setMachine(null),
+    readMemoryContext: () => describeMemory(memoryStore.getSnapshot()),
+    endTask: memoryStore.endConversation,
     forgetSearchView: searchStore.forgetView,
   };
 }
@@ -112,6 +121,8 @@ function answerBrowserToolCall(
     searchStore,
     searchClock: SEARCH_CLOCK,
     isPageHidden: () => document.hidden,
+    memoryStore,
+    readHeldKeys,
     drawingDeadlineInMilliseconds: DRAWING_DEADLINE_IN_MILLISECONDS,
     logger,
   });

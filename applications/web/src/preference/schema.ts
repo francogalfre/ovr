@@ -9,6 +9,7 @@ export type LanguageChoice = z.infer<typeof LanguageChoiceSchema>;
 export type PreferenceStorage = {
   getItem: (name: string) => string | null;
   setItem: (name: string, value: string) => void;
+  removeItem: (name: string) => void;
 };
 
 export type PreferenceStoreRequest = {
@@ -21,5 +22,6 @@ export type PreferenceStore = {
   getLanguage: () => LanguageChoice;
   saveProvider: (provider: Provider) => void;
   saveLanguage: (language: LanguageChoice) => void;
+  reset: () => void;
   subscribe: (listener: () => void) => () => void;
 };

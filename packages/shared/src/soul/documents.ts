@@ -3,6 +3,7 @@ import findingSkill from "@ovr/shared/skills/finding.md?raw";
 import guidingSkill from "@ovr/shared/skills/guiding.md?raw";
 import markingSkill from "@ovr/shared/skills/marking.md?raw";
 import modelingSkill from "@ovr/shared/skills/modeling.md?raw";
+import rememberingSkill from "@ovr/shared/skills/remembering.md?raw";
 import sketchingSkill from "@ovr/shared/skills/sketching.md?raw";
 import soul from "@ovr/shared/soul/SOUL.md?raw";
 import backend from "@ovr/shared/soul/backend.md?raw";
@@ -20,5 +21,6 @@ export const INSTRUCTION_DOCUMENTS: InstructionDocuments = {
     modelingSkill,
     findingSkill,
     guidingSkill,
+    rememberingSkill,
   ],
 };

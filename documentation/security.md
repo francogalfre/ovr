@@ -25,7 +25,16 @@ Ovr points a camera and a microphone at people's homes. Read this before touchin
 - During a session, camera video and audio go to the selected provider: Google for Gemini or OpenAI for GPT-Live. What each provider may do with them is below.
 - Frames sent for a mark or a check are used for that call and dropped.
 - No analytics tool receives frames, audio or transcripts.
-- Memory keeps short text descriptions, never images.
+- Memory keeps short text, never images, audio, transcripts, provider answers or keys, see below.
+
+## Memory on the device
+
+- Off until the user turns it on. Then one IndexedDB record holds level, dominant hand, units, up to 20 facts of 200 characters and the task in progress with its steps. It is not encrypted: anyone with the browser profile can read it.
+- The memory screen shows it and deletes one fact. Turning memory off deletes the database. "Delete everything" also removes the keys and preferences from `localStorage`, and clears the memory in use and the diagnostic buffer. It ends a running conversation. If the removal fails, the dialog says so and a marker in `localStorage` (`ovr.memory.erase`, no user data) makes the next start delete before reading; the marker is removed once the deletion works. Where IndexedDB is missing or refused the deletion counts as done: if the user blocked storage after using memory, that old record stays until the browser's own site data is cleared.
+- Two tabs are not synced: the last write wins, so a tab left open can write its copy back over a change made in another, but never into a deleted database.
+- Facts go to the selected provider in the session instructions. Deleting one fact or the task does not remove it from a session already running or from what a provider already received.
+- Facts are model input from the user: they are quoted as data. The checks for keys, images and card numbers are pattern matches plus the keys the app holds: they cannot catch every secret, such as another service's password or key, a key read out with other separators, or a card number next to other digits.
+- Facts are never logged: log fields named `fact` or `facts` are redacted. With `?debug=1`, transcripts can still contain what the user said.
 
 ## What each provider does with the data
 
@@ -92,6 +101,7 @@ The key screen shows the notice of the chosen provider, in Spanish and English, 
 - Logs are redacted before any sink: no API keys, auth headers, tokens, SDP, audio, images, base64 or frames. Raw request and response bodies are never logged.
 - Transcript text and tool arguments or results are kept only while local diagnostics are enabled, in a bounded in-memory buffer.
 - There is no remote telemetry; a future remote sink requires a new review and explicit consent.
+- "Send feedback" opens a public GitHub issue form. The address carries only the provider name and the app language, never a key, a transcript or diagnostics.
 
 ## Model input is untrusted
 
@@ -108,6 +118,8 @@ Text the model reads from the world (a manual photo, a web page found by search)
 - Dependencies are installed with exact versions and `minimumReleaseAge` of seven days (`bunfig.toml`), so a freshly published bad version is not picked up.
 - GitHub Actions are pinned by full commit SHA. Workflows run with `contents: read` unless a job needs more.
 - No workflow runs on `pull_request_target`.
+- The Cloudflare token and account ID are secrets of the GitHub environment `production`, which only `main` can use. Pull request checks never see them. The workflow gives them to the publish step only, and the token reaches one account only, with the permissions listed in [deploy.md](./deploy.md).
+- `main` deploys on every merge, so whoever can change `main` can change what users run, including the code that handles their keys.
 - `.env` files are never committed. `.env.example` lists names only.
 - Agents cannot read `.env` files: `.claude/settings.json` denies it.
 

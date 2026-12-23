@@ -59,6 +59,8 @@ export function createToolHarness(overrides: Partial<ToolDependencies> = {}) {
     searchStore: createSearchStore(),
     searchClock: { now: () => 0, wait: async () => {} },
     isPageHidden: () => false,
+    memoryStore: { remember: async () => "session" },
+    readHeldKeys: () => [],
     drawingDeadlineInMilliseconds: 60_000,
     ...overrides,
   };

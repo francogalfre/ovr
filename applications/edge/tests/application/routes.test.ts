@@ -7,7 +7,7 @@ describe("edge routes", () => {
     const response = await edgeApplication.request("/api/health");
 
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ status: "ok", service: "ovr-edge" });
+    expect(await response.json()).toEqual({ status: "ok", service: "ovr" });
   });
 
   test("does not answer outside api", async () => {

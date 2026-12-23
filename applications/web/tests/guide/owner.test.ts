@@ -17,10 +17,10 @@ function createStores() {
     apiKey: "AIzaSyA-abcdefghijklmnopqrstuvwxyz01234",
     shouldRemember: false,
   });
-  clearTaskWhenOwnerChanges({ taskStore, keyStore, preferenceStore });
+  const ownership = clearTaskWhenOwnerChanges({ taskStore, keyStore, preferenceStore });
   taskStore.setMachine(start(TASK));
 
-  return { taskStore, keyStore, preferenceStore };
+  return { taskStore, keyStore, preferenceStore, ownership };
 }
 
 describe("clearTaskWhenOwnerChanges", () => {
@@ -40,14 +40,25 @@ describe("clearTaskWhenOwnerChanges", () => {
     expect(taskStore.getMachine()).toBeNull();
   });
 
-  test("clears the task when the provider or the language changes", () => {
+  test("clears the task when the provider or the language changes after a session", () => {
     const provider = createStores();
     const language = createStores();
+    provider.ownership.noteSessionStart();
+    language.ownership.noteSessionStart();
 
     provider.preferenceStore.saveProvider("openai");
     language.preferenceStore.saveLanguage("en");
 
     expect(provider.taskStore.getMachine()).toBeNull();
     expect(language.taskStore.getMachine()).toBeNull();
+  });
+
+  test("keeps the task when the choice changes before any session", () => {
+    const { taskStore, preferenceStore } = createStores();
+
+    preferenceStore.saveProvider("openai");
+    preferenceStore.saveLanguage("en");
+
+    expect(taskStore.getMachine()).not.toBeNull();
   });
 });

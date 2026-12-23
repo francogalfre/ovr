@@ -20,10 +20,10 @@ export function buildBackendInstruction(request: InstructionRequest): string {
   return joinSections([backend, ...skills, ...buildContextSections(request)]);
 }
 
-function buildContextSections({ language, task }: InstructionRequest): string[] {
-  const languageSection = buildLanguageSection(language);
+function buildContextSections({ language, memory, task }: InstructionRequest): string[] {
+  const sections = [buildLanguageSection(language), memory, task];
 
-  return task ? [languageSection, task] : [languageSection];
+  return sections.filter((section): section is string => Boolean(section));
 }
 
 function buildLanguageSection(language: string): string {

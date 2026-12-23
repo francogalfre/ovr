@@ -75,6 +75,7 @@ function resetCaption(dependencies: SessionDependencies): void {
 function stopSession(resources: SessionResources, dependencies: SessionDependencies): void {
   abandonSession(resources, dependencies);
   resetCaption(dependencies);
+  dependencies.clearDrawings();
   dependencies.dispatch("stop");
 }
 
@@ -180,7 +181,13 @@ function openSession(
   resources.sessionId = sessionId;
   const logger = dependencies.createLogger(settings, sessionId);
   const liveSession = dependencies.createSession(
-    buildSessionOptions(settings, dependencies.documents, logger, dependencies.readTaskContext()),
+    buildSessionOptions(
+      settings,
+      dependencies.documents,
+      logger,
+      dependencies.readTaskContext(),
+      dependencies.readMemoryContext(),
+    ),
   );
 
   resources.liveSession = liveSession;

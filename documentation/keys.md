@@ -28,7 +28,8 @@ Chosen: A for both providers. The browser calls Gemini and OpenAI directly with 
 
 ## Rules for the key
 
-- Kept in memory by default. "Remember on this device" is an explicit choice that uses `localStorage`, with a delete button.
+- Kept in memory by default. "Remember on this device" is an explicit choice that uses `localStorage`, with a delete button. "Delete everything" on the memory screen also removes it.
+- The key is never part of the memory record, and `remember` rejects text shaped like one.
 - Both keys are never logged, never put in the app's own URL, and sent only to their provider: the Gemini key to Google and the OpenAI key to OpenAI. Both calls come directly from the browser; there is no relay.
 - A strict Content Security Policy and no third party scripts, because any injected script could read the key. `connect-src` allows the Gemini endpoints and `https://api.openai.com`.
 - The setup screen tells the user to create a key used only for Ovr and to set a spending limit on it.

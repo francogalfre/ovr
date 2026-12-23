@@ -8,6 +8,10 @@ export function start(task: Task): TaskMachine {
   return createMachine({ task, stepIndex: FIRST_STEP_INDEX, errorId: null, done: false });
 }
 
+export function resume(task: Task, stepIndex: number): TaskMachine {
+  return createMachine({ task, stepIndex, errorId: null, done: false });
+}
+
 function createMachine(state: TaskMachineState): TaskMachine {
   return {
     task: state.task,

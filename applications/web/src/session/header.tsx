@@ -5,8 +5,11 @@ import type { Provider } from "@ovr/contracts/provider/schema";
 
 import { DebugExport } from "@/debug/export";
 import type { DebugLogs } from "@/debug/schema";
+import { FeedbackLink } from "@/feedback/link";
 import { KeyForgetButton } from "@/key/forget";
 import type { KeyStore } from "@ovr/contracts/key/schema";
+import { MemoryButton } from "@/memory/button";
+import type { MemoryPorts } from "@/memory/schema";
 import { LanguageControl } from "@/preference/languages";
 import { ProviderControl } from "@/preference/providers";
 import type { LanguageChoice } from "@/preference/schema";
@@ -18,6 +21,7 @@ export type SessionHeaderProps = {
   language: string;
   keyStore: KeyStore;
   logs: DebugLogs;
+  memory: MemoryPorts;
   onProviderChange: (provider: Provider) => void;
   onLanguageChange: (language: LanguageChoice) => void;
 };
@@ -46,12 +50,14 @@ export function SessionHeader(props: SessionHeaderProps): ReactElement {
             onProviderChange={props.onProviderChange}
           />
           <LanguageControl language={props.language} onLanguageChange={props.onLanguageChange} />
+          <MemoryButton ports={props.memory} language={props.language} />
           <DebugExport logs={props.logs} language={props.language} />
           <KeyForgetButton
             store={props.keyStore}
             provider={props.provider}
             language={props.language}
           />
+          <FeedbackLink provider={props.provider} language={props.language} />
         </div>
       </div>
     </header>

@@ -4,10 +4,13 @@ import type { KeyStore } from "@ovr/contracts/key/schema";
 import type { Provider } from "@ovr/contracts/provider/schema";
 
 import { KeyBackButton } from "@/key/back";
+import { FeedbackLink } from "@/feedback/link";
 import { KeyForm } from "@/key/form";
 import { selectKeyMessages, selectPrivacyNote, selectProviderTitle } from "@/key/messages";
 import { KeyNotes } from "@/key/notes";
 import { browserConnection } from "@/offline/connection";
+import { MemoryButton } from "@/memory/button";
+import type { MemoryPorts } from "@/memory/schema";
 import { OfflineNotice } from "@/offline/notice";
 import { useOnline } from "@/offline/use";
 import { LanguageControl } from "@/preference/languages";
@@ -16,6 +19,7 @@ import type { LanguageChoice } from "@/preference/schema";
 
 export type KeyScreenProps = {
   store: KeyStore;
+  memory: MemoryPorts;
   language: string;
   provider: Provider;
   onProviderChange: (provider: Provider) => void;
@@ -46,8 +50,13 @@ export function KeyScreen(props: KeyScreenProps): ReactElement {
           onProviderChange={onProviderChange}
         />
         <p className="mt-4 text-sm text-gris">{selectPrivacyNote(messages, provider)}</p>
-        <KeyForm key={provider} store={store} language={language} provider={provider} />
         <KeyNotes language={language} provider={provider} />
+        <KeyForm key={provider} store={store} language={language} provider={provider} />
+
+        <div className="mt-6 flex flex-wrap gap-2">
+          <MemoryButton ports={props.memory} language={language} />
+          <FeedbackLink provider={provider} language={language} />
+        </div>
 
         <KeyBackButton
           store={store}

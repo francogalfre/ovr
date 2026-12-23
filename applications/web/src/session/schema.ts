@@ -53,6 +53,7 @@ export type SessionDependencies = {
   watchMicrophone: (track: MediaStreamTrack, onSpeech: () => void) => () => void;
   showMuted: (isMuted: boolean) => void;
   readTaskContext: () => string | null;
+  readMemoryContext: () => string | null;
   endTask: () => void;
   forgetSearchView: () => void;
   dispatch: (event: SessionEvent) => void;

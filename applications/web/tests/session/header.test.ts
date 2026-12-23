@@ -6,6 +6,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { createKeyStore } from "@/key/store";
 import { SessionHeader } from "@/session/header";
 
+import { createMemoryHarness } from "@tests/memory/fakes";
+
 const DISABLED_LOGS = {
   isEnabled: false,
   logger: () => {
@@ -25,6 +27,7 @@ describe("SessionHeader", () => {
         language: "en-US",
         keyStore: createKeyStore(),
         logs: DISABLED_LOGS,
+        memory: createMemoryHarness().ports,
         onProviderChange: () => {},
         onLanguageChange: () => {},
       }),
@@ -35,5 +38,7 @@ describe("SessionHeader", () => {
     expect(markup).toContain('checked="" value="openai"');
     expect(markup).toContain('checked="" value="en"');
     expect(markup).toContain("Español");
+    expect(markup).toContain("Memory");
+    expect(markup).toContain("Send feedback");
   });
 });

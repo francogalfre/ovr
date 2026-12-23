@@ -11,6 +11,14 @@ Every environment variable and the one place it belongs. Read it before adding o
 
 ## Variables
 
-None today. The deploy workflow reads `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from repository secrets, see [deploy.md](./deploy.md).
+The app has none. The deploy uses:
+
+| variable | where it lives | used by |
+| --- | --- | --- |
+| `CLOUDFLARE_API_TOKEN` | secret of the GitHub environment `production` | the publish step of `deploy.yml` |
+| `CLOUDFLARE_ACCOUNT_ID` | secret of the GitHub environment `production` | the publish step of `deploy.yml`; `bun run deploy` in `applications/edge` refuses to run without it |
+| `WRANGLER_OUTPUT_FILE_PATH` | set by `deploy.yml` | wrangler writes the published address there |
+
+See [deploy.md](./deploy.md).
 
 Variables are added here in the same branch that starts using them.

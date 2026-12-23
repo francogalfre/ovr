@@ -3,8 +3,9 @@ import { describe, expect, test } from "bun:test";
 import type { PointFound } from "@ovr/contracts/point/schema";
 
 import { createKeyStore } from "@/key/store";
-import { resetSearchWhenKeyChanges } from "@/find/owner";
+import { endSearchWhenMemoryIsErased, resetSearchWhenKeyChanges } from "@/find/owner";
 import { createSearchStore } from "@/find/store";
+import { EMPTY_SNAPSHOT } from "@/memory/snapshot";
 import { hasViewChanged } from "@/find/view";
 
 import { createFindHarness, createScene, createSceneWithSmallThing, seen } from "@tests/find/fakes";
@@ -164,6 +165,35 @@ describe("a key change", () => {
 
     expect(searchStore.readFailure().count).toBe(0);
     expect(searchStore.isRequestInFlight()).toBe(false);
+  });
+});
+
+describe("delete everything", () => {
+  test("ends the running search and drops the view", () => {
+    const searchStore = createSearchStore();
+    const listeners: (() => void)[] = [];
+    let isErasing = false;
+    endSearchWhenMemoryIsErased(searchStore, {
+      getSnapshot: () => ({ ...EMPTY_SNAPSHOT, isErasing }),
+      subscribe: (listener) => {
+        listeners.push(listener);
+
+        return () => {};
+      },
+    });
+    const isLatest = searchStore.begin();
+    searchStore.trackRequest({
+      key: "keys",
+      frame: createScene(),
+      nowInMilliseconds: 0,
+      ...LOOK_AT_KEYS,
+    });
+
+    isErasing = true;
+    listeners[0]?.();
+
+    expect(isLatest()).toBe(false);
+    expect(searchStore.readAskedFrame("keys", 0)).toBeNull();
   });
 });
 
