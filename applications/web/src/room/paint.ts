@@ -2,10 +2,12 @@ import { DirectionalLight, HemisphereLight, PerspectiveCamera, Scene, WebGLRende
 
 import { buildRoomNode, disposeRoomNode, positionRoomNode } from "@/room/node";
 import type { RoomPose } from "@/room/schema/geometry";
-import type { PainterState, RoomPainter, RoomPlacement } from "@/room/schema/paint";
+import type { PainterState, RoomNode, RoomPainter, RoomPlacement } from "@/room/schema/paint";
 import type { PixelSize } from "@ovr/contracts/overlay/schema";
 
 const TAG_HEIGHT_IN_CANVAS_PIXELS = 56;
+
+const SIGN_HEIGHT_IN_CANVAS_PIXELS = 28;
 
 const SKY_LIGHT = { intensity: 2, groundBrightness: 0.4 } as const;
 
@@ -49,15 +51,33 @@ function show(state: PainterState, placements: readonly RoomPlacement[]): void {
 
   for (const placement of placements) {
     let roomNode = state.nodes.get(placement.id);
+    const isSign = placement.isBuilding;
+
+    if (
+      roomNode !== undefined &&
+      (roomNode.model !== placement.model || (roomNode.kind === "sign") !== isSign)
+    ) {
+      disposeRoomNode(roomNode);
+      roomNode = undefined;
+    }
 
     if (roomNode === undefined) {
       roomNode = buildRoomNode(placement);
       state.nodes.set(placement.id, roomNode);
-      state.scene.add(roomNode.node.anchor, roomNode.tag);
+      addRoomNode(state, roomNode);
     }
 
     positionRoomNode(roomNode, placement);
   }
+}
+
+function addRoomNode(state: PainterState, roomNode: RoomNode): void {
+  if (roomNode.kind === "sign") {
+    state.scene.add(roomNode.sign);
+    return;
+  }
+
+  state.scene.add(roomNode.node.anchor, roomNode.tag);
 }
 
 function removeStaleNodes(state: PainterState, currentIds: ReadonlySet<string>): void {
@@ -94,9 +114,15 @@ function aim(camera: PerspectiveCamera, pose: RoomPose): void {
 function scaleTags(state: PainterState, pose: RoomPose, { height }: PixelSize): void {
   const verticalScale = pose.projection[5] ?? 1;
   const tagHeight = (2 * TAG_HEIGHT_IN_CANVAS_PIXELS) / (height * verticalScale);
+  const signHeight = (2 * SIGN_HEIGHT_IN_CANVAS_PIXELS) / (height * verticalScale);
 
-  for (const { tag, aspect } of state.nodes.values()) {
-    tag.scale.set(tagHeight * aspect, tagHeight, 1);
+  for (const roomNode of state.nodes.values()) {
+    if (roomNode.kind === "sign") {
+      roomNode.sign.scale.set(signHeight * roomNode.aspect, signHeight, 1);
+      continue;
+    }
+
+    roomNode.tag.scale.set(tagHeight * roomNode.aspect, tagHeight, 1);
   }
 }
 

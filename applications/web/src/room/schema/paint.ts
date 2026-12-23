@@ -15,6 +15,7 @@ export type RoomPlacement = {
   turn: number;
   label: string;
   isVisible: boolean;
+  isBuilding: boolean;
 };
 
 export type NameTagText = {
@@ -27,13 +28,29 @@ export type NameTag = {
   aspect: number;
 };
 
-export type RoomNode = {
+export type RoomSign = {
+  sprite: Sprite;
+  aspect: number;
+};
+
+export type RoomSolidNode = {
+  kind: "solid";
+  model: Object3D;
   node: SolidNode;
   tag: Sprite;
   aspect: number;
   extent: number;
   height: number;
 };
+
+export type RoomSignNode = {
+  kind: "sign";
+  model: Object3D;
+  sign: Sprite;
+  aspect: number;
+};
+
+export type RoomNode = RoomSolidNode | RoomSignNode;
 
 export type PainterState = {
   renderer: WebGLRenderer;

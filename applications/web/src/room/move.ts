@@ -49,7 +49,7 @@ async function locatePoint(
   }
 
   const located = await locateObjectTargets(
-    [{ name, target, label: undefined, emoji: undefined }],
+    [{ name, target, label: undefined, emoji: undefined, fromCamera: false }],
     dependencies,
   );
 

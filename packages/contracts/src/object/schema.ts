@@ -15,6 +15,10 @@ export const MAXIMUM_OBJECT_LABEL_LENGTH = 20;
 
 export const MAXIMUM_TARGET_LENGTH = 80;
 
+export const MINIMUM_SIZE_IN_CENTIMETERS = 2;
+
+export const MAXIMUM_SIZE_IN_CENTIMETERS = 200;
+
 const MAXIMUM_EMOJI_LENGTH = 16;
 
 const nameSchema = createTruncatedTextSchema(MAXIMUM_OBJECT_NAME_LENGTH);
@@ -26,7 +30,14 @@ function createOptionalText(maximumLength: number) {
 }
 
 function createPlainObject(name: string) {
-  return { name, label: undefined, emoji: undefined, target: undefined, fromCamera: false };
+  return {
+    name,
+    label: undefined,
+    emoji: undefined,
+    target: undefined,
+    fromCamera: false,
+    centimeters: undefined,
+  };
 }
 
 const RequestedObjectSchema = z.union([
@@ -37,6 +48,9 @@ const RequestedObjectSchema = z.union([
     emoji: createOptionalText(MAXIMUM_EMOJI_LENGTH),
     target: createOptionalText(MAXIMUM_TARGET_LENGTH),
     fromCamera: z.boolean().default(false).catch(false),
+    centimeters: createClampedNumberSchema(MINIMUM_SIZE_IN_CENTIMETERS, MAXIMUM_SIZE_IN_CENTIMETERS)
+      .optional()
+      .catch(undefined),
   }),
 ]);
 

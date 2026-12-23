@@ -1,19 +1,28 @@
 import { Box3, Vector3 } from "three";
 
-import { buildNameTag } from "@/room/tag";
 import type { RoomNode, RoomPlacement } from "@/room/schema/paint";
+import { buildRoomSign } from "@/room/sign";
+import { buildNameTag } from "@/room/tag";
 import { buildSolidNode, disposeSolidNode } from "@/solid/node";
 
-export function buildRoomNode({ model, label }: RoomPlacement): RoomNode {
-  const node = buildSolidNode(model);
-  const nameTag = buildNameTag(label);
+export function buildRoomNode(placement: RoomPlacement): RoomNode {
+  if (placement.isBuilding) {
+    const sign = buildRoomSign();
+
+    return { kind: "sign", model: placement.model, sign: sign.sprite, aspect: sign.aspect };
+  }
+
+  const node = buildSolidNode(placement.model, 0);
+  const nameTag = buildNameTag(placement.label);
 
   node.spin.parent?.rotation.set(0, 0, 0);
   node.anchor.updateMatrixWorld(true);
 
-  const size = new Box3().setFromObject(node.spin).getSize(new Vector3());
+  const size = new Box3().setFromObject(placement.model).getSize(new Vector3());
 
   return {
+    kind: "solid",
+    model: placement.model,
     node,
     tag: nameTag.sprite,
     aspect: nameTag.aspect,
@@ -23,8 +32,16 @@ export function buildRoomNode({ model, label }: RoomPlacement): RoomNode {
 }
 
 export function positionRoomNode(roomNode: RoomNode, placement: RoomPlacement): void {
-  const { node, tag, extent, height } = roomNode;
   const [horizontal, level, depth] = placement.spot;
+
+  if (roomNode.kind === "sign") {
+    roomNode.sign.position.set(horizontal, level, depth);
+    roomNode.sign.visible = placement.isVisible;
+
+    return;
+  }
+
+  const { node, tag, extent, height } = roomNode;
   const scale = placement.widthInUnits / extent;
 
   node.anchor.scale.setScalar(scale);
@@ -35,9 +52,17 @@ export function positionRoomNode(roomNode: RoomNode, placement: RoomPlacement): 
   tag.visible = placement.isVisible;
 }
 
-export function disposeRoomNode({ node, tag }: RoomNode): void {
-  disposeSolidNode(node);
-  tag.removeFromParent();
-  tag.material.map?.dispose();
-  tag.material.dispose();
+export function disposeRoomNode(roomNode: RoomNode): void {
+  if (roomNode.kind === "sign") {
+    roomNode.sign.removeFromParent();
+    roomNode.sign.material.map?.dispose();
+    roomNode.sign.material.dispose();
+
+    return;
+  }
+
+  disposeSolidNode(roomNode.node);
+  roomNode.tag.removeFromParent();
+  roomNode.tag.material.map?.dispose();
+  roomNode.tag.material.dispose();
 }

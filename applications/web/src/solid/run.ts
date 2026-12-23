@@ -8,7 +8,7 @@ import { announceFailures } from "@/solid/notice";
 import { reportFailure } from "@/solid/reason";
 import { captureReferencePicture } from "@/solid/reference";
 import type { LocatedObjects, ObjectRun, Slot, SlotEntry } from "@/solid/schema";
-import { listEntries, openScreenSlots, settleSlots } from "@/solid/slots";
+import { listEntries, openEarlySlots, settleSlots } from "@/solid/slots";
 import type { ToolDependencies } from "@/tools/schema";
 
 export function startRun(
@@ -34,6 +34,12 @@ export function startRun(
     isSupported: true,
     isRateLimited: false,
     hasAnswered: false,
+    room: {
+      startView: dependencies.room.readView(),
+      isOn: dependencies.room.getState().isOn,
+      retry: objectArguments.objects.map(() => false),
+      noSurface: false,
+    },
   };
 
   checkSupport(run);
@@ -43,7 +49,7 @@ export function startRun(
 
 export async function buildObjects(run: ObjectRun): Promise<void> {
   const entries = listEntries(run);
-  const early = openScreenSlots(
+  const early = openEarlySlots(
     entries.filter(({ requested }) => requested.target === undefined),
     run,
   );
@@ -65,7 +71,7 @@ function checkSupport(run: ObjectRun): void {
 }
 
 async function placeSlots(
-  early: ReturnType<typeof openScreenSlots>,
+  early: readonly Slot[],
   entries: readonly SlotEntry[],
   run: ObjectRun,
 ): Promise<Slot[]> {

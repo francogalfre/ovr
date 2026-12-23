@@ -3,13 +3,11 @@ import {
   MAXIMUM_OBJECT_COUNT,
   MAXIMUM_OBJECT_LABEL_LENGTH,
   MAXIMUM_OBJECT_NAME_LENGTH,
+  MAXIMUM_SIZE_IN_CENTIMETERS,
   MAXIMUM_TARGET_LENGTH,
+  MINIMUM_SIZE_IN_CENTIMETERS,
 } from "@ovr/contracts/object/schema";
 import { NORMALIZED_COORDINATE_MAXIMUM } from "@ovr/contracts/overlay/limits";
-import {
-  MAXIMUM_SIZE_IN_CENTIMETERS,
-  MINIMUM_SIZE_IN_CENTIMETERS,
-} from "@ovr/contracts/room/schema";
 import { SKETCH_PLACEMENTS, SKETCH_SIZES } from "@ovr/contracts/sketch/schema";
 
 export const OBJECT_TOOL_NAME = "object";

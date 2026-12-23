@@ -3,6 +3,8 @@ import type { DrawingEntry } from "@ovr/contracts/overlay/drawing";
 import type { NormalizedPoint } from "@ovr/contracts/overlay/schema";
 
 import { normalizeTarget } from "@/overlay/targets";
+import { fillRoomSlot, retryRoomPlacement } from "@/room/fill";
+import { removeRoomObject } from "@/room/place";
 import type {
   FillRequest,
   ObjectRun,
@@ -27,7 +29,15 @@ export function fillSlot(request: FillRequest): ObjectState {
   run.dependencies.solidStore.removeSign(entryId);
 
   if (slot === undefined || entry === undefined) {
+    if (slot?.kind === "room") {
+      removeRoomObject(entryId, run.dependencies);
+    }
+
     return "replaced";
+  }
+
+  if (slot.kind === "room") {
+    return fillRoomSlot(request, slot);
   }
 
   if (isOutdated(request, slot)) {
@@ -40,6 +50,12 @@ export function fillSlot(request: FillRequest): ObjectState {
     run.dependencies.drawingStore.removeDrawing(slot.id);
 
     return "failed";
+  }
+
+  const retried = retryRoomPlacement(request, slot);
+
+  if (retried !== null) {
+    return retried;
   }
 
   return slot.kind === "screen"

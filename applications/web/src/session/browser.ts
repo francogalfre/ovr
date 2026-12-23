@@ -3,6 +3,7 @@ import { requestPhotoGuide } from "@ovr/live/photo/photo";
 import { createLiveSession } from "@ovr/live/session/factory";
 import { describeTask } from "@ovr/shared/guide/context";
 import { describeMemory } from "@ovr/shared/memory/context";
+import { OBJECT_TOOL_NAME } from "@ovr/shared/tools/object";
 import { INSTRUCTION_DOCUMENTS } from "@ovr/shared/soul/documents";
 import type { LiveToolOutput } from "@ovr/contracts/live/contract";
 
@@ -102,11 +103,12 @@ function answerBrowserToolCall(
   const { toolCall, settings, sessionId } = request;
   const videoElement = readVideoElement();
   const logger = debugLogs.logger("overlay").child({ sessionId, callId: toolCall.callId });
+  const isSameDrawingCamera = toolCall.name === OBJECT_TOOL_NAME ? () => true : isSameCamera;
 
   return answerToolCall(toolCall, {
     provider: settings.provider,
     apiKey: settings.apiKey,
-    drawingStore: guardDrawingStore(drawingStore, request.isCurrentSession, isSameCamera),
+    drawingStore: guardDrawingStore(drawingStore, request.isCurrentSession, isSameDrawingCamera),
     capture: createBrowserCameraCapture(videoElement),
     captureReference: createReferenceCapture(videoElement),
     findPoints: addDeviceOutlines(

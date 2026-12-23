@@ -4,6 +4,7 @@ import type { LiveToolCall, LiveToolOutput } from "@ovr/contracts/live/contract"
 
 import { findRoomObjects, listRoomObjects } from "@/room/register";
 import { moveRoomObjects } from "@/room/move";
+import { removeRoomObject } from "@/room/place";
 import { resizeRoomObjects } from "@/room/resize";
 import type { RoomObject } from "@/room/schema/scene";
 import type { ToolDependencies } from "@/tools/schema";
@@ -43,7 +44,7 @@ async function changeObjects(
   }
 
   if (roomArguments.action === "remove") {
-    found.forEach(({ id }) => dependencies.drawingStore.removeDrawing(id));
+    found.forEach(({ id }) => removeRoomObject(id, dependencies));
 
     return { removed: listNames(found) };
   }

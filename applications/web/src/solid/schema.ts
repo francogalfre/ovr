@@ -17,7 +17,7 @@ import type { ObjectArguments, RequestedObject } from "@ovr/contracts/object/sch
 import type { Provider } from "@ovr/contracts/provider/schema";
 import type { SketchStroke } from "@ovr/contracts/sketch/schema";
 
-import type { RoomAnchor } from "@/room/schema/geometry";
+import type { RoomAnchor, RoomView } from "@/room/schema/geometry";
 
 export type SolidSource =
   | { kind: "model"; path: string }
@@ -90,6 +90,13 @@ export type ShownObject = {
 
 export type ObjectState = "building" | "shown" | "sketched" | "failed" | "replaced";
 
+export type RoomRunState = {
+  startView: RoomView | null;
+  isOn: boolean;
+  retry: boolean[];
+  noSurface: boolean;
+};
+
 export type ObjectRun = {
   callId: string;
   objectArguments: ObjectArguments;
@@ -106,6 +113,7 @@ export type ObjectRun = {
   isSupported: boolean;
   isRateLimited: boolean;
   hasAnswered: boolean;
+  room: RoomRunState;
 };
 
 export type ReferencePicture = {
@@ -176,7 +184,16 @@ export type TargetSlot = {
   point: NormalizedPoint;
 };
 
-export type Slot = ScreenSlot | TargetSlot;
+export type RoomSlot = {
+  kind: "room";
+  id: string;
+  index: number;
+  anchor: RoomAnchor;
+  target: string | undefined;
+  point: NormalizedPoint | null;
+};
+
+export type Slot = ScreenSlot | TargetSlot | RoomSlot;
 
 export type SignRequest = {
   id: string;

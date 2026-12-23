@@ -83,7 +83,7 @@ describe("object in room mode", () => {
     await answerToolCall({ ...createToolCall("object", CUBE), callId: "first" }, dependencies);
     await answerToolCall({ ...createToolCall("object", CUBE), callId: "second" }, dependencies);
 
-    expect(list().map((entry) => entry.id)).toEqual(["second-room-1"]);
+    expect(list().map((entry) => entry.id)).toEqual(["second-object-1"]);
   });
 
   test("shows it on screen and says so when no surface is found", async () => {

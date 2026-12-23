@@ -32,6 +32,8 @@ export type RoomAnchor = {
   spot: RoomVector;
   widthInUnits: number;
   turn: number;
+  isBuilding?: boolean;
+  target?: string;
 };
 
 export type PoseReading = {
