@@ -1,20 +1,36 @@
 /*
   The web worker that cuts outlines. It decodes the frame the pointing request saw,
-  crops each box and drops the picture when the message ends. Nothing is stored.
+  crops each box, answers one outline at a time and then drops the picture.
+  Nothing is stored.
 */
 import type { Coordinates } from "@ovr/contracts/point/schema";
 import { POINT_IMAGE_MIME_TYPE } from "@ovr/contracts/point/limits";
 
 import { cutOutline } from "@/contour/outline";
 import { buildWorkingView } from "@/contour/region";
+import { answerCommand } from "@/contour/respond";
 import type { OutlineTarget, SegmentationCommand, SegmentationResponse } from "@/contour/schema";
 
-async function handleCommand({ data }: MessageEvent<SegmentationCommand>): Promise<void> {
-  const picture = await decodePicture(data.image);
-  const outlines = data.targets.map((target) => cutTarget(picture, target));
-  const response: SegmentationResponse = { id: data.id, outlines };
+const isSupported = canCutHere();
 
-  picture.close();
+function canCutHere(): boolean {
+  try {
+    return "createImageBitmap" in self && new OffscreenCanvas(1, 1).getContext("2d") !== null;
+  } catch {
+    return false;
+  }
+}
+
+async function handleCommand({ data }: MessageEvent<SegmentationCommand>): Promise<void> {
+  if (!isSupported) {
+    reply({ kind: "unsupported" });
+    return;
+  }
+
+  await answerCommand(data, { decodePicture, cutTarget, reply });
+}
+
+function reply(response: SegmentationResponse): void {
   self.postMessage(response, {});
 }
 
@@ -56,4 +72,3 @@ function cutTarget(picture: ImageBitmap, target: OutlineTarget): Coordinates[] |
 }
 
 self.addEventListener("message", handleCommand);
-self.addEventListener("unhandledrejection", () => self.close());

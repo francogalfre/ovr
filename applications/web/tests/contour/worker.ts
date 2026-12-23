@@ -1,25 +1,48 @@
 import type { Coordinates } from "@ovr/contracts/point/schema";
 
-import type { SegmentationResponse, SegmentationWorker } from "@/contour/schema";
+import type {
+  SegmentationCommand,
+  SegmentationResponse,
+  SegmentationWorker,
+} from "@/contour/schema";
 
 export type FakeWorker = SegmentationWorker & {
+  commands: SegmentationCommand[];
+  send: (response: SegmentationResponse) => void;
   fail: () => void;
   isTerminated: () => boolean;
 };
 
-export function createFakeWorker(outlines: (Coordinates[] | null)[] | null): FakeWorker {
+export type FakeAnswer = (command: SegmentationCommand) => readonly SegmentationResponse[];
+
+export const OUTLINE: Coordinates[] = [
+  [100, 100],
+  [100, 500],
+  [500, 500],
+];
+
+export function answerEveryTarget({ id, targets }: SegmentationCommand): SegmentationResponse[] {
+  return targets.map(() => ({ kind: "outline", id, outline: OUTLINE }));
+}
+
+export function createFakeWorker(answer: FakeAnswer = () => []): FakeWorker {
   const messages = new EventTarget();
+  const commands: SegmentationCommand[] = [];
   let isTerminated = false;
 
+  function send(data: SegmentationResponse): void {
+    messages.dispatchEvent(new MessageEvent("message", { data }));
+  }
+
   return {
-    postMessage: ({ id }) => {
-      if (outlines === null) {
-        return;
+    commands,
+    send,
+    postMessage: (command) => {
+      commands.push(command);
+
+      for (const response of answer(command)) {
+        queueMicrotask(() => send(response));
       }
-
-      const data: SegmentationResponse = { id, outlines };
-
-      queueMicrotask(() => messages.dispatchEvent(new MessageEvent("message", { data })));
     },
     addEventListener: (
       type: string,

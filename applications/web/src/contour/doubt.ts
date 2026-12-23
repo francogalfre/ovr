@@ -5,12 +5,7 @@ import {
   MINIMUM_BOX_SPAN_RATIO,
   MINIMUM_MAIN_PIECE_SHARE,
 } from "@/contour/limits";
-import type { Mask, Rectangle } from "@/contour/schema";
-
-type Extent = Rectangle & {
-  area: number;
-  contact: number;
-};
+import type { Extent, Mask, Rectangle } from "@/contour/schema";
 
 export function isDoubtfulCut(mask: Mask, piece: Mask, box: Rectangle): boolean {
   const extent = measureExtent(piece, box);

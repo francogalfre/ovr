@@ -1,7 +1,5 @@
 import { CLUSTER_ROUNDS, COMPONENT_COUNT } from "@/contour/limits";
-import type { PixelImage } from "@/contour/schema";
-
-type Color = readonly [number, number, number];
+import type { Color, PixelImage } from "@/contour/schema";
 
 export function readColor({ data }: PixelImage, pixel: number): Color {
   return [data[pixel * 4] ?? 0, data[pixel * 4 + 1] ?? 0, data[pixel * 4 + 2] ?? 0];

@@ -49,6 +49,13 @@ export type Mask = {
   pixels: Uint8Array;
 };
 
+export type Color = readonly [number, number, number];
+
+export type Extent = Rectangle & {
+  area: number;
+  contact: number;
+};
+
 export type ColorModel = {
   weight: number;
   mean: readonly [number, number, number];
@@ -82,10 +89,10 @@ export type SegmentationCommand = {
   targets: readonly OutlineTarget[];
 };
 
-export type SegmentationResponse = {
-  id: number;
-  outlines: (Coordinates[] | null)[];
-};
+export type SegmentationResponse =
+  | { kind: "outline"; id: number; outline: Coordinates[] | null }
+  | { kind: "failed"; id: number }
+  | { kind: "unsupported" };
 
 export type SegmentationWorker = {
   postMessage: (command: SegmentationCommand, options?: StructuredSerializeOptions) => void;
@@ -96,20 +103,43 @@ export type SegmentationWorker = {
   terminate: () => void;
 };
 
+export type ClosablePicture = {
+  close: () => void;
+};
+
+export type SegmentationTools<Picture extends ClosablePicture> = {
+  decodePicture: (image: string) => Promise<Picture>;
+  cutTarget: (picture: Picture, target: OutlineTarget) => Coordinates[] | null;
+  reply: (response: SegmentationResponse) => void;
+};
+
 export type OutlineCutter = (
   image: string,
   targets: readonly OutlineTarget[],
 ) => Promise<(Coordinates[] | null)[]>;
+
+export type OutlineService = {
+  cut: OutlineCutter;
+  stop: () => void;
+};
 
 export type OutlineCutterRequest = {
   createWorker: () => SegmentationWorker;
   deadlineInMilliseconds: number;
 };
 
-export type PendingCut = (outlines: (Coordinates[] | null)[] | null) => void;
+export type CutJob = {
+  id: number;
+  image: string;
+  targets: readonly OutlineTarget[];
+  outlines: (Coordinates[] | null)[];
+  resolve: (outlines: (Coordinates[] | null)[]) => void;
+};
 
 export type CutterState = OutlineCutterRequest & {
   worker: SegmentationWorker | null;
-  pending: Map<number, PendingCut>;
+  jobs: CutJob[];
+  deadline: ReturnType<typeof setTimeout> | undefined;
   nextId: number;
+  isUnsupported: boolean;
 };

@@ -34,6 +34,16 @@ export const MINIMUM_BOX_FILL_RATIO = 0.15;
 
 export const MAXIMUM_EDGE_CONTACT_SHARE = 0.1;
 
+export const CLOSING_RADIUS_IN_PIXELS = 2;
+
+export const OPENING_RADIUS_IN_PIXELS = 1;
+
+export const MINIMUM_EDGE_CONTRAST = 25;
+
+export const EDGE_REACHES_IN_PIXELS = [2, 3] as const;
+
+export const MAXIMUM_WEAK_STRETCH_SHARE = 0.1;
+
 export const SIMPLIFY_TOLERANCE_IN_PIXELS = 1;
 
 export const SIMPLIFY_TOLERANCE_GROWTH = 1.4;
