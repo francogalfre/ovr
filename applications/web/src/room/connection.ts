@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 
+import { debugLogs } from "@/debug/client";
 import { readBrowserRoomAdapter } from "@/room/browser";
 import { openRoomCamera } from "@/room/camera";
 import type { RoomConnectionProps } from "@/room/schema/camera";
@@ -30,6 +31,7 @@ export function useRoomConnection(props: RoomConnectionProps): void {
           onTrackChange(stream.getVideoTracks()[0] ?? null);
         },
         reportStatus: onStatusChange,
+        logger: debugLogs.logger("room"),
       });
 
       return () => {

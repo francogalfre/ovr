@@ -1,5 +1,7 @@
 import type { RefObject } from "react";
 
+import type { Logger } from "@ovr/observability/schema";
+
 import type { CameraStatus } from "@/camera/schema";
 import type { Engine } from "@/room/binding";
 import type { RoomPose, RoomVector } from "@/room/schema/geometry";
@@ -41,6 +43,7 @@ export type RoomCameraRequest<Stream extends RoomStream = MediaStream> = {
   readTime: () => number;
   showStream: (stream: Stream) => void;
   reportStatus: (status: CameraStatus) => void;
+  logger: Logger;
 };
 
 export type RoomConnectionProps = {

@@ -1,4 +1,7 @@
+import { createObservability } from "@ovr/observability/logger";
+
 import type { Engine, EngineModule, EngineReality } from "@/room/binding";
+import type { RoomAdapter, RoomListeners, RoomStream, RoomTrack } from "@/room/schema/camera";
 import { createRoomStore } from "@/room/store";
 import type { RoomPose, RoomVector } from "@/room/schema/geometry";
 import type { RoomStore } from "@/room/schema/state";
@@ -61,4 +64,86 @@ export function createFakeEngine() {
       modules.forEach((added) => added.onCameraStatusChange?.({ status: "failed" }));
     },
   };
+}
+
+export type FakeRoomTrack = RoomTrack & {
+  isStopped: boolean;
+  endedListeners: (() => void)[];
+};
+
+export type FakeRoomStream = RoomStream & {
+  tracks: FakeRoomTrack[];
+};
+
+export type FakeRoomAdapter = RoomAdapter<FakeRoomStream> & {
+  calls: string[];
+  listeners: () => RoomListeners<FakeRoomStream> | null;
+  rejectStart: (error: Error) => void;
+};
+
+export function createFakeRoomStream(): FakeRoomStream {
+  const track: FakeRoomTrack = {
+    isStopped: false,
+    endedListeners: [],
+    stop: () => {
+      track.isStopped = true;
+    },
+    addEventListener: (_eventName, listener) => {
+      track.endedListeners.push(listener);
+    },
+    removeEventListener: (_eventName, listener) => {
+      track.endedListeners = track.endedListeners.filter((candidate) => candidate !== listener);
+    },
+  };
+
+  return {
+    tracks: [track],
+    getTracks: () => [track],
+    getVideoTracks: () => [track],
+  };
+}
+
+const ignoreStartError = (_error: Error): void => {};
+
+export function createFakeRoomAdapter(): FakeRoomAdapter {
+  const calls: string[] = [];
+  let listeners: RoomListeners<FakeRoomStream> | null = null;
+  let reject: (error: Error) => void = ignoreStartError;
+
+  return {
+    calls,
+    listeners: () => listeners,
+    rejectStart: (error) => {
+      reject(error);
+    },
+    start: (request) => {
+      listeners = request.listeners;
+      return new Promise<void>((_resolve, rejectStart) => {
+        reject = rejectStart;
+      });
+    },
+    stop: () => {
+      calls.push("stop");
+    },
+    readPoints: () => [],
+  };
+}
+
+export function createRecordingLogger() {
+  const events: string[] = [];
+  const observability = createObservability({
+    isEnabled: true,
+    isTextEnabled: false,
+    sinks: [
+      {
+        write: (record) => {
+          if (record.kind === "log") {
+            events.push(record.event);
+          }
+        },
+      },
+    ],
+  });
+
+  return { logger: observability.logger("room"), events };
 }

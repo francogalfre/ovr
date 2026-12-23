@@ -1,33 +1,98 @@
 import { CENTER_POINT, SURFACE_SEARCH_INTERVAL_IN_MILLISECONDS } from "@/room/limits";
-import type { RoomCameraRequest, RoomListeners } from "@/room/schema/camera";
+import type { RoomCameraRequest, RoomListeners, RoomStream } from "@/room/schema/camera";
+import type { RoomFailure } from "@/room/schema/state";
 import { findSpot } from "@/room/spot";
 
-export function openRoomCamera(request: RoomCameraRequest): () => void {
-  const { adapter, store, canvas } = request;
+const ignoreEndedListener = (): void => {};
+
+export function openRoomCamera<Stream extends RoomStream>(
+  request: RoomCameraRequest<Stream>,
+): () => void {
+  const { adapter, store, canvas, logger } = request;
   let isOpen = true;
+  let stream: Stream | null = null;
+  let releaseEndedListener = ignoreEndedListener;
+
+  function stop(): void {
+    if (!isOpen) {
+      return;
+    }
+
+    isOpen = false;
+    releaseEndedListener();
+    releaseEndedListener = ignoreEndedListener;
+    adapter.stop();
+
+    if (stream !== null) {
+      stopRoomStream(stream);
+      stream = null;
+    }
+  }
+
+  function fail(failure: RoomFailure): void {
+    if (!isOpen) {
+      return;
+    }
+
+    stop();
+    store.turnOff(failure);
+  }
+
+  function receiveStream(nextStream: Stream): void {
+    if (!isOpen) {
+      stopRoomStream(nextStream);
+      return;
+    }
+
+    if (stream !== null && stream !== nextStream) {
+      stopRoomStream(stream);
+    }
+
+    releaseEndedListener();
+    stream = nextStream;
+    releaseEndedListener = showRoomStream(request, nextStream, () => isOpen, fail);
+  }
 
   request.reportStatus("starting");
   store.connectPoints(adapter.readPoints);
-  adapter
-    .start({ canvas, listeners: listenToRoom(request, () => isOpen) })
-    .catch(() => store.turnOff("failed"));
+
+  void adapter
+    .start({ canvas, listeners: listenToRoom(request, () => isOpen, receiveStream, fail) })
+    .catch((error: Error) => {
+      if (!isOpen) {
+        return;
+      }
+
+      logger.warn("room.camera.failed", { reason: error.message });
+      fail("failed");
+    });
 
   return function closeRoomCamera(): void {
-    isOpen = false;
-    adapter.stop();
+    stop();
   };
 }
 
-function listenToRoom(request: RoomCameraRequest, isOpen: () => boolean): RoomListeners {
-  const { store, canvas, readTime } = request;
+function listenToRoom<Stream extends RoomStream>(
+  request: RoomCameraRequest<Stream>,
+  isOpen: () => boolean,
+  receiveStream: (stream: Stream) => void,
+  fail: (failure: RoomFailure) => void,
+): RoomListeners<Stream> {
+  const { store, canvas, readTime, logger } = request;
   let searchedAt = 0;
 
   return {
-    onStream: (stream) => showRoomStream(request, stream, isOpen),
+    onStream: (stream) => receiveStream(stream),
     onPose: (pose) => {
-      store.recordPose(pose, { width: canvas.width, height: canvas.height });
+      if (isOpen()) {
+        store.recordPose(pose, { width: canvas.width, height: canvas.height });
+      }
     },
     onTracking: (isTracking) => {
+      if (!isOpen()) {
+        return;
+      }
+
       if (!isTracking) {
         store.reportStatus("lost");
         return;
@@ -40,26 +105,55 @@ function listenToRoom(request: RoomCameraRequest, isOpen: () => boolean): RoomLi
         searchSurface(request);
       }
     },
-    onFailure: () => store.turnOff("failed"),
+    onFailure: () => {
+      if (!isOpen()) {
+        return;
+      }
+
+      logger.warn("room.camera.failed", { reason: "engine" });
+      fail("failed");
+    },
   };
 }
 
-function showRoomStream(
-  request: RoomCameraRequest,
-  stream: MediaStream,
+function showRoomStream<Stream extends RoomStream>(
+  request: RoomCameraRequest<Stream>,
+  stream: Stream,
   isOpen: () => boolean,
-): void {
+  fail: (failure: RoomFailure) => void,
+): () => void {
   request.showStream(stream);
   request.reportStatus("live");
 
-  stream.getVideoTracks()[0]?.addEventListener("ended", () => {
-    if (isOpen()) {
-      request.store.turnOff("interrupted");
+  const track = stream.getVideoTracks()[0];
+
+  if (track === undefined) {
+    return (): void => {};
+  }
+
+  const handleEnded = (): void => {
+    if (!isOpen()) {
+      return;
     }
-  });
+
+    request.logger.warn("room.camera.interrupted", { reason: "track ended" });
+    fail("interrupted");
+  };
+
+  track.addEventListener("ended", handleEnded);
+
+  return function stopListeningToEnded(): void {
+    track.removeEventListener("ended", handleEnded);
+  };
 }
 
-function searchSurface({ store }: RoomCameraRequest): void {
+function stopRoomStream(stream: RoomStream): void {
+  for (const track of stream.getTracks()) {
+    track.stop();
+  }
+}
+
+function searchSurface<Stream extends RoomStream>({ store }: RoomCameraRequest<Stream>): void {
   store.reportStatus("searching");
 
   const view = store.readView();
