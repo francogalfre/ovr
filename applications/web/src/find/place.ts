@@ -3,8 +3,9 @@
  * frame the camera shows now, so a ring is never drawn where the object was.
  */
 import type { ReferenceFrame } from "@ovr/contracts/overlay/drawing";
-import type { NormalizedPoint } from "@ovr/contracts/overlay/schema";
+import type { NormalizedPoint, PixelPoint } from "@ovr/contracts/overlay/schema";
 
+import { SHIFT_AGREEMENT_RADIUS_IN_PIXELS } from "@/find/limits";
 import { estimateShift } from "@/find/motion";
 import type { Placement, ScreenSide, SearchView } from "@/find/schema";
 import { isSameSpot } from "@/find/spot";
@@ -13,8 +14,12 @@ import {
   projectPoint,
   videoPointFromNormalizedPoint,
 } from "@/overlay/project";
-import { locateTemplate } from "@/tracking/locate";
+import { locateAnywhere } from "@/tracking/locate";
+import { findGrayPatchInFrame, isTrackingMatchConfident } from "@/tracking/match";
+import type { PatchTemplate } from "@/tracking/schema";
 import { buildTemplates } from "@/tracking/templates";
+
+const UNVERIFIED: Placement = { kind: "unverified" };
 
 export function placeSighting(
   point: NormalizedPoint,
@@ -24,19 +29,74 @@ export function placeSighting(
 ): Placement {
   const probe = { id: "probe", kind: "ring", style: "normal", target: "probe" } as const;
   const [template] = buildTemplates({ ...probe, center: point }, sent);
-  const center =
-    template === undefined ? null : locateTemplate({ full: current, small: null }, template);
+  const shift = estimateShift(sent, current);
 
-  if (template !== undefined && center !== null) {
-    const followed = { x: center.x + template.offset.x, y: center.y + template.offset.y };
-
-    return placeOnScreen(normalizedPointFromVideoPoint(followed, current), view);
+  if (shift === null) {
+    return placeLookalike(template, current, view);
   }
 
-  return placeByShift(point, sent, current, view, template === undefined);
+  const from = videoPointFromNormalizedPoint(point, current);
+  const moved = placeOnScreen(normalizedPointFromVideoPoint(add(from, shift), current), view);
+
+  if (moved.kind === "gone") {
+    return moved;
+  }
+
+  if (template === undefined) {
+    return isSameSpot(sent, current, from, shift) ? moved : UNVERIFIED;
+  }
+
+  return placeAgreeingMatch(template, shift, current, view);
 }
 
-export function findScreenSide(
+function placeLookalike(
+  template: PatchTemplate | undefined,
+  current: ReferenceFrame,
+  view: SearchView,
+): Placement {
+  const center =
+    template === undefined ? null : locateAnywhere({ full: current, small: null }, template);
+
+  return template === undefined || center === null
+    ? UNVERIFIED
+    : placeTemplate(template, center, current, view);
+}
+
+function placeAgreeingMatch(
+  template: PatchTemplate,
+  shift: PixelPoint,
+  current: ReferenceFrame,
+  view: SearchView,
+): Placement {
+  const expected = add(template.center, shift);
+  const { center, confidence } = findGrayPatchInFrame(
+    current,
+    template.patch,
+    expected,
+    SHIFT_AGREEMENT_RADIUS_IN_PIXELS,
+  );
+
+  return isTrackingMatchConfident(confidence)
+    ? placeTemplate(template, center, current, view)
+    : UNVERIFIED;
+}
+
+function placeTemplate(
+  template: PatchTemplate,
+  center: PixelPoint,
+  current: ReferenceFrame,
+  view: SearchView,
+): Placement {
+  const point = normalizedPointFromVideoPoint(add(center, template.offset), current);
+
+  return placeOnScreen(point, view);
+}
+
+function add(first: PixelPoint, second: PixelPoint): PixelPoint {
+  return { x: first.x + second.x, y: first.y + second.y };
+}
+
+function findScreenSide(
   point: NormalizedPoint,
   { readViewport, isMirrored }: SearchView,
 ): ScreenSide | null {
@@ -62,28 +122,4 @@ function placeOnScreen(point: NormalizedPoint, view: SearchView): Placement {
   const side = findScreenSide(point, view);
 
   return side === null ? { kind: "visible", point } : { kind: "gone", side };
-}
-
-function placeByShift(
-  point: NormalizedPoint,
-  sent: ReferenceFrame,
-  current: ReferenceFrame,
-  view: SearchView,
-  isPlain: boolean,
-): Placement {
-  const shift = estimateShift(sent, current);
-
-  if (shift === null) {
-    return { kind: "unverified" };
-  }
-
-  const from = videoPointFromNormalizedPoint(point, current);
-  const moved = { x: from.x + shift.x, y: from.y + shift.y };
-  const placement = placeOnScreen(normalizedPointFromVideoPoint(moved, current), view);
-
-  if (placement.kind === "gone") {
-    return placement;
-  }
-
-  return isPlain && isSameSpot(sent, current, from, shift) ? placement : { kind: "unverified" };
 }

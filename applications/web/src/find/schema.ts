@@ -70,7 +70,10 @@ export type SearchStore = {
   reset: () => void;
 };
 
+export type ViewExpiry = (dropView: () => void) => void;
+
 export type SearchStoreState = {
+  keyChangeCount: number;
   attemptCount: number;
   inFlightCount: number;
   sentAtInMilliseconds: number[];
@@ -103,7 +106,6 @@ export type Sighting = {
 
 export type Doubt = {
   target: SearchTarget;
-  side: ScreenSide | null;
   confidence: number;
 };
 
@@ -125,7 +127,7 @@ export type LookAnswer =
 
 export type SearchOutcome =
   | { kind: "found"; markings: readonly Marking[]; frame: ReferenceFrame }
-  | { kind: "unsure"; target: SearchTarget; side: ScreenSide | null }
+  | { kind: "unsure"; target: SearchTarget }
   | { kind: "gone"; target: SearchTarget; side: ScreenSide }
   | { kind: "unmarked"; target: SearchTarget }
   | { kind: "missed"; reason: string | null }

@@ -50,6 +50,8 @@ export const MINIMUM_MOTION_RIVAL_MARGIN = 4;
 
 export const MOTION_RIVAL_DISTANCE_IN_CELLS = 2;
 
+export const SHIFT_AGREEMENT_RADIUS_IN_PIXELS = 8;
+
 export const SPOT_SIZE_IN_PIXELS = 48;
 
 export const MAXIMUM_SPOT_GRAY_ERROR = 16;

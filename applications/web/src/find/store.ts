@@ -11,11 +11,12 @@ import {
   SEARCH_MEMORY_IN_MILLISECONDS,
 } from "@/find/limits";
 import { resetSearchWhenKeyChanges } from "@/find/owner";
-import type { LookRequest, SearchStore, SearchStoreState } from "@/find/schema";
+import type { LookRequest, SearchStore, SearchStoreState, ViewExpiry } from "@/find/schema";
 import { keyStore } from "@/key/store";
 
-export function createSearchStore(): SearchStore {
+export function createSearchStore(expireView: ViewExpiry = dropViewLater): SearchStore {
   const state: SearchStoreState = {
+    keyChangeCount: 0,
     attemptCount: 0,
     inFlightCount: 0,
     sentAtInMilliseconds: [],
@@ -37,7 +38,10 @@ export function createSearchStore(): SearchStore {
     recordMissedCalls: (missedCalls) => {
       state.missedCalls = missedCalls;
     },
-    trackRequest: (request) => trackRequest(state, request),
+    trackRequest: (request) => {
+      trackRequest(state, request);
+      expireAskedView(state, expireView);
+    },
     isRequestInFlight: () => state.inFlightCount > 0,
     countRecentRequests: (now) =>
       state.sentAtInMilliseconds.filter((sentAt) => now - sentAt < REQUEST_WINDOW_IN_MILLISECONDS)
@@ -62,6 +66,8 @@ function beginAttempt(state: SearchStoreState): () => boolean {
 
 function resetState(state: SearchStoreState): void {
   state.attemptCount += 1;
+  state.keyChangeCount += 1;
+  state.inFlightCount = 0;
   state.sentAtInMilliseconds = [];
   state.missedCalls = null;
   state.askedView = null;
@@ -86,13 +92,33 @@ function trackRequest(state: SearchStoreState, request: LookRequest): void {
   state.askedView = { key, frame, askedAtInMilliseconds: nowInMilliseconds };
   state.inFlightCount += 1;
 
+  const { keyChangeCount } = state;
+
   void answer.then((settled) => {
+    if (keyChangeCount !== state.keyChangeCount) {
+      return;
+    }
+
     state.inFlightCount -= 1;
 
     if (settled.kind === "failure" && describeFinalFailure(settled.message) !== null) {
       state.failure = { count: state.failure.count + 1, message: settled.message };
     }
   });
+}
+
+function expireAskedView(state: SearchStoreState, expireView: ViewExpiry): void {
+  const { askedView } = state;
+
+  expireView(() => {
+    if (state.askedView === askedView) {
+      state.askedView = null;
+    }
+  });
+}
+
+function dropViewLater(dropView: () => void): void {
+  globalThis.setTimeout(dropView, REPEATED_VIEW_WINDOW_IN_MILLISECONDS);
 }
 
 function readAskedFrame(state: SearchStoreState, key: string, now: number): ReferenceFrame | null {

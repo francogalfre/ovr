@@ -168,7 +168,7 @@ function applyJudgement(search: Search, judgement: Judgement): SearchOutcome | n
 
 function describeEnd(search: Search, now: number): SearchOutcome {
   if (search.doubt !== null) {
-    return { kind: "unsure", target: search.doubt.target, side: search.doubt.side };
+    return { kind: "unsure", target: search.doubt.target };
   }
 
   if (search.unmarked !== null) {

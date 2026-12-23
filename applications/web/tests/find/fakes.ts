@@ -113,3 +113,35 @@ export function createSceneWithSmallThing(): ReferenceFrame {
 
   return { width, height, pixels: painted };
 }
+
+function isOnScrew(x: number, y: number): boolean {
+  return y >= 176 && y < 192 && x >= 92 && x < 540 && (x + 8) % 20 < 14;
+}
+
+export function createScrewRowScene(offsetX = 0, isOnFlatSurface = false): ReferenceFrame {
+  const { pixels, width, height } = isOnFlatSurface ? createFlatScene(128) : createScene(offsetX);
+  const painted = pixels.map((level, index) => {
+    const x = (index % width) + offsetX;
+    const y = Math.floor(index / width);
+
+    if (!isOnScrew(x, y)) {
+      return level;
+    }
+
+    return (Math.floor(((x + 8) % 20) / 5) + Math.floor(y / 5)) % 2 === 0 ? 10 : 245;
+  });
+
+  return { width, height, pixels: painted };
+}
+
+export function createTiledScene(offsetX = 0): ReferenceFrame {
+  const { pixels, width, height } = createScene();
+  const painted = pixels.map((_, index) => {
+    const x = ((index % width) + offsetX) % 64;
+    const y = Math.floor(index / width) % 64;
+
+    return pixels[y * width + x] ?? 0;
+  });
+
+  return { width, height, pixels: painted };
+}

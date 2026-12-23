@@ -147,7 +147,42 @@ function createStoreWithView() {
   return searchStore;
 }
 
+describe("a key change", () => {
+  test("ignores a late failure of a request sent with the old key", async () => {
+    const searchStore = createSearchStore();
+    const old = Promise.withResolvers<{ kind: "failure"; message: string }>();
+    searchStore.trackRequest({
+      key: "keys",
+      frame: createScene(),
+      nowInMilliseconds: 0,
+      answer: old.promise,
+    });
+
+    searchStore.reset();
+    old.resolve({ kind: "failure", message: "rejected (invalid_api_key, status 400)" });
+    await old.promise;
+
+    expect(searchStore.readFailure().count).toBe(0);
+    expect(searchStore.isRequestInFlight()).toBe(false);
+  });
+});
+
 describe("remembered view", () => {
+  test("is dropped once the same still view may be sent again", () => {
+    const drops: (() => void)[] = [];
+    const searchStore = createSearchStore((drop) => drops.push(drop));
+    searchStore.trackRequest({
+      key: "keys",
+      frame: createScene(),
+      nowInMilliseconds: 0,
+      ...LOOK_AT_KEYS,
+    });
+
+    drops[0]?.();
+
+    expect(searchStore.readAskedFrame("keys", 0)).toBeNull();
+  });
+
   test("is dropped on demand", () => {
     const searchStore = createStoreWithView();
 

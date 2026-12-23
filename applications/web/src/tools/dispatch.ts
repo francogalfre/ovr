@@ -1,3 +1,5 @@
+import type { z } from "zod";
+
 import { CLEAR_TOOL_NAME } from "@ovr/shared/tools/clear";
 import { DIAGRAM_TOOL_NAME } from "@ovr/shared/tools/diagram";
 import { FIND_TOOL_NAME } from "@ovr/shared/tools/find";
@@ -10,7 +12,12 @@ import {
   NEXT_STEP_TOOL_NAME,
   START_TASK_TOOL_NAME,
 } from "@ovr/shared/tools/task";
+import { DiagramArgumentsSchema } from "@ovr/contracts/diagram/schema";
+import { StartTaskArgumentsSchema } from "@ovr/contracts/guide/task";
 import type { LiveToolCall, LiveToolOutput } from "@ovr/contracts/live/contract";
+import { ObjectArgumentsSchema } from "@ovr/contracts/object/schema";
+import { OverlayArgumentsSchema } from "@ovr/contracts/overlay/schema";
+import { SketchArgumentsSchema } from "@ovr/contracts/sketch/schema";
 import { NOOP_LOGGER } from "@ovr/observability/logger";
 
 import { answerFindToolCall } from "@/find/tool";
@@ -19,22 +26,26 @@ import { answerObjectToolCall } from "@/solid/tool";
 import { answerCheckStepToolCall } from "@/tools/check";
 import { answerClearToolCall } from "@/tools/clear";
 import { answerDiagramToolCall } from "@/tools/diagram";
-import { answerReadPhotoToolCall } from "@/tools/photo";
+import { answerReadPhotoToolCall, ReadPhotoArgumentsSchema } from "@/tools/photo";
 import type { ToolDependencies } from "@/tools/schema";
 import { answerSketchToolCall } from "@/tools/sketch";
-import { answerNextStepToolCall, answerStartTaskToolCall } from "@/tools/task";
+import {
+  answerNextStepToolCall,
+  answerStartTaskToolCall,
+  NextStepArgumentsSchema,
+} from "@/tools/task";
 
 const UNKNOWN_TOOL_MESSAGE =
   "Unknown tool. Use start_task, next_step, check_step, read_photo, overlay, find, sketch, diagram, object or clear.";
 
-const SEARCH_ENDING_TOOL_NAMES: ReadonlySet<string> = new Set([
-  OVERLAY_TOOL_NAME,
-  SKETCH_TOOL_NAME,
-  DIAGRAM_TOOL_NAME,
-  OBJECT_TOOL_NAME,
-  START_TASK_TOOL_NAME,
-  NEXT_STEP_TOOL_NAME,
-  READ_PHOTO_TOOL_NAME,
+const SEARCH_ENDING_ARGUMENTS: ReadonlyMap<string, z.ZodType> = new Map<string, z.ZodType>([
+  [OVERLAY_TOOL_NAME, OverlayArgumentsSchema],
+  [SKETCH_TOOL_NAME, SketchArgumentsSchema],
+  [DIAGRAM_TOOL_NAME, DiagramArgumentsSchema],
+  [OBJECT_TOOL_NAME, ObjectArgumentsSchema],
+  [START_TASK_TOOL_NAME, StartTaskArgumentsSchema],
+  [NEXT_STEP_TOOL_NAME, NextStepArgumentsSchema],
+  [READ_PHOTO_TOOL_NAME, ReadPhotoArgumentsSchema],
 ]);
 
 const TOOL_FAILED_MESSAGE = "The tool failed. Tell the user or try once more.";
@@ -58,7 +69,9 @@ async function routeToolCall(
   toolCall: LiveToolCall,
   dependencies: ToolDependencies,
 ): Promise<LiveToolOutput> {
-  if (SEARCH_ENDING_TOOL_NAMES.has(toolCall.name)) {
+  const endingArguments = SEARCH_ENDING_ARGUMENTS.get(toolCall.name);
+
+  if (endingArguments?.safeParse(toolCall.arguments).success) {
     dependencies.searchStore.supersede();
   }
 

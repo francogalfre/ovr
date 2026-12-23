@@ -24,7 +24,7 @@ const TASK_IN_PROGRESS_OUTPUT = {
   advice: "Ask the user. If they agree, call read_photo again with replace true.",
 };
 
-const ReadPhotoArgumentsSchema = z.object({
+export const ReadPhotoArgumentsSchema = z.object({
   goal: z
     .string()
     .transform((text) => text.replaceAll(/\s+/gu, " ").trim().slice(0, MAXIMUM_PHOTO_GOAL_LENGTH))

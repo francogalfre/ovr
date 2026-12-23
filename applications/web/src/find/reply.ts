@@ -29,7 +29,6 @@ export function describeSearch(outcome: SearchOutcome, missedCallCount: number):
       return {
         search: "unsure",
         looksLike: outcome.target.name,
-        ...(outcome.side !== null && { where: describeSide(outcome.side) }),
         advice: UNSURE_ADVICE,
       };
     case "gone":

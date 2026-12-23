@@ -12,6 +12,8 @@ import {
   createFlatScene,
   createPlainSpotScene,
   createScene,
+  createScrewRowScene,
+  createTiledScene,
   FRAME_HEIGHT,
   FRAME_WIDTH,
   seen,
@@ -55,6 +57,31 @@ describe("placing a plain object", () => {
   });
 });
 
+describe("placing one of many alike", () => {
+  test.each([0, 20, 40])("keeps the ring on the same screw after %i pixels", (pan) => {
+    const current = createScrewRowScene(pan);
+
+    const placement = placeSighting(CENTER, createScrewRowScene(), current, VIEW);
+
+    const x = placement.kind === "visible" ? placement.point.x : 0;
+    expect(Math.abs((x / 1000) * FRAME_WIDTH - (320 - pan))).toBeLessThanOrEqual(2);
+  });
+
+  test("does not guess which screw it was on a flat surface", () => {
+    const sent = createScrewRowScene(0, true);
+
+    const placement = placeSighting(CENTER, sent, createScrewRowScene(20, true), VIEW);
+
+    expect(placement).toEqual({ kind: "unverified" });
+  });
+
+  test("does not mark when the whole view repeats", () => {
+    const placement = placeSighting(CENTER, createTiledScene(), createTiledScene(20), VIEW);
+
+    expect(placement).toEqual({ kind: "unverified" });
+  });
+});
+
 describe("arguments", () => {
   test.each([
     [{ things: "keys" }, ["keys"]],
@@ -77,10 +104,35 @@ describe("arguments", () => {
   });
 });
 
-async function interruptWith(name: string) {
+const VALID_ARGUMENTS = {
+  overlay: { items: [{ kind: "ring", target: "cup" }] },
+  sketch: { drawings: [{ subject: "cat" }] },
+  diagram: {
+    nodes: [
+      { id: "a", label: "A" },
+      { id: "b", label: "B" },
+    ],
+  },
+  object: { objects: [{ name: "cube" }] },
+  start_task: { title: "Tea", steps: [{ say: "Boil" }, { say: "Pour" }] },
+  next_step: {},
+  read_photo: {},
+  clear: {},
+  check_step: {},
+  erase: {},
+} satisfies Record<string, JsonObject>;
+
+async function interruptWith(name: keyof typeof VALID_ARGUMENTS, argumentsObject?: JsonObject) {
   const harness = createFindHarness();
+  let isInterrupted = false;
   harness.world.answer = async () => {
-    await answerToolCall(createToolCall(name, {}), harness.dependencies);
+    if (!isInterrupted) {
+      isInterrupted = true;
+      await answerToolCall(
+        createToolCall(name, argumentsObject ?? VALID_ARGUMENTS[name]),
+        harness.dependencies,
+      );
+    }
 
     return [seen("keys")];
   };
@@ -98,17 +150,26 @@ describe("newer requests", () => {
     "next_step",
     "read_photo",
     "clear",
-  ])("end the search on %s", async (name) => {
+  ] as const)("end the search on %s", async (name) => {
     const output = await interruptWith(name);
 
     expect(output).toMatchObject({ search: "stopped" });
   });
 
-  test.each(["check_step", "erase"])("leave the search running on %s", async (name) => {
+  test.each(["check_step", "erase"] as const)("leave the search running on %s", async (name) => {
     const output = await interruptWith(name);
 
     expect(output).toMatchObject({ search: "found" });
   });
+
+  test.each(["overlay", "sketch", "diagram", "object", "start_task", "next_step"] as const)(
+    "leave the search running on invalid %s arguments",
+    async (name) => {
+      const output = await interruptWith(name, { items: 5, drawings: 5, objects: 5, go: "fly" });
+
+      expect(output).toMatchObject({ search: "found" });
+    },
+  );
 });
 
 describe("judging the answers", () => {
@@ -125,6 +186,19 @@ describe("judging the answers", () => {
       "keys (red)",
       "keys (red)",
     ]);
+  });
+
+  test("rings the most confident of two points with one name", async () => {
+    const harness = createFindHarness();
+    harness.world.answer = async () => [
+      { label: "keys", point: [500, 700], confidence: 0.75 },
+      { label: "keys", point: [500, 500], confidence: 0.95 },
+    ];
+
+    await harness.find();
+
+    const [ring] = harness.drawingStore.getDrawings();
+    expect(ring?.drawing).toMatchObject({ center: { x: expect.closeTo(500, -1) } });
   });
 
   test("reports the camera when there is no reference frame", async () => {

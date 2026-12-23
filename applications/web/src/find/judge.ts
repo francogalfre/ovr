@@ -2,7 +2,7 @@ import type { ReferenceFrame } from "@ovr/contracts/overlay/drawing";
 
 import { CAMERA_NOT_READY_REASON } from "@/find/gate";
 import { MINIMUM_FIND_CONFIDENCE } from "@/find/limits";
-import { findScreenSide, placeSighting } from "@/find/place";
+import { placeSighting } from "@/find/place";
 import type { Judgement, Marking, Placement, Search, Sighting } from "@/find/schema";
 import { normalizedPoint } from "@/overlay/batch";
 import { normalizeTarget } from "@/overlay/targets";
@@ -39,13 +39,11 @@ export function matchSightings(search: Search, found: readonly Sighting["found"]
 }
 
 function judgeDoubtful(search: Search, { target, found }: Sighting): Judgement {
-  const side = findScreenSide(normalizedPoint(found.point), search.ports);
-
   if (search.targets.length === 1) {
-    return { outcome: { kind: "unsure", target, side } };
+    return { outcome: { kind: "unsure", target } };
   }
 
-  return { doubt: { target, side, confidence: found.confidence } };
+  return { doubt: { target, confidence: found.confidence } };
 }
 
 function judgeSure(search: Search, sure: readonly Sighting[], sent: ReferenceFrame): Judgement {
@@ -62,9 +60,7 @@ function judgeSure(search: Search, sure: readonly Sighting[], sent: ReferenceFra
   const markings = placed.flatMap(({ target, placement }) => toMarking(target, placement));
 
   if (markings.length > 0) {
-    const unique = new Map(markings.map((marking) => [marking.target.label, marking]));
-
-    return { outcome: { kind: "found", markings: [...unique.values()], frame: current } };
+    return { outcome: { kind: "found", markings: keepFirstOfEach(markings), frame: current } };
   }
 
   for (const { target, placement } of placed) {
@@ -76,6 +72,13 @@ function judgeSure(search: Search, sure: readonly Sighting[], sent: ReferenceFra
   const unmarked = placed[0]?.target;
 
   return unmarked === undefined ? {} : { unmarked };
+}
+
+function keepFirstOfEach(markings: readonly Marking[]): Marking[] {
+  return markings.filter(
+    ({ target }, index) =>
+      markings.findIndex((marking) => marking.target.label === target.label) === index,
+  );
 }
 
 function toMarking(target: Marking["target"], placement: Placement): Marking[] {
