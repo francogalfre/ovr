@@ -77,3 +77,5 @@ export const LUMINANCE_RED_WEIGHT = 0.299;
 export const LUMINANCE_GREEN_WEIGHT = 0.587;
 
 export const LUMINANCE_BLUE_WEIGHT = 0.114;
+
+export const INITIAL_REGISTRATION_ID = 0;

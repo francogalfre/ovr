@@ -4,6 +4,7 @@ import { buildClusters } from "@/tracking/cluster";
 import { followCluster } from "@/tracking/follow";
 import { moveDrawing } from "@/tracking/geometry";
 import {
+  INITIAL_REGISTRATION_ID,
   TRACKING_LOST_GRACE_IN_MILLISECONDS,
   TRACKING_MINIMUM_LOST_FRAME_COUNT,
 } from "@/tracking/limits";
@@ -21,6 +22,7 @@ function createTrackedDrawing(
   drawing: Drawing,
   reference: GrayFrame | null,
   nowInMilliseconds: number,
+  registrationId: number,
 ): TrackedDrawing {
   return {
     lastSeenAtInMilliseconds: nowInMilliseconds,
@@ -30,6 +32,7 @@ function createTrackedDrawing(
     frameSize: { width: reference?.width ?? 0, height: reference?.height ?? 0 },
     lostFrameCount: 0,
     isVisible: true,
+    registrationId,
   };
 }
 
@@ -49,7 +52,14 @@ function markLost(tracked: TrackedDrawing, nowInMilliseconds: number): TrackingU
 
   tracked.isVisible = false;
 
-  return [{ drawingId: tracked.drawing.id, drawing: tracked.drawing, isVisible: false }];
+  return [
+    {
+      drawingId: tracked.drawing.id,
+      drawing: tracked.drawing,
+      isVisible: false,
+      registrationId: tracked.registrationId,
+    },
+  ];
 }
 
 function followPoses(
@@ -78,7 +88,14 @@ function followPoses(
 
   tracked.drawing = moveDrawing(tracked.reference, poses, tracked.frameSize);
 
-  return [{ drawingId: tracked.drawing.id, drawing: tracked.drawing, isVisible: true }];
+  return [
+    {
+      drawingId: tracked.drawing.id,
+      drawing: tracked.drawing,
+      isVisible: true,
+      registrationId: tracked.registrationId,
+    },
+  ];
 }
 
 function processDrawing(
@@ -115,8 +132,13 @@ export function createTrackingEngine(readNowInMilliseconds: () => number): Track
   const trackedById = new Map<string, TrackedDrawing>();
 
   return {
-    addDrawing: (drawing, reference = null) => {
-      const tracked = createTrackedDrawing(drawing, reference, readNowInMilliseconds());
+    addDrawing: (drawing, reference = null, registrationId = INITIAL_REGISTRATION_ID) => {
+      const tracked = createTrackedDrawing(
+        drawing,
+        reference,
+        readNowInMilliseconds(),
+        registrationId,
+      );
 
       trackedById.set(drawing.id, tracked);
     },

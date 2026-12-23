@@ -169,7 +169,13 @@ function buildOutlineDrawing(
 
   return found.box === undefined
     ? null
-    : { ...shared, ...label, kind: "box", box: normalizedBox(found.box) };
+    : {
+        ...shared,
+        ...label,
+        kind: "box",
+        box: normalizedBox(found.box),
+        canBecomeOutline: true,
+      };
 }
 
 function buildLabelDrawing(id: string, item: LabelOverlayItem, found: PointFound): LabelDrawing {

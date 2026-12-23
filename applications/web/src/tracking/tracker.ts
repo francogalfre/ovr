@@ -1,7 +1,10 @@
 import type { Drawing } from "@ovr/contracts/overlay/drawing";
 
 import { doesDrawingTrack } from "@/tracking/eligibility";
-import { TRACKING_FRAME_INTERVAL_IN_MILLISECONDS } from "@/tracking/limits";
+import {
+  INITIAL_REGISTRATION_ID,
+  TRACKING_FRAME_INTERVAL_IN_MILLISECONDS,
+} from "@/tracking/limits";
 import { createPointRetry } from "@/tracking/retry";
 import type {
   GrayFrame,
@@ -11,27 +14,37 @@ import type {
   TrackingWorkerResponse,
 } from "@/tracking/schema";
 
-function registerDrawing(
+function registerAnchoredDrawing(
   runtime: TrackingRuntime,
   drawing: Drawing,
   reference: GrayFrame | null,
 ): void {
+  if (!doesDrawingTrack(drawing)) {
+    return;
+  }
+
+  const registrationId = runtime.nextRegistrationId;
+
+  runtime.nextRegistrationId += 1;
   runtime.trackedIds.add(drawing.id);
-  runtime.worker.postMessage({ type: "register", drawing, reference }, {});
+  runtime.registrationById.set(drawing.id, registrationId);
+  runtime.lostIds.delete(drawing.id);
+  runtime.pointRetry.forgetLoss(drawing.id);
+  runtime.worker.postMessage({ type: "register", drawing, reference, registrationId }, {});
 }
 
-function addSeenDrawing(runtime: TrackingRuntime, drawing: Drawing): void {
-  const reference = runtime.drawingStore.takeReference(drawing.id);
+function addSeenDrawing(runtime: TrackingRuntime, drawing: Drawing, reference: GrayFrame | null) {
   const isAnchored = drawing.kind === "figure" || reference !== null;
 
-  if (doesDrawingTrack(drawing) && isAnchored) {
-    registerDrawing(runtime, drawing, reference);
+  if (isAnchored) {
+    registerAnchoredDrawing(runtime, drawing, reference);
   }
 }
 
 function forgetDrawing(runtime: TrackingRuntime, drawingId: string): void {
   runtime.drawingsById.delete(drawingId);
   runtime.lostIds.delete(drawingId);
+  runtime.registrationById.delete(drawingId);
   runtime.pointRetry.forgetDrawing(drawingId);
 
   if (runtime.trackedIds.delete(drawingId)) {
@@ -53,9 +66,15 @@ function syncDrawings(runtime: TrackingRuntime): void {
     const isNew = !runtime.drawingsById.has(drawing.id);
 
     runtime.drawingsById.set(drawing.id, drawing);
+    const reference = runtime.drawingStore.takeReference(drawing.id);
 
     if (isNew) {
-      addSeenDrawing(runtime, drawing);
+      addSeenDrawing(runtime, drawing, reference);
+      continue;
+    }
+
+    if (reference !== null) {
+      registerAnchoredDrawing(runtime, drawing, reference);
     }
   }
 }
@@ -66,8 +85,12 @@ function moveStoredDrawing(runtime: TrackingRuntime, drawing: Drawing): void {
   runtime.drawingStore.updateDrawing(color === undefined ? drawing : { ...drawing, color });
 }
 
+function isCurrentRegistration(runtime: TrackingRuntime, update: TrackingUpdate): boolean {
+  return runtime.registrationById.get(update.drawingId) === update.registrationId;
+}
+
 function applyUpdate(runtime: TrackingRuntime, update: TrackingUpdate): void {
-  if (!runtime.trackedIds.has(update.drawingId)) {
+  if (!isCurrentRegistration(runtime, update) || !runtime.trackedIds.has(update.drawingId)) {
     return;
   }
 
@@ -110,7 +133,7 @@ async function relocateDrawing(runtime: TrackingRuntime, drawing: Drawing): Prom
 
   runtime.lostIds.delete(drawing.id);
   runtime.pointRetry.forgetLoss(drawing.id);
-  registerDrawing(runtime, relocation.drawing, relocation.reference);
+  registerAnchoredDrawing(runtime, relocation.drawing, relocation.reference);
   moveStoredDrawing(runtime, relocation.drawing);
 }
 
@@ -147,6 +170,8 @@ function createRuntime(request: TrackingSessionRequest): TrackingRuntime {
     drawingsById: new Map(),
     trackedIds: new Set(),
     lostIds: new Set(),
+    registrationById: new Map(),
+    nextRegistrationId: INITIAL_REGISTRATION_ID,
     isFrameInFlight: false,
     isStopped: false,
     pointRetry: createPointRetry({

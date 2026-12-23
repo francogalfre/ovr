@@ -47,10 +47,11 @@ export type TrackingUpdate = {
   drawingId: string;
   drawing: Drawing;
   isVisible: boolean;
+  registrationId: number;
 };
 
 export type TrackingEngine = {
-  addDrawing: (drawing: Drawing, reference?: GrayFrame | null) => void;
+  addDrawing: (drawing: Drawing, reference?: GrayFrame | null, registrationId?: number) => void;
   removeDrawing: (drawingId: string) => void;
   processFrame: (frame: GrayFrame) => readonly TrackingUpdate[];
 };
@@ -109,10 +110,16 @@ export type TrackedDrawing = {
   lostFrameCount: number;
   lastSeenAtInMilliseconds: number;
   isVisible: boolean;
+  registrationId: number;
 };
 
 export type TrackingWorkerCommand =
-  | { type: "register"; drawing: Drawing; reference: GrayFrame | null }
+  | {
+      type: "register";
+      drawing: Drawing;
+      reference: GrayFrame | null;
+      registrationId: number;
+    }
   | { type: "unregister"; drawingId: string }
   | { type: "frame"; frame: GrayFrame };
 
@@ -167,6 +174,8 @@ export type TrackingRuntime = TrackingSessionRequest & {
   drawingsById: Map<string, Drawing>;
   trackedIds: Set<string>;
   lostIds: Set<string>;
+  registrationById: Map<string, number>;
+  nextRegistrationId: number;
   isFrameInFlight: boolean;
   isStopped: boolean;
   pointRetry: PointRetry;
