@@ -27,66 +27,80 @@
 
 ## What it is
 
-Point your camera at a task and ask. Ovr answers out loud and draws on the picture what to touch next. It is an open source web app, and you bring your own Gemini or OpenAI key.
+Point your camera at what you are doing and ask. Ovr answers out loud and draws on the picture what to touch next. It is an open source web app that runs on your own Gemini or OpenAI key.
 
 <br>
 
-## What it can do
+## What it does
 
-<div align="center">
+### Marks what you mean
 
-<img src="branding/social/marks.webp" alt="Corners around a cup and a yellow arrow to a gauge on a coffee machine" width="48%">
-<img src="branding/social/diagram.webp" alt="A four step wash cycle diagram over a washing machine" width="48%">
+<p align="center"><img src="branding/social/marks.webp" alt="Corners around the pressure gauge of a coffee machine and a yellow arrow pointing at a cup" width="720"></p>
+
+Ask where something is and Ovr puts four corners around it, or points at it with an arrow.
+
 <br>
-<img src="branding/social/object.webp" alt="A yellow 3D drill shown over a workbench" width="48%">
-<img src="branding/social/hands.webp" alt="A translucent hand turning a knob clockwise" width="48%">
 
-<p><sub>Screenshots of the app in headless Chrome, with photos as the camera and a simulated model. <a href="CREDITS.md#readme-pictures">Photo credits</a>.</sub></p>
+### Draws what you cannot see
 
-</div>
+<p align="center"><img src="branding/social/diagram.webp" alt="A four step wash cycle diagram over a washing machine" width="720"></p>
 
-| it draws | what for |
-| --- | --- |
-| **Marks** | Corners around the thing you ask about, with a name if it helps |
-| **Arrows** | Where to look, or where something goes |
-| **Sketches** | A line drawing of what the camera cannot show |
-| **Diagrams** | Boxes and links, laid out on the screen |
-| **3D objects** | A model over the camera. On a phone it stays where it was put in the room |
-| **Ghost hands** | Translucent hands that show the movement: turn, press, pull |
-| **Step by step** | A task split into steps, each one drawn |
+When words are not enough it draws a sketch or a diagram over the camera, like the order of a wash.
+
+<br>
+
+### Puts things in 3D on your table
+
+<p align="center"><img src="branding/social/object.webp" alt="A 3D Christmas tree shown on a wooden table" width="720"></p>
+
+Name a thing and Ovr builds it from simple solids and shows it over the camera. Keeping it on the table while you move takes a phone with motion sensors, and is still being tested.
+
+<br>
+
+### Shows how with ghost hands
+
+<p align="center"><img src="branding/social/hands.webp" alt="A translucent hand turning the lid of a jar, with an arrow for the direction" width="720"></p>
+
+A translucent hand acts out the movement on the thing itself: turn, press, pull.
+
+<br>
+
+### Takes you step by step
+
+<p align="center"><img src="branding/social/steps.webp" alt="Three steps of building a stool, each with corners on the next thing to take or read" width="720"></p>
+
+Say what you want to make and Ovr splits it into steps. It draws one at a time and moves on when you say so.
+
+<p align="center"><sub>Screenshots of the app in headless Chrome, with photos as the camera and a simulated model. <a href="CREDITS.md#readme-pictures">Photo credits</a>.</sub></p>
 
 <br>
 
 ## How it works
 
-<div align="center">
+<p align="center">
+<picture>
+  <source media="(max-width: 600px)" srcset="branding/social/flow-narrow.svg">
+  <img src="branding/social/flow.svg" alt="Your voice and camera go to the live model. The model calls a tool. The tool draws on the camera. Tracking on your device keeps marks on the thing." width="720">
+</picture>
+</p>
 
-<img src="branding/social/flow.svg" alt="Camera and microphone go to the live model, the model calls a tool, the tool draws on the camera, and tracking moves marks with the thing" width="480">
+Your voice and camera go from the browser straight to the model you chose, with no Ovr server in between. When showing helps, the model calls a tool, and the tool draws on the camera.
 
-</div>
-
-1. Camera and voice go from your browser straight to Google or OpenAI. Ovr has no server that receives them.
-2. When showing helps, the live model calls a tool.
-3. The tool runs in your browser. To find a thing, it asks a second model about one frame.
-4. Tracking on your device moves marks with their things. The Cloudflare Worker only serves files.
+To find a thing, the tool asks a second model about one frame. After that, tracking on your device keeps the mark on it.
 
 <br>
 
 ## Try it
 
-1. Open **[ovr.francogalfre-code.workers.dev](https://ovr.francogalfre-code.workers.dev)**.
-2. Choose a provider, create a key and paste it: [Google AI Studio](https://aistudio.google.com/apikey) or [OpenAI](https://platform.openai.com/api-keys).
-3. Tap Start and allow the camera and microphone.
+Open **[ovr.francogalfre-code.workers.dev](https://ovr.francogalfre-code.workers.dev)**, paste a key from [Google AI Studio](https://aistudio.google.com/apikey) or [OpenAI](https://platform.openai.com/api-keys) and tap Start. Your key stays in your browser, and your provider [bills what you use](documentation/costs.md).
 
-**Cost:** Ovr charges nothing, your provider bills your key. Gemini has a small free tier, OpenAI charges per minute. [Costs and limits](documentation/costs.md).
-
-**Privacy:** your key stays in your browser and Ovr stores no frames. On Gemini's free tier, Google may use what you send. Gemini requires age 18 or older. [Security and privacy](documentation/security.md).
+On Gemini's free tier Google may use what you send, and Gemini requires age 18 or older ([security and privacy](documentation/security.md)).
 
 <br>
 
-## Run it locally
+## Run it
 
-You need [Bun](https://bun.sh) 1.4, a browser with a camera and microphone, and one key. No `.env` files.
+With [Bun](https://bun.sh) 1.4 and no `.env` files, run this and open `http://localhost:5173`.
 
 ```bash
 git clone https://github.com/francogalfre/ovr.git
@@ -95,36 +109,21 @@ bun install
 bun run dev
 ```
 
-Open `http://localhost:5173`.
-
 <br>
 
-## Inside the repository
+## Inside
 
-| folder | what is in it |
-| --- | --- |
-| `applications/web` | The web app people open |
-| `applications/edge` | The Cloudflare Worker that serves it |
-| `applications/mobile`, `meta-quest` | Empty shells for later apps |
-| `packages/contracts` | Shared types and their validation |
-| `packages/shared` | Ovr's voice, skills and tool definitions |
-| `packages/gemini`, `packages/openai` | One package per provider |
-| `packages/live` | The same session and requests for either provider |
-| `packages/drawing` | Everything Ovr draws |
-| `packages/vision` | Everything Ovr sees: outlines and tracking |
-| `packages/copilot` | Session, tools, tasks, memory and keys |
-| `packages/ui` | React components and interface text |
-| `packages/observability` | Logs and local diagnostics |
+<p align="center"><img src="branding/social/layers.svg" alt="The code in layers, from top to bottom. Applications: web app and server. ui: screens and text. copilot: session and tools. vision: outlines and tracking. drawing: everything drawn. live: either provider. gemini and openai: one provider each. shared: voice and tools. contracts, the base: types and checks. observability, at the side: local logs." width="480"></p>
 
-The full map is in [engineering](documentation/engineering.md). The source of truth for every rule is [documentation](documentation).
+Dependencies only go down: each layer may use the ones below it, never the ones above. The full map is in [engineering](documentation/engineering.md), and [contributing](CONTRIBUTING.md) follows one request through it.
 
 <br>
 
 ## Status
 
-Early. The maintainer has used it on a phone with a real Gemini key: conversation, marks and room mode worked.
+Early. The maintainer has used it on a phone with a real Gemini key, where conversation, marks and an earlier room mode worked. OpenAI, ghost hands, steps and 3D are still to be tried with a real model; the [plan](documentation/plan.md#not-built-or-not-verified) lists the rest.
 
-A real OpenAI session, ghost hands, step checks and memory are still to be tried with a real model. The full list is in the [plan](documentation/plan.md#not-built-or-not-verified).
+<br>
 
 [Roadmap](documentation/plan.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Feedback](https://github.com/francogalfre/ovr/issues/new?template=feedback.yml) · [Credits and licenses](CREDITS.md)
 
