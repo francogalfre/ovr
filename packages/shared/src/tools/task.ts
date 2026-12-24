@@ -5,6 +5,7 @@ import {
   MAXIMUM_TASK_STEP_COUNT,
   MINIMUM_TASK_STEP_COUNT,
 } from "@ovr/contracts/guide/limits";
+import { DIRECTIONS, MOVEMENTS } from "@ovr/contracts/hands/limits";
 import type { LiveToolDefinition } from "@ovr/contracts/live/contract";
 
 export const START_TASK_TOOL_NAME = "start_task";
@@ -56,6 +57,16 @@ export const START_TASK_TOOL_DEFINITION: LiveToolDefinition = {
                     type: "string",
                     description:
                       "The exact emoji of the thing, to show a picture. Leave it out to mark the real object on camera",
+                  },
+                  movement: {
+                    type: "string",
+                    enum: [...MOVEMENTS],
+                    description: "Hands on the real thing show this physical action",
+                  },
+                  direction: {
+                    type: "string",
+                    enum: [...DIRECTIONS],
+                    description: "clockwise or counterclockwise for turn and screw",
                   },
                 },
                 required: ["name"],

@@ -11,7 +11,7 @@ const ObjectParametersSchema = z.object({
 });
 
 describe("tool catalog", () => {
-  test("offers overlay, find, sketch, diagram, object, room, clear, remember and the task tools with unique names", () => {
+  test("offers overlay, find, sketch, diagram, object, room, hands, clear, remember and the task tools with unique names", () => {
     const names = OVR_TOOL_DEFINITIONS.map((tool) => tool.name);
 
     expect(names).toEqual([
@@ -21,6 +21,7 @@ describe("tool catalog", () => {
       "diagram",
       "object",
       "room",
+      "hands",
       "clear",
       "start_task",
       "next_step",
