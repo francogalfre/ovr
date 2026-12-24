@@ -3,6 +3,14 @@ import { checkStageSupport } from "@ovr/drawing/solid/support";
 
 import { TOUCH_DEVICE_QUERY } from "@/camera/limits";
 
+let isKnownDevice: boolean | null = null;
+
+export function isRoomDevice(browser: Window, logger: Logger): boolean {
+  isKnownDevice ??= canRunRoom(browser, logger);
+
+  return isKnownDevice;
+}
+
 export function canRunRoom(browser: Window, logger: Logger): boolean {
   if (!browser.isSecureContext || !browser.matchMedia(TOUCH_DEVICE_QUERY).matches) {
     return false;

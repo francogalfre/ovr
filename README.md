@@ -82,7 +82,7 @@ The app needs a connection to talk to the provider.
 - Pointing arrows were tried only in headless Chrome, not with a real model. Neither corners nor arrows were tried on a phone.
 - No real GPT-Live session has been tried. OpenAI support is tested only against a simulated provider.
 - Guided tasks, step checks, photo reading, 3D objects and memory have not been tried with a real model.
-- Room mode, which keeps 3D objects in place, is not tried on a real phone, and real sizes are approximate.
+- Room mode starts by itself where the phone supports it and keeps 3D objects and placed sketches where they were drawn. The maintainer tried an earlier version, started from a button, on an iPhone; starting by itself is not tried on a phone, and real sizes are approximate.
 - Tracking, latency and pointing accuracy are not measured. Installing on a home screen is not tried.
 - No native app for phones or Meta Quest, and no wake word.
 

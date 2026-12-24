@@ -18,7 +18,7 @@ export const TASK_MOVES = ["next", "back", "repeat", "stop"] as const;
 export const START_TASK_TOOL_DEFINITION: LiveToolDefinition = {
   name: START_TASK_TOOL_NAME,
   description:
-    "Start a step by step task such as a recipe or an assembly, from your own knowledge or from what you see. Send every step in order. It replaces the task in progress and returns step 1.",
+    "Start a step by step task such as a recipe or an assembly, from your own knowledge or from what you see. Send every step in order, at least two. It replaces the task in progress and returns step 1.",
   parameters: {
     type: "object",
     properties: {
@@ -47,7 +47,8 @@ export const START_TASK_TOOL_DEFINITION: LiveToolDefinition = {
             draw: {
               type: "array",
               maxItems: MAXIMUM_STEP_THING_COUNT,
-              description: "Things this step needs, drawn when the step starts",
+              description:
+                "Things this step needs, drawn when the step starts. Send at least one on every step",
               items: {
                 type: "object",
                 properties: {

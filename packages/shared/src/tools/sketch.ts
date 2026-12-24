@@ -64,7 +64,7 @@ export const SKETCH_TOOL_DEFINITION: LiveToolDefinition = {
         properties: { x: COORDINATE_PARAMETERS, y: COORDINATE_PARAMETERS },
         required: ["x", "y"],
         description:
-          "Center the drawings on this spot of the camera image, from 0 to 1000. Use it for a spot the user points at. It wins over placement",
+          "Center the drawings on this spot of the camera image, from 0 to 1000. Use it for a spot the user points at. It wins over placement. On a supported phone, a drawing put here stays in the room",
       },
       size: {
         type: "string",

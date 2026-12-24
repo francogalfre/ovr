@@ -1,6 +1,6 @@
 import type { RoomVector, SpreadRequest } from "@ovr/drawing/room/geometry";
 
-import { rotate } from "@/room/geometry";
+import { rotate } from "@ovr/drawing/room/cast";
 import { SPACING_RATIO } from "@/room/limits";
 
 export function spreadSideways({ view, widths }: SpreadRequest): RoomVector[] {

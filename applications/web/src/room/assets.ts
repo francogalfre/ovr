@@ -4,6 +4,8 @@ export const ENGINE_DIRECTORY = `room/${ENGINE_VERSION}`;
 
 export const ENGINE_SCRIPT_PATH = `/${ENGINE_DIRECTORY}/xr.js`;
 
+export const ENGINE_SLAM_PATH = `/${ENGINE_DIRECTORY}/xr-slam.js`;
+
 export const ENGINE_LICENSE_PATH = `/${ENGINE_DIRECTORY}/LICENSE.txt`;
 
 export const ENGINE_PACKAGE_NAME = "@8thwall/engine-binary";

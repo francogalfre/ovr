@@ -18,8 +18,15 @@ const MODULE_NAME = "ovr";
 
 const FAILED_STATUS = "failed";
 
+const ASKING_STATUS = "requesting";
+
 export function createEngineAdapter({ loadEngine }: EngineDependencies): RoomAdapter {
-  const state: EngineState = { engine: null, generation: 0, reality: undefined };
+  const state: EngineState = {
+    engine: null,
+    generation: 0,
+    reality: undefined,
+    isResting: false,
+  };
 
   return {
     start: async (request) => {
@@ -31,6 +38,7 @@ export function createEngineAdapter({ loadEngine }: EngineDependencies): RoomAda
       }
     },
     stop: () => stopEngine(state),
+    rest: (isResting) => restEngine(state, isResting),
     readPoints: () => readWorldPoints(state.reality),
   };
 }
@@ -54,6 +62,10 @@ function createListeningModule(
   return {
     name: MODULE_NAME,
     onCameraStatusChange: ({ status, stream }) => {
+      if (status === ASKING_STATUS) {
+        listeners.onAsking();
+      }
+
       if (stream !== undefined) {
         listeners.onStream(stream);
       }
@@ -97,8 +109,24 @@ function publishReality(
   listeners.onTracking(read.isTracking);
 }
 
+function restEngine(state: EngineState, isResting: boolean): void {
+  if (state.engine === null || state.isResting === isResting) {
+    return;
+  }
+
+  state.isResting = isResting;
+
+  if (isResting) {
+    state.engine.pause();
+    return;
+  }
+
+  state.engine.resume();
+}
+
 function stopEngine(state: EngineState): void {
   state.generation += 1;
+  state.isResting = false;
   state.reality = undefined;
 
   const { engine } = state;

@@ -57,6 +57,10 @@ export function settleRoomAnchor(anchor: RoomAnchor): RoomAnchor {
     settled.target = anchor.target;
   }
 
+  if (anchor.panel !== undefined) {
+    settled.panel = anchor.panel;
+  }
+
   return settled;
 }
 

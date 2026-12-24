@@ -1,7 +1,16 @@
-import type { Object3D, PerspectiveCamera, Scene, Sprite, WebGLRenderer } from "three";
+import type {
+  Mesh,
+  MeshBasicMaterial,
+  Object3D,
+  PerspectiveCamera,
+  PlaneGeometry,
+  Scene,
+  Sprite,
+  WebGLRenderer,
+} from "three";
 
 import type { PixelSize } from "@ovr/contracts/overlay/schema";
-import type { RoomPose, RoomVector } from "@ovr/drawing/room/geometry";
+import type { RoomPanel, RoomPose, RoomVector } from "@ovr/drawing/room/geometry";
 import type { SolidNode } from "@ovr/drawing/solid/schema";
 
 import type { RoomSceneDependencies } from "@/room/schema/scene";
@@ -16,6 +25,7 @@ export type RoomPlacement = {
   label: string;
   isVisible: boolean;
   isBuilding: boolean;
+  panel: RoomPanel | null;
 };
 
 export type NameTagText = {
@@ -50,7 +60,14 @@ export type RoomSignNode = {
   aspect: number;
 };
 
-export type RoomNode = RoomSolidNode | RoomSignNode;
+export type RoomPanelNode = {
+  kind: "panel";
+  model: Object3D;
+  mesh: Mesh<PlaneGeometry, MeshBasicMaterial>;
+  aspect: number;
+};
+
+export type RoomNode = RoomSolidNode | RoomSignNode | RoomPanelNode;
 
 export type PainterState = {
   renderer: WebGLRenderer;
@@ -75,4 +92,5 @@ export type ViewState = {
   painter: RoomPainter | null;
   isLoading: boolean;
   isStopped: boolean;
+  drawn: string;
 };

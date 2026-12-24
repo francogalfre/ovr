@@ -18,7 +18,7 @@ const COORDINATE_PARAMETERS = {
 export const ROOM_TOOL_DEFINITION: LiveToolDefinition = {
   name: ROOM_TOOL_NAME,
   description:
-    "Move, resize or remove one 3D thing that stays in the room. Resize with factor 1.25 for a little bigger, 0.8 for a little smaller. It only works while the user has room mode on.",
+    "Move, resize or remove one thing that stays in the room: a 3D thing or a drawing made with `at`. Resize with factor 1.25 for a little bigger, 0.8 for a little smaller.",
   parameters: {
     type: "object",
     properties: {

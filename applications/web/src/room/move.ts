@@ -75,7 +75,13 @@ function keepAt(
   const turn = turnToward(view.position, spot);
 
   for (const { id, anchor, model } of found) {
-    solidStore.addSolid(id, { model, anchor: { ...anchor, spot, turn } });
+    const moved = { ...anchor, spot, turn };
+
+    if (anchor.panel !== undefined) {
+      moved.panel = { ...anchor.panel, toward: view.position };
+    }
+
+    solidStore.addSolid(id, { model, anchor: moved });
     drawingStore.keepDrawing(id);
   }
 }

@@ -1,38 +1,46 @@
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useEffectEvent, useRef, useSyncExternalStore } from "react";
 
-import { debugLogs } from "@/debug/client";
-import { requestMotionPermission } from "@/room/motion";
-import type { RoomControls, RoomModeRequest } from "@/room/schema/state";
+import type { RoomState } from "@ovr/drawing/room/state";
+
+import { readRoomKeeper } from "@/room/conversation";
+import type { RoomModeRequest } from "@/room/schema/state";
 import { roomStore } from "@/room/store";
-import { canRunRoom } from "@/room/support";
-import { useDismissedFailure } from "@/room/use/dismiss";
-import { enterRoom } from "@/room/use/enter";
-import { useReleaseOnLeave } from "@/room/use/leave";
 
-export function useRoomMode({ releaseCamera }: RoomModeRequest): RoomControls {
+export function useRoomMode({ releaseCamera }: RoomModeRequest): RoomState {
   const state = useSyncExternalStore(roomStore.subscribe, roomStore.getState);
-  const logger = debugLogs.logger("room");
-  const [isSupported] = useState(() => canRunRoom(window, logger));
 
   useReleaseOnLeave(state.isOn, releaseCamera);
-  useDismissedFailure(state.failure !== null);
+  useEndWithScreen();
 
-  return {
-    ...state,
-    isSupported,
-    toggle: () => {
-      if (state.isOn) {
-        roomStore.turnOff();
-        return;
+  return state;
+}
+
+function useReleaseOnLeave(isOn: boolean, releaseCamera: () => void): void {
+  const release = useEffectEvent(releaseCamera);
+
+  useEffect(
+    function releaseRoomCameraOnLeave() {
+      if (isOn) {
+        return () => release();
       }
-
-      void enterRoom({
-        store: roomStore,
-        releaseCamera,
-        requestPermission: () =>
-          requestMotionPermission([DeviceMotionEvent, DeviceOrientationEvent], logger),
-        logger,
-      });
     },
-  };
+    [isOn],
+  );
+}
+
+function useEndWithScreen(): void {
+  const isMounted = useRef(false);
+
+  useEffect(function endRoomWithScreen() {
+    isMounted.current = true;
+
+    return () => {
+      isMounted.current = false;
+      queueMicrotask(() => {
+        if (!isMounted.current) {
+          readRoomKeeper().end();
+        }
+      });
+    };
+  }, []);
 }
