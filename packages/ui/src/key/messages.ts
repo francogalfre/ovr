@@ -5,7 +5,8 @@ export type KeyMessages = {
   label: string;
   geminiPlaceholder: string;
   openaiPlaceholder: string;
-  getOne: string;
+  geminiGetOne: string;
+  openaiGetOne: string;
   rememberLabel: string;
   startLabel: string;
   changeKeyLabel: string;
@@ -28,7 +29,8 @@ const SPANISH_MESSAGES = {
   label: "Clave de API",
   geminiPlaceholder: "Pegá tu clave de Gemini",
   openaiPlaceholder: "Pegá tu clave de OpenAI",
-  getOne: "Conseguir",
+  geminiGetOne: "Conseguir una clave de Gemini",
+  openaiGetOne: "Conseguir una clave de OpenAI",
   rememberLabel: "Recordar en este dispositivo",
   startLabel: "Empezar",
   changeKeyLabel: "Cambiar clave",
@@ -53,7 +55,8 @@ const ENGLISH_MESSAGES = {
   label: "API key",
   geminiPlaceholder: "Paste your Gemini key",
   openaiPlaceholder: "Paste your OpenAI key",
-  getOne: "Get one",
+  geminiGetOne: "Get a Gemini key",
+  openaiGetOne: "Get an OpenAI key",
   rememberLabel: "Remember on this device",
   startLabel: "Start",
   changeKeyLabel: "Change key",
@@ -101,8 +104,8 @@ export function selectProviderLinkMessages(
   provider: Provider,
 ): ProviderLinkMessages {
   if (provider === "openai") {
-    return { text: messages.getOne, url: "https://platform.openai.com/api-keys" };
+    return { text: messages.openaiGetOne, url: "https://platform.openai.com/api-keys" };
   }
 
-  return { text: messages.getOne, url: "https://aistudio.google.com/apikey" };
+  return { text: messages.geminiGetOne, url: "https://aistudio.google.com/apikey" };
 }

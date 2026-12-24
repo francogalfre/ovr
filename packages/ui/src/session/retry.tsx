@@ -1,5 +1,7 @@
 import type { ReactElement } from "react";
 
+import { PRIMARY_CLASS_NAME } from "@ovr/ui/button/classes";
+
 export type RetryButtonProps = {
   label: string;
   onPress: () => void;
@@ -7,11 +9,7 @@ export type RetryButtonProps = {
 
 export function RetryButton({ label, onPress }: RetryButtonProps): ReactElement {
   return (
-    <button
-      type="button"
-      onClick={onPress}
-      className="h-12 rounded-full bg-corona px-8 text-sm font-medium text-umbra hover:bg-corona/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-corona"
-    >
+    <button type="button" onClick={onPress} className={`${PRIMARY_CLASS_NAME} h-12 px-8`}>
       {label}
     </button>
   );

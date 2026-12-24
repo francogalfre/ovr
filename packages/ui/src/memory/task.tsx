@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 
 import type { ShownTask } from "@ovr/copilot/memory/schema";
+import { OUTLINE_CLASS_NAME } from "@ovr/ui/button/classes";
 import type { MemoryLanguageMessages } from "@ovr/ui/memory/schema";
 
 export type MemoryTaskProps = {
@@ -12,7 +13,7 @@ export type MemoryTaskProps = {
 export function MemoryTask({ current, messages, onDelete }: MemoryTaskProps): ReactElement {
   return (
     <section>
-      <h3 className="mb-1 font-medium">{messages.task}</h3>
+      <h3 className="mb-2 font-medium">{messages.task}</h3>
       {current === null ? (
         <p className="text-gris">{messages.nothing}</p>
       ) : (
@@ -25,7 +26,7 @@ export function MemoryTask({ current, messages, onDelete }: MemoryTaskProps): Re
             type="button"
             aria-label={`${messages.remove}: ${current.task.title}`}
             onClick={onDelete}
-            className="shrink-0 rounded-full border border-gris/50 px-3 py-1 text-gris hover:text-corona focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-corona"
+            className={`${OUTLINE_CLASS_NAME} shrink-0 text-gris hover:text-corona`}
           >
             {messages.remove}
           </button>

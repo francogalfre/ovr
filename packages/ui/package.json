@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./button/classes": "./src/button/classes.ts",
     "./debug/messages": "./src/debug/messages.ts",
     "./debug/schema": "./src/debug/schema.ts",
     "./key/error": "./src/key/error.ts",

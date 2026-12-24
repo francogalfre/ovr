@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import { handsStore } from "@ovr/drawing/hands/store";
 import type { KeyStore } from "@ovr/contracts/key/schema";
 import type { Provider } from "@ovr/contracts/provider/schema";
+import { ROW_CLASS_NAME } from "@ovr/ui/button/classes";
 import { selectKeyMessages } from "@ovr/ui/key/messages";
 import { useKey } from "@ovr/ui/key/use";
 
@@ -34,11 +35,7 @@ export function KeyForgetButton({
   }
 
   return (
-    <button
-      type="button"
-      onClick={forget}
-      className="pointer-events-auto flex min-h-12 w-full items-center rounded-none text-left text-sm text-corona hover:text-gris focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-corona"
-    >
+    <button type="button" onClick={forget} className={ROW_CLASS_NAME}>
       {messages.forgetLabel}
     </button>
   );

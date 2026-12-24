@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ReactElement } from "react";
 
+import { OUTLINE_CLASS_NAME } from "@ovr/ui/button/classes";
 import type { MemoryLanguageMessages } from "@ovr/ui/memory/schema";
 
 export type MemoryEraserProps = {
@@ -28,17 +29,17 @@ export function MemoryEraser({ messages, isBusy, onErase }: MemoryEraserProps): 
   }
 
   return (
-    <div className="flex flex-col items-start gap-2 border-t border-gris/25 pt-4">
+    <div className="flex flex-col items-start gap-3 border-t border-gris/25 pt-6">
       <button
         type="button"
         onClick={press}
         aria-disabled={isBusy}
         onBlur={() => setIsConfirming(false)}
-        className="rounded-full border border-gris/50 px-4 py-2 text-sm text-corona hover:bg-corona/15 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-corona"
+        className={`${OUTLINE_CLASS_NAME} text-corona`}
       >
         {isBusy ? messages.erasing : idleLabel}
       </button>
-      <p role="status" className="text-sm text-gris">
+      <p role="status" className="text-xs leading-[18px] text-gris">
         {isBusy ? messages.erasing : idleHint}
       </p>
     </div>
