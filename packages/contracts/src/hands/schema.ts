@@ -81,7 +81,7 @@ export const HandsArgumentsSchema = z
     hands: z
       .array(requestedHandSchema.nullable().catch(null))
       .transform((hands) => hands.filter((hand) => hand !== null).slice(0, MAXIMUM_HAND_COUNT))
-      .pipe(z.array(z.custom<RequestedHand>()).min(1)),
+      .refine((hands) => hands.length > 0, "No hand is usable"),
     order: z.enum(HAND_ORDERS).default("together").catch("together"),
   })
   .transform(({ hands, order }) => ({ hands: completeHands(hands, order), order }));

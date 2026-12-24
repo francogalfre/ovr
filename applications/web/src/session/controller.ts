@@ -65,6 +65,7 @@ function abandonSession(resources: SessionResources, dependencies: SessionDepend
   muteMicrophone(resources, dependencies, false);
   releaseSessionResources(resources);
   dependencies.forgetSearchView();
+  dependencies.forgetShownHands();
 }
 
 function resetMessages(dependencies: SessionDependencies): void {

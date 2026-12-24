@@ -12,6 +12,8 @@ const MAXIMUM_STAGE_RESTART_COUNT = 3;
 
 const REFRESH_INTERVAL_IN_MILLISECONDS = 100;
 
+const STEADY_STAGE_IN_MILLISECONDS = 30_000;
+
 export type HandsSyncRequest = {
   drawingStore: DrawingStore;
   handsStore: HandsStore;
@@ -20,26 +22,34 @@ export type HandsSyncRequest = {
   createStage: (onContextLost: () => void) => Promise<HandsStage>;
   reportFailure: (reason: string) => void;
   readTimeInMilliseconds: () => number;
+  startRepeating: (task: () => void, intervalInMilliseconds: number) => () => void;
 };
 
 export type HandsSync = { stop: () => void };
 
-type State = { request: HandsSyncRequest; stage: Promise<HandsStage> | null; restartCount: number };
+type State = {
+  request: HandsSyncRequest;
+  stage: Promise<HandsStage> | null;
+  stopRefreshing: (() => void) | null;
+  restartCount: number;
+  lostAtInMilliseconds: number;
+};
 
 export function startHandsSync(request: HandsSyncRequest): HandsSync {
-  const state: State = { request, stage: null, restartCount: 0 };
-  const unsubscribe = request.drawingStore.subscribe(() => {
-    forgetRemoved(request);
-    refresh(state);
-  });
-  const timer = setInterval(() => refresh(state), REFRESH_INTERVAL_IN_MILLISECONDS);
+  const state: State = {
+    request,
+    stage: null,
+    stopRefreshing: null,
+    restartCount: 0,
+    lostAtInMilliseconds: 0,
+  };
+  const unsubscribe = request.drawingStore.subscribe(() => refresh(state));
 
   refresh(state);
 
   return {
     stop: () => {
       unsubscribe();
-      clearInterval(timer);
       release(state);
     },
   };
@@ -47,9 +57,15 @@ export function startHandsSync(request: HandsSyncRequest): HandsSync {
 
 function refresh(state: State): void {
   if (listPlacements(state.request).length === 0) {
+    state.restartCount = 0;
     release(state);
     return;
   }
+
+  state.stopRefreshing ??= state.request.startRepeating(
+    () => refresh(state),
+    REFRESH_INTERVAL_IN_MILLISECONDS,
+  );
 
   const current = (state.stage ??= state.request.createStage(() => restart(state)));
 
@@ -69,6 +85,13 @@ async function show(state: State, current: Promise<HandsStage>): Promise<void> {
 }
 
 function restart(state: State): void {
+  const now = state.request.readTimeInMilliseconds();
+
+  if (now - state.lostAtInMilliseconds >= STEADY_STAGE_IN_MILLISECONDS) {
+    state.restartCount = 0;
+  }
+
+  state.lostAtInMilliseconds = now;
   state.restartCount += 1;
   state.request.reportFailure("context lost");
 
@@ -93,19 +116,11 @@ function release(state: State): void {
   const released = state.stage;
 
   state.stage = null;
+  state.stopRefreshing?.();
+  state.stopRefreshing = null;
   released
     ?.then((stage) => stage.dispose())
     .catch((error: Error) => state.request.reportFailure(error.message));
-}
-
-function forgetRemoved({ drawingStore, handsStore }: HandsSyncRequest): void {
-  const drawnIds = new Set(drawingStore.getDrawings().map((entry) => entry.drawing.id));
-
-  for (const id of handsStore.listIds()) {
-    if (!drawnIds.has(id)) {
-      handsStore.remove(id);
-    }
-  }
 }
 
 export function listPlacements(request: HandsSyncRequest): HandPlacement[] {

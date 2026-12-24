@@ -115,6 +115,7 @@ export function createBrowserSessionDependencies(
     readMemoryContext: () => describeMemory(memoryStore.getSnapshot()),
     endTask: memoryStore.endConversation,
     forgetSearchView: searchStore.forgetView,
+    forgetShownHands: handsStore.forgetShow,
   };
 }
 

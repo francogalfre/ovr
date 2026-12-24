@@ -22,6 +22,7 @@ export type HandsStore = {
   listIds: () => string[];
   keepShow: (show: HandsShow) => void;
   readShow: () => HandsShow | null;
+  forgetShow: () => void;
 };
 
 export function createHandsStore(): HandsStore {
@@ -48,10 +49,23 @@ export function createHandsStore(): HandsStore {
       lastShow = show;
     },
     readShow: () => lastShow,
+    forgetShow: () => {
+      lastShow = null;
+    },
   };
 }
 
 export const handsStore = createHandsStore();
+
+export function forgetRemovedHands(drawingStore: DrawingStore, entries: HandsStore): void {
+  const drawnIds = new Set(drawingStore.getDrawings().map((entry) => entry.drawing.id));
+
+  for (const id of entries.listIds()) {
+    if (!drawnIds.has(id)) {
+      entries.remove(id);
+    }
+  }
+}
 
 export function removeHands(drawingStore: DrawingStore): void {
   for (const { drawing } of drawingStore.getDrawings()) {

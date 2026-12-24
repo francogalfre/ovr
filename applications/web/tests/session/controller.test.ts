@@ -54,6 +54,23 @@ describe("createSessionController", () => {
     expect(forgetCount - afterStart).toBe(2);
   });
 
+  test("drops the remembered hands call when the session ends", async () => {
+    let forgetCount = 0;
+    const harness = createSessionHarness();
+    const controller = createSessionController({
+      ...harness.dependencies,
+      forgetShownHands: () => {
+        forgetCount += 1;
+      },
+    });
+    await controller.start(SETTINGS);
+    const afterStart = forgetCount;
+
+    controller.stop();
+
+    expect(forgetCount - afterStart).toBe(1);
+  });
+
   test("gives OpenAI a voice instruction and a backend instruction", async () => {
     const harness = createSessionHarness();
 

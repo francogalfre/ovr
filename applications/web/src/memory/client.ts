@@ -1,3 +1,4 @@
+import { handsStore } from "@ovr/drawing/hands/store";
 import { drawingStore } from "@ovr/drawing/overlay/store";
 
 import { findBrowserStorage } from "@/browser/storage";
@@ -34,7 +35,10 @@ export const memoryPorts: MemoryPorts = {
       memoryStore,
       keyStore,
       preferenceStore,
-      clearDrawings: drawingStore.clearDrawings,
+      clearDrawings: () => {
+        drawingStore.clearDrawings();
+        handsStore.forgetShow();
+      },
       clearLogs: () => debugLogs.clear(),
     }),
 };

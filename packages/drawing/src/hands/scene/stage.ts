@@ -55,21 +55,35 @@ export function createHandsStage(request: HandsStageRequest): HandsStage {
   };
 }
 
-function createState({ container, environment, assets }: HandsStageRequest): State {
-  const ghost = createGhost();
+function createState(request: HandsStageRequest): State {
+  const surfaces = createSurfaces(request.container, request.environment);
+
+  try {
+    return buildState(request, surfaces);
+  } catch (error) {
+    surfaces.dispose();
+    throw error;
+  }
+}
+
+function buildState(
+  { container, environment, assets }: HandsStageRequest,
+  surfaces: Surfaces,
+): State {
+  const palette = readDrawingPalette(container, getComputedStyle);
 
   return {
     environment,
-    surfaces: createSurfaces(container, environment),
+    surfaces,
     cast: {
       assets,
-      ghost,
+      ghost: createGhost(),
       actors: new Map(),
       startedAt: new Map(),
       hands: new Scene(),
       occluders: new Scene(),
     },
-    palette: readDrawingPalette(container, getComputedStyle),
+    palette,
     placements: [],
     size: { width: 0, height: 0 },
     frameId: null,

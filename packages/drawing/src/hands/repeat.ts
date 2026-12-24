@@ -1,7 +1,7 @@
 // A live model often sends the same call twice: the second one is answered from the first.
 import type { HandsArguments } from "@ovr/contracts/hands/schema";
 
-import type { HandsRun, HandsShow } from "@ovr/drawing/hands/schema";
+import type { HandsDependencies, HandsRun, HandsShow } from "@ovr/drawing/hands/schema";
 import { normalizeTarget } from "@ovr/drawing/overlay/targets";
 
 export function describeRequest({ hands, order }: HandsArguments): string {
@@ -19,19 +19,20 @@ export function isStillWanted({ generation, clearCount, dependencies }: HandsRun
   );
 }
 
-export function isRepeated(show: HandsShow, key: string): boolean {
-  if (show.key !== key || !isStillWanted(show.run)) {
+export function isRepeated(show: HandsShow, key: string, dependencies: HandsDependencies): boolean {
+  if (
+    show.key !== key ||
+    !dependencies.handsStore.isCurrent(show.generation) ||
+    dependencies.solidStore.readClearCount() !== show.clearCount
+  ) {
     return false;
   }
 
-  return !show.isSettled || isOnScreen(show.run);
+  return !show.isSettled || isOnScreen(show.callId, dependencies);
 }
 
-function isOnScreen({ callId, dependencies }: HandsRun): boolean {
-  return dependencies.drawingStore
+function isOnScreen(callId: string, { drawingStore, handsStore }: HandsDependencies): boolean {
+  return drawingStore
     .getDrawings()
-    .some(
-      ({ drawing, isVisible }) =>
-        isVisible && dependencies.handsStore.find(drawing.id)?.showId === callId,
-    );
+    .some(({ drawing, isVisible }) => isVisible && handsStore.find(drawing.id)?.showId === callId);
 }

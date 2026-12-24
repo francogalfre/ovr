@@ -1,5 +1,6 @@
 import { useEffect, useReducer, useRef, useState } from "react";
 
+import { handsStore } from "@ovr/drawing/hands/store";
 import { drawingStore } from "@ovr/drawing/overlay/store";
 
 import { chooseInitialCamera, chooseNextCamera } from "@/camera/choose";
@@ -25,6 +26,7 @@ export function useSessionCamera(): SessionCamera {
   function releaseCamera(): void {
     state.leaveCamera();
     dropCameraDrawings(drawingStore);
+    handsStore.forgetShow();
   }
 
   function switchCamera(beforeRelease?: (next: CameraChoice) => void): void {

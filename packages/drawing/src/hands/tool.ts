@@ -4,6 +4,7 @@ import type { LiveToolCall, LiveToolOutput } from "@ovr/contracts/live/contract"
 import type { NormalizedBox } from "@ovr/contracts/overlay/schema";
 import { OVERLAY_CAPTURE_WIDTH_IN_PIXELS } from "@ovr/contracts/overlay/limits";
 import type { PointFound } from "@ovr/contracts/point/schema";
+import type { ReferenceFrame } from "@ovr/contracts/overlay/drawing";
 import { NOOP_LOGGER } from "@ovr/observability/logger";
 
 import { describeRequest, isRepeated, isStillWanted } from "@ovr/drawing/hands/repeat";
@@ -22,7 +23,7 @@ import { normalizeTarget } from "@ovr/drawing/overlay/targets";
 
 export const HANDS_ANSWER_IN_MILLISECONDS = 3000;
 
-const UNSEEN_BOX_SIDE = 160;
+const UNSEEN_BOX_SIDE_IN_PICTURE_UNITS = 160;
 
 const INVALID_ARGUMENTS_MESSAGE =
   "Hands arguments are invalid. Send hands, each with a target and a movement.";
@@ -59,8 +60,8 @@ export async function answerHandsToolCall(
   const key = describeRequest(parsed.data);
   const previous = dependencies.handsStore.readShow();
 
-  if (previous !== null && isRepeated(previous, key)) {
-    const repeated = await answerInTime(previous);
+  if (previous !== null && isRepeated(previous, key, dependencies)) {
+    const repeated = await answerInTime(previous.answer, parsed.data, dependencies);
 
     return repeated.output;
   }
@@ -76,19 +77,21 @@ export async function answerHandsToolCall(
     clearCount: dependencies.solidStore.readClearCount(),
   };
   const show = startShow(key, run);
-  const answer = await answerInTime(show);
+  const answer = await answerInTime(show.answer, run.request, dependencies);
 
   if (!show.isSettled) {
-    void announceLate(show);
+    void announceLate(run, show.answer);
   }
 
   return answer.output;
 }
 
 function startShow(key: string, run: HandsRun): HandsShow {
-  const show: HandsShow = { key, run, answer: present(run), isSettled: false };
+  const { callId, generation, clearCount, dependencies } = run;
+  const answer = present(run);
+  const show: HandsShow = { key, callId, generation, clearCount, answer, isSettled: false };
 
-  run.dependencies.handsStore.keepShow(show);
+  dependencies.handsStore.keepShow(show);
   void show.answer.then(() => {
     show.isSettled = true;
   });
@@ -96,22 +99,31 @@ function startShow(key: string, run: HandsRun): HandsShow {
   return show;
 }
 
-function answerInTime({ run, answer }: HandsShow): Promise<HandsAnswer> {
-  const stillLooking = run.request.hands.map(({ target }) => target);
-  const early = run.dependencies.solidClock
+function answerInTime(
+  answer: Promise<HandsAnswer>,
+  request: HandsArguments,
+  { solidClock }: HandsDependencies,
+): Promise<HandsAnswer> {
+  const stillLooking = request.hands.map(({ target }) => target);
+  const early = solidClock
     .wait(HANDS_ANSWER_IN_MILLISECONDS)
     .then(() => ({ output: { stillLooking, reason: STILL_LOOKING_ADVICE }, missing: [] }));
 
   return Promise.race([answer, early]);
 }
 
-async function announceLate({ run, answer }: HandsShow): Promise<void> {
+async function announceLate(run: HandsRun, answer: Promise<HandsAnswer>): Promise<void> {
   const { missing } = await answer;
 
   if (isStillWanted(run)) {
     announceUnmarked(run.dependencies, missing);
   }
 }
+
+type TargetSearch = {
+  points: ReadonlyMap<string, PointFound>;
+  reference: ReferenceFrame | null;
+};
 
 async function present(run: HandsRun): Promise<HandsAnswer> {
   try {
@@ -134,7 +146,7 @@ async function present(run: HandsRun): Promise<HandsAnswer> {
   }
 }
 
-async function locateTargets({ request, dependencies }: HandsRun) {
+async function locateTargets({ request, dependencies }: HandsRun): Promise<TargetSearch> {
   const labels = new Map(request.hands.map(({ target }) => [normalizeTarget(target), target]));
   const reference = dependencies.captureReference?.() ?? null;
   const image = await encodeImage(await dependencies.capture(OVERLAY_CAPTURE_WIDTH_IN_PIXELS));
@@ -149,10 +161,7 @@ async function locateTargets({ request, dependencies }: HandsRun) {
   return { points, reference };
 }
 
-function showHands(
-  run: HandsRun,
-  { points, reference }: Awaited<ReturnType<typeof locateTargets>>,
-): HandsAnswer {
+function showHands(run: HandsRun, { points, reference }: TargetSearch): HandsAnswer {
   const shown: HandAction[] = [];
   const missing: string[] = [];
 
@@ -176,7 +185,7 @@ type Addition = {
   action: HandAction;
   index: number;
   found: PointFound;
-  reference: Awaited<ReturnType<typeof locateTargets>>["reference"];
+  reference: TargetSearch["reference"];
 };
 
 function addHand({ run, action, index, found, reference }: Addition): void {
@@ -210,10 +219,10 @@ function selectBox(found: PointFound): NormalizedBox {
   const center = normalizedPoint(found.point);
 
   return {
-    x: center.x - UNSEEN_BOX_SIDE / 2,
-    y: center.y - UNSEEN_BOX_SIDE / 2,
-    width: UNSEEN_BOX_SIDE,
-    height: UNSEEN_BOX_SIDE,
+    x: center.x - UNSEEN_BOX_SIDE_IN_PICTURE_UNITS / 2,
+    y: center.y - UNSEEN_BOX_SIDE_IN_PICTURE_UNITS / 2,
+    width: UNSEEN_BOX_SIDE_IN_PICTURE_UNITS,
+    height: UNSEEN_BOX_SIDE_IN_PICTURE_UNITS,
   };
 }
 

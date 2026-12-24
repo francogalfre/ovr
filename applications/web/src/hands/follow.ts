@@ -1,6 +1,7 @@
 // Loads the hands only when a mark asks for them, so the first screen does not carry them.
 import type { RefObject } from "react";
 
+import { forgetRemovedHands } from "@ovr/drawing/hands/store";
 import type { HandsStore } from "@ovr/drawing/hands/store";
 import type { HandsSync } from "@ovr/drawing/hands/sync";
 import type { DrawingStore } from "@ovr/contracts/overlay/drawing";
@@ -38,7 +39,10 @@ export function followHands(request: HandsFollowRequest): () => void {
         reportFailure(error.message);
       });
   };
-  const unsubscribe = request.drawingStore.subscribe(load);
+  const unsubscribe = request.drawingStore.subscribe(() => {
+    forgetRemovedHands(request.drawingStore, request.handsStore);
+    load();
+  });
 
   load();
 
@@ -51,6 +55,12 @@ export function followHands(request: HandsFollowRequest): () => void {
 
 function reportFailure(reason: string): void {
   debugLogs.logger("overlay").warn("hands.stage", { reason });
+}
+
+function repeatInBrowser(task: () => void, intervalInMilliseconds: number): () => void {
+  const timer = setInterval(task, intervalInMilliseconds);
+
+  return () => clearInterval(timer);
 }
 
 async function startSync(request: HandsFollowRequest): Promise<HandsSync> {
@@ -78,5 +88,6 @@ async function startSync(request: HandsFollowRequest): Promise<HandsSync> {
     },
     reportFailure,
     readTimeInMilliseconds: () => performance.now(),
+    startRepeating: repeatInBrowser,
   });
 }

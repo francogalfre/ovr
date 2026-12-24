@@ -25,7 +25,9 @@ export type HandsAnswer = { output: LiveToolOutput; missing: string[] };
 
 export type HandsShow = {
   key: string;
-  run: HandsRun;
+  callId: string;
+  generation: number;
+  clearCount: number;
   answer: Promise<HandsAnswer>;
   isSettled: boolean;
 };

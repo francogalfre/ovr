@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 
+import { handsStore } from "@ovr/drawing/hands/store";
 import type { KeyStore } from "@ovr/contracts/key/schema";
 import type { Provider } from "@ovr/contracts/provider/schema";
 
@@ -29,6 +30,7 @@ export function KeyForgetButton({
 
   function forget(): void {
     store.forgetKey();
+    handsStore.forgetShow();
     onForgotten?.();
   }
 

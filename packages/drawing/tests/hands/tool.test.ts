@@ -50,6 +50,7 @@ function createHandsHarness(found = [KNOB]) {
       createStage: () => Promise.withResolvers<never>().promise,
       reportFailure: () => {},
       readTimeInMilliseconds: () => 5000,
+      startRepeating: () => () => {},
     });
 
   const passDeadline = () => timers.forEach((resolve) => resolve());
@@ -172,6 +173,28 @@ describe("hands tool", () => {
 
     expect(harness.pointRequests).toHaveLength(2);
     expect(harness.listIds()).toEqual(["call-2-hands-1"]);
+  });
+
+  test("remembers a call without its key, camera or model, and drops it on request", async () => {
+    const harness = createHandsHarness();
+    await harness.answer("call-1", TURN);
+    const show = harness.dependencies.handsStore.readShow();
+
+    expect(Object.keys(show ?? {}).toSorted()).toEqual([
+      "answer",
+      "callId",
+      "clearCount",
+      "generation",
+      "isSettled",
+      "key",
+    ]);
+    expect(JSON.stringify([show, await show?.answer])).not.toContain(harness.dependencies.apiKey);
+
+    harness.dependencies.handsStore.forgetShow();
+    expect(harness.dependencies.handsStore.readShow()).toBeNull();
+
+    await harness.answer("call-2", TURN);
+    expect(harness.pointRequests).toHaveLength(2);
   });
 
   test("says it is still looking and then that the thing was not found", async () => {

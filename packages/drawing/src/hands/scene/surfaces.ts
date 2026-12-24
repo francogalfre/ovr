@@ -24,7 +24,6 @@ export function createSurfaces(
   container: HTMLElement,
   environment: HandsStageEnvironment,
 ): Surfaces {
-  const renderer = new WebGLRenderer({ alpha: true, premultipliedAlpha: true });
   const canvas = environment.document.createElement("canvas");
   const flat = canvas.getContext("2d");
   const camera = new PerspectiveCamera(FIELD_OF_VIEW_IN_DEGREES);
@@ -33,6 +32,8 @@ export function createSurfaces(
   if (flat === null) {
     throw new Error("The arrow canvas has no 2D context");
   }
+
+  const renderer = new WebGLRenderer({ alpha: true, premultipliedAlpha: true });
 
   const reportLoss = (event: Event): void => {
     event.preventDefault();
