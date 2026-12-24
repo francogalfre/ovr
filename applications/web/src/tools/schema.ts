@@ -1,3 +1,4 @@
+import type { answerOverlayToolCall } from "@ovr/drawing/overlay/tool";
 import type { AnswerFetcher } from "@ovr/contracts/answer/schema";
 import type { TaskStep } from "@ovr/contracts/guide/task";
 import type { DrawingStore, ReferenceFrame } from "@ovr/contracts/overlay/drawing";
@@ -59,4 +60,8 @@ export type ProblemMarkRequest = {
 export type RememberDependencies = {
   memoryStore: Pick<MemoryStore, "remember">;
   readHeldKeys: () => readonly string[];
+};
+
+export type OverlayToolModule = {
+  answerOverlayToolCall: typeof answerOverlayToolCall;
 };

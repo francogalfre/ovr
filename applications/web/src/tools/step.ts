@@ -6,9 +6,9 @@ import type { TaskStep, TaskThing } from "@ovr/contracts/guide/task";
 import type { TaskMachine } from "@ovr/shared/guide/schema";
 import { OVERLAY_TOOL_NAME } from "@ovr/shared/tools/overlay";
 import { SKETCH_TOOL_NAME } from "@ovr/shared/tools/sketch";
-import { answerOverlayToolCall } from "@ovr/drawing/overlay/tool";
 
 import { guardDrawingStore } from "@/session/guard";
+import { loadOverlayTool } from "@/tools/marking";
 import type { StepDrawingReport, ToolDependencies } from "@/tools/schema";
 import { answerSketchToolCall } from "@/tools/sketch";
 
@@ -94,6 +94,7 @@ async function markThings(
   }
 
   const items = things.map(({ name }) => ({ kind: "box", target: name }));
+  const { answerOverlayToolCall } = await loadOverlayTool();
   const output = await answerOverlayToolCall(
     {
       callId: `${STEP_CALL_PREFIX}${callId}-marks`,

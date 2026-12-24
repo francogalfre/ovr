@@ -3,8 +3,6 @@ import type { Logger, Span } from "@ovr/observability/schema";
 import type { LiveToolCall, LiveToolOutput } from "@ovr/contracts/live/contract";
 import { OverlayArgumentsSchema } from "@ovr/contracts/overlay/schema";
 import type { OverlayOutput } from "@ovr/contracts/overlay/schema";
-import { findPoints } from "@ovr/live/point/point";
-import type { PointFetcher } from "@ovr/contracts/point/schema";
 
 import { addDrawings } from "@ovr/drawing/overlay/add";
 import { buildDrawingBatch } from "@ovr/drawing/overlay/batch";
@@ -13,27 +11,13 @@ import { describeOverlayFailure, OverlayFailureSchema } from "@ovr/drawing/overl
 import { locateTargets } from "@ovr/drawing/overlay/locate";
 import { describeDroppedFigures, reportMissing } from "@ovr/drawing/overlay/report";
 import type { OverlayCall } from "@ovr/drawing/overlay/contract";
-import type {
-  LocatedTargets,
-  OverlayPointLookup,
-  OverlayToolDependencies,
-} from "@ovr/drawing/overlay/schema";
+import type { LocatedTargets, OverlayToolDependencies } from "@ovr/drawing/overlay/schema";
 import { collectOutlineTargets, collectTargets } from "@ovr/drawing/overlay/targets";
 
 const STILL_LOOKING_ADVICE =
   "Still looking for these. Say you are looking. Do not say anything is marked yet; the mark appears by itself.";
 
 const MILLISECONDS_PER_SECOND = 1000;
-
-export function createOverlayPointLookup(fetch: PointFetcher, logger?: Logger): OverlayPointLookup {
-  return (request) => {
-    if (logger === undefined) {
-      return findPoints({ ...request, fetch });
-    }
-
-    return findPoints({ ...request, fetch, logger });
-  };
-}
 
 export async function answerOverlayToolCall(
   toolCall: LiveToolCall,

@@ -1,6 +1,6 @@
 import { cutBrowserOutlines } from "@ovr/vision/contour/browser";
 import { addDeviceOutlines } from "@ovr/vision/contour/lookup";
-import { createOverlayPointLookup } from "@ovr/drawing/overlay/tool";
+import { createOverlayPointLookup } from "@ovr/drawing/overlay/lookup";
 import { createReferenceCapture } from "@ovr/vision/tracking/capture";
 import { createRelocation } from "@ovr/vision/tracking/relocate";
 
