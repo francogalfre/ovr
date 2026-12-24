@@ -174,6 +174,35 @@ export function createNoiseFrame(offsetX: number, offsetY: number): GrayFrame {
   return { width, height, pixels };
 }
 
+export type FrameMotion = {
+  scale: number;
+  turnInRadians: number;
+};
+
+export function moveWithFrame(motion: FrameMotion, point: PixelPoint): PixelPoint {
+  const cosine = Math.cos(motion.turnInRadians) * motion.scale;
+  const sine = Math.sin(motion.turnInRadians) * motion.scale;
+  const x = point.x - 320;
+  const y = point.y - 180;
+
+  return { x: 320 + cosine * x - sine * y, y: 180 + sine * x + cosine * y };
+}
+
+export function createMovedNoiseFrame(motion: FrameMotion): GrayFrame {
+  const width = 640;
+  const height = 360;
+  const pixels = new Uint8Array(width * height);
+  const back = { scale: 1 / motion.scale, turnInRadians: -motion.turnInRadians };
+
+  for (let index = 0; index < pixels.length; index += 1) {
+    const source = moveWithFrame(back, { x: index % width, y: Math.floor(index / width) });
+
+    pixels[index] = noiseValue(source.x, source.y);
+  }
+
+  return { width, height, pixels };
+}
+
 export function createSteppingClock(stepInMilliseconds: number): () => number {
   let nowInMilliseconds = 0;
 

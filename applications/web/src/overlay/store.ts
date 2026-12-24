@@ -9,6 +9,7 @@ import type {
   DrawingStore,
   ReferenceFrame,
 } from "@ovr/contracts/overlay/drawing";
+import type { NormalizedPoint } from "@ovr/contracts/overlay/schema";
 import type { FigureColor } from "@ovr/contracts/overlay/figures";
 
 function notifyListeners(state: DrawingStoreState): void {
@@ -38,8 +39,32 @@ function replaceDrawing(
   entry: DrawingEntry,
   drawing: Drawing,
   nowInMilliseconds: number,
+  shouldMorph: boolean,
 ): DrawingEntry {
-  return { ...changeVisibility(entry, true, nowInMilliseconds), drawing };
+  const replaced = { ...changeVisibility(entry, true, nowInMilliseconds), drawing };
+
+  if (!shouldMorph || entry.drawing.kind !== "outline" || drawing.kind !== "outline") {
+    return replaced;
+  }
+
+  if (areRingsEqual(entry.drawing.points, drawing.points)) {
+    return replaced;
+  }
+
+  return {
+    ...replaced,
+    morph: { points: entry.drawing.points, startedAtInMilliseconds: nowInMilliseconds },
+  };
+}
+
+function areRingsEqual(
+  first: readonly NormalizedPoint[],
+  second: readonly NormalizedPoint[],
+): boolean {
+  return (
+    first.length === second.length &&
+    first.every((point, index) => point.x === second[index]?.x && point.y === second[index]?.y)
+  );
 }
 
 function addDrawing(
@@ -64,7 +89,9 @@ function addDrawing(
     setEntries(
       state,
       state.entries.map((entry) =>
-        entry.drawing.id === drawing.id ? replaceDrawing(entry, drawing, state.clock()) : entry,
+        entry.drawing.id === drawing.id
+          ? replaceDrawing(entry, drawing, createdAtInMilliseconds, true)
+          : entry,
       ),
     );
     return;
@@ -83,7 +110,9 @@ function updateDrawing(state: DrawingStoreState, drawing: Drawing): void {
   setEntries(
     state,
     state.entries.map((entry) =>
-      entry.drawing.id === drawing.id ? replaceDrawing(entry, drawing, state.clock()) : entry,
+      entry.drawing.id === drawing.id
+        ? replaceDrawing(entry, drawing, state.clock(), false)
+        : entry,
     ),
   );
 }

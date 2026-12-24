@@ -6,7 +6,13 @@ import { OUTLINE } from "@tests/contour/worker";
 
 const TARGET: OutlineTarget = { box: [100, 100, 500, 500], point: [300, 300] };
 
-const COMMAND = { id: 1, image: "frame", targets: [TARGET, TARGET] };
+const COMMAND = {
+  id: 1,
+  image: "frame",
+  targets: [TARGET, TARGET],
+  kind: "outline",
+  useModel: true,
+} as const;
 
 function createTools(failingCut: number | null) {
   const replies: SegmentationResponse[] = [];
@@ -25,7 +31,7 @@ function createTools(failingCut: number | null) {
 
       cutCount += 1;
 
-      return OUTLINE;
+      return { outline: OUTLINE };
     },
     reply: (response: SegmentationResponse) => replies.push(response),
   };
@@ -65,5 +71,16 @@ describe("answerCommand", () => {
     });
 
     expect(replies).toEqual([{ kind: "failed", id: 1 }]);
+  });
+
+  test("passes on why a correction could not be compared yet", async () => {
+    const { replies, tools } = createTools(null);
+
+    await answerCommand(
+      { ...COMMAND, kind: "correction", targets: [TARGET] },
+      { ...tools, cutTarget: () => ({ outline: null, reason: "pending" }) },
+    );
+
+    expect(replies).toEqual([{ kind: "outline", id: 1, outline: null, reason: "pending" }]);
   });
 });

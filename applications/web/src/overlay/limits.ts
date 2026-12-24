@@ -63,4 +63,6 @@ export const DRAWING_LOST_FADE_OUT_IN_MILLISECONDS = 200;
 
 export const DRAWING_ENTRANCE_INITIAL_SCALE = 0.94;
 
+export const OUTLINE_MORPH_IN_MILLISECONDS = 300;
+
 export const FREEFORM_TARGET = "freeform";

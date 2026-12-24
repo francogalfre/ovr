@@ -3,6 +3,7 @@ import { describe, expect, test } from "bun:test";
 import type { Drawing } from "@ovr/contracts/overlay/drawing";
 
 import { createDrawingStore } from "@/overlay/store";
+import { INITIAL_REGISTRATION_ID } from "@/tracking/limits";
 import { POINT_RETRY_DELAY_IN_MILLISECONDS } from "@/tracking/limits";
 import type { Relocation } from "@/tracking/schema";
 import { startDrawingTracking } from "@/tracking/tracker";
@@ -44,7 +45,14 @@ function createTrackerHarness(relocation: Relocation | null = null) {
   function loseRing(): void {
     worker.emit({
       type: "tracked",
-      updates: [{ drawingId: "ring-1", drawing: createRingDrawing(), isVisible: false }],
+      updates: [
+        {
+          drawingId: "ring-1",
+          drawing: createRingDrawing(),
+          isVisible: false,
+          registrationId: INITIAL_REGISTRATION_ID,
+        },
+      ],
     });
   }
 
@@ -81,6 +89,7 @@ describe("startDrawingTracking", () => {
       type: "register",
       drawing,
       reference: REFERENCE,
+      registrationId: INITIAL_REGISTRATION_ID,
     });
     expect(harness.worker.commands.map((command) => command.type)).toEqual([
       "register",
@@ -119,7 +128,14 @@ describe("startDrawingTracking", () => {
     harness.drawingStore.recolorDrawing(drawing.id, "green");
     harness.worker.emit({
       type: "tracked",
-      updates: [{ drawingId: drawing.id, drawing, isVisible: true }],
+      updates: [
+        {
+          drawingId: drawing.id,
+          drawing,
+          isVisible: true,
+          registrationId: INITIAL_REGISTRATION_ID,
+        },
+      ],
     });
 
     expect(harness.drawingStore.getDrawings()[0]?.drawing.color).toBe("green");
@@ -162,7 +178,14 @@ describe("startDrawingTracking", () => {
     harness.worker.emit({ type: "tracked", updates: [] });
     harness.worker.emit({
       type: "tracked",
-      updates: [{ drawingId: "ring-1", drawing: recovered, isVisible: true }],
+      updates: [
+        {
+          drawingId: "ring-1",
+          drawing: recovered,
+          isVisible: true,
+          registrationId: INITIAL_REGISTRATION_ID,
+        },
+      ],
     });
     await Promise.resolve();
 

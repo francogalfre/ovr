@@ -1,9 +1,16 @@
 import { useEffect } from "react";
 
-import { stopBrowserOutlines } from "@/contour/browser";
+import {
+  correctBrowserOutline,
+  isBrowserCorrectionAvailable,
+  stopBrowserOutlines,
+} from "@/contour/browser";
+import { createCorrectionCapture } from "@/contour/capture";
+import { createOutlineCorrection } from "@/contour/controller";
 import { createBrowserRelocation } from "@/session/relocation";
 import type { MarkTrackingRequest } from "@/session/schema";
 import { drawingStore } from "@/overlay/store";
+import { scheduleRepeatingTask } from "@/tracking/timer";
 import { startVideoTracking } from "@/tracking/video";
 
 export function useMarkTracking(request: MarkTrackingRequest): void {
@@ -27,11 +34,24 @@ export function useMarkTracking(request: MarkTrackingRequest): void {
         return;
       }
 
-      return startVideoTracking({
+      const stopTracking = startVideoTracking({
         drawingStore,
         videoElement,
         requestPoint: createBrowserRelocation({ provider, apiKey }, videoElement),
       });
+      const correction = createOutlineCorrection({
+        drawingStore,
+        correct: correctBrowserOutline,
+        isCorrectionAvailable: isBrowserCorrectionAvailable,
+        ...createCorrectionCapture(videoElement),
+        schedule: scheduleRepeatingTask,
+        nowInMilliseconds: () => performance.now(),
+      });
+
+      return function stopFollowingMarks(): void {
+        correction.stop();
+        stopTracking();
+      };
     },
     [isSessionActive, cameraTrack, provider, apiKey, videoElementRef],
   );

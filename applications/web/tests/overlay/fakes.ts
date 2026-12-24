@@ -41,7 +41,15 @@ export type RecordedArc = {
   endAngle: number;
 };
 
+export type RecordedCurve = {
+  controlX: number;
+  controlY: number;
+  x: number;
+  y: number;
+};
+
 export type FakeDrawingSurface = DrawingSurface & {
+  curves: RecordedCurve[];
   shadowBlur: number;
   shadowColor: string;
   strokes: RecordedStroke[];
@@ -77,6 +85,7 @@ export function createFakeDrawingSurface(): FakeDrawingSurface {
       globalAlpha = nextGlobalAlpha;
       surface.globalAlphaValues.push(nextGlobalAlpha);
     },
+    curves: [],
     strokes: [],
     fills: [],
     texts: [],
@@ -113,7 +122,8 @@ export function createFakeDrawingSurface(): FakeDrawingSurface {
     lineTo() {
       surface.operations.push("lineTo");
     },
-    quadraticCurveTo() {
+    quadraticCurveTo(controlX: number, controlY: number, x: number, y: number) {
+      surface.curves.push({ controlX, controlY, x, y });
       surface.operations.push("quadraticCurveTo");
     },
     arc(x: number, y: number, radius: number, startAngle: number, endAngle: number) {

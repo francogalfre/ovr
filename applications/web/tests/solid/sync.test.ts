@@ -168,4 +168,23 @@ describe("startSolidSync", () => {
 
     expect(drawingStore.getDrawings()).toHaveLength(solidCount);
   });
+
+  test("follows a target that grows when tracking scales its label", async () => {
+    const { drawingStore, shown, addSolid } = createSync();
+
+    addSolid();
+    await Bun.sleep(0);
+
+    const before = shown.at(-1)?.[0]?.sideInPixels ?? 0;
+    const drawing = drawingStore.getDrawings()[0]?.drawing;
+
+    if (drawing?.kind !== "label") {
+      throw new Error("Expected a label");
+    }
+
+    drawingStore.updateDrawing({ ...drawing, scale: 1.3 });
+    await Bun.sleep(0);
+
+    expect(shown.at(-1)?.[0]?.sideInPixels).toBeCloseTo(before * 1.3, 5);
+  });
 });

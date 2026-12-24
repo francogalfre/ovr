@@ -6,6 +6,7 @@ import { renderLabel } from "@/overlay/kinds/label";
 import { renderOutline } from "@/overlay/kinds/outline";
 import { renderRing } from "@/overlay/kinds/ring";
 import { computeDrawingAppearance } from "@/overlay/motion";
+import { morphOutline } from "@/overlay/morph";
 import { computeBoundsCenter } from "@/overlay/polygon";
 import { projectPoint } from "@/overlay/project";
 import type { PixelPoint } from "@ovr/contracts/overlay/schema";
@@ -96,13 +97,22 @@ function renderDiagramEntry(
 }
 
 export function renderDrawing(entry: DrawingEntry, request: DrawingRenderRequest): void {
-  const { drawing } = entry;
+  const sourceDrawing = entry.drawing;
 
-  if (drawing.kind === "diagram") {
-    renderDiagramEntry(entry, drawing, request);
+  if (sourceDrawing.kind === "diagram") {
+    renderDiagramEntry(entry, sourceDrawing, request);
     return;
   }
 
+  const drawing =
+    sourceDrawing.kind === "outline" && entry.morph !== undefined
+      ? morphOutline(
+          sourceDrawing,
+          entry.morph,
+          request.nowInMilliseconds,
+          request.prefersReducedMotion,
+        )
+      : sourceDrawing;
   const appearance = computeDrawingAppearance(
     entry,
     request.nowInMilliseconds,
