@@ -3,9 +3,18 @@ import type { MicrophoneFailure } from "@ovr/copilot/audio/schema";
 import type { FailurePattern, SessionFailure } from "@ovr/copilot/session/schema";
 
 const FAILURE_PATTERNS: readonly FailurePattern[] = [
+  { failure: "dailyQuota", pattern: /daily_quota|^(?!.*per.?minute).*per.?day/is },
+  {
+    failure: "noCredit",
+    pattern:
+      /\b402\b|no_credit|insufficient_quota|credit_balance_exhausted|(spend|usage)_limit_exceeded/i,
+  },
+  { failure: "unreachable", pattern: /\bunreachable\b/i },
+  { failure: "expired", pattern: /session_expired/i },
+  { failure: "rejectedSetup", pattern: /rejected_setup/i },
   {
     failure: "limit",
-    pattern: /\b(402|429)\b|rate.?limit|quota|billing|credit|resource.?exhausted/i,
+    pattern: /\b429\b|rate.?limit|quota|billing|credit|resource.?exhausted|too_many_requests/i,
   },
   {
     failure: "invalidKey",
@@ -15,7 +24,7 @@ const FAILURE_PATTERNS: readonly FailurePattern[] = [
   {
     failure: "noModelAccess",
     pattern:
-      /\b(403|404)\b|model_not_found|model_unavailable|does not have access|permission.?denied|model.{0,60}not found/i,
+      /\b(403|404)\b|model_not_found|invalid_model|model_unavailable|does not have access|permission.?denied|model.{0,60}not found/i,
   },
 ];
 

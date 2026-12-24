@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 
 import type { KeyStore } from "@ovr/contracts/key/schema";
 import type { Provider } from "@ovr/contracts/provider/schema";
+import { TEXT_CLASS_NAME } from "@ovr/ui/button/classes";
 import { DebugExport } from "@ovr/ui/debug/export";
 import type { DebugLogs } from "@ovr/copilot/debug/schema";
 import { KeyForgetButton } from "@ovr/ui/key/forget";
@@ -27,7 +28,7 @@ export type OptionsDialogProps = {
   onClose: () => void;
 };
 
-const ROW_CLASS_NAME =
+const DIVIDER_CLASS_NAME =
   "relative after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-gris/25 last:after:hidden";
 
 export function OptionsDialog(props: OptionsDialogProps): ReactElement {
@@ -53,22 +54,22 @@ export function OptionsDialog(props: OptionsDialogProps): ReactElement {
       ref={dialogRef}
       aria-labelledby="options-title"
       onClose={onClose}
-      className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[calc(100dvh-2rem)] w-full max-w-none overflow-y-auto rounded-t-2xl border border-gris/50 bg-umbra p-4 text-left text-corona backdrop:bg-umbra/70 sm:inset-0 sm:m-auto sm:w-[calc(100%-2rem)] sm:max-w-md sm:rounded-2xl"
+      className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[calc(100dvh-2rem)] w-full max-w-none overflow-y-auto rounded-t-2xl border border-gris/50 bg-umbra px-6 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-left text-corona backdrop:bg-umbra/70 sm:inset-0 sm:m-auto sm:w-[calc(100%-2rem)] sm:max-w-md sm:rounded-2xl"
     >
-      <div className="flex min-h-12 items-center justify-between gap-4">
-        <h2 id="options-title" className="text-xl font-medium">
+      <div className="mb-2 flex min-h-12 items-center justify-between gap-4">
+        <h2 id="options-title" className="text-base font-medium">
           {messages.title}
         </h2>
         <button
           type="button"
           onClick={closeDialog}
-          className="min-h-11 rounded-full px-2 text-sm text-gris underline underline-offset-4 hover:text-corona focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-corona"
+          className={`${TEXT_CLASS_NAME} -mr-3 min-h-11 px-3`}
         >
           {messages.close}
         </button>
       </div>
       <div className="flex flex-col">
-        <div className={`flex min-h-12 items-center justify-between gap-3 ${ROW_CLASS_NAME}`}>
+        <div className={`flex min-h-16 items-center justify-between gap-3 ${DIVIDER_CLASS_NAME}`}>
           <span aria-hidden="true" className="text-sm text-gris">
             {messages.language}
           </span>
@@ -76,17 +77,17 @@ export function OptionsDialog(props: OptionsDialogProps): ReactElement {
             <LanguageControl language={language} onLanguageChange={onLanguageChange} />
           </div>
         </div>
-        <div className={ROW_CLASS_NAME}>
+        <div className={DIVIDER_CLASS_NAME}>
           <OptionsNotice language={language} />
         </div>
-        <div className={ROW_CLASS_NAME}>
+        <div className={DIVIDER_CLASS_NAME}>
           <MemoryButton ports={memory} language={language} />
         </div>
-        <div className={ROW_CLASS_NAME}>
+        <div className={DIVIDER_CLASS_NAME}>
           <FeedbackLink provider={provider} language={language} />
         </div>
         {apiKey !== null && (
-          <div className={ROW_CLASS_NAME}>
+          <div className={DIVIDER_CLASS_NAME}>
             <KeyForgetButton
               store={store}
               language={language}
@@ -96,11 +97,11 @@ export function OptionsDialog(props: OptionsDialogProps): ReactElement {
           </div>
         )}
         {logs.isEnabled && (
-          <div className="pt-3">
+          <div className="pt-4">
             <DebugExport logs={logs} language={language} />
           </div>
         )}
-        <div className="flex justify-center pt-3">
+        <div className="flex justify-center pt-4">
           <RoomCredit />
         </div>
       </div>

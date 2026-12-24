@@ -90,9 +90,13 @@ function failSession(
   dependencies.dispatch("error");
 }
 
-function dropSession(resources: SessionResources, dependencies: SessionDependencies): void {
+function dropSession(
+  resources: SessionResources,
+  dependencies: SessionDependencies,
+  failure: SessionFailure,
+): void {
   dependencies.clearDrawings();
-  failSession(resources, dependencies, "dropped");
+  failSession(resources, dependencies, failure);
 }
 
 function failLiveSession(
@@ -102,8 +106,8 @@ function failLiveSession(
 ): void {
   const isConnected = resources.redrawStep !== null;
 
-  if (isConnected && failure === "generic") {
-    dropSession(resources, dependencies);
+  if (isConnected) {
+    dropSession(resources, dependencies, failure === "generic" ? "dropped" : failure);
     return;
   }
 
@@ -220,7 +224,7 @@ function openSession(
       dependencies,
       isCurrentSession: () => resources.liveSession === liveSession,
       fail: (failure) => failLiveSession(resources, dependencies, failure),
-      end: () => dropSession(resources, dependencies),
+      end: () => dropSession(resources, dependencies, "dropped"),
     }),
   );
 

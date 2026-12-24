@@ -25,12 +25,12 @@ export function StoredMemory(props: StoredMemoryProps): ReactElement | null {
 
   if (!hasProfile && snapshot.facts.length === 0 && shownTask === null) {
     return canMemoryBeUnseen ? null : (
-      <p className="border-t border-gris/25 pt-4 text-sm text-gris">{messages.nothing}</p>
+      <p className="border-t border-gris/25 pt-6 text-xs text-gris">{messages.nothing}</p>
     );
   }
 
   return (
-    <div className="flex flex-col gap-4 border-t border-gris/25 pt-4 text-sm">
+    <div className="flex flex-col gap-6 border-t border-gris/25 pt-6 text-sm">
       <ProfileSection profile={snapshot.profile} messages={messages} />
       <FactSection facts={snapshot.facts} messages={messages} onDelete={props.onDeleteFact} />
       <MemoryTask current={shownTask} messages={messages} onDelete={props.onDeleteTask} />

@@ -2,6 +2,10 @@ import { z } from "zod";
 
 const ResponseReferenceSchema = z.object({ id: z.string() });
 
+const FailedResponseSchema = ResponseReferenceSchema.extend({
+  error: z.object({ code: z.string().nullish(), message: z.string().optional() }).nullish(),
+});
+
 const OutputItemSchema = z.object({
   type: z.string(),
   call_id: z.string().optional(),
@@ -12,7 +16,12 @@ const OutputItemSchema = z.object({
 const ResponseEventSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("response.created"), response: ResponseReferenceSchema }),
   z.object({ type: z.literal("response.completed"), response: ResponseReferenceSchema }),
-  z.object({ type: z.literal("response.failed"), response: ResponseReferenceSchema }),
+  z.object({ type: z.literal("response.failed"), response: FailedResponseSchema }),
+  z.object({
+    type: z.literal("error"),
+    code: z.string().nullish(),
+    message: z.string().optional(),
+  }),
   z.object({ type: z.literal("response.incomplete"), response: ResponseReferenceSchema }),
   z.object({ type: z.literal("response.output_item.done"), item: OutputItemSchema }),
 ]);

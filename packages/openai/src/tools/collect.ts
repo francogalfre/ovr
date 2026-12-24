@@ -25,6 +25,9 @@ export function collectResponseEvent(
       collection.logger.warn("openai.response.unfinished", { type: event.type });
       collection.toolCalls.dropResponse(event.response.id);
       return;
+    case "error":
+      collection.logger.warn("openai.response.error", { code: event.code ?? "" });
+      return;
     case "response.output_item.done":
       collectFunctionCall(collection, delegationId, event.item);
   }

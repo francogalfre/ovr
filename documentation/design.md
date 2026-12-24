@@ -16,7 +16,7 @@ A total solar eclipse: a black disc, a white corona with many thin rays, a fine 
 
 ### Logo sizes
 
-- Home logo: 136 px on phones shorter than 740 px, 184 px on phones 740 px or taller, and 208 px from 640 px wide.
+- Home logo: 128 px on phones shorter than 740 px, 184 px on phones 740 px or taller, and 208 px from 640 px wide.
 - Installed icons come from `branding/icons` at 192, 512, 512 maskable and 180 touch; the manifest points to WebP copies so the files fit their budget without changing the look.
 
 Never: a tesseract, an eye, a robot, a purple gradient.
@@ -86,29 +86,31 @@ The tokens live in `packages/ui/src/styles/global.css` as Tailwind theme variabl
 - Room mode has no control and no message: on a supported phone it is on, and elsewhere the screen is the same with the normal camera. A sketch placed on a spot stays there as a flat panel with the same ink, size and label, facing the user as they stood when it was made.
 - A visible indicator shows when audio or a frame is leaving the device: a 6 px Corona dot on a small Umbra disc over the buttons, at 40 percent while the video is paused, absent when nothing leaves. While connecting it gives way to three small dots.
 - No gradients, glow, glassmorphism, or icons inside colored tiles.
-- No animation other than a 200 ms fade of the screen and the live dot growing softly while Ovr speaks. Reduced motion removes both.
+- No animation other than a 200 ms fade of the screen, the live dot growing softly while Ovr speaks and the 150 ms state change of a control. Reduced motion removes the first two and the press scale.
 
 ## Screens and panels
 
 Home is one centered column, at most 320 px wide, with 24 px side padding, safe areas and Umbra background. It is vertically centered in the dynamic viewport height and has no header bar, cards, section borders or language control on screen. From top to bottom:
 
-- The full grained logo with an empty alt, followed 12 px later by the title "Ovr" as h1: 28 px, weight 500, letter spacing -0.02em.
-- One 15 px Gris sentence, centered, at most two lines. Spanish: "Apuntá la cámara y preguntá. Ovr te dibuja qué hacer." English: "Point your camera and ask. Ovr draws what to do."
-- After 32 px, one 44 px pill as wide as the column with a 1 px Gris border at 50 percent and two equal halves: Gemini and GPT. Text is centered in each half, Gris for the unselected one; the selected half is filled with Corona at 12 percent, inset 3 px inside the border, with Corona text. The language choice in the options sheet uses the same pill.
+- The full grained logo with an empty alt, followed 16 px later by the title "Ovr" as h1: 24 px, weight 500, letter spacing -0.02em.
+- One 14 px Gris sentence, 8 px below, centered, at most two lines. Spanish: "Apuntá la cámara y preguntá. Ovr te dibuja qué hacer." English: "Point your camera and ask. Ovr draws what to do."
+- After 32 px, one 48 px pill as wide as the column with a 1 px Gris border at 50 percent and two equal halves: Gemini and GPT. Text is 14 px, centered in each half, Gris for the unselected one; the selected half is filled with Corona at 12 percent, inset 3 px inside the border, with Corona text. The language choice in the options sheet uses the same pill.
 - The tagline uses `text-wrap: balance` so no line is a single word at 390, 375 or 1280 px.
-- After 12 px, a 48 px key field pill with a visually hidden label, password type, 16 px text and the placeholder for the provider. While empty, a small "Conseguir" or "Get one" link sits inside it on the right and opens the provider key page in a new tab. Once something is typed, the link gives way to one small line under the field: an off-by-default checkbox "Recordar en este dispositivo" or "Remember on this device".
-- After 12 px, a 48 px pill button, "Empezar" or "Start". Without a key it is Corona at 12 percent with Corona text at 60 percent, 5.7:1 contrast; with a key it is full Corona with Umbra text. It stays focusable and explains in one short line under the field if pressed without a key. Errors stay there.
-- After 24 px, one 12 to 13 px Gris line that is itself a button opening the options sheet. It always states the catch of the chosen provider, with "Más" or "More" underlined: Gemini "Gratis: Google puede usar lo que enviás. +18." or "Free: Google may use what you send. 18+."; OpenAI "OpenAI te cobra por minuto." or "OpenAI charges you per minute."
+- After 12 px, a 48 px key field pill with a visually hidden label, password type, 16 px text (iOS zooms a field under 16 px), a 14 px placeholder for the provider and 20 px side padding. Under it, centered, an error line when there is one and, while the key is being entered, a quiet 12 px link with a small outward arrow, "Conseguir una clave de Gemini" or "Get a Gemini key" (OpenAI for GPT), that opens the provider key page in a new tab. Once something is typed, an off-by-default checkbox "Recordar en este dispositivo" or "Remember on this device" follows the link.
+- After 16 px, a 48 px pill button with 14 px text, "Empezar" or "Start". Without a key it is Corona at 12 percent with Corona text at 60 percent, 5.7:1 contrast; with a key it is full Corona with Umbra text. It stays focusable and explains in one short line under the field if pressed without a key.
+- After 24 px, one 12 px Gris line that is itself a button opening the options sheet. It always states the catch of the chosen provider, then "Más" or "More" in Corona at weight 500: Gemini "Gratis: Google puede usar lo que enviás. +18." or "Free: Google may use what you send. 18+."; OpenAI "OpenAI te cobra por minuto." or "OpenAI charges you per minute."
 - Offline shows one short line above the button. With a key held, stored or in memory, the field gives way to "Empezar" and a small "Cambiar clave" under it. A stored task resumes as before and appears in the memory panel.
 
-The options sheet is a native dialog: a bottom sheet on phones, a centered 448 px dialog on wide screens, 16 px radius, rows of 48 px and no explanatory paragraphs except the data and cost notice, which is a disclosure. It holds the language, the full data and cost notice for both providers, memory, feedback, forget keys, the diagnostics export only with `?debug=1`, and one quiet line that credits the XR Engine and links to its license. Nothing else.
+The options sheet is a native dialog: a bottom sheet on phones, a centered 448 px dialog on wide screens, 16 px radius, 24 px side padding, rows of 48 px and no explanatory paragraphs except the data and cost notice, which is a disclosure. It holds the language, the full data and cost notice for both providers, memory, feedback, forget keys, the diagnostics export only with `?debug=1`, and one quiet line that credits the XR Engine and links to its license. Nothing else.
 
 - Controls (buttons, fields, segmented choices) are pills. Surfaces (sheet, panel, dialog, open disclosure) have a 16 px radius.
 - Borders are 1 px Gris at 50 percent, dividers Gris at 25 percent. A field to type in has a solid Gris border.
-- Dialog titles are 20 px medium, everything else 14 px unless this section says otherwise. Fields are 16 px.
-- Spacing steps are 4, 8, 12 and 16 px. Inputs and the main button are 48 px tall.
-- On a phone the home column fits without scrolling at 375x667 and 390x844, in Spanish and English.
-- Every control has an accessible name, a visible focus outline and a target of at least 44 px.
+- Dialog titles are 16 px medium, buttons and rows 14 px, secondary text (notes, hints, links, small buttons) 12 px. Fields are 16 px.
+- Spacing steps are multiples of 4 px: 8, 12, 16, 24 and 32. Inputs, the provider pill and the main button are 48 px tall.
+- Nothing is underlined. A link or text button is known by its place, a color change and its focus outline; next to plain text it also differs in weight or has an outward arrow.
+- Every button and link shares one 150 ms transition (color, background, border, opacity, scale), a hover only on devices that hover, a darker or lighter pressed state, a scale of 0.98 on press that reduced motion removes, and a Corona focus outline. A disabled control has no hover. The classes live in `packages/ui/src/button`.
+- On a phone the home column fits without scrolling at 375x667 and 390x844, in Spanish and English. With the offline line, an error and the remember line together there is no height to spare at 375x667.
+- Every control has an accessible name, a visible focus outline and a target of at least 44 px on touch screens, 32 px with a mouse.
 
 ## Voice
 

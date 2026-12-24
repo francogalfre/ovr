@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ReactElement } from "react";
 
+import { TEXT_CLASS_NAME } from "@ovr/ui/button/classes";
 import { browserDownloadEnvironment, readBrowserClipboard } from "@ovr/copilot/debug/browser";
 import { DIAGNOSTIC_EXPORT_FILE_NAME } from "@ovr/copilot/debug/limits";
 import { selectDebugMessages } from "@ovr/ui/debug/messages";
@@ -12,8 +13,7 @@ export type DebugExportProps = {
   language: string;
 };
 
-const BUTTON_CLASS_NAME =
-  "inline-flex min-h-11 items-center text-sm text-gris underline underline-offset-4 hover:text-corona focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-corona";
+const BUTTON_CLASS_NAME = `${TEXT_CLASS_NAME} inline-flex min-h-11 items-center`;
 
 export function DebugExport({ logs, language }: DebugExportProps): ReactElement | null {
   const [status, setStatus] = useState("");
@@ -48,7 +48,7 @@ export function DebugExport({ logs, language }: DebugExportProps): ReactElement 
         {messages.copyLabel}
       </button>
       {status !== "" && (
-        <span aria-live="polite" className="text-sm text-gris">
+        <span aria-live="polite" className="text-xs text-gris">
           {status}
         </span>
       )}

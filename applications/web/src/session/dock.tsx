@@ -21,7 +21,7 @@ export function SessionDock({ session, provider, language }: SessionDockProps): 
   return (
     <SessionControls
       state={session.state}
-      error={selectError(session, language)}
+      error={selectError(session, language, isOnline)}
       notice={session.notice}
       isSendingVideo={session.sharedTrack !== null}
       isCameraPaused={session.isCameraPaused}
@@ -39,8 +39,12 @@ export function SessionDock({ session, provider, language }: SessionDockProps): 
   );
 }
 
-function selectError(session: Session, language: string): string {
+function selectError(session: Session, language: string, isOnline: boolean): string {
   const messages = selectSessionMessages(language);
+
+  if (session.failure === "unreachable" && !isOnline) {
+    return "";
+  }
 
   if (session.failure !== null) {
     return messages.failures[session.failure];
