@@ -12,7 +12,7 @@ import { renderLabel } from "@ovr/drawing/overlay/kinds/label";
 import { renderOutline } from "@ovr/drawing/overlay/kinds/outline";
 import { renderRing } from "@ovr/drawing/overlay/kinds/ring";
 import { computeDrawingAppearance } from "@ovr/drawing/overlay/motion";
-import { morphOutline } from "@ovr/drawing/overlay/morph";
+import { morphBox, morphOutline } from "@ovr/drawing/overlay/morph";
 import { computeBoundsCenter } from "@ovr/drawing/overlay/polygon";
 import { projectPoint } from "@ovr/drawing/overlay/project";
 import { readShownTurn } from "@ovr/drawing/overlay/swing";
@@ -110,13 +110,22 @@ function animateDrawing(
     return morphOutline(drawing, entry.morph, nowInMilliseconds, prefersReducedMotion);
   }
 
-  if (drawing.kind !== "box" || drawing.turn === undefined) {
+  if (drawing.kind !== "box") {
     return drawing;
   }
 
-  const turn = readShownTurn(entry, drawing.turn, nowInMilliseconds, prefersReducedMotion);
+  const box =
+    entry.morph === undefined
+      ? drawing
+      : morphBox(drawing, entry.morph, nowInMilliseconds, prefersReducedMotion);
 
-  return { ...drawing, turn };
+  if (box.turn === undefined) {
+    return box;
+  }
+
+  const turn = readShownTurn(entry, box.turn, nowInMilliseconds, prefersReducedMotion);
+
+  return { ...box, turn };
 }
 
 export function renderDrawing(entry: DrawingEntry, request: DrawingRenderRequest): void {

@@ -14,6 +14,7 @@
     "./live/schema": "./src/live/schema.ts",
     "./live/events": "./src/live/events.ts",
     "./live/fake": "./src/live/fake.ts",
+    "./live/retry": "./src/live/retry.ts",
     "./answer/schema": "./src/answer/schema.ts",
     "./point/schema": "./src/point/schema.ts",
     "./point/limits": "./src/point/limits.ts",

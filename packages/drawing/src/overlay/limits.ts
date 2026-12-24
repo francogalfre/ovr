@@ -100,3 +100,7 @@ export const DRAWING_ENTRANCE_INITIAL_SCALE = 0.94;
 export const OUTLINE_MORPH_IN_MILLISECONDS = 300;
 
 export const FREEFORM_TARGET = "freeform";
+
+export const MINIMUM_SAME_THING_OVERLAP = 0.7;
+
+export const CORNER_SCREEN_MARGIN_IN_PIXELS = 12;

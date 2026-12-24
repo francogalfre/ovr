@@ -51,3 +51,8 @@ export type FakeLiveSession = LiveSession & {
   toolResponses: FakeToolResponse[];
   play: (event: FakeLiveEvent) => void;
 };
+
+export type RetryOptions = {
+  signal: AbortSignal;
+  wait?: ((milliseconds: number) => Promise<void>) | undefined;
+};

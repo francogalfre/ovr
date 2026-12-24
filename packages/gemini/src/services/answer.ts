@@ -13,6 +13,8 @@ import {
   GEMINI_DETAILED_THINKING_LEVEL,
   GEMINI_OVERLOADED_STATUS,
   GEMINI_OVERLOAD_RETRY_DELAY_IN_MILLISECONDS,
+  GEMINI_POINTING_MODEL,
+  GEMINI_POINTING_THINKING_LEVEL,
 } from "@ovr/gemini/limits";
 import { describeGeminiFailure } from "@ovr/gemini/services/failure";
 import { GeminiEnvelopeSchema } from "@ovr/gemini/services/schema";
@@ -53,13 +55,17 @@ function startAnswerSpan(request: AnswerRequest, url: string): Span {
 async function sendWithRetry(request: AnswerRequest, url: string, span: Span): Promise<Response> {
   const response = await sendAnswerRequest(request, url, span);
 
-  if (response.status !== GEMINI_OVERLOADED_STATUS) {
+  if (response.status !== GEMINI_OVERLOADED_STATUS || request.quality === "pointing") {
     return response;
   }
 
   await new Promise((resolve) => {
     globalThis.setTimeout(resolve, GEMINI_OVERLOAD_RETRY_DELAY_IN_MILLISECONDS);
   });
+
+  if (request.signal?.aborted || request.reserveExtraRequest?.() === false) {
+    return response;
+  }
 
   return sendAnswerRequest(request, url, span);
 }
@@ -74,14 +80,19 @@ async function sendAnswerRequest(
     () => abortController.abort(),
     request.timeoutInMilliseconds,
   );
+  const signal =
+    request.signal === undefined
+      ? abortController.signal
+      : AbortSignal.any([abortController.signal, request.signal]);
 
   try {
-    return await request.fetch.call(
-      globalThis,
-      url,
-      buildAnswerInit(request, abortController.signal),
-    );
+    return await request.fetch.call(globalThis, url, buildAnswerInit(request, signal));
   } catch {
+    if (request.signal?.aborted) {
+      span.cancel({ reason: "superseded" });
+      throw new Error("Gemini answer request failed (superseded)");
+    }
+
     const cause = abortController.signal.aborted ? "timeout" : "network";
     const failure = new Error(`Gemini answer request failed (${cause})`);
 
@@ -122,7 +133,14 @@ async function readAnswerText(response: Response, span: Span): Promise<string> {
 }
 
 function selectAnswerModel(quality: AnswerQuality): string {
-  return quality === "detailed" ? GEMINI_DETAILED_ANSWER_MODEL : GEMINI_ANSWER_MODEL;
+  switch (quality) {
+    case "detailed":
+      return GEMINI_DETAILED_ANSWER_MODEL;
+    case "pointing":
+      return GEMINI_POINTING_MODEL;
+    case "fast":
+      return GEMINI_ANSWER_MODEL;
+  }
 }
 
 function buildGeminiUrl(quality: AnswerQuality): string {
@@ -155,7 +173,12 @@ function buildGenerationConfiguration(request: AnswerRequest): JsonObject {
     return configuration;
   }
 
-  return { ...configuration, thinkingConfig: { thinkingLevel: GEMINI_DETAILED_THINKING_LEVEL } };
+  const thinkingLevel =
+    request.quality === "pointing"
+      ? GEMINI_POINTING_THINKING_LEVEL
+      : GEMINI_DETAILED_THINKING_LEVEL;
+
+  return { ...configuration, thinkingConfig: { thinkingLevel } };
 }
 
 async function readEnvelope(response: Response): Promise<GeminiEnvelope> {

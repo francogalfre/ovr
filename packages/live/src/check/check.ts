@@ -1,3 +1,4 @@
+import type { AnswerQuality } from "@ovr/contracts/answer/schema";
 import { NOOP_LOGGER } from "@ovr/observability/logger";
 import type { Logger } from "@ovr/observability/schema";
 
@@ -6,7 +7,12 @@ import { CHECK_RESPONSE_NAME, CHECK_RESPONSE_SCHEMA } from "@ovr/live/check/form
 import { CHECK_TIMEOUT_IN_MILLISECONDS } from "@ovr/live/check/limits";
 import { buildCheckPrompt } from "@ovr/live/check/prompt";
 import { describeCheckFailure } from "@ovr/live/check/reason";
-import type { StepCheck, StepCheckRequest } from "@ovr/live/check/schema";
+import type {
+  CheckAsked,
+  CheckedAnswer,
+  StepCheck,
+  StepCheckRequest,
+} from "@ovr/live/check/schema";
 import { selectAnswerService } from "@ovr/live/provider/answer";
 import { settleBeforeDeadline } from "@ovr/live/provider/deadline";
 
@@ -15,10 +21,9 @@ export async function requestStepCheck(request: StepCheckRequest): Promise<StepC
   const span = logger.span("check.request", { provider: request.provider });
 
   try {
-    const answerText = await requestBeforeDeadline(request, logger, span.spanId);
-    const check = parseCheckAnswer(answerText, request.errors);
+    const { check, ...race } = await requestBeforeDeadline(request, logger, span.spanId);
 
-    span.end({ decision: check.decision });
+    span.end({ decision: check.decision, ...race });
 
     return check;
   } catch (error) {
@@ -38,25 +43,47 @@ async function requestBeforeDeadline(
   request: StepCheckRequest,
   logger: Logger,
   parentSpanId: string | null,
-): Promise<string> {
+): Promise<CheckedAnswer> {
   const timeoutInMilliseconds = request.timeoutInMilliseconds ?? CHECK_TIMEOUT_IN_MILLISECONDS;
+  const attempt = (quality: AnswerQuality, signal?: AbortSignal): Promise<StepCheck> =>
+    askCheck(request, { quality, signal, timeoutInMilliseconds, logger, parentSpanId });
+
+  return settleBeforeDeadline({
+    answer: raceCheck(request, attempt),
+    timeoutInMilliseconds,
+    timeoutMessage: "Step check request failed (timeout)",
+  });
+}
+
+async function raceCheck(
+  request: StepCheckRequest,
+  attempt: (quality: AnswerQuality, signal?: AbortSignal) => Promise<StepCheck>,
+): Promise<CheckedAnswer> {
+  if (request.provider === "openai") {
+    return { check: await attempt("fast") };
+  }
+
+  const race = request.race ?? (await import("@ovr/live/point/race")).sharedPointingRace;
+  const { answer, ...outcome } = await race({ apiKey: request.apiKey, attempt });
+
+  return { check: answer, ...outcome };
+}
+
+async function askCheck(request: StepCheckRequest, asked: CheckAsked): Promise<StepCheck> {
   const requestAnswer = selectAnswerService(request.provider);
-  const answer = requestAnswer({
-    quality: "fast",
+  const answerText = await requestAnswer({
+    quality: asked.quality,
+    signal: asked.signal,
     fetch: request.fetch,
     apiKey: request.apiKey,
     prompt: buildCheckPrompt(request),
     image: request.image,
     responseName: CHECK_RESPONSE_NAME,
     responseSchema: CHECK_RESPONSE_SCHEMA,
-    timeoutInMilliseconds,
-    logger,
-    parentSpanId,
+    timeoutInMilliseconds: asked.timeoutInMilliseconds,
+    logger: asked.logger,
+    parentSpanId: asked.parentSpanId,
   });
 
-  return settleBeforeDeadline({
-    answer,
-    timeoutInMilliseconds,
-    timeoutMessage: "Step check request failed (timeout)",
-  });
+  return parseCheckAnswer(answerText, request.errors);
 }

@@ -20,6 +20,7 @@ export function guardDrawingStore(
         }
       }),
     keepDrawing: (id) => whenCurrent(() => drawingStore.keepDrawing(id)),
+    renewDrawing: (id) => whenCurrent(() => drawingStore.renewDrawing(id)),
     removeDrawing: (id) => whenCurrent(() => drawingStore.removeDrawing(id)),
     clearDrawings: () => whenCurrent(drawingStore.clearDrawings),
   };

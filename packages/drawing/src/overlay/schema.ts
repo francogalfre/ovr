@@ -1,5 +1,7 @@
 import type { Logger } from "@ovr/observability/schema";
 
+import type { ReserveExtraRequest } from "@ovr/contracts/answer/schema";
+
 import type { FigureColor } from "@ovr/contracts/overlay/figures";
 import type {
   ArrowDrawing,
@@ -164,6 +166,11 @@ export type CornerPin = {
   verticalDirection: number;
 };
 
+export type PinnedCorner = {
+  corner: CornerPin;
+  placed: (point: PixelPoint) => PixelPoint;
+};
+
 export type CornerStyle = {
   armLength: number;
   radius: number;
@@ -208,6 +215,7 @@ export type OverlayPointRequest = {
   labels: string[];
   outlineLabels?: string[];
   parentSpanId?: string;
+  reserveExtraRequest?: ReserveExtraRequest;
 };
 
 export type OverlayPointLookup = (request: OverlayPointRequest) => Promise<PointResponse>;
@@ -222,10 +230,15 @@ export type LocatedTargets = {
   reference: ReferenceFrame | null;
 };
 
-export type DrawingAddition = {
-  drawings: readonly Drawing[];
-  reference: ReferenceFrame | null;
-  shouldKeep: boolean;
+export type MarkRecord = {
+  sequence: number;
+  target: string;
+};
+
+export type MarkClaims = {
+  begin: () => number;
+  record: (sequence: number, targets: readonly string[]) => void;
+  isOutdated: (sequence: number, target: string) => boolean;
 };
 
 export type OverlayToolDependencies = {
@@ -236,9 +249,21 @@ export type OverlayToolDependencies = {
   captureReference?: () => ReferenceFrame | null;
   findPoints: OverlayPointLookup;
   logger?: Logger;
+  answerWithinInMilliseconds?: number;
+  wait?: (milliseconds: number) => Promise<void>;
+  claims?: MarkClaims;
+  language?: string;
+  showNotice?: (text: string) => void;
+  solidStore?: { readClearCount: () => number };
+  isCurrentSession?: () => boolean;
+  isSameCamera?: () => boolean;
 };
 
 export type SketchBox = {
   center: PixelPoint;
   sideInPixels: number;
+};
+
+export type OverlayNotices = {
+  unmarked: string;
 };

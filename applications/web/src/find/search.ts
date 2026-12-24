@@ -5,7 +5,11 @@
 import { describeFinalFailure } from "@/find/failure";
 import { canStillAsk, isBudgetSpent, selectFrameToSend } from "@/find/gate";
 import { judgeAnswer, matchSightings } from "@/find/judge";
-import { SEARCH_DEADLINE_IN_MILLISECONDS, SEARCH_TICK_IN_MILLISECONDS } from "@/find/limits";
+import {
+  MAXIMUM_SEARCH_REQUEST_COUNT,
+  SEARCH_DEADLINE_IN_MILLISECONDS,
+  SEARCH_TICK_IN_MILLISECONDS,
+} from "@/find/limits";
 import { lookForTargets } from "@/find/look";
 import type { Judgement, LookAnswer, Search, SearchOutcome, SearchRequest } from "@/find/schema";
 
@@ -119,7 +123,9 @@ function sendIfWorthIt(search: Search, now: number): void {
     return;
   }
 
-  const answer = lookForTargets(search.targets, frame, search.ports);
+  const answer = lookForTargets(search.targets, frame, search.ports, () =>
+    reserveExtraRequest(search),
+  );
 
   search.requestCount += 1;
   search.pending = answer;
@@ -129,6 +135,19 @@ function sendIfWorthIt(search: Search, now: number): void {
     nowInMilliseconds: now,
     answer,
   });
+}
+
+function reserveExtraRequest(search: Search): boolean {
+  const now = search.ports.searchClock.now();
+
+  if (search.requestCount >= MAXIMUM_SEARCH_REQUEST_COUNT || isBudgetSpent(search, now)) {
+    return false;
+  }
+
+  search.requestCount += 1;
+  search.ports.searchStore.countExtraRequest(now);
+
+  return true;
 }
 
 function takeAnswer(search: Search, answer: LookAnswer): SearchOutcome | null {

@@ -6,7 +6,7 @@ import { EMPTY_LOG_CONTEXT } from "@ovr/observability/schema";
 
 import type { AnswerFetcher, AnswerRequest } from "@ovr/contracts/answer/schema";
 import type { JsonObject } from "@ovr/contracts/live/contract";
-import { GEMINI_ANSWER_MODEL } from "@ovr/gemini/limits";
+import { GEMINI_ANSWER_MODEL, GEMINI_POINTING_MODEL } from "@ovr/gemini/limits";
 import { requestGeminiAnswer } from "@ovr/gemini/services/answer";
 
 const API_KEY = "AIza-test-gemini-key";
@@ -225,5 +225,39 @@ describe("requestGeminiAnswer", () => {
     expect(
       records.find((record) => record.kind === "span" && record.name === "answer.fetch"),
     ).toMatchObject({ fields: { model: GEMINI_ANSWER_MODEL } });
+  });
+});
+
+describe("requestGeminiAnswer for pointing", () => {
+  test("uses the pointing model with minimal thinking", async () => {
+    const { fetcher, urls, requests } = createFetch(async () => createEnvelope("{}"));
+
+    await requestGeminiAnswer(createRequest(fetcher, { quality: "pointing" }));
+
+    expect(urls[0]).toContain(GEMINI_POINTING_MODEL);
+    expect(String(requests[0]?.body)).toContain('"thinkingLevel":"minimal"');
+    expect(String(requests[0]?.body)).toContain('"store":false');
+  });
+
+  test("leaves a 503 to the second model instead of sending it again", async () => {
+    const { fetcher, urls } = createFetch(async () => createEnvelope("{}", 503));
+
+    await captureError(requestGeminiAnswer(createRequest(fetcher, { quality: "pointing" })));
+
+    expect(urls).toHaveLength(1);
+  });
+
+  test("says it was superseded when the other model answered first", async () => {
+    const controller = new AbortController();
+    const { fetcher } = createFetch(async () => {
+      controller.abort();
+
+      throw new DOMException("Aborted", "AbortError");
+    });
+    const request = createRequest(fetcher, { quality: "pointing", signal: controller.signal });
+
+    const failure = await captureError(requestGeminiAnswer(request));
+
+    expect(failure.message).toBe("Gemini answer request failed (superseded)");
   });
 });

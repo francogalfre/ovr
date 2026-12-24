@@ -42,6 +42,9 @@ export function createSearchStore(expireView: ViewExpiry = dropViewLater): Searc
       trackRequest(state, request);
       expireAskedView(state, expireView);
     },
+    countExtraRequest: (now) => {
+      state.sentAtInMilliseconds = [...state.sentAtInMilliseconds, now];
+    },
     isRequestInFlight: () => state.inFlightCount > 0,
     countRecentRequests: (now) =>
       state.sentAtInMilliseconds.filter((sentAt) => now - sentAt < REQUEST_WINDOW_IN_MILLISECONDS)

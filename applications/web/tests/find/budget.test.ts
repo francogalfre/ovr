@@ -237,3 +237,27 @@ describe("remembered view", () => {
     expect(searchStore.countRecentRequests(0)).toBe(0);
   });
 });
+
+describe("second pointing model", () => {
+  test("counts its requests against the caps of the search and the window", async () => {
+    const reserved: boolean[] = [];
+    let offset = 0;
+    const harness = createFindHarness({
+      findPoints: async ({ reserveExtraRequest }) => {
+        reserved.push(reserveExtraRequest?.() ?? true);
+        offset += 5000;
+
+        return { found: [] };
+      },
+    });
+    harness.world.frame = () => createScene(offset);
+
+    await findTimes(harness, 30);
+
+    const asked = harness.world.sentAt.filter((sentAt) => sentAt < 30_000).length;
+    const granted = reserved.slice(0, asked).filter(Boolean).length;
+
+    expect(asked + granted).toBeLessThanOrEqual(15);
+    expect(granted).toBeGreaterThan(0);
+  });
+});

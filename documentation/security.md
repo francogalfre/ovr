@@ -49,7 +49,7 @@ Read on 2026-12-22. The provider's page wins over this summary.
 | --- | --- | --- |
 | Microphone audio | browser to Google, live session | browser to OpenAI, live session |
 | Camera video | about 1 frame per second to Google while the camera is on | live video track to OpenAI, plus up to eight sampled frames per delegation to `gpt-6-luna` |
-| Single frames for marks, step checks and object searches | to `gemini-3.5-flash-lite` | to `gpt-6-luna` |
+| Single frames for marks, step checks and object searches | to `gemini-robotics-er-2-preview`, and to `gemini-3.5-flash-lite` when it is slow or fails | to `gpt-6-luna` |
 | The frame of a thing to copy in 3D | to `gemini-helium` | to `gpt-6-luna` |
 | The frame of a page, recipe or table to read | to `gemini-helium`, then `gemini-3.5-flash-lite` if it fails | to `gpt-6-luna` |
 | Instructions, tool calls, sketch requests | to Google | to OpenAI |
@@ -67,6 +67,10 @@ Nothing passes through an Ovr server.
 - Abuse monitoring keeps prompts, context and output for 55 days. Flagged content may be reviewed by authorized Google employees and is not used to train models other than for policy enforcement ([usage policies](https://aistudio.google.com/docs/usage-policies)).
 - The live session is opened with `store: false` ([Live Interactions](https://aistudio.google.com/docs/live-api/live-interactions) requires it). Session state can stay in memory up to 24 hours.
 - Pointing and sketch requests send `store: false`, which wins over the project setting. Without it, new projects (from 2026-10-26) with billing store them as logs by default, for up to 55 days; older projects only if logging is on ([logs](https://aistudio.google.com/docs/logs-datasets), [logging policy](https://aistudio.google.com/docs/logs-policy)).
+
+### Gemini Robotics ER 2, extra notice
+
+Read on 2026-12-24. Google's [robotics overview](https://aistudio.google.com/docs/robotics-overview) adds a privacy notice for these models: people who can be identified in what is sent must be told and must consent to their data going to Google before the model is used, and collection should be minimized, for example by blurring faces. Ovr does neither: it sends the camera frame as it is, and the app does not show this notice. The maintainer has to decide how to meet it. The model is a preview, and the data terms above apply to it by tier.
 
 ### Gemini API, terms that limit who may use it
 

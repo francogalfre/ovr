@@ -28,6 +28,7 @@ import { answerObjectToolCall } from "@/solid/tool";
 import { answerCheckStepToolCall } from "@/tools/check";
 import { answerClearToolCall } from "@/tools/clear";
 import { answerDiagramToolCall } from "@/tools/diagram";
+import { OVERLAY_ANSWER_WITHIN_IN_MILLISECONDS } from "@/tools/limits";
 import { answerReadPhotoToolCall, ReadPhotoArgumentsSchema } from "@/tools/photo";
 import { answerRememberToolCall } from "@/tools/remember";
 import type { ToolDependencies } from "@/tools/schema";
@@ -80,7 +81,10 @@ async function routeToolCall(
 
   switch (toolCall.name) {
     case OVERLAY_TOOL_NAME:
-      return answerOverlayToolCall(toolCall, dependencies);
+      return answerOverlayToolCall(toolCall, {
+        ...dependencies,
+        answerWithinInMilliseconds: OVERLAY_ANSWER_WITHIN_IN_MILLISECONDS,
+      });
     case FIND_TOOL_NAME:
       return answerFindToolCall(toolCall, dependencies);
     case SKETCH_TOOL_NAME:

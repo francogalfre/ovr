@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
+import { GEMINI_POINTING_MODEL } from "@ovr/gemini/limits";
+
 import type { AnswerFetcher } from "@ovr/contracts/answer/schema";
 import type { Provider } from "@ovr/contracts/provider/schema";
 import { requestStepCheck } from "@ovr/live/check/check";
@@ -144,3 +146,19 @@ for (const provider of ["gemini", "openai"] as const) {
     });
   });
 }
+
+describe("requestStepCheck pointing models", () => {
+  test("asks the Gemini pointing model first", async () => {
+    const urls: string[] = [];
+    const answer = answering("gemini", "{}");
+    const fetch: AnswerFetcher = async (url, options) => {
+      urls.push(url);
+
+      return answer(url, options);
+    };
+
+    await requestStepCheck(createRequest("gemini", fetch));
+
+    expect(urls[0]).toContain(GEMINI_POINTING_MODEL);
+  });
+});
