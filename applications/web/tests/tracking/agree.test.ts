@@ -53,14 +53,22 @@ describe("disagreeing patches", () => {
   test("does not move the mark onto a nearby cover or look-alike when patches disagree", () => {
     const reference = createNoiseFrame(0, 0);
     const cluster = createCluster(reference);
-    const frame = paste(
-      createFlatFrame(WIDTH, HEIGHT, 120),
+    const [detail] = cluster.others;
+
+    if (detail === undefined) {
+      throw new Error("Expected a detail patch");
+    }
+
+    const base = createFlatFrame(WIDTH, HEIGHT, 120);
+    const withMain = paste(
+      base,
       cluster.main.template,
-      cluster.main.center.x + 4,
+      cluster.main.center.x + 2,
       cluster.main.center.y,
     );
+    const frame = paste(withMain, detail.template, detail.center.x - 2, detail.center.y);
 
-    expect(followCluster({ full: frame, small: null }, cluster)).toBeNull();
+    expect(followCluster({ full: frame, small: null }, cluster, 0)).toBeNull();
   });
 
   test("keeps the mark on the object when a cover hides the main patch", () => {
@@ -68,7 +76,7 @@ describe("disagreeing patches", () => {
     const cluster = createCluster(reference);
     const expected = { x: cluster.main.center.x - 5, y: cluster.main.center.y + 2 };
     const frame = coverAt(createNoiseFrame(-5, 2), expected);
-    const pose = followCluster({ full: frame, small: null }, cluster);
+    const pose = followCluster({ full: frame, small: null }, cluster, 0);
 
     expect(pose).not.toBeNull();
 

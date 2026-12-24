@@ -43,21 +43,12 @@ export type PatchMatch = {
   confidence: number;
 };
 
-export type TemplateLocation = {
-  center: PixelPoint;
-  isWide: boolean;
-};
-
-export type AnchorLocation = {
-  pair: PointPair;
-  isWide: boolean;
-};
-
 export type TrackingUpdate = {
   drawingId: string;
   drawing: Drawing;
   isVisible: boolean;
   registrationId: number;
+  matchedShare: number;
 };
 
 export type TrackingEngine = {
@@ -81,7 +72,6 @@ export type PointPair = {
 export type PatchObservation = {
   patch: TrackedPatch;
   pair: PointPair;
-  isMain: boolean;
   isWide: boolean;
   confidence: number;
 };
@@ -100,6 +90,20 @@ export type TrackedPatch = {
 
 export type PatchTemplateFor = (patch: TrackedPatch) => GrayPatch;
 
+export type PatchFollow = {
+  pose: Pose;
+  observations: readonly PatchObservation[];
+};
+
+export type PatchSearch = {
+  frames: SearchFrames;
+  patch: TrackedPatch;
+  template: GrayPatch;
+  expected: PixelPoint;
+  radius: number;
+  minimumConfidence: number;
+};
+
 export type PatchCluster = {
   role: TrackingRole;
   target: PixelPoint;
@@ -109,11 +113,7 @@ export type PatchCluster = {
   reportedPose: Pose;
   motion: PixelPoint;
   blurStartedAtInMilliseconds: number | null;
-};
-
-export type ClusterSearch = {
-  frames: SearchFrames;
-  cluster: PatchCluster;
+  matchedShare: number;
 };
 
 export type PatchExtent = {
@@ -133,6 +133,7 @@ export type TrackedDrawing = {
   lastSeenAtInMilliseconds: number;
   isVisible: boolean;
   registrationId: number;
+  reportedMatchedShare: number;
 };
 
 export type TrackingWorkerCommand =

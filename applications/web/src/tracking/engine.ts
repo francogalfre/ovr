@@ -33,7 +33,22 @@ function createTrackedDrawing(
     lostFrameCount: 0,
     isVisible: true,
     registrationId,
+    reportedMatchedShare: 1,
   };
+}
+
+function measureMatchedShare(clusters: readonly PatchCluster[]): number {
+  let matched = 0;
+  let total = 0;
+
+  for (const cluster of clusters) {
+    const count = 1 + cluster.others.length;
+
+    matched += cluster.matchedShare * count;
+    total += count;
+  }
+
+  return total === 0 ? 1 : matched / total;
 }
 
 function isLostForTooLong(tracked: TrackedDrawing, nowInMilliseconds: number): boolean {
@@ -52,12 +67,15 @@ function markLost(tracked: TrackedDrawing, nowInMilliseconds: number): TrackingU
 
   tracked.isVisible = false;
 
+  tracked.reportedMatchedShare = 0;
+
   return [
     {
       drawingId: tracked.drawing.id,
       drawing: tracked.drawing,
       isVisible: false,
       registrationId: tracked.registrationId,
+      matchedShare: 0,
     },
   ];
 }
@@ -71,14 +89,18 @@ function followPoses(
     hasPoseMoved(cluster.reportedPose, cluster.pose, cluster.target),
   );
   const hasReturned = !tracked.isVisible;
+  const matchedShare = measureMatchedShare(clusters);
+  const hasShareChanged = matchedShare !== tracked.reportedMatchedShare;
 
   tracked.lostFrameCount = 0;
   tracked.lastSeenAtInMilliseconds = nowInMilliseconds;
   tracked.isVisible = true;
 
-  if (!hasMoved && !hasReturned) {
+  if (!hasMoved && !hasReturned && !hasShareChanged) {
     return [];
   }
+
+  tracked.reportedMatchedShare = matchedShare;
 
   for (const cluster of clusters) {
     cluster.reportedPose = cluster.pose;
@@ -94,6 +116,7 @@ function followPoses(
       drawing: tracked.drawing,
       isVisible: true,
       registrationId: tracked.registrationId,
+      matchedShare,
     },
   ];
 }

@@ -88,7 +88,13 @@ describe("following marks", () => {
     const lost = loseFrames(engine);
 
     expect(lost).toEqual([
-      { drawingId: drawing.id, drawing, isVisible: false, registrationId: INITIAL_REGISTRATION_ID },
+      {
+        drawingId: drawing.id,
+        drawing,
+        isVisible: false,
+        registrationId: INITIAL_REGISTRATION_ID,
+        matchedShare: 0,
+      },
     ]);
 
     const [recovered] = engine.processFrame(createNoiseFrame(-100, 40));
@@ -108,7 +114,13 @@ describe("following marks", () => {
     );
 
     expect(updates).toEqual([
-      { drawingId: drawing.id, drawing, isVisible: false, registrationId: INITIAL_REGISTRATION_ID },
+      {
+        drawingId: drawing.id,
+        drawing,
+        isVisible: false,
+        registrationId: INITIAL_REGISTRATION_ID,
+        matchedShare: 0,
+      },
     ]);
   });
 

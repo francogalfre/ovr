@@ -17,20 +17,14 @@ import type {
   GrayPatch,
   PatchCluster,
   PatchObservation,
+  PatchSearch,
   PatchTemplateFor,
   SearchFrames,
   TrackedPatch,
 } from "@/tracking/schema";
 
-function matchObservation(
-  frames: SearchFrames,
-  patch: TrackedPatch,
-  template: GrayPatch,
-  expected: PixelPoint,
-  radius: number,
-  minimumConfidence: number,
-  isMain: boolean,
-): PatchObservation | null {
+function matchObservation(search: PatchSearch): PatchObservation | null {
+  const { frames, patch, template, expected, radius, minimumConfidence } = search;
   const match = findGrayPatchInFrame(frames.full, template, expected, radius);
 
   if (match.confidence < minimumConfidence) {
@@ -40,7 +34,6 @@ function matchObservation(
   return {
     patch,
     pair: { from: patch.center, to: refinePeak(frames.full, template, match.center) },
-    isMain,
     isWide: false,
     confidence: match.confidence,
   };
@@ -64,7 +57,6 @@ function wideObservation(
     : {
         patch: cluster.main,
         pair: { from: cluster.main.center, to: refinePeak(frames.full, template, center) },
-        isMain: true,
         isWide: true,
         confidence: 1,
       };
@@ -77,29 +69,27 @@ function locateMain(
   expected: PixelPoint,
 ): PatchObservation | null {
   const point = { x: Math.round(expected.x), y: Math.round(expected.y) };
-  const near = matchObservation(
+  const near = matchObservation({
     frames,
-    cluster.main,
+    patch: cluster.main,
     template,
-    point,
-    TRACKING_NEAR_SEARCH_RADIUS_IN_PIXELS,
-    TRACKING_NEAR_SEARCH_CONFIDENCE,
-    true,
-  );
+    expected: point,
+    radius: TRACKING_NEAR_SEARCH_RADIUS_IN_PIXELS,
+    minimumConfidence: TRACKING_NEAR_SEARCH_CONFIDENCE,
+  });
 
   if (near !== null) {
     return near;
   }
 
-  const local = matchObservation(
+  const local = matchObservation({
     frames,
-    cluster.main,
+    patch: cluster.main,
     template,
-    point,
-    TRACKING_SEARCH_RADIUS_IN_PIXELS,
-    TRACKING_MINIMUM_CONFIDENCE,
-    true,
-  );
+    expected: point,
+    radius: TRACKING_SEARCH_RADIUS_IN_PIXELS,
+    minimumConfidence: TRACKING_MINIMUM_CONFIDENCE,
+  });
 
   return local ?? wideObservation(frames, cluster, template, point);
 }
@@ -121,15 +111,14 @@ function collectAround(
   const others = [cluster.main, ...cluster.others].filter((patch) => patch !== anchor.patch);
   const found = others.flatMap((patch) => {
     const expected = applyPose(pose, patch.center);
-    const candidate = matchObservation(
+    const candidate = matchObservation({
       frames,
       patch,
-      templateFor(patch),
-      { x: expected.x + shift.x, y: expected.y + shift.y },
-      TRACKING_DETAIL_SEARCH_RADIUS_IN_PIXELS,
-      TRACKING_MINIMUM_CONFIDENCE,
-      patch === cluster.main,
-    );
+      template: templateFor(patch),
+      expected: { x: expected.x + shift.x, y: expected.y + shift.y },
+      radius: TRACKING_DETAIL_SEARCH_RADIUS_IN_PIXELS,
+      minimumConfidence: TRACKING_MINIMUM_CONFIDENCE,
+    });
 
     return candidate === null ? [] : [candidate];
   });
@@ -143,16 +132,14 @@ function findLeader(
   templateFor: PatchTemplateFor,
 ): PatchObservation | null {
   const candidates = cluster.others.flatMap((patch) => {
-    const expected = applyPose(cluster.pose, patch.center);
-    const candidate = matchObservation(
+    const candidate = matchObservation({
       frames,
       patch,
-      templateFor(patch),
-      expected,
-      TRACKING_DETAIL_SEARCH_RADIUS_IN_PIXELS,
-      TRACKING_MINIMUM_CONFIDENCE,
-      false,
-    );
+      template: templateFor(patch),
+      expected: applyPose(cluster.pose, patch.center),
+      radius: TRACKING_DETAIL_SEARCH_RADIUS_IN_PIXELS,
+      minimumConfidence: TRACKING_MINIMUM_CONFIDENCE,
+    });
 
     return candidate === null ? [] : [candidate];
   });

@@ -78,13 +78,14 @@ export type DrawingEntry = {
   expiresAtInMilliseconds: number | null;
   isVisible: boolean;
   visibilityChangedAtInMilliseconds?: number;
+  matchedShare?: number;
   morph?: OutlineMorph;
 };
 
 export type DrawingStore = {
   addDrawing: (drawing: Drawing, reference?: ReferenceFrame | null) => void;
   takeReference: (id: string) => ReferenceFrame | null;
-  updateDrawing: (drawing: Drawing) => void;
+  updateDrawing: (drawing: Drawing, matchedShare?: number) => void;
   recolorDrawing: (id: string, color: FigureColor) => void;
   hideDrawing: (id: string) => void;
   keepDrawing: (id: string) => void;
