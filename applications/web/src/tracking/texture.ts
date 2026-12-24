@@ -18,7 +18,7 @@ function measureDeviation(patch: GrayPatch): number {
   return Math.sqrt(Math.max(0, squaredSum / patch.pixels.length - mean * mean));
 }
 
-function measureCornerStrength(patch: GrayPatch): number {
+export function measureCornerStrength(patch: GrayPatch): number {
   let horizontal = 0;
   let vertical = 0;
   let mixed = 0;

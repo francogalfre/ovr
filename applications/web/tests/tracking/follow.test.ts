@@ -4,6 +4,7 @@ import type { Drawing } from "@ovr/contracts/overlay/drawing";
 
 import { doesDrawingTrack } from "@/tracking/eligibility";
 import { createTrackingEngine } from "@/tracking/engine";
+import { INITIAL_REGISTRATION_ID } from "@/tracking/limits";
 import type { TrackingEngine, TrackingUpdate } from "@/tracking/schema";
 import { listDrawingTargets } from "@/tracking/targets";
 
@@ -86,7 +87,9 @@ describe("following marks", () => {
 
     const lost = loseFrames(engine);
 
-    expect(lost).toEqual([{ drawingId: drawing.id, drawing, isVisible: false }]);
+    expect(lost).toEqual([
+      { drawingId: drawing.id, drawing, isVisible: false, registrationId: INITIAL_REGISTRATION_ID },
+    ]);
 
     const [recovered] = engine.processFrame(createNoiseFrame(-100, 40));
 
@@ -104,7 +107,9 @@ describe("following marks", () => {
       engine.processFrame(createNoiseFrame(5000, 3000)),
     );
 
-    expect(updates).toEqual([{ drawingId: drawing.id, drawing, isVisible: false }]);
+    expect(updates).toEqual([
+      { drawingId: drawing.id, drawing, isVisible: false, registrationId: INITIAL_REGISTRATION_ID },
+    ]);
   });
 
   test("leaves a mark over a flat surface where it is, visible", () => {

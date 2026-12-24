@@ -158,6 +158,51 @@ describe("renderDrawing", () => {
 
     expect(surface.strokes).toHaveLength(0);
   });
+
+  test("draws an outline from its old ring while it morphs", () => {
+    const surface = createFakeDrawingSurface();
+    const oldPoints = [
+      { x: 100, y: 100 },
+      { x: 200, y: 100 },
+      { x: 200, y: 200 },
+      { x: 100, y: 200 },
+    ];
+    const newPoints = [
+      { x: 700, y: 700 },
+      { x: 800, y: 700 },
+      { x: 800, y: 800 },
+      { x: 700, y: 800 },
+    ];
+    const entry: DrawingEntry = {
+      drawing: {
+        id: "outline-1",
+        kind: "outline",
+        style: "normal",
+        target: "mug",
+        points: newPoints,
+      },
+      createdAtInMilliseconds: 0,
+      expiresAtInMilliseconds: null,
+      isVisible: true,
+      morph: { points: oldPoints, startedAtInMilliseconds: 1000 },
+    };
+    const request = {
+      ...createRenderRequest(surface),
+      projection: {
+        videoSize: { width: 1000, height: 1000 },
+        canvasSize: { width: 1000, height: 1000 },
+        isMirrored: false,
+      },
+      nowInMilliseconds: 1000,
+    };
+
+    renderDrawing(entry, request);
+
+    const xs = surface.curves.map((curve) => curve.x);
+
+    expect(xs.length).toBeGreaterThan(0);
+    expect(Math.max(...xs)).toBeLessThan(300);
+  });
 });
 
 function createRingEntry(): DrawingEntry {

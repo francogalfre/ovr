@@ -25,6 +25,12 @@ export type BoxDrawing = DrawingBase & {
   kind: "box";
   box: NormalizedBox;
   text?: string;
+  canBecomeOutline?: boolean;
+};
+
+export type OutlineMorph = {
+  points: readonly NormalizedPoint[];
+  startedAtInMilliseconds: number;
 };
 
 export type OutlineDrawing = DrawingBase & {
@@ -37,6 +43,7 @@ export type LabelDrawing = DrawingBase & {
   kind: "label";
   point: NormalizedPoint;
   text: string;
+  scale?: number;
 };
 
 export type FigureDrawing = DrawingBase & {
@@ -71,6 +78,7 @@ export type DrawingEntry = {
   expiresAtInMilliseconds: number | null;
   isVisible: boolean;
   visibilityChangedAtInMilliseconds?: number;
+  morph?: OutlineMorph;
 };
 
 export type DrawingStore = {

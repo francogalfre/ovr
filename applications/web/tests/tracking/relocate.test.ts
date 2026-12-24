@@ -60,5 +60,6 @@ test("brings a lost outline back as a box when the new answer has no contour", a
     style: "normal",
     target: "mug",
     box: { x: 300, y: 400, width: 400, height: 200 },
+    canBecomeOutline: true,
   });
 });

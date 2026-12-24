@@ -1,4 +1,4 @@
-import type { NormalizedPoint, PixelPoint } from "@ovr/contracts/overlay/schema";
+import type { NormalizedPoint, PixelPoint, PixelSize } from "@ovr/contracts/overlay/schema";
 import type { Drawing, DrawingStore, ReferenceFrame } from "@ovr/contracts/overlay/drawing";
 import type { Logger } from "@ovr/observability/schema";
 import type { Provider } from "@ovr/contracts/provider/schema";
@@ -43,28 +43,93 @@ export type PatchMatch = {
   confidence: number;
 };
 
+export type TemplateLocation = {
+  center: PixelPoint;
+  isWide: boolean;
+};
+
+export type AnchorLocation = {
+  pair: PointPair;
+  isWide: boolean;
+};
+
 export type TrackingUpdate = {
   drawingId: string;
   drawing: Drawing;
   isVisible: boolean;
+  registrationId: number;
 };
 
 export type TrackingEngine = {
-  addDrawing: (drawing: Drawing, reference?: GrayFrame | null) => void;
+  addDrawing: (drawing: Drawing, reference?: GrayFrame | null, registrationId?: number) => void;
   removeDrawing: (drawingId: string) => void;
   processFrame: (frame: GrayFrame) => readonly TrackingUpdate[];
 };
 
+export type Pose = {
+  cosine: number;
+  sine: number;
+  x: number;
+  y: number;
+};
+
+export type PointPair = {
+  from: PixelPoint;
+  to: PixelPoint;
+};
+
+export type SourceCrop = GrayPatch & {
+  left: number;
+  top: number;
+};
+
+export type TrackedPatch = {
+  center: PixelPoint;
+  source: SourceCrop;
+  template: GrayPatch;
+  warpedBy: Pose;
+};
+
+export type PatchCluster = {
+  role: TrackingRole;
+  target: PixelPoint;
+  main: TrackedPatch;
+  others: TrackedPatch[];
+  pose: Pose;
+  reportedPose: Pose;
+};
+
+export type ClusterSearch = {
+  frames: SearchFrames;
+  cluster: PatchCluster;
+};
+
+export type PatchExtent = {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+  ring: readonly PixelPoint[] | null;
+};
+
 export type TrackedDrawing = {
   drawing: Drawing;
-  templates: PatchTemplate[] | null;
+  reference: Drawing;
+  clusters: PatchCluster[] | null;
+  frameSize: PixelSize;
   lostFrameCount: number;
   lastSeenAtInMilliseconds: number;
   isVisible: boolean;
+  registrationId: number;
 };
 
 export type TrackingWorkerCommand =
-  | { type: "register"; drawing: Drawing; reference: GrayFrame | null }
+  | {
+      type: "register";
+      drawing: Drawing;
+      reference: GrayFrame | null;
+      registrationId: number;
+    }
   | { type: "unregister"; drawingId: string }
   | { type: "frame"; frame: GrayFrame };
 
@@ -119,6 +184,8 @@ export type TrackingRuntime = TrackingSessionRequest & {
   drawingsById: Map<string, Drawing>;
   trackedIds: Set<string>;
   lostIds: Set<string>;
+  registrationById: Map<string, number>;
+  nextRegistrationId: number;
   isFrameInFlight: boolean;
   isStopped: boolean;
   pointRetry: PointRetry;

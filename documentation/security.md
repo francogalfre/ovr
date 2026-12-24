@@ -26,6 +26,7 @@ Ovr points a camera and a microphone at people's homes. Read this before touchin
 - Frames sent for a mark or a check are used for that call and dropped.
 - Room mode tracks the room on the device. The engine gets camera frames and motion events and, as observed, sends neither. Leaving room mode or any camera failure stops the engine stream tracks before the normal camera opens, and late engine events from a closed run are ignored.
 - Outlines are cut on the device: a web worker reads the frame the pointing request already sent, keeps it only for that cut and sends nothing anywhere.
+- Outlines are cut and cut again on the device: web workers read camera frames, keep them only for that cut, run the MediaPipe MagicTouch model on the device and send nothing anywhere.
 - No analytics tool receives frames, audio or transcripts.
 - Memory keeps short text, never images, audio, transcripts, provider answers or keys, see below.
 
@@ -113,8 +114,8 @@ Text the model reads from the world (a manual photo, a web page found by search)
 ## The web app
 
 - A strict Content Security Policy allows only our origin and the provider endpoints. `connect-src` includes `https://generativelanguage.googleapis.com` and `https://api.openai.com`.
-- `script-src` is `'self' 'wasm-unsafe-eval'`, for the room mode engine. It allows compiling WebAssembly, not running strings as JavaScript. `'unsafe-eval'` and `data:` are never added, because the page holds the user's key.
-- No script from another origin runs on the camera page. The only third party code served next to our bundle is the room mode engine, see below.
+- `script-src` is `'self' 'wasm-unsafe-eval'`, for the room mode engine and the on-device segmentation runtime. It allows compiling WebAssembly, not running strings as JavaScript. `'unsafe-eval'` and `data:` are never added, because the page holds the user's key.
+- No script from another origin runs on the camera page. The only third party code served from our origin next to our bundle is the room mode engine and the segmentation model runtime, see below.
 - The app is served over HTTPS only. Camera access requires it.
 
 ## The room mode engine

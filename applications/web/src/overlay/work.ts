@@ -3,6 +3,7 @@ import type { DrawingWork } from "@/overlay/contract";
 import {
   DRAWING_DRAW_IN_IN_MILLISECONDS,
   DRAWING_FADE_OUT_IN_MILLISECONDS,
+  OUTLINE_MORPH_IN_MILLISECONDS,
 } from "@/overlay/limits";
 import type { DrawingEntry } from "@ovr/contracts/overlay/drawing";
 
@@ -29,6 +30,22 @@ function isVisibilityFading(entry: DrawingEntry, nowInMilliseconds: number): boo
   return (
     changedAtInMilliseconds !== undefined &&
     nowInMilliseconds < changedAtInMilliseconds + DRAWING_FADE_OUT_IN_MILLISECONDS
+  );
+}
+
+function isOutlineMorphing(
+  entry: DrawingEntry,
+  nowInMilliseconds: number,
+  prefersReducedMotion: boolean,
+): boolean {
+  const { morph } = entry;
+
+  return (
+    morph !== undefined &&
+    entry.drawing.kind === "outline" &&
+    entry.isVisible &&
+    !prefersReducedMotion &&
+    nowInMilliseconds < morph.startedAtInMilliseconds + OUTLINE_MORPH_IN_MILLISECONDS
   );
 }
 
@@ -71,7 +88,8 @@ export function computeNextDrawingWork(
   for (const entry of entries) {
     if (
       isDrawInActive(entry, nowInMilliseconds, prefersReducedMotion) ||
-      isVisibilityFading(entry, nowInMilliseconds)
+      isVisibilityFading(entry, nowInMilliseconds) ||
+      isOutlineMorphing(entry, nowInMilliseconds, prefersReducedMotion)
     ) {
       shouldAnimate = true;
     }

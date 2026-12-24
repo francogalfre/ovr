@@ -8,14 +8,20 @@ import {
 } from "@/contour/limits";
 import { buildLinks } from "@/contour/links";
 import { fitColorModels, measureCost } from "@/contour/mixture";
+import { weighModel } from "@/contour/prior";
 import type { Mask, Rectangle, SegmentRequest } from "@/contour/schema";
+import { CERTAIN_INSIDE, CERTAIN_OUTSIDE } from "@/contour/trimap";
 
 export function segmentObject(request: SegmentRequest): Mask | null {
-  const { image, box } = request;
+  const { image, box, trimap = null } = request;
   const { width, height } = image;
   const pixels = Array.from({ length: width * height }, (_value, pixel) => pixel);
-  const inside = pixels.filter((pixel) => isInside(box, pixel, width));
-  const outside = pixels.filter((pixel) => !isInside(box, pixel, width));
+  const isSample = (pixel: number): boolean =>
+    trimap === null ? isInside(box, pixel, width) : trimap[pixel] === CERTAIN_INSIDE;
+  const isRest = (pixel: number): boolean =>
+    trimap === null ? !isInside(box, pixel, width) : trimap[pixel] === CERTAIN_OUTSIDE;
+  const inside = pixels.filter(isSample);
+  const outside = pixels.filter(isRest);
 
   if (inside.length < COMPONENT_COUNT || outside.length < COMPONENT_COUNT) {
     return null;
@@ -35,7 +41,7 @@ function isInside(box: Rectangle, pixel: number, width: number): boolean {
 }
 
 function buildTerminals(
-  { image, box, point }: SegmentRequest,
+  { image, box, point, prior = null, trimap = null }: SegmentRequest,
   inside: readonly number[],
   outside: readonly number[],
 ): Float32Array {
@@ -48,16 +54,21 @@ function buildTerminals(
   return new Float32Array(image.width * image.height).map((_value, pixel) => {
     const x = (pixel % image.width) + 0.5;
     const y = Math.floor(pixel / image.width) + 0.5;
+    const isAtPoint = (x - point.x) ** 2 + (y - point.y) ** 2 <= radius ** 2;
 
-    if ((x - point.x) ** 2 + (y - point.y) ** 2 <= radius ** 2) {
+    if (trimap === null ? isAtPoint : trimap[pixel] === CERTAIN_INSIDE) {
       return CERTAIN_CAPACITY;
     }
 
-    if (!isInside(allowed, pixel, image.width)) {
+    if (
+      trimap === null ? !isInside(allowed, pixel, image.width) : trimap[pixel] === CERTAIN_OUTSIDE
+    ) {
       return -CERTAIN_CAPACITY;
     }
 
-    return measureCost(background, image, pixel) - measureCost(foreground, image, pixel);
+    const color = measureCost(background, image, pixel) - measureCost(foreground, image, pixel);
+
+    return color + weighModel(prior, pixel);
   });
 }
 

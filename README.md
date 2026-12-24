@@ -131,6 +131,8 @@ The ready drawings in `applications/web/public/pictures.json` are adapted from [
 
 The 3D models in `applications/web/public/models` come from [Kenney](https://kenney.nl): [Food Kit](https://kenney.nl/assets/food-kit) and [Survival Kit](https://kenney.nl/assets/survival-kit), both CC0. Each folder keeps its license. Only the texture path inside each file was changed.
 
+Outlines use [MagicTouch](https://ai.google.dev/edge/mediapipe/solutions/vision/interactive_segmenter) and the [MediaPipe Tasks](https://www.npmjs.com/package/@mediapipe/tasks-vision) runtime by Google, both Apache 2.0, run on your device. The model is `applications/web/public/segmentation/magic_touch.tflite`, unchanged.
+
 <!-- MARKDOWN LINKS & IMAGES -->
 
 [typescript-shield]: https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white
