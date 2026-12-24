@@ -1,12 +1,13 @@
+import { cutBrowserOutlines } from "@ovr/vision/contour/browser";
+import { addDeviceOutlines } from "@ovr/vision/contour/lookup";
+import { createOverlayPointLookup } from "@ovr/drawing/overlay/tool";
+import { createReferenceCapture } from "@ovr/vision/tracking/capture";
+import { createRelocation } from "@ovr/vision/tracking/relocate";
+
 import { createBrowserCameraCapture } from "@/camera/browser-capture";
-import { cutBrowserOutlines } from "@/contour/browser";
-import { addDeviceOutlines } from "@/contour/lookup";
 import { debugLogs } from "@/debug/client";
-import { createOverlayPointLookup } from "@/overlay/tool";
 import { browserFetch } from "@/session/fetch";
 import type { RelocationSettings } from "@/session/schema";
-import { createReferenceCapture } from "@/tracking/capture";
-import { createRelocation } from "@/tracking/relocate";
 
 export function createBrowserRelocation(
   settings: RelocationSettings,

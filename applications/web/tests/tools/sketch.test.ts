@@ -1,11 +1,12 @@
 import { describe, expect, test } from "bun:test";
 
 import { NOOP_LOGGER } from "@ovr/observability/logger";
+import { SQUARE_STROKES } from "@ovr/drawing/tests/screen/fakes";
 
 import { createSketchLookup } from "@/tools/lookup";
 import { answerSketchToolCall } from "@/tools/sketch";
 
-import { createToolCall, createToolHarness, SQUARE_STROKES } from "@tests/tools/fakes";
+import { createToolCall, createToolHarness } from "@tests/tools/fakes";
 
 const SALAD = ["lettuce", "tomato", "onion", "cucumber", "olive", "cheese"];
 

@@ -2,6 +2,7 @@
  * Decides which camera frame is worth a paid pointing request.
  */
 import type { ReferenceFrame } from "@ovr/contracts/overlay/drawing";
+import { describeUnreadableFrame } from "@ovr/drawing/frame/light";
 
 import {
   BLURRED_HOLD_IN_MILLISECONDS,
@@ -14,7 +15,6 @@ import {
 } from "@/find/limits";
 import type { FrameChoice, Search } from "@/find/schema";
 import { hasViewChanged, measureSharpness } from "@/find/view";
-import { describeUnreadableFrame } from "@/tools/light";
 
 export const CAMERA_NOT_READY_REASON = "the camera is not ready";
 

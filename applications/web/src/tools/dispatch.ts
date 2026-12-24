@@ -21,9 +21,9 @@ import { ObjectArgumentsSchema } from "@ovr/contracts/object/schema";
 import { OverlayArgumentsSchema } from "@ovr/contracts/overlay/schema";
 import { SketchArgumentsSchema } from "@ovr/contracts/sketch/schema";
 import { NOOP_LOGGER } from "@ovr/observability/logger";
+import { answerOverlayToolCall } from "@ovr/drawing/overlay/tool";
 
 import { answerFindToolCall } from "@/find/tool";
-import { answerOverlayToolCall } from "@/overlay/tool";
 import { answerObjectToolCall } from "@/solid/tool";
 import { answerCheckStepToolCall } from "@/tools/check";
 import { answerClearToolCall } from "@/tools/clear";

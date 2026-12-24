@@ -4,8 +4,8 @@ import type { LiveToolCall, LiveToolOutput } from "@ovr/contracts/live/contract"
 import type { PhotoInput, PhotoReading } from "@ovr/live/photo/schema";
 import { buildGuideTask } from "@ovr/shared/guide/convert";
 import { start } from "@ovr/shared/guide/machine";
+import { takeFrame } from "@ovr/drawing/frame/take";
 
-import { takeFrame } from "@/tools/frame";
 import { MAXIMUM_PHOTO_GOAL_LENGTH, PHOTO_CAPTURE_WIDTH_IN_PIXELS } from "@/tools/limits";
 import type { ToolDependencies } from "@/tools/schema";
 import { describeReading } from "@/tools/summary";

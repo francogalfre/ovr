@@ -1,0 +1,26 @@
+{
+  "name": "@ovr/vision",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./contour/*": "./src/contour/*.ts",
+    "./tracking/*": "./src/tracking/*.ts",
+    "./tests/*": "./tests/*.ts"
+  },
+  "scripts": {
+    "check:types": "tsc --project tsconfig.json",
+    "test": "bun test ./tests"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "0.10.35",
+    "@ovr/contracts": "workspace:*",
+    "@ovr/drawing": "workspace:*",
+    "@ovr/observability": "workspace:*"
+  },
+  "devDependencies": {
+    "@ovr/configuration": "workspace:*",
+    "@types/bun": "1.4.5",
+    "vite": "8.4.2"
+  }
+}

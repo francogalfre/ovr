@@ -1,21 +1,11 @@
+import type { RoomFailure, RoomState, RoomStatus } from "@ovr/drawing/room/state";
 import type { PixelSize } from "@ovr/contracts/overlay/schema";
 import type { Logger } from "@ovr/observability/schema";
-
-import type { RoomPose, RoomVector, RoomView } from "@/room/schema/geometry";
+import type { RoomPose, RoomVector, RoomView } from "@ovr/drawing/room/geometry";
 
 export type MotionSource = {
   prototype: object;
   requestPermission?: () => Promise<string>;
-};
-
-export type RoomFailure = "denied" | "failed" | "interrupted";
-
-export type RoomStatus = "off" | "loading" | "searching" | "ready" | "lost";
-
-export type RoomState = {
-  isOn: boolean;
-  status: RoomStatus;
-  failure: RoomFailure | null;
 };
 
 export type RoomStore = {
@@ -33,8 +23,6 @@ export type RoomStore = {
 };
 
 export type RoomFrameListener = (pose: RoomPose, canvasSize: PixelSize) => void;
-
-export type RoomTools = Pick<RoomStore, "getState" | "readView">;
 
 export type RoomControls = {
   isSupported: boolean;

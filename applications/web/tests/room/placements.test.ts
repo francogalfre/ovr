@@ -1,10 +1,12 @@
 import { describe, expect, test } from "bun:test";
+
 import { Group } from "three";
 
-import { createDrawingStore } from "@/overlay/store";
+import { createDrawingStore } from "@ovr/drawing/overlay/store";
+import { createSolidStore } from "@ovr/drawing/solid/store";
+
 import { listRoomPlacements } from "@/room/placements";
 import { addRoomObject } from "@/room/register";
-import { createSolidStore } from "@/solid/store";
 
 function createRoomScene() {
   const drawingStore = createDrawingStore(() => 0);

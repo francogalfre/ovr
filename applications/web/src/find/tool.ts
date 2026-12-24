@@ -2,8 +2,8 @@ import { FindArgumentsSchema } from "@ovr/contracts/find/schema";
 import type { FindThing } from "@ovr/contracts/find/schema";
 import type { LiveToolCall, LiveToolOutput } from "@ovr/contracts/live/contract";
 import { NOOP_LOGGER } from "@ovr/observability/logger";
+import { normalizeTarget } from "@ovr/drawing/overlay/targets";
 
-import { normalizeTarget } from "@/overlay/targets";
 import { MAXIMUM_SEARCH_CALL_COUNT } from "@/find/limits";
 import { markFound } from "@/find/mark";
 import { describeSearch } from "@/find/reply";

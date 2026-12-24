@@ -2,6 +2,8 @@
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
 
+@source "../../../../packages/drawing/src/**/*.tsx";
+
 @theme {
   --color-umbra: #0b0b0f;
   --color-corona: #f4f1ea;

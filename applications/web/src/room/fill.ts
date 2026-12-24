@@ -1,9 +1,5 @@
 import type { NormalizedPoint } from "@ovr/contracts/overlay/schema";
-
-import { normalizeTarget } from "@/overlay/targets";
-import { planRoomAnchors } from "@/room/plan";
-import { readRoomAnchor, removeRoomObject, settleRoomAnchor, writeRoomObject } from "@/room/place";
-import type { RoomSlotPlan } from "@/room/schema/scene";
+import { normalizeTarget } from "@ovr/drawing/overlay/targets";
 import type {
   FillRequest,
   ObjectState,
@@ -11,9 +7,13 @@ import type {
   RoomSlot,
   ShownObject,
   Slot,
-} from "@/solid/schema";
-import { isStillWanted } from "@/solid/wanted";
-import { placeSketches } from "@/tools/place";
+} from "@ovr/drawing/solid/schema";
+import { isStillWanted } from "@ovr/drawing/solid/wanted";
+import { placeSketches } from "@ovr/drawing/screen/place";
+
+import { planRoomAnchors } from "@/room/plan";
+import { readRoomAnchor, removeRoomObject, settleRoomAnchor, writeRoomObject } from "@/room/place";
+import type { RoomSlotPlan } from "@/room/schema/scene";
 
 export function fillRoomSlot(request: FillRequest, slot: RoomSlot): ObjectState {
   const { shown, run } = request;

@@ -1,14 +1,15 @@
+import type { SketchPicture } from "@ovr/drawing/screen/schema";
 import { SketchArgumentsSchema } from "@ovr/contracts/sketch/schema";
 import type { LiveToolCall, LiveToolOutput } from "@ovr/contracts/live/contract";
 import type { FigureDrawing } from "@ovr/contracts/overlay/drawing";
 import type { SketchFigure } from "@ovr/contracts/overlay/figures";
 import type { SketchAnswer, SketchArguments } from "@ovr/contracts/sketch/schema";
 import { NOOP_LOGGER } from "@ovr/observability/logger";
+import { removeScreenPictures } from "@ovr/drawing/screen/pictures";
+import { placeSketches } from "@ovr/drawing/screen/place";
+import { describeSketchFailure } from "@ovr/drawing/sketch/reason";
 
-import { removeScreenPictures } from "@/tools/pictures";
-import { placeSketches } from "@/tools/place";
-import { describeSketchFailure } from "@/tools/reason";
-import type { SketchPicture, ToolDependencies } from "@/tools/schema";
+import type { ToolDependencies } from "@/tools/schema";
 
 const INVALID_ARGUMENTS_MESSAGE =
   "Sketch arguments are invalid. Send drawings, each with a short subject.";

@@ -1,12 +1,12 @@
 import { MAXIMUM_OBJECT_LABEL_LENGTH } from "@ovr/contracts/object/schema";
 import type { RequestedObject } from "@ovr/contracts/object/schema";
+import { normalizeTarget } from "@ovr/drawing/overlay/targets";
+import type { RoomAnchor, RoomVector } from "@ovr/drawing/room/geometry";
 
-import { normalizeTarget } from "@/overlay/targets";
 import { selectDestination } from "@/room/destination";
 import { SIZE_IN_CENTIMETERS } from "@/room/limits";
 import type { RoomPlanRequest, RoomPlannedSpot, RoomSlotPlan } from "@/room/schema/scene";
 import { selectUnitsPerMeter } from "@/room/scale";
-import type { RoomAnchor, RoomVector } from "@/room/schema/geometry";
 import { findSpot } from "@/room/spot";
 import { spreadSideways, turnToward } from "@/room/spread";
 

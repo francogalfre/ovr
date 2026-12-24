@@ -1,7 +1,7 @@
 import type { Logger } from "@ovr/observability/schema";
+import { checkStageSupport } from "@ovr/drawing/solid/support";
 
 import { TOUCH_DEVICE_QUERY } from "@/camera/limits";
-import { checkStageSupport } from "@/solid/support";
 
 export function canRunRoom(browser: Window, logger: Logger): boolean {
   if (!browser.isSecureContext || !browser.matchMedia(TOUCH_DEVICE_QUERY).matches) {

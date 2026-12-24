@@ -1,9 +1,10 @@
 import { describe, expect, test } from "bun:test";
 
-import type { OverlayPointLookup } from "@/overlay/schema";
+import type { OverlayPointLookup } from "@ovr/drawing/overlay/schema";
+import { pointFound } from "@ovr/drawing/tests/overlay/harness";
+
 import { answerToolCall } from "@/tools/dispatch";
 
-import { pointFound } from "@tests/overlay/harness";
 import { createToolCall, createToolHarness } from "@tests/tools/fakes";
 
 const BOWL = { found: [pointFound("the bowl", 500, 500, [400, 400, 600, 600])] };

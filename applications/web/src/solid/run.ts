@@ -1,13 +1,13 @@
 import type { ObjectArguments } from "@ovr/contracts/object/schema";
+import { startDeadline } from "@ovr/drawing/solid/deadline";
+import { joinJob } from "@ovr/drawing/solid/jobs";
+import { locateObjectTargets } from "@ovr/drawing/solid/locate";
+import { announceFailures, announceNoSurface } from "@ovr/drawing/solid/notice";
+import { reportFailure } from "@ovr/drawing/solid/reason";
+import { captureReferencePicture } from "@ovr/drawing/solid/reference";
+import type { LocatedObjects, ObjectRun, Slot, SlotEntry } from "@ovr/drawing/solid/schema";
 
-import { startDeadline } from "@/solid/deadline";
 import { fillSlot } from "@/solid/fill";
-import { joinJob } from "@/solid/jobs";
-import { locateObjectTargets } from "@/solid/locate";
-import { announceFailures, announceNoSurface } from "@/solid/notice";
-import { reportFailure } from "@/solid/reason";
-import { captureReferencePicture } from "@/solid/reference";
-import type { LocatedObjects, ObjectRun, Slot, SlotEntry } from "@/solid/schema";
 import { listEntries, openRoomEarlySlots, openScreenSlots, settleSlots } from "@/solid/slots";
 import type { ToolDependencies } from "@/tools/schema";
 

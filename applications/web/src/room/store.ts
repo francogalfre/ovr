@@ -1,6 +1,8 @@
-import type { RoomPose, RoomVector, RoomView } from "@/room/schema/geometry";
-import type { RoomFrameListener, RoomState, RoomStore } from "@/room/schema/state";
+import type { RoomState } from "@ovr/drawing/room/state";
+import type { RoomPose, RoomVector, RoomView } from "@ovr/drawing/room/geometry";
 import type { PixelSize } from "@ovr/contracts/overlay/schema";
+
+import type { RoomFrameListener, RoomStore } from "@/room/schema/state";
 
 const OFF_STATE: RoomState = { isOn: false, status: "off", failure: null };
 

@@ -4,7 +4,7 @@ import type {
   RoomRay,
   RoomRotation,
   RoomVector,
-} from "@/room/schema/geometry";
+} from "@ovr/drawing/room/geometry";
 
 export function rotate(rotation: RoomRotation, vector: RoomVector): RoomVector {
   const [x, y, z, w] = rotation;

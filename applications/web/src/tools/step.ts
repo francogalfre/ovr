@@ -6,8 +6,8 @@ import type { TaskStep, TaskThing } from "@ovr/contracts/guide/task";
 import type { TaskMachine } from "@ovr/shared/guide/schema";
 import { OVERLAY_TOOL_NAME } from "@ovr/shared/tools/overlay";
 import { SKETCH_TOOL_NAME } from "@ovr/shared/tools/sketch";
+import { answerOverlayToolCall } from "@ovr/drawing/overlay/tool";
 
-import { answerOverlayToolCall } from "@/overlay/tool";
 import { guardDrawingStore } from "@/session/guard";
 import type { StepDrawingReport, ToolDependencies } from "@/tools/schema";
 import { answerSketchToolCall } from "@/tools/sketch";

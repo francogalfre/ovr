@@ -1,4 +1,5 @@
-import { normalizeTarget } from "@/overlay/targets";
+import { normalizeTarget } from "@ovr/drawing/overlay/targets";
+
 import type { RoomObject, RoomSceneDependencies } from "@/room/schema/scene";
 
 export function listRoomObjects({ drawingStore, solidStore }: RoomSceneDependencies): RoomObject[] {

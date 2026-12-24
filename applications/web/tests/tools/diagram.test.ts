@@ -1,14 +1,18 @@
 import { describe, expect, test } from "bun:test";
 
 import type { JsonObject } from "@ovr/contracts/live/contract";
+import { renderDrawingEntries } from "@ovr/drawing/overlay/render";
+import { computeNextDrawingWork } from "@ovr/drawing/overlay/work";
+import { doesDrawingTrack } from "@ovr/vision/tracking/eligibility";
+import { listDrawingTargets } from "@ovr/vision/tracking/targets";
+import {
+  createFakeDrawingSurface,
+  createFakePath,
+  TEST_PALETTE,
+} from "@ovr/drawing/tests/overlay/fakes";
 
-import { renderDrawingEntries } from "@/overlay/render";
-import { computeNextDrawingWork } from "@/overlay/work";
 import { answerToolCall } from "@/tools/dispatch";
-import { doesDrawingTrack } from "@/tracking/eligibility";
-import { listDrawingTargets } from "@/tracking/targets";
 
-import { createFakeDrawingSurface, createFakePath, TEST_PALETTE } from "@tests/overlay/fakes";
 import { createToolCall, createToolHarness } from "@tests/tools/fakes";
 
 const DIAGRAM: JsonObject = {

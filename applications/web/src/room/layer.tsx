@@ -1,10 +1,11 @@
 import { useEffect, useRef } from "react";
 import type { ReactElement, RefObject } from "react";
 
-import { drawingStore } from "@/overlay/store";
+import { drawingStore } from "@ovr/drawing/overlay/store";
+import { solidStore } from "@ovr/drawing/solid/store";
+
 import { startRoomView } from "@/room/view";
 import { roomStore } from "@/room/store";
-import { solidStore } from "@/solid/store";
 
 export type RoomLayerProps = {
   canvasRef: RefObject<HTMLCanvasElement | null>;

@@ -1,8 +1,9 @@
+import type { SketchLookup, SketchLookupRequest } from "@ovr/drawing/sketch/schema";
 import { requestSketch } from "@ovr/live/sketch/sketch";
 import type { SketchAnswer } from "@ovr/contracts/sketch/schema";
+import { findPicture } from "@ovr/drawing/library/find";
 
-import { findPicture } from "@/library/find";
-import type { SketchLookup, SketchLookupPorts, SketchLookupRequest } from "@/tools/schema";
+import type { SketchLookupPorts } from "@/tools/schema";
 
 export function createSketchLookup(ports: SketchLookupPorts): SketchLookup {
   return async (request) => {

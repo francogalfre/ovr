@@ -1,10 +1,11 @@
 import { useEffect, useRef } from "react";
 import type { ReactElement, RefObject } from "react";
 
+import { drawingStore } from "@ovr/drawing/overlay/store";
+import { solidStore } from "@ovr/drawing/solid/store";
+import { removeSolidDrawings, startSolidSync } from "@ovr/drawing/solid/sync";
+
 import { debugLogs } from "@/debug/client";
-import { drawingStore } from "@/overlay/store";
-import { solidStore } from "@/solid/store";
-import { removeSolidDrawings, startSolidSync } from "@/solid/sync";
 
 export type SolidLayerProps = {
   videoElementRef: RefObject<HTMLVideoElement | null>;
@@ -37,7 +38,7 @@ export function SolidLayer(props: SolidLayerProps): ReactElement {
         }),
         isMirrored,
         createStage: async (onContextLost) => {
-          const { solidEngine } = await import("@/solid/engine");
+          const { solidEngine } = await import("@ovr/drawing/solid/engine");
 
           return solidEngine.createStage(container, {
             document,

@@ -1,18 +1,20 @@
 import { beforeAll, describe, expect, test } from "bun:test";
 
+import { removeSolidDrawings, startSolidSync } from "@ovr/drawing/solid/sync";
+import { PENDING_STROKES } from "@ovr/drawing/solid/signs";
+import { pointFound } from "@ovr/drawing/tests/overlay/harness";
+import { BOX_PIECE } from "@ovr/drawing/tests/solid/fakes";
+
 import type { ToolDependencies } from "@/tools/schema";
 import { answerToolCall } from "@/tools/dispatch";
 import { listRoomPlacements } from "@/room/placements";
 import { listRoomObjects } from "@/room/register";
 import { dropCameraDrawings } from "@/session/drop";
-import { removeSolidDrawings, startSolidSync } from "@/solid/sync";
-import { PENDING_STROKES } from "@/solid/signs";
 
 import { createReadyRoom } from "@tests/room/fakes";
 import { loadRoomModules } from "@tests/room/modules";
 import { createSceneBoard, startShow } from "@tests/solid/building";
-import { pointFound } from "@tests/overlay/harness";
-import { BOX_PIECE, createToolCall } from "@tests/tools/fakes";
+import { createToolCall } from "@tests/tools/fakes";
 
 const FRAME = {
   width: 8,

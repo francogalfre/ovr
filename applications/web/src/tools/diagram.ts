@@ -2,8 +2,7 @@ import { DiagramArgumentsSchema } from "@ovr/contracts/diagram/schema";
 import type { DiagramArguments } from "@ovr/contracts/diagram/schema";
 import type { LiveToolCall, LiveToolOutput } from "@ovr/contracts/live/contract";
 import type { DrawingStore } from "@ovr/contracts/overlay/drawing";
-
-import { removeScreenPictures } from "@/tools/pictures";
+import { removeScreenPictures } from "@ovr/drawing/screen/pictures";
 
 const INVALID_ARGUMENTS_MESSAGE =
   "Diagram arguments are invalid. Send two to eight nodes, each with id and label, and links between their ids.";

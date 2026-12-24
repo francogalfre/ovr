@@ -1,9 +1,9 @@
 import { createObservability } from "@ovr/observability/logger";
+import type { RoomPose, RoomVector } from "@ovr/drawing/room/geometry";
 
 import type { Engine, EngineModule, EngineReality } from "@/room/binding";
 import type { RoomAdapter, RoomListeners, RoomStream, RoomTrack } from "@/room/schema/camera";
 import { createRoomStore } from "@/room/store";
-import type { RoomPose, RoomVector } from "@/room/schema/geometry";
 import type { RoomStore } from "@/room/schema/state";
 
 export const CANVAS_SIZE = { width: 390, height: 844 };

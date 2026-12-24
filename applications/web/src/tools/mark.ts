@@ -1,9 +1,9 @@
 import type { Drawing, DrawingStore } from "@ovr/contracts/overlay/drawing";
 import type { NormalizedPoint } from "@ovr/contracts/overlay/schema";
 import type { ProblemRegion } from "@ovr/live/check/schema";
+import { normalizedBox, normalizedPoint } from "@ovr/drawing/overlay/batch";
+import { projectPoint } from "@ovr/drawing/overlay/project";
 
-import { normalizedBox, normalizedPoint } from "@/overlay/batch";
-import { projectPoint } from "@/overlay/project";
 import type { ProblemMarkRequest, ProblemView } from "@/tools/schema";
 
 const CHECK_MARK_PREFIX = "step-check-";
