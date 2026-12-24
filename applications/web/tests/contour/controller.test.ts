@@ -1,117 +1,17 @@
 import { describe, expect, test } from "bun:test";
 
-import type { BoxDrawing, Drawing, OutlineDrawing } from "@ovr/contracts/overlay/drawing";
-import type { ReferenceFrame } from "@ovr/contracts/overlay/drawing";
-import type { Coordinates } from "@ovr/contracts/point/schema";
-
-import { createOutlineCorrection } from "@/contour/controller";
 import { CORRECTION_STEADY_IN_MILLISECONDS } from "@/contour/limits";
-import type { OutlineCutter, OutlineTarget } from "@/contour/schema";
-import { createDrawingStore } from "@/overlay/store";
+import type { CorrectionResult } from "@/contour/schema";
 
-import { createFakeScheduler } from "@tests/tracking/fakes";
-
-const OUTLINE: OutlineDrawing = {
-  id: "call-1-outline-1",
-  kind: "outline",
-  style: "normal",
-  target: "mug",
-  color: "blue",
-  text: "Mug",
-  points: [
-    { x: 200, y: 200 },
-    { x: 800, y: 200 },
-    { x: 800, y: 800 },
-    { x: 200, y: 800 },
-  ],
-};
-
-const DOUBTFUL_BOX: BoxDrawing = {
-  id: "call-1-outline-1",
-  kind: "box",
-  style: "normal",
-  target: "mug",
-  color: "yellow",
-  text: "Mug",
-  box: { x: 200, y: 200, width: 600, height: 600 },
-  canBecomeOutline: true,
-};
-
-const NEW_OUTLINE: Coordinates[] = [
-  [220, 220],
-  [220, 780],
-  [780, 780],
-  [780, 220],
-];
-
-const REFERENCE: ReferenceFrame = {
-  width: 2,
-  height: 1,
-  pixels: Uint8Array.from([10, 20]),
-};
-
-function createView(values: readonly number[]): ReferenceFrame {
-  return { width: values.length, height: 1, pixels: Uint8Array.from(values) };
-}
-
-async function flush(): Promise<void> {
-  await Bun.sleep(0);
-}
-
-async function answerNothing(): Promise<(Coordinates[] | null)[]> {
-  return [null];
-}
-
-function createHarness(initial: Drawing | null = null) {
-  const clock = { nowInMilliseconds: 0 };
-  const drawingStore = createDrawingStore(() => clock.nowInMilliseconds);
-  const scheduler = createFakeScheduler();
-  const views = { current: createView([100, 100, 100]) };
-  const capturedImages: string[] = [];
-  const targets: OutlineTarget[] = [];
-  let captureFrameCount = 0;
-  let cut: OutlineCutter = answerNothing;
-  const controller = createOutlineCorrection({
-    drawingStore,
-    cut: (image, receivedTargets) => {
-      capturedImages.push(image);
-      targets.push(...receivedTargets);
-
-      return cut(image, receivedTargets);
-    },
-    captureView: () => views.current,
-    captureFrame: async () => {
-      captureFrameCount += 1;
-
-      return { image: "frame", reference: REFERENCE };
-    },
-    schedule: scheduler.schedule,
-    nowInMilliseconds: () => clock.nowInMilliseconds,
-  });
-
-  if (initial !== null) {
-    drawingStore.addDrawing(initial);
-  }
-
-  return {
-    clock,
-    drawingStore,
-    scheduler,
-    views,
-    capturedImages,
-    targets,
-    controller,
-    captureFrameCount: () => captureFrameCount,
-    setCut: (nextCut: OutlineCutter) => {
-      cut = nextCut;
-    },
-    async tick(nowInMilliseconds: number): Promise<void> {
-      clock.nowInMilliseconds = nowInMilliseconds;
-      scheduler.run();
-      await flush();
-    },
-  };
-}
+import {
+  createHarness,
+  createView,
+  DOUBTFUL_BOX,
+  flush,
+  NEW_OUTLINE,
+  OUTLINE,
+  REFERENCE,
+} from "@tests/contour/harness";
 
 describe("createOutlineCorrection", () => {
   test("does nothing until a correctable mark exists and stops when it is gone", () => {
@@ -141,9 +41,10 @@ describe("createOutlineCorrection", () => {
 
   test("corrects a steady outline once, keeps its ink and lifetime, and stops sampling", async () => {
     const harness = createHarness();
+
     harness.clock.nowInMilliseconds = 100;
     harness.drawingStore.addDrawing(OUTLINE);
-    harness.setCut(async () => [NEW_OUTLINE]);
+    harness.setCorrect(async () => ({ kind: "outline", outline: NEW_OUTLINE }));
     await harness.tick(100);
     await harness.tick(100 + CORRECTION_STEADY_IN_MILLISECONDS - 1);
     expect(harness.captureFrameCount()).toBe(0);
@@ -180,7 +81,7 @@ describe("createOutlineCorrection", () => {
   test("waits for a steady view and never asks while the camera moves", async () => {
     const harness = createHarness(OUTLINE);
 
-    harness.setCut(async () => [NEW_OUTLINE]);
+    harness.setCorrect(async () => ({ kind: "outline", outline: NEW_OUTLINE }));
     await harness.tick(100);
     harness.views.current = createView([100, 100, 80]);
     await harness.tick(250);
@@ -200,7 +101,7 @@ describe("createOutlineCorrection", () => {
   test("turns a doubtful box into an outline with its ink and text", async () => {
     const harness = createHarness(DOUBTFUL_BOX);
 
-    harness.setCut(async () => [NEW_OUTLINE]);
+    harness.setCorrect(async () => ({ kind: "outline", outline: NEW_OUTLINE }));
     await harness.tick(0);
     await harness.tick(CORRECTION_STEADY_IN_MILLISECONDS);
 
@@ -223,7 +124,7 @@ describe("createOutlineCorrection", () => {
   test("retries only after movement and stops after the maximum attempts", async () => {
     const harness = createHarness(OUTLINE);
 
-    harness.setCut(async () => [null]);
+    harness.setCorrect(async () => ({ kind: "unchanged" }));
     await harness.tick(0);
     await harness.tick(CORRECTION_STEADY_IN_MILLISECONDS);
     expect(harness.captureFrameCount()).toBe(1);
@@ -248,19 +149,19 @@ describe("createOutlineCorrection", () => {
   });
 
   test("ignores an answer after the mark was removed or the controller stopped", async () => {
-    const cutReleases: ((outlines: (Coordinates[] | null)[]) => void)[] = [];
+    const answers: ((result: CorrectionResult) => void)[] = [];
     const harness = createHarness(OUTLINE);
 
-    harness.setCut(
+    harness.setCorrect(
       () =>
         new Promise((resolve) => {
-          cutReleases.push(resolve);
+          answers.push(resolve);
         }),
     );
     await harness.tick(0);
     await harness.tick(CORRECTION_STEADY_IN_MILLISECONDS);
     harness.drawingStore.removeDrawing(OUTLINE.id);
-    cutReleases[0]?.([NEW_OUTLINE]);
+    answers[0]?.({ kind: "outline", outline: NEW_OUTLINE });
     await flush();
 
     expect(harness.drawingStore.getDrawings()).toEqual([]);
@@ -269,7 +170,7 @@ describe("createOutlineCorrection", () => {
     await harness.tick(harness.clock.nowInMilliseconds + CORRECTION_STEADY_IN_MILLISECONDS + 1);
     await harness.tick(harness.clock.nowInMilliseconds + CORRECTION_STEADY_IN_MILLISECONDS);
     harness.controller.stop();
-    cutReleases[1]?.([NEW_OUTLINE]);
+    answers[1]?.({ kind: "outline", outline: NEW_OUTLINE });
     await flush();
 
     expect(harness.drawingStore.getDrawings()[0]?.drawing).toEqual(OUTLINE);

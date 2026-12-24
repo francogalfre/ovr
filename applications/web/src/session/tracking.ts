@@ -1,6 +1,10 @@
 import { useEffect } from "react";
 
-import { cutBrowserOutlines, stopBrowserOutlines } from "@/contour/browser";
+import {
+  correctBrowserOutline,
+  isBrowserCorrectionAvailable,
+  stopBrowserOutlines,
+} from "@/contour/browser";
 import { createCorrectionCapture } from "@/contour/capture";
 import { createOutlineCorrection } from "@/contour/controller";
 import { createBrowserRelocation } from "@/session/relocation";
@@ -37,7 +41,8 @@ export function useMarkTracking(request: MarkTrackingRequest): void {
       });
       const correction = createOutlineCorrection({
         drawingStore,
-        cut: cutBrowserOutlines,
+        correct: correctBrowserOutline,
+        isCorrectionAvailable: isBrowserCorrectionAvailable,
         ...createCorrectionCapture(videoElement),
         schedule: scheduleRepeatingTask,
         nowInMilliseconds: () => performance.now(),

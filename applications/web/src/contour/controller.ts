@@ -16,7 +16,9 @@ export function createOutlineCorrection(request: CorrectionRequest): OutlineCorr
     attemptsById: new Map(),
     doneIds: new Set(),
     needsMotionIds: new Set(),
+    retryAtInMilliseconds: null,
     isRequestInFlight: false,
+    isCorrectionEnded: false,
     isStopped: false,
     requestToken: 0,
     stopSchedule: null,
@@ -51,6 +53,16 @@ function synchronizeCorrection(request: CorrectionRequest, state: CorrectionStat
   }
 
   pruneRemovedMarks(request, state);
+
+  if (state.isCorrectionEnded || !request.isCorrectionAvailable()) {
+    state.isCorrectionEnded = true;
+
+    if (state.stopSchedule !== null) {
+      stopSampling(state);
+    }
+
+    return;
+  }
 
   const isPending = hasPendingMark(request, state);
 
@@ -96,7 +108,18 @@ async function sampleView(request: CorrectionRequest, state: CorrectionState): P
     return;
   }
 
+  if (!request.isCorrectionAvailable()) {
+    state.isCorrectionEnded = true;
+    synchronizeCorrection(request, state);
+    return;
+  }
+
   const nowInMilliseconds = request.nowInMilliseconds();
+
+  if (state.retryAtInMilliseconds !== null && nowInMilliseconds < state.retryAtInMilliseconds) {
+    return;
+  }
+
   const view = request.captureView();
 
   if (view === null) {

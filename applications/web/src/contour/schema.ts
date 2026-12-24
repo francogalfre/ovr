@@ -93,14 +93,27 @@ export type Bridge = {
   direction: number;
 };
 
+export type CutKind = "outline" | "correction";
+
+export type CorrectionReason = "pending" | "stopped" | "unchanged";
+
+export type CorrectionResult =
+  | { kind: "outline"; outline: Coordinates[] }
+  | { kind: "pending" }
+  | { kind: "stopped" }
+  | { kind: "unchanged" };
+
 export type SegmentationCommand = {
   id: number;
   image: string;
   targets: readonly OutlineTarget[];
+  kind: CutKind;
+  useModel: boolean;
 };
 
 export type SegmentationResponse =
-  | { kind: "outline"; id: number; outline: Coordinates[] | null }
+  | { kind: "outline"; id: number; outline: Coordinates[] | null; reason?: CorrectionReason }
+  | { kind: "model"; state: "stopped" }
   | { kind: "failed"; id: number }
   | { kind: "unsupported" };
 
@@ -117,9 +130,14 @@ export type ClosablePicture = {
   close: () => void;
 };
 
+export type CutAnswer = {
+  outline: Coordinates[] | null;
+  reason?: CorrectionReason;
+};
+
 export type SegmentationTools<Picture extends ClosablePicture> = {
   decodePicture: (image: string) => Promise<Picture>;
-  cutTarget: (picture: Picture, target: OutlineTarget) => Coordinates[] | null;
+  cutTarget: (picture: Picture, target: OutlineTarget) => CutAnswer;
   reply: (response: SegmentationResponse) => void;
 };
 
@@ -128,17 +146,23 @@ export type OutlineCutter = (
   targets: readonly OutlineTarget[],
 ) => Promise<(Coordinates[] | null)[]>;
 
+export type OutlineCorrector = (image: string, target: OutlineTarget) => Promise<CorrectionResult>;
+
 export type OutlineService = {
   cut: OutlineCutter;
+  correct: OutlineCorrector;
+  isCorrectionAvailable: () => boolean;
   stop: () => void;
 };
 
 export type OutlineCutterRequest = {
   createWorker: () => SegmentationWorker;
   deadlineInMilliseconds: number;
+  correctionDeadlineInMilliseconds: number;
 };
 
-export type CutJob = {
+export type OutlineCutJob = {
+  kind: "outline";
   id: number;
   image: string;
   targets: readonly OutlineTarget[];
@@ -146,12 +170,24 @@ export type CutJob = {
   resolve: (outlines: (Coordinates[] | null)[]) => void;
 };
 
+export type CorrectionCutJob = {
+  kind: "correction";
+  id: number;
+  image: string;
+  target: OutlineTarget;
+  result: CorrectionResult | null;
+  resolve: (result: CorrectionResult) => void;
+};
+
+export type CutJob = OutlineCutJob | CorrectionCutJob;
+
 export type CutterState = OutlineCutterRequest & {
   worker: SegmentationWorker | null;
   jobs: CutJob[];
   deadline: ReturnType<typeof setTimeout> | undefined;
   nextId: number;
   isUnsupported: boolean;
+  isModelDisabled: boolean;
 };
 
 export type ModelReader = (image: ImageData, point: Position) => Probability | null;
@@ -159,6 +195,7 @@ export type ModelReader = (image: ImageData, point: Position) => Probability | n
 export type ModelState = {
   read: ModelReader | null;
   isRequested: boolean;
+  isDisabled: boolean;
 };
 
 export type CorrectionFrame = {
@@ -173,7 +210,8 @@ export type CorrectionCapture = {
 
 export type CorrectionRequest = CorrectionCapture & {
   drawingStore: DrawingStore;
-  cut: OutlineCutter;
+  correct: OutlineCorrector;
+  isCorrectionAvailable: () => boolean;
   schedule: (task: () => void, intervalInMilliseconds: number) => () => void;
   nowInMilliseconds: () => number;
 };
@@ -184,7 +222,9 @@ export type CorrectionState = {
   attemptsById: Map<string, number>;
   doneIds: Set<string>;
   needsMotionIds: Set<string>;
+  retryAtInMilliseconds: number | null;
   isRequestInFlight: boolean;
+  isCorrectionEnded: boolean;
   isStopped: boolean;
   requestToken: number;
   stopSchedule: (() => void) | null;

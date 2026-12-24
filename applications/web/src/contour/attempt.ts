@@ -1,8 +1,17 @@
 import type { Coordinates } from "@ovr/contracts/point/schema";
 import type { DrawingEntry, ReferenceFrame } from "@ovr/contracts/overlay/drawing";
 
+import {
+  CORRECTION_MODEL_RETRY_IN_MILLISECONDS,
+  OUTLINE_DEADLINE_IN_MILLISECONDS,
+} from "@/contour/limits";
 import { buildCorrectionTarget, replaceOutline } from "@/contour/replace";
-import type { CorrectionRequest, CorrectionState, OutlineTarget } from "@/contour/schema";
+import type {
+  CorrectionRequest,
+  CorrectionResult,
+  CorrectionState,
+  OutlineTarget,
+} from "@/contour/schema";
 import { findEntry } from "@/contour/select";
 
 function isCurrentAttempt(
@@ -47,6 +56,39 @@ function applyOutline(
   request.drawingStore.addDrawing(replaced, frame);
 }
 
+function applyCorrectionResult(
+  request: CorrectionRequest,
+  state: CorrectionState,
+  drawingId: string,
+  reference: ReferenceFrame,
+  result: CorrectionResult,
+): void {
+  if (result.kind === "pending") {
+    if (!state.isCorrectionEnded) {
+      state.retryAtInMilliseconds =
+        request.nowInMilliseconds() + CORRECTION_MODEL_RETRY_IN_MILLISECONDS;
+    }
+
+    return;
+  }
+
+  state.retryAtInMilliseconds = null;
+
+  if (result.kind === "stopped") {
+    state.isCorrectionEnded = true;
+    return;
+  }
+
+  state.attemptsById.set(drawingId, (state.attemptsById.get(drawingId) ?? 0) + 1);
+
+  if (result.kind === "unchanged") {
+    state.needsMotionIds.add(drawingId);
+    return;
+  }
+
+  applyOutline(request, state, drawingId, reference, result.outline);
+}
+
 async function runAttempt(
   request: CorrectionRequest,
   state: CorrectionState,
@@ -67,19 +109,19 @@ async function runAttempt(
     return;
   }
 
-  state.attemptsById.set(drawingId, (state.attemptsById.get(drawingId) ?? 0) + 1);
-  const [outline] = await request.cut(frame.image, [target]);
+  const startedAtInMilliseconds = request.nowInMilliseconds();
+  const result = await request.correct(frame.image, target);
+  const elapsedInMilliseconds = request.nowInMilliseconds() - startedAtInMilliseconds;
 
   if (!isCurrentAttempt(request, state, token, drawingId, createdAtInMilliseconds)) {
     return;
   }
 
-  if (outline === undefined || outline === null) {
-    state.needsMotionIds.add(drawingId);
-    return;
+  if (elapsedInMilliseconds > OUTLINE_DEADLINE_IN_MILLISECONDS) {
+    state.isCorrectionEnded = true;
   }
 
-  applyOutline(request, state, drawingId, frame.reference, outline);
+  applyCorrectionResult(request, state, drawingId, frame.reference, result);
 }
 
 export async function attemptCorrection(
