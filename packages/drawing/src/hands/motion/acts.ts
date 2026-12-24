@@ -12,7 +12,17 @@ const HALF_TURN_IN_RADIANS = 0.96;
 
 const OPEN_ANGLE_IN_DEGREES = 100;
 
-const PRESS_BACK_IN_METERS = 0.02;
+const PRESS_BACK_IN_METERS = 0.05;
+
+const PRESS_HEIGHT_IN_METERS = 0.04;
+
+const PRESS_CONTACT_SHARE = 0.36;
+
+const TAP_SHARE = 0.34;
+
+const SLIDE_STRETCH = 1.7;
+
+const CUT_CLEARANCE_IN_METERS = 0.015;
 
 const SMALLEST_OPENING_IN_METERS = 0.035;
 
@@ -68,9 +78,8 @@ function actScrewing(moment: Moment): Act {
 
 function actPressing({ action, target, time }: Moment): Act {
   const local = (time % PRESS_SECONDS) / PRESS_SECONDS;
-  const down = ease(local / 0.35) * (1 - ease((local - 0.55) / 0.3));
-  const height = 0.026 * action.distance * (1 - down) - 0.006 * down;
-
+  const down = ease((local - 0.08) / 0.28) * (1 - ease((local - 0.5) / 0.28));
+  const height = PRESS_HEIGHT_IN_METERS * action.distance * (1 - down) - 0.006 * down;
   const back = target.from
     .clone()
     .addScaledVector(target.axis, -target.from.dot(target.axis))
@@ -81,6 +90,13 @@ function actPressing({ action, target, time }: Moment): Act {
     .addScaledVector(back, PRESS_BACK_IN_METERS * (1 - down));
 
   return { ...restingAct(), offset, press: 1 - down };
+}
+
+// How far the ring of a tap has opened, from the moment the finger lands.
+export function measureTap(time: number): number | null {
+  const opened = ((time % PRESS_SECONDS) / PRESS_SECONDS - PRESS_CONTACT_SHARE) / TAP_SHARE;
+
+  return opened >= 0 && opened <= 1 ? opened : null;
 }
 
 function actStirring({ action, target, time, total }: Moment): Act {
@@ -97,25 +113,33 @@ function actStirring({ action, target, time, total }: Moment): Act {
 
 function actCutting({ action, target, time, total }: Moment): Act {
   const phase = (time / total) * action.turns * Math.PI * 2;
-  const reach = Math.max(target.radius * 0.6, 0.025);
-  const along = new Vector3(-Math.sign(target.from.x), 0, 0);
-  const depth = 0.028 - 0.04 * ease(time / total);
-  const offset = along.multiplyScalar(Math.sin(phase) * reach).addScaledVector(target.axis, depth);
+  const reach = Math.max(target.radius * 0.35, 0.02);
+  const across = -Math.sign(target.from.x) * Math.sin(phase) * reach;
+  const height = CUT_CLEARANCE_IN_METERS + target.halfHeight * (1 - 1.1 * ease(time / total));
 
-  return { ...restingAct(), offset };
+  return { ...restingAct(), offset: new Vector3(across, height, 0) };
 }
 
 function measureProgress({ time, total }: Moment): number {
   return ease((time - 0.15) / (total * 0.65));
 }
 
+export function measureTravel({ movement, distance }: HandAction, { radius }: Target): number {
+  const length = radius * 2 * distance;
+
+  if (movement === "lift" || movement === "place") {
+    return Math.max(length, 0.05);
+  }
+
+  return movement === "slide" ? length * SLIDE_STRETCH : length;
+}
+
 function actCarrying(moment: Moment): Act {
   const { action, target } = moment;
-  const length = Math.max(target.radius * 2 * action.distance, 0.05);
   const progress = measureProgress(moment);
   const raised = action.movement === "lift" ? progress : 1 - progress;
 
-  return { ...restingAct(), offset: new Vector3(0, raised * length, 0) };
+  return { ...restingAct(), offset: new Vector3(0, raised * measureTravel(action, target), 0) };
 }
 
 function actOpening(moment: Moment): Act {
@@ -137,8 +161,10 @@ function actTravelling(moment: Moment): Act {
   const { action, target } = moment;
   const chosen = readWay(action);
   const isTowardViewer = action.movement === "pull" && chosen.dot(target.axis) > 0.9;
-  const way = isTowardViewer ? chosen.add(new Vector3(0, -0.45, 0)).normalize() : chosen;
-  const length = target.radius * 2 * action.distance;
+  const isAway = action.movement === "push" && chosen.dot(target.axis) < -0.5;
+  const rise = isTowardViewer ? -0.45 : Number(isAway) * 0.45;
+  const way = rise === 0 ? chosen : chosen.add(new Vector3(0, rise, 0)).normalize();
+  const length = measureTravel(action, target);
   const isFromOutside =
     action.movement === "insert" || (action.movement === "push" && way.dot(target.axis) < -0.5);
   const start = isFromOutside ? way.clone().multiplyScalar(-length) : new Vector3();

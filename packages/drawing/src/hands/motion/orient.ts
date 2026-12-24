@@ -47,7 +47,7 @@ function orientStir({ grasp, target }: Orientation): Quaternion {
 
 function orientCut({ grasp, target }: Orientation): Quaternion {
   const forward = new Vector3(-Math.sign(target.from.x), 0, 0);
-  const into = target.axis.clone().negate();
+  const into = new Vector3(0, -0.85, -0.5).addScaledVector(target.axis, -0.15).normalize();
 
   return align({ hand: [grasp.toolAxis, grasp.edge ?? grasp.axis], world: [forward, into] });
 }

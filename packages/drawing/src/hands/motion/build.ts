@@ -6,7 +6,7 @@ import type { HandAction, Movement } from "@ovr/contracts/hands/schema";
 
 import { OPEN } from "@ovr/drawing/hands/grips";
 import type { Grasp } from "@ovr/drawing/hands/holds/plain";
-import { actAt } from "@ovr/drawing/hands/motion/acts";
+import { actAt, measureTap } from "@ovr/drawing/hands/motion/acts";
 import type { Act } from "@ovr/drawing/hands/motion/acts";
 import { limitForearm, orientHand } from "@ovr/drawing/hands/motion/orient";
 import {
@@ -41,6 +41,7 @@ export type HandState = {
   readonly pose: Pose;
   readonly opacity: number;
   readonly lift: number;
+  readonly tap: number | null;
 };
 
 export type Motion = {
@@ -131,6 +132,10 @@ function readState(plan: Plan, time: number): HandState {
     ),
     opacity: Math.max(0, opacity),
     lift: Math.min(1, away + act.loose * 0.3 + (1 - closing) * 0.25 + act.press),
+    tap:
+      action.movement === "press" && time >= actStart && time < releaseStart
+        ? measureTap(actTime)
+        : null,
   };
 }
 

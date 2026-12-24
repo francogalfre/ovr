@@ -16,7 +16,7 @@ export const STROKE_SECONDS = 0.95;
 
 export const RETURN_SECONDS = 0.75;
 
-export const PRESS_SECONDS = 1.1;
+export const PRESS_SECONDS = 1.35;
 
 const STIR_SECONDS = 1.15;
 

@@ -37,7 +37,6 @@ const BLOCKERS = new Map<Movement, (radius: number) => Blocker>([
     }),
   ],
   ["press", buildSheet],
-  ["push", buildSheet],
   ["insert", buildSheet],
 ]);
 

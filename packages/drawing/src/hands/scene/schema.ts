@@ -1,8 +1,9 @@
-import type { Group, Vector3 } from "three";
+import type { Group } from "three";
 
 import type { HandSide } from "@ovr/contracts/hands/schema";
 import type { PixelPoint, PixelSize } from "@ovr/contracts/overlay/schema";
 
+import type { Cue } from "@ovr/drawing/hands/cue";
 import type { Ghost, Skin } from "@ovr/drawing/hands/ghost/pass";
 import type { HandAsset, HandRig } from "@ovr/drawing/hands/model/rig";
 import type { Arm } from "@ovr/drawing/hands/model/arm";
@@ -27,7 +28,7 @@ export type Actor = {
   arm: Arm;
   skins: readonly Skin[];
   motion: Motion;
-  cue: readonly Vector3[] | null;
+  cue: Cue | null;
   pixelsPerMeter: number;
   widthInPixels: number;
 };

@@ -1,21 +1,24 @@
 // The tool a hand works with: a screwdriver, a spoon, a peg or a knife.
 import {
-  BoxGeometry,
+  BufferGeometry,
   CapsuleGeometry,
   CylinderGeometry,
+  Float32BufferAttribute,
   Group,
   Mesh,
   SphereGeometry,
   Vector3,
   Matrix4,
 } from "three";
-import type { BufferGeometry, Material } from "three";
+import type { Material } from "three";
 
 import type { Grasp, ToolName } from "@ovr/drawing/hands/holds/plain";
 
 type ToolPart = { geometry: BufferGeometry; along: number; flatten?: number };
 
-const BLADE = { start: 0.045, end: 0.16, width: 0.022, thickness: 0.002 } as const;
+const BLADE_SAMPLE_COUNT = 16;
+
+const BLADE = { start: 0.046, end: 0.18, width: 0.032, thickness: 0.003 } as const;
 
 const PARTS = {
   screwdriver: () => [
@@ -69,32 +72,60 @@ function placePart(grasp: Grasp, material: Material, part: ToolPart): Mesh {
   return mesh;
 }
 
+// Straight spine, curved cutting edge rising to a point: x is toward the edge, y along the knife.
+function drawBlade(): BufferGeometry {
+  const half = BLADE.width / 2;
+  const face = BLADE.thickness / 2;
+  const corners = Array.from({ length: BLADE_SAMPLE_COUNT + 1 }, (_value, index) => {
+    const along = index / BLADE_SAMPLE_COUNT;
+    const tip = -half * 0.5;
+    const spine = -half + (tip + half) * Math.max(0, (along - 0.75) / 0.25) ** 2;
+    const edge = half + (tip - half) * Math.max(0, (along - 0.55) / 0.45) ** 2;
+    const y = BLADE.start + (BLADE.end - BLADE.start) * along;
+
+    return [spine, y, face, edge, y, face, spine, y, -face, edge, y, -face];
+  });
+  const indices = Array.from({ length: BLADE_SAMPLE_COUNT }, (_value, index) => {
+    const at = index * 4;
+    const sides = [
+      [0, 1],
+      [3, 2],
+      [1, 3],
+      [2, 0],
+    ] as const;
+
+    return sides.flatMap(([from, to]) => [
+      at + from,
+      at + to,
+      at + 4 + to,
+      at + from,
+      at + 4 + to,
+      at + 4 + from,
+    ]);
+  });
+  const blade = new BufferGeometry();
+
+  blade.setAttribute("position", new Float32BufferAttribute(corners.flat(), 3));
+  blade.setIndex(indices.flat());
+
+  return blade;
+}
+
 function buildKnife(grasp: Grasp, material: Material): Mesh[] {
-  const length = BLADE.end - BLADE.start;
   const edge = (grasp.edge ?? new Vector3(0, 1, 0)).clone();
   const along = grasp.toolAxis.clone();
 
   edge.addScaledVector(along, -edge.dot(along)).normalize();
 
-  const handle = placePart(grasp, material, {
-    geometry: new CapsuleGeometry(0.0115, 0.085, 4, 16),
-    along: -0.004,
-    flatten: 0.75,
-  });
-  const blade = new Mesh(facet(new BoxGeometry(BLADE.width, length, BLADE.thickness)), material);
-  const tip = new Mesh(
-    facet(new CylinderGeometry(0.0004, BLADE.width / 2, 0.03, 4).scale(1, 1, 0.1)),
-    material,
-  );
+  const handle = [
+    { geometry: new CapsuleGeometry(0.0125, 0.11, 4, 16), along: -0.026, flatten: 0.7 },
+    { geometry: new CylinderGeometry(0.015, 0.015, 0.008, 24), along: 0.044, flatten: 0.6 },
+  ].map((part) => placePart(grasp, material, part));
+  const blade = new Mesh(facet(drawBlade()), material);
   const turn = new Matrix4().makeBasis(edge, along, new Vector3().crossVectors(edge, along));
 
-  for (const [mesh, at] of [
-    [blade, BLADE.start + length / 2],
-    [tip, BLADE.end + 0.015],
-  ] as const) {
-    mesh.position.copy(grasp.point).addScaledVector(along, at);
-    mesh.quaternion.setFromRotationMatrix(turn);
-  }
+  blade.position.copy(grasp.point);
+  blade.quaternion.setFromRotationMatrix(turn);
 
-  return [handle, blade, tip];
+  return [...handle, blade];
 }

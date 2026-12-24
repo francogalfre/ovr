@@ -20,7 +20,13 @@ export type FrameRequest = {
   isStill: boolean;
 };
 
-type Posed = { actor: Actor; opacity: number; lift: number; scale: number };
+type Posed = {
+  actor: Actor;
+  opacity: number;
+  lift: number;
+  scale: number;
+  tap: number | null;
+};
 
 export function paintFrame(request: FrameRequest): void {
   const { cast, surfaces, size } = request;
@@ -36,7 +42,7 @@ export function paintFrame(request: FrameRequest): void {
     lift: Math.min(1, ...posed.map(({ lift }) => lift)),
   });
 
-  for (const { actor, opacity } of posed) {
+  for (const { actor, opacity, tap } of posed) {
     paintCue({
       surface: surfaces.flat,
       palette: request.palette,
@@ -44,6 +50,7 @@ export function paintFrame(request: FrameRequest): void {
       size,
       actor,
       opacity,
+      tap,
     });
   }
 }
@@ -74,5 +81,5 @@ function poseOne(request: FrameRequest, placement: HandPlacement): Posed[] {
 
   poseActor(actor, state, opacity);
 
-  return [{ actor, opacity, scale, lift: state.lift }];
+  return [{ actor, opacity, scale, lift: state.lift, tap: state.tap }];
 }
