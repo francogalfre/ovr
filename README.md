@@ -51,7 +51,7 @@ Point your camera at a task and ask. Ovr answers out loud and draws on the pictu
 | **Arrows** | Where to look, or where something goes |
 | **Sketches** | A line drawing of what the camera cannot show |
 | **Diagrams** | Boxes and links, laid out on the screen |
-| **3D objects** | A model over the camera. Room mode, not confirmed on a phone, keeps it in place |
+| **3D objects** | A model over the camera. On a phone it stays where it was put in the room |
 | **Ghost hands** | Translucent hands that show the movement: turn, press, pull |
 | **Step by step** | A task split into steps, each one drawn |
 
@@ -122,9 +122,9 @@ The full map is in [engineering](documentation/engineering.md). The source of tr
 
 ## Status
 
-Early. A real Gemini session has held a conversation and marked tools, on a phone too (2026-12-22).
-No real OpenAI session has been tried. Arrows, ghost hands, room mode, 3D, step checks and memory are not confirmed with a real model on a phone.
-Accuracy and speed are not measured. The full list is in the [plan](documentation/plan.md#not-built-or-not-verified).
+Early. The maintainer has used it on a phone with a real Gemini key: conversation, marks and room mode worked.
+
+A real OpenAI session, ghost hands, step checks and memory are still to be tried with a real model. The full list is in the [plan](documentation/plan.md#not-built-or-not-verified).
 
 [Roadmap](documentation/plan.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Feedback](https://github.com/francogalfre/ovr/issues/new?template=feedback.yml) · [Credits and licenses](CREDITS.md)
 

@@ -96,4 +96,3 @@ What was tried: on 2026-12-22 the maintainer used the published site on their ph
 - Room mode starts by itself where the phone supports it and keeps 3D objects and placed sketches where they were drawn. The maintainer tried an earlier version, started from a button, on an iPhone; starting by itself is not tried on a phone, and real sizes are approximate.
 - Tracking, latency and pointing accuracy are not measured. Installing on a home screen is not tried.
 - No native app for phones or Meta Quest, and no wake word.
-
