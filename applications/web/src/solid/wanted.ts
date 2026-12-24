@@ -1,0 +1,13 @@
+import type { ObjectRun } from "@/solid/schema";
+
+export function isStillWanted({ dependencies, clearCount }: ObjectRun): boolean {
+  return (
+    dependencies.solidStore.readClearCount() === clearCount &&
+    dependencies.isCurrentSession() &&
+    dependencies.isSameCamera()
+  );
+}
+
+export function canStillAsk(run: ObjectRun): boolean {
+  return !run.isRateLimited && isStillWanted(run);
+}

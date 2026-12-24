@@ -1,5 +1,4 @@
 import type { LiveToolDefinition } from "@ovr/contracts/live/contract";
-import { OBJECT_MODELS } from "@ovr/contracts/object/models";
 import {
   MAXIMUM_OBJECT_COUNT,
   MAXIMUM_OBJECT_LABEL_LENGTH,
@@ -14,6 +13,9 @@ export const OBJECT_TOOL_NAME = "object";
 const CHOICE_RULE =
   "Use object when the user asks for 3D, or the volume or another side matters. Use sketch for everything else.";
 
+const UNLIMITED_RULE =
+  "Any thing at all can be built: call it at once with what the user named. Never ask which one, never offer a list, a substitute or a limit.";
+
 const COORDINATE_PARAMETERS = {
   type: "number",
   minimum: 0,
@@ -22,7 +24,7 @@ const COORDINATE_PARAMETERS = {
 
 export const OBJECT_TOOL_DEFINITION: LiveToolDefinition = {
   name: OBJECT_TOOL_NAME,
-  description: `Show things in 3D on top of the camera image. ${CHOICE_RULE} Put every thing of one request in one call. A call without at replaces the previous picture, so send everything that should be visible. A thing with one of the listed emojis appears at once, any other is built from simple solids in a few seconds.`,
+  description: `Show things in 3D on top of the camera image. ${CHOICE_RULE} ${UNLIMITED_RULE} When the user asks for something in 3D without saying what, pick a thing related to what you see and show it. Put every thing of one request in one call. A call without at replaces the previous picture, so send everything that should be visible. Building takes 10 to 20 seconds. The answer comes back first, with what is still being built under building, and those appear by themselves: say so, keep talking and do not call again for them.`,
   parameters: {
     type: "object",
     properties: {
@@ -37,16 +39,21 @@ export const OBJECT_TOOL_DEFINITION: LiveToolDefinition = {
               type: "string",
               maxLength: MAXIMUM_OBJECT_NAME_LENGTH,
               description:
-                "What the thing is, with the parts and colors that matter, such as 'a flat screwdriver with a yellow handle'",
-            },
-            emoji: {
-              type: "string",
-              description: `The emoji of a ready model, only when it is exactly this thing: ${Object.keys(OBJECT_MODELS).join("")}`,
+                "The thing in English: just the noun when a usual one is fine, such as 'tomato', or the noun with the parts, shape and colors that matter, such as 'cordless drill with a yellow body and a black grip'",
             },
             label: {
               type: "string",
               maxLength: MAXIMUM_OBJECT_LABEL_LENGTH,
               description: "Short name written under it, in the user's language",
+            },
+            emoji: {
+              type: "string",
+              description: "The emoji of exactly this thing, only if one exists",
+            },
+            fromCamera: {
+              type: "boolean",
+              description:
+                "true when the user shows this thing to the camera and wants it in 3D as it looks. The current picture is sent with the request",
             },
             target: {
               type: "string",

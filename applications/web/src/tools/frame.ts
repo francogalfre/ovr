@@ -10,7 +10,26 @@ export async function takeFrame(
   dependencies: ToolDependencies,
   widthInPixels: number,
 ): Promise<CheckFrame | UnusableFrame> {
-  const reference = dependencies.isCameraLive() ? dependencies.captureReference?.() : null;
+  if (!dependencies.isCameraLive()) {
+    return { reason: CAMERA_OFF_REASON };
+  }
+
+  try {
+    return await readFrame(dependencies, widthInPixels);
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : PICTURE_FAILED_REASON;
+
+    dependencies.logger?.error("frame.capture.failed", { reason });
+
+    return { reason: PICTURE_FAILED_REASON };
+  }
+}
+
+async function readFrame(
+  dependencies: ToolDependencies,
+  widthInPixels: number,
+): Promise<CheckFrame | UnusableFrame> {
+  const reference = dependencies.captureReference?.();
 
   if (!reference) {
     return { reason: CAMERA_OFF_REASON };
@@ -22,16 +41,8 @@ export async function takeFrame(
     return { reason: unreadableReason };
   }
 
-  try {
-    const picture = await dependencies.capture(widthInPixels);
-    const { base64 } = await encodeImage(picture);
+  const picture = await dependencies.capture(widthInPixels);
+  const { base64 } = await encodeImage(picture);
 
-    return { image: base64, reference };
-  } catch (error) {
-    const reason = error instanceof Error ? error.message : PICTURE_FAILED_REASON;
-
-    dependencies.logger?.error("frame.capture.failed", { reason });
-
-    return { reason: PICTURE_FAILED_REASON };
-  }
+  return { image: base64, reference };
 }

@@ -1,9 +1,18 @@
 import type { ToolDependencies } from "@/tools/schema";
-import type { Group, Object3D, OrthographicCamera, Scene, WebGLRenderer } from "three";
+import type {
+  BufferGeometry,
+  Group,
+  Matrix4,
+  Object3D,
+  OrthographicCamera,
+  Scene,
+  WebGLRenderer,
+} from "three";
 
 import type { DrawingStore, ReferenceFrame } from "@ovr/contracts/overlay/drawing";
 import type { NormalizedPoint, PixelPoint, PixelSize } from "@ovr/contracts/overlay/schema";
-import type { Piece, SceneAnswer } from "@ovr/contracts/object/scene";
+import type { SketchFigure } from "@ovr/contracts/overlay/figures";
+import type { Piece, SolidMaterial } from "@ovr/contracts/object/scene";
 import type { ObjectArguments, RequestedObject } from "@ovr/contracts/object/schema";
 import type { Provider } from "@ovr/contracts/provider/schema";
 import type { SketchStroke } from "@ovr/contracts/sketch/schema";
@@ -19,7 +28,19 @@ export type Solid = {
   anchor: SolidAnchor;
 };
 
+export type SolidJob = {
+  preparing: Promise<ShownObject>;
+  slotId: string;
+  isWanted: () => boolean;
+};
+
 export type SolidStore = {
+  findJob: (key: string) => SolidJob | null;
+  addJob: (key: string, job: SolidJob) => void;
+  removeJob: (key: string, job: SolidJob) => void;
+  addSign: (id: string) => void;
+  removeSign: (id: string) => void;
+  listSignIds: () => string[];
   addSolid: (id: string, solid: Solid) => void;
   findSolid: (id: string) => Solid | null;
   removeSolid: (id: string) => void;
@@ -31,10 +52,11 @@ export type SolidStore = {
 export type SceneLookupRequest = {
   provider: Provider;
   apiKey: string;
-  names: readonly string[];
+  name: string;
+  image: string | null;
 };
 
-export type SceneLookup = (request: SceneLookupRequest) => Promise<SceneAnswer>;
+export type SceneLookup = (request: SceneLookupRequest) => Promise<readonly Piece[]>;
 
 export type SolidToolPorts = {
   findScene: SceneLookup;
@@ -42,20 +64,48 @@ export type SolidToolPorts = {
   buildSolid: (source: SolidSource) => Promise<Object3D>;
   solidStore: SolidStore;
   objectDeadlineInMilliseconds: number;
+  solidClock: SolidClock;
+  sceneQueue: SceneQueue;
+  showNotice: (text: string) => void;
 };
 
-export type PlannedObject = {
+export type SolidClock = {
+  now: () => number;
+  wait: (milliseconds: number) => Promise<void>;
+};
+
+export type SceneQueue = <Answer>(work: () => Promise<Answer>) => Promise<Answer>;
+
+export type ShownObject = {
   requested: RequestedObject;
   model: Object3D | null;
-};
-
-export type ObjectPlan = {
-  objects: PlannedObject[];
-  reason: string | null;
-};
-
-export type ShownObject = PlannedObject & {
   strokes: readonly SketchStroke[];
+  failure: string | null;
+};
+
+export type ObjectState = "building" | "shown" | "sketched" | "failed" | "replaced";
+
+export type ObjectRun = {
+  callId: string;
+  objectArguments: ObjectArguments;
+  dependencies: ToolDependencies;
+  clearCount: number;
+  earlierDrawingIds: ReadonlySet<string>;
+  states: ObjectState[];
+  jobs: SolidJob[];
+  failures: string[];
+  announcedFailureIndices: Set<number>;
+  reference: Promise<ReferencePicture>;
+  referenceReason: string | null;
+  located: LocatedObjects | null;
+  isSupported: boolean;
+  isRateLimited: boolean;
+  hasAnswered: boolean;
+};
+
+export type ReferencePicture = {
+  image: string | null;
+  reason: string | null;
 };
 
 export type Deadline = {
@@ -100,31 +150,94 @@ export type LocatedObjects = {
   reference: ReferenceFrame | null;
 };
 
-export type ShowRequest = {
-  callId: string;
-  objectArguments: ObjectArguments;
-  objects: readonly ShownObject[];
-  located: LocatedObjects;
+export type SlotEntry = {
+  id: string;
+  index: number;
+  requested: RequestedObject;
 };
 
-export type AnchoredObject = {
+export type ScreenSlot = {
+  kind: "screen";
   id: string;
+  index: number;
+  figure: SketchFigure;
+};
+
+export type TargetSlot = {
+  kind: "target";
+  id: string;
+  index: number;
   target: string;
   point: NormalizedPoint;
-  model: Object3D;
-  text: string;
 };
 
-export type ReportRequest = {
-  objects: readonly ShownObject[];
-  located: LocatedObjects;
-  reason: string | null;
-  skippedNames: readonly string[];
+export type Slot = ScreenSlot | TargetSlot;
+
+export type SignRequest = {
+  id: string;
+  target: string;
+  figure: SketchFigure;
+  isScreenWide: boolean;
+};
+
+export type FillRequest = {
+  slot: Slot | undefined;
+  job: SolidJob;
+  entryId: string;
+  shown: ShownObject;
+  run: ObjectRun;
+};
+
+export type NoticeMessages = {
+  unshown: string;
+  retry: string;
+  rateLimit: string;
+};
+
+export type VertexAttribute = ReturnType<BufferGeometry["getAttribute"]>;
+
+export type MeshPart = {
+  piece: Piece;
+  matrices: Matrix4[];
+  geometries: BufferGeometry[];
+  areaInSquareUnits: number;
 };
 
 export type SolidNode = {
   anchor: Group;
   spin: Group;
+  appearedAtInMilliseconds: number;
+};
+
+export type SunSetting = {
+  intensity: number;
+  direction: readonly [number, number, number];
+};
+
+export type Detail = {
+  aroundSegments: number;
+  sphereRings: number;
+  torusRingSegments: number;
+  crossSectionSegments: number;
+  cornerSegments: number;
+};
+
+export type TubeRequest = {
+  points: readonly (readonly [number, number, number])[];
+  thickness: number;
+  isSmooth: boolean;
+  radialSegments: number;
+};
+
+export type Budget = {
+  triangles: number;
+  copies: number;
+};
+
+export type MeshBucket = {
+  material: SolidMaterial;
+  color: string;
+  parts: BufferGeometry[];
 };
 
 export type StageEnvironment = {
@@ -132,6 +245,7 @@ export type StageEnvironment = {
   pixelRatio: number;
   reducedMotion: MediaQueryList;
   onContextLost: () => void;
+  readTimeInMilliseconds: () => number;
 };
 
 export type StageState = {
@@ -146,17 +260,6 @@ export type StageState = {
   isDirty: boolean;
   signature: string;
   canvasSize: PixelSize;
-};
-
-export type BuildPorts = {
-  dependencies: ToolDependencies;
-  deadline: Deadline;
-  failures: string[];
-};
-
-export type PreparedObjects = {
-  objects: ShownObject[];
-  reason: string | null;
 };
 
 export type SyncState = {

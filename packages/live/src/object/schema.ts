@@ -9,17 +9,16 @@ export type SceneRequest = {
   provider: Provider;
   apiKey: string;
   fetch: AnswerFetcher;
-  names: readonly string[];
+  name: string;
+  image: string | null;
   logger?: Logger | undefined;
 };
 
-const AnsweredObjectSchema = z.object({
-  index: z.number().int().optional().catch(undefined),
+export const ModelSceneSchema = z.object({
   pieces: z.array(PieceSchema.nullable().catch(null)),
 });
 
-export const ModelSceneSchema = z.object({
-  objects: z.array(AnsweredObjectSchema.nullable().catch(null)),
-});
-
-export type AnsweredObject = z.infer<typeof AnsweredObjectSchema>;
+export type ScenePromptRequest = {
+  name: string;
+  hasImage: boolean;
+};

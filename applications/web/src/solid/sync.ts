@@ -113,7 +113,8 @@ export function removeSolidDrawings({
   drawingStore,
   solidStore,
 }: Pick<SolidSyncRequest, "drawingStore" | "solidStore">): void {
-  for (const id of solidStore.listSolidIds()) {
+  for (const id of [...solidStore.listSolidIds(), ...solidStore.listSignIds()]) {
     drawingStore.removeDrawing(id);
+    solidStore.removeSign(id);
   }
 }
