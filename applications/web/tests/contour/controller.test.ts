@@ -148,6 +148,50 @@ describe("createOutlineCorrection", () => {
     harness.controller.stop();
   });
 
+  test("waits while patches are covered and runs again when they return", async () => {
+    const harness = createHarness(OUTLINE);
+
+    harness.setCorrect(async () => ({ kind: "outline", outline: NEW_OUTLINE }));
+    harness.drawingStore.updateDrawing(OUTLINE, 0.5);
+    await harness.tick(0);
+    await harness.tick(CORRECTION_STEADY_IN_MILLISECONDS * 4);
+
+    expect(harness.captureFrameCount()).toBe(0);
+    expect(harness.drawingStore.getDrawings()[0]?.drawing).toEqual(OUTLINE);
+
+    harness.drawingStore.updateDrawing(OUTLINE, 0.8);
+    await harness.tick(CORRECTION_STEADY_IN_MILLISECONDS * 4 + 1);
+
+    expect(harness.captureFrameCount()).toBe(1);
+    expect(harness.drawingStore.getDrawings()[0]?.drawing).toMatchObject({ kind: "outline" });
+    harness.controller.stop();
+  });
+
+  test("does not count covered ticks as correction attempts", async () => {
+    const harness = createHarness(OUTLINE);
+
+    harness.setCorrect(async () => ({ kind: "unchanged" }));
+    harness.drawingStore.updateDrawing(OUTLINE, 0.5);
+    await harness.tick(0);
+    await harness.tick(CORRECTION_STEADY_IN_MILLISECONDS * 4);
+    harness.drawingStore.updateDrawing(OUTLINE, 1);
+    await harness.tick(CORRECTION_STEADY_IN_MILLISECONDS * 4 + 1);
+
+    expect(harness.captureFrameCount()).toBe(1);
+
+    const retryAfterMove = async (value: number): Promise<void> => {
+      harness.views.current = createView([value, value, value]);
+      await harness.tick(harness.clock.nowInMilliseconds + 1);
+      await harness.tick(harness.clock.nowInMilliseconds + CORRECTION_STEADY_IN_MILLISECONDS);
+    };
+
+    await retryAfterMove(50);
+    await retryAfterMove(60);
+
+    expect(harness.captureFrameCount()).toBe(3);
+    harness.controller.stop();
+  });
+
   test("ignores an answer after the mark was removed or the controller stopped", async () => {
     const answers: ((result: CorrectionResult) => void)[] = [];
     const harness = createHarness(OUTLINE);

@@ -87,6 +87,7 @@ test("registers again when an outline is replaced and ignores the old registrati
         drawing: stale,
         isVisible: false,
         registrationId: INITIAL_REGISTRATION_ID,
+        matchedShare: 0,
       },
     ],
   });
@@ -102,6 +103,7 @@ test("registers again when an outline is replaced and ignores the old registrati
         drawing: stale,
         isVisible: true,
         registrationId: INITIAL_REGISTRATION_ID + 1,
+        matchedShare: 1,
       },
     ],
   });
