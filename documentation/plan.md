@@ -83,3 +83,17 @@ Done when:
 
 - [ ] It is decided whether a home screen that asks for a key is enough or accounts and a paid plan are needed.
 - [ ] The iPhone App Clip is decided from how many iPhone users stay without AR.
+
+## Not built or not verified
+
+Moved from the README on 2026-12-24.
+
+What was tried: on 2026-12-22 the maintainer used the published site on their phone with a real Gemini key: conversation, recognizing tools and marking them worked. On 2026-12-24 a live Gemini session in headless Chrome marked a hammer and a washing machine screen with corners.
+
+- Pointing arrows were tried only in headless Chrome, not with a real model. Neither corners nor arrows were tried on a phone.
+- No real GPT-Live session has been tried. OpenAI support is tested only against a simulated provider.
+- Guided tasks, step checks, photo reading, 3D objects and memory have not been tried with a real model.
+- Room mode starts by itself where the phone supports it and keeps 3D objects and placed sketches where they were drawn. The maintainer tried an earlier version, started from a button, on an iPhone; starting by itself is not tried on a phone, and real sizes are approximate.
+- Tracking, latency and pointing accuracy are not measured. Installing on a home screen is not tried.
+- No native app for phones or Meta Quest, and no wake word.
+
