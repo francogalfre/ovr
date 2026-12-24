@@ -21,14 +21,14 @@ export async function moveRoomObjects(
   dependencies: ToolDependencies,
 ): Promise<LiveToolOutput> {
   const { target, name } = roomArguments;
-  const startView = dependencies.room.readView();
-  const point = await locatePoint(roomArguments, dependencies);
+  const located = await locatePoint(roomArguments, dependencies);
 
-  if (target !== undefined && point === null) {
+  if (target !== undefined && located.point === null) {
     return { error: UNSEEN_TARGET_MESSAGE };
   }
 
-  const view = target === undefined ? dependencies.room.readView() : startView;
+  const point = located.point;
+  const view = target === undefined ? dependencies.room.readView() : located.view;
   const spot = view === null ? null : findDestination(view, point, dependencies);
 
   if (view === null || spot === null) {
@@ -43,9 +43,9 @@ export async function moveRoomObjects(
 async function locatePoint(
   { target, at, name }: RoomArguments,
   dependencies: ToolDependencies,
-): Promise<RoomArguments["at"] | null> {
+): Promise<{ point: RoomArguments["at"] | null; view: RoomView | null }> {
   if (target === undefined) {
-    return at ?? null;
+    return { point: at ?? null, view: null };
   }
 
   const located = await locateObjectTargets(
@@ -53,7 +53,7 @@ async function locatePoint(
     dependencies,
   );
 
-  return located.points.get(normalizeTarget(target)) ?? null;
+  return { point: located.points.get(normalizeTarget(target)) ?? null, view: located.view };
 }
 
 function findDestination(

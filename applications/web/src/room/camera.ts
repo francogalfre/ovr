@@ -5,84 +5,114 @@ import { findSpot } from "@/room/spot";
 
 const ignoreEndedListener = (): void => {};
 
+type CameraRun<Stream extends RoomStream> = {
+  request: RoomCameraRequest<Stream>;
+  isOpen: boolean;
+  stream: Stream | null;
+  releaseEndedListener: () => void;
+};
+
 export function openRoomCamera<Stream extends RoomStream>(
   request: RoomCameraRequest<Stream>,
 ): () => void {
-  const { adapter, store, canvas, logger } = request;
-  let isOpen = true;
-  let stream: Stream | null = null;
-  let releaseEndedListener = ignoreEndedListener;
-
-  function stop(): void {
-    if (!isOpen) {
-      return;
-    }
-
-    isOpen = false;
-    releaseEndedListener();
-    releaseEndedListener = ignoreEndedListener;
-    adapter.stop();
-
-    if (stream !== null) {
-      stopRoomStream(stream);
-      stream = null;
-    }
-  }
-
-  function fail(failure: RoomFailure): void {
-    if (!isOpen) {
-      return;
-    }
-
-    stop();
-    store.turnOff(failure);
-  }
-
-  function receiveStream(nextStream: Stream): void {
-    if (!isOpen) {
-      stopRoomStream(nextStream);
-      return;
-    }
-
-    if (stream !== null && stream !== nextStream) {
-      stopRoomStream(stream);
-    }
-
-    releaseEndedListener();
-    stream = nextStream;
-    releaseEndedListener = showRoomStream(request, nextStream, () => isOpen, fail);
-  }
+  const run: CameraRun<Stream> = {
+    request,
+    isOpen: true,
+    stream: null,
+    releaseEndedListener: ignoreEndedListener,
+  };
 
   request.reportStatus("starting");
-  store.connectPoints(adapter.readPoints);
+  request.store.connectPoints(request.adapter.readPoints);
+  startAdapter(run);
 
-  void adapter
-    .start({ canvas, listeners: listenToRoom(request, () => isOpen, receiveStream, fail) })
-    .catch((error: Error) => {
-      if (!isOpen) {
-        return;
-      }
+  return () => stopCamera(run);
+}
 
-      logger.warn("room.camera.failed", { reason: error.message });
-      fail("failed");
-    });
+function startAdapter<Stream extends RoomStream>(run: CameraRun<Stream>): void {
+  const { request } = run;
+  const listeners = listenToRoom(
+    request,
+    () => run.isOpen,
+    (stream) => receiveStream(run, stream),
+    (failure) => failCamera(run, failure),
+  );
 
-  return function closeRoomCamera(): void {
-    stop();
-  };
+  void request.adapter
+    .start({ canvas: request.canvas, listeners })
+    .catch((error: Error) => failStart(run, error));
+}
+
+function failStart<Stream extends RoomStream>(run: CameraRun<Stream>, error: Error): void {
+  if (!run.isOpen) {
+    return;
+  }
+
+  run.request.logger.warn("room.camera.failed", { reason: error.message });
+  failCamera(run, "failed");
+}
+
+function receiveStream<Stream extends RoomStream>(
+  run: CameraRun<Stream>,
+  nextStream: Stream,
+): void {
+  const { request } = run;
+
+  if (!run.isOpen) {
+    stopRoomStream(nextStream);
+    return;
+  }
+
+  if (run.stream !== null && run.stream !== nextStream) {
+    stopRoomStream(run.stream);
+  }
+
+  run.releaseEndedListener();
+  run.stream = nextStream;
+  run.releaseEndedListener = showRoomStream(
+    request,
+    nextStream,
+    () => run.isOpen,
+    (failure) => failCamera(run, failure),
+  );
+}
+
+function failCamera<Stream extends RoomStream>(run: CameraRun<Stream>, failure: RoomFailure): void {
+  if (!run.isOpen) {
+    return;
+  }
+
+  stopCamera(run);
+  run.request.store.turnOff(failure);
+}
+
+function stopCamera<Stream extends RoomStream>(run: CameraRun<Stream>): void {
+  if (!run.isOpen) {
+    return;
+  }
+
+  run.isOpen = false;
+  run.releaseEndedListener();
+  run.releaseEndedListener = ignoreEndedListener;
+  run.request.adapter.stop();
+
+  if (run.stream !== null) {
+    stopRoomStream(run.stream);
+    run.stream = null;
+  }
 }
 
 function listenToRoom<Stream extends RoomStream>(
   request: RoomCameraRequest<Stream>,
   isOpen: () => boolean,
-  receiveStream: (stream: Stream) => void,
+  onNewStream: (stream: Stream) => void,
   fail: (failure: RoomFailure) => void,
 ): RoomListeners<Stream> {
   const { store, canvas, readTime, logger } = request;
   let searchedAt = 0;
 
   return {
-    onStream: (stream) => receiveStream(stream),
+    onStream: (stream) => onNewStream(stream),
     onPose: (pose) => {
       if (isOpen()) {
         store.recordPose(pose, { width: canvas.width, height: canvas.height });

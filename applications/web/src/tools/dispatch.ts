@@ -24,7 +24,6 @@ import { NOOP_LOGGER } from "@ovr/observability/logger";
 
 import { answerFindToolCall } from "@/find/tool";
 import { answerOverlayToolCall } from "@/overlay/tool";
-import { answerRoomToolCall } from "@/room/tool";
 import { answerObjectToolCall } from "@/solid/tool";
 import { answerCheckStepToolCall } from "@/tools/check";
 import { answerClearToolCall } from "@/tools/clear";
@@ -91,7 +90,7 @@ async function routeToolCall(
     case OBJECT_TOOL_NAME:
       return answerObjectToolCall(toolCall, dependencies);
     case ROOM_TOOL_NAME:
-      return answerRoomToolCall(toolCall, dependencies);
+      return (await import("@/room/tool")).answerRoomToolCall(toolCall, dependencies);
     case CLEAR_TOOL_NAME:
       dependencies.solidStore.markCleared();
       dependencies.searchStore.cancel();

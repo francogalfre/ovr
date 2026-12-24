@@ -95,6 +95,7 @@ export type RoomRunState = {
   isOn: boolean;
   retry: boolean[];
   noSurface: boolean;
+  announcedNoSurface: boolean;
 };
 
 export type ObjectRun = {
@@ -161,6 +162,7 @@ export type SolidSync = {
 export type LocatedObjects = {
   points: ReadonlyMap<string, NormalizedPoint>;
   reference: ReferenceFrame | null;
+  view: RoomView | null;
 };
 
 export type SlotEntry = {
@@ -214,6 +216,7 @@ export type NoticeMessages = {
   unshown: string;
   retry: string;
   rateLimit: string;
+  noSurface: string;
 };
 
 export type VertexAttribute = ReturnType<BufferGeometry["getAttribute"]>;

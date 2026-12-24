@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
+import { requestMotionPermission } from "@/room/motion";
 import type { RoomStore } from "@/room/schema/state";
 import { createRoomStore } from "@/room/store";
 import { enterRoom } from "@/room/use/enter";
@@ -99,4 +100,60 @@ describe("enterRoom", () => {
     expect(calls).toEqual([]);
     expect(store.getState()).toEqual({ isOn: false, status: "off", failure: "denied" });
   });
+
+  test("turns a motion permission answer other than granted into denied", async () => {
+    const { request, store } = createEntryHarness();
+    FakeMotionEvent.requestPermission = async () => "default";
+    request.requestPermission = () => requestMotionPermission([FakeMotionEvent], request.logger);
+
+    await enterRoom(request);
+
+    expect(store.getState()).toEqual({ isOn: false, status: "off", failure: "denied" });
+  });
+
+  test("turns a rejected motion permission into failed", async () => {
+    const { events, request, store } = createEntryHarness();
+    FakeMotionEvent.requestPermission = () => Promise.reject(new Error("not a user gesture"));
+    request.requestPermission = () => requestMotionPermission([FakeMotionEvent], request.logger);
+
+    await enterRoom(request);
+
+    expect(store.getState()).toEqual({ isOn: false, status: "off", failure: "failed" });
+    expect(events).toEqual(["room.motion.failed", "room.entry.failed"]);
+  });
+
+  test("turns a synchronous motion permission throw into failed", async () => {
+    const { events, request, store } = createEntryHarness();
+    FakeMotionEvent.requestPermission = () => {
+      throw new Error("permission unavailable");
+    };
+    request.requestPermission = () => requestMotionPermission([FakeMotionEvent], request.logger);
+
+    await enterRoom(request);
+
+    expect(store.getState()).toEqual({ isOn: false, status: "off", failure: "failed" });
+    expect(events).toEqual(["room.motion.failed", "room.entry.failed"]);
+  });
+
+  test("calls motion permission synchronously inside the tap", async () => {
+    const { request, store } = createEntryHarness();
+    let isCalled = false;
+    FakeMotionEvent.requestPermission = () => {
+      isCalled = true;
+
+      return Promise.resolve("granted");
+    };
+    request.requestPermission = () => requestMotionPermission([FakeMotionEvent], request.logger);
+
+    const pending = enterRoom(request);
+
+    expect(isCalled).toBe(true);
+    await pending;
+    expect(store.getState().isOn).toBe(true);
+  });
 });
+
+class FakeMotionEvent {
+  readonly type = "devicemotion";
+  static requestPermission: () => Promise<string> = async () => "granted";
+}

@@ -17,7 +17,7 @@ export async function requestMotionPermission(
       reason: error instanceof Error ? error.message : "",
     });
 
-    return false;
+    throw error;
   }
 }
 

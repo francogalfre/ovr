@@ -3,16 +3,40 @@ import { describe, expect, test } from "bun:test";
 import type { JsonObject } from "@ovr/contracts/live/contract";
 
 import { listRoomObjects } from "@/room/register";
+import { selectDestination } from "@/room/destination";
+import { findSpot } from "@/room/spot";
+import type { RoomView } from "@/room/schema/geometry";
 import type { RoomStore } from "@/room/schema/state";
 import { answerToolCall } from "@/tools/dispatch";
+import type { ToolDependencies } from "@/tools/schema";
 
-import { createReadyRoom, TABLE_POINTS } from "@tests/room/fakes";
+import { CANVAS_SIZE, createReadyRoom, LOOKING_DOWN_POSE, TABLE_POINTS } from "@tests/room/fakes";
+import { pointFound } from "@tests/overlay/harness";
 import { createToolCall, createToolHarness } from "@tests/tools/fakes";
 
 const CUBE: JsonObject = { objects: [{ name: "a cube", emoji: "🍅", centimeters: 12 }] };
 
-function createRoom(room: RoomStore = createReadyRoom()) {
-  const { dependencies } = createToolHarness({ room });
+const FRAME = {
+  width: 8,
+  height: 8,
+  pixels: Uint8Array.from({ length: 64 }, (_, index) => (index % 2 ? 200 : 40)),
+};
+
+const CAPTURE_POSE = {
+  ...LOOKING_DOWN_POSE,
+  position: [0.2, 1.4, 0.1],
+} as const;
+
+const ANSWER_POSE = {
+  ...LOOKING_DOWN_POSE,
+  position: [0.5, 1.4, 0.3],
+} as const;
+
+function createRoom(
+  room: RoomStore = createReadyRoom(),
+  overrides: Partial<ToolDependencies> = {},
+) {
+  const { dependencies } = createToolHarness({ room, ...overrides });
   const call = (name: string, argumentsObject: JsonObject) =>
     answerToolCall(createToolCall(name, argumentsObject), dependencies);
   const list = () => listRoomObjects(dependencies);
@@ -165,6 +189,46 @@ describe("room tool", () => {
       removed: ["a cube"],
     });
     expect(list()).toEqual([]);
+  });
+
+  test("casts a target move with the pose of the captured frame", async () => {
+    const room = createReadyRoom();
+    let expectedSpot: readonly [number, number, number] | undefined;
+    const { call, list } = createRoom(room, {
+      captureReference: () => {
+        room.recordPose(CAPTURE_POSE, CANVAS_SIZE);
+        const view: RoomView | null = room.readView();
+        const spot =
+          view === null
+            ? null
+            : findSpot(
+                selectDestination({
+                  view,
+                  videoSize: { width: 1280, height: 720 },
+                  point: { x: 500, y: 500 },
+                }),
+              );
+        expectedSpot = spot?.spot;
+
+        return FRAME;
+      },
+      findPoints: async () => {
+        room.recordPose(ANSWER_POSE, CANVAS_SIZE);
+
+        return { found: [pointFound("desk", 500, 500)] };
+      },
+    });
+
+    await call("object", CUBE);
+    const before = list()[0]?.anchor.spot;
+
+    expect(await call("room", { action: "move", name: "a cube", target: "desk" })).toEqual({
+      moved: "a cube",
+    });
+    const moved = list()[0]?.anchor.spot;
+
+    expect(moved).toEqual(expectedSpot);
+    expect(moved).not.toEqual(before);
   });
 });
 

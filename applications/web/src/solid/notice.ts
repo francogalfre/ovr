@@ -22,3 +22,15 @@ export function announceFailures(run: ObjectRun): void {
 
   dependencies.showNotice(`${messages.unshown}: ${names.join(", ")}. ${advice}`);
 }
+
+export function announceNoSurface(run: ObjectRun): void {
+  if (run.room.announcedNoSurface) {
+    return;
+  }
+
+  run.room.announcedNoSurface = true;
+
+  const messages = selectNoticeMessages(run.dependencies.language);
+
+  run.dependencies.showNotice(messages.noSurface);
+}

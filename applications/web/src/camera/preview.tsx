@@ -1,12 +1,12 @@
-import { useRef } from "react";
+import { useEffect, useState } from "react";
 import type { ReactElement, ReactNode, RefObject } from "react";
 
 import type { CameraChoice, CameraStatus } from "@/camera/schema";
 import { useCameraConnection } from "@/camera/connection";
 import { DrawingCanvas } from "@/overlay/canvas";
 import { drawingStore } from "@/overlay/store";
-import { useRoomConnection } from "@/room/connection";
-import { RoomLayer } from "@/room/layer";
+import { loadRoomPreview } from "@/room/load";
+import type { RoomPreviewComponent } from "@/room/load";
 
 export type CameraPreviewProps = {
   isEnabled: boolean;
@@ -21,17 +21,30 @@ export type CameraPreviewProps = {
 
 export function CameraPreview(props: CameraPreviewProps): ReactElement {
   const { videoElementRef } = props;
-
-  const roomCanvasRef = useRef<HTMLCanvasElement>(null);
+  const [RoomPreview, setRoomPreview] = useState<RoomPreviewComponent | null>(null);
 
   useCameraConnection(props);
-  useRoomConnection({
-    isOpen: props.isRoom && props.isEnabled,
-    canvasRef: roomCanvasRef,
-    videoElementRef,
-    onTrackChange: props.onTrackChange,
-    onStatusChange: props.onStatusChange,
-  });
+
+  useEffect(
+    function loadRoomPreviewWhenOpen() {
+      if (!props.isRoom || !props.isEnabled || RoomPreview !== null) {
+        return;
+      }
+
+      let isCurrent = true;
+
+      void loadRoomPreview().then((component) => {
+        if (isCurrent && component !== null) {
+          setRoomPreview(() => component);
+        }
+      });
+
+      return () => {
+        isCurrent = false;
+      };
+    },
+    [props.isRoom, props.isEnabled, RoomPreview],
+  );
 
   return (
     <section className="absolute inset-0">
@@ -46,7 +59,14 @@ export function CameraPreview(props: CameraPreviewProps): ReactElement {
         }
       />
 
-      {props.isRoom && <RoomLayer canvasRef={roomCanvasRef} />}
+      {props.isRoom && RoomPreview !== null && (
+        <RoomPreview
+          isEnabled={props.isEnabled}
+          videoElementRef={videoElementRef}
+          onTrackChange={props.onTrackChange}
+          onStatusChange={props.onStatusChange}
+        />
+      )}
 
       {props.children}
 

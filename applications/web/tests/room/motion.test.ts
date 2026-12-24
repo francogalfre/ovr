@@ -21,17 +21,18 @@ describe("requestMotionPermission", () => {
     expect(await requestMotionPermission(sources, logger)).toBe(false);
   });
 
-  test("is refused when the request is rejected", async () => {
-    const { logger } = createRecordingLogger();
+  test("propagates a rejected permission request and logs it", async () => {
+    const { events, logger } = createRecordingLogger();
     const source = {
       prototype: {},
       requestPermission: () => Promise.reject(new Error("not a user gesture")),
     };
 
-    expect(await requestMotionPermission([source], logger)).toBe(false);
+    await expect(requestMotionPermission([source], logger)).rejects.toThrow("not a user gesture");
+    expect(events).toEqual(["room.motion.failed"]);
   });
 
-  test("turns a synchronous throw into a refused request and logs it", async () => {
+  test("propagates a synchronous throw and logs it", async () => {
     const { events, logger } = createRecordingLogger();
     const source = {
       prototype: {},
@@ -40,7 +41,9 @@ describe("requestMotionPermission", () => {
       },
     };
 
-    expect(await requestMotionPermission([source], logger)).toBe(false);
+    await expect(requestMotionPermission([source], logger)).rejects.toThrow(
+      "permission unavailable",
+    );
     expect(events).toEqual(["room.motion.failed"]);
   });
 });
