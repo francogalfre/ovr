@@ -66,9 +66,6 @@ export function useSession(settings: SessionSettings, launch: BrowserSessionLaun
 
   const actions = useSessionActions({
     controller,
-    audio,
-    settings,
-    isSessionActive,
     isMuted,
   });
 

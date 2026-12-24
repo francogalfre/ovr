@@ -5,9 +5,8 @@ import type { Provider } from "@ovr/contracts/provider/schema";
 import { selectCameraMessage } from "@/camera/messages";
 import { browserConnection } from "@/offline/connection";
 import { useOnline } from "@/offline/use";
-import { selectRoomMessage } from "@/room/messages";
-import { SessionControls } from "@/session/controls";
 import { selectSessionMessages } from "@/session/messages";
+import { SessionControls } from "@/session/controls";
 import type { Session } from "@/session/schema";
 
 export type SessionDockProps = {
@@ -18,42 +17,37 @@ export type SessionDockProps = {
 
 export function SessionDock({ session, provider, language }: SessionDockProps): ReactElement {
   const isOnline = useOnline(browserConnection);
-  const messages = selectSessionMessages(language);
-  const caption = session.failure === null ? session.caption : messages.failures[session.failure];
 
   return (
     <SessionControls
       state={session.state}
-      caption={caption}
-      notice={selectCameraNotice(session, language)}
+      error={selectError(session, language)}
       isCameraEnabled={session.isCameraEnabled}
-      isCameraPaused={session.isCameraPaused}
       isCameraStarting={session.cameraStatus === "starting"}
-      hasCamera={session.hasCamera}
       canSwitchCamera={session.canSwitchCamera}
       isMuted={session.isMuted}
       isOnline={isOnline}
       language={language}
       provider={provider}
-      room={session.room}
-      onToggleListening={session.toggleSession}
       onToggleMute={session.toggleMute}
-      onToggleCamera={session.toggleCamera}
-      onResumeCamera={session.resumeCamera}
       onSwitchCamera={session.switchCamera}
     />
   );
 }
 
-function selectCameraNotice(session: Session, language: string): string {
-  if (!session.isCameraEnabled) {
-    return "";
+function selectError(session: Session, language: string): string {
+  const messages = selectSessionMessages(language);
+
+  if (session.failure !== null) {
+    return messages.failures[session.failure];
   }
 
-  const roomNotice = selectRoomMessage(session.room, language);
+  if (session.state === "error") {
+    return messages.failures.generic;
+  }
 
-  if (roomNotice !== "") {
-    return roomNotice;
+  if (!session.isCameraEnabled) {
+    return "";
   }
 
   if (session.hasSwitchFailed) {
@@ -64,5 +58,13 @@ function selectCameraNotice(session: Session, language: string): string {
     return selectCameraMessage("interrupted", language);
   }
 
-  return selectCameraMessage(session.cameraStatus, language);
+  switch (session.cameraStatus) {
+    case "denied":
+    case "failed":
+    case "missing":
+    case "insecure":
+      return selectCameraMessage(session.cameraStatus, language);
+    default:
+      return "";
+  }
 }

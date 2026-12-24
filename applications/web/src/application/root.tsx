@@ -33,6 +33,11 @@ export function Root(): ReactElement {
     setIsSessionOpen(true);
   }
 
+  function closeSession(): void {
+    setLaunch(null);
+    setIsSessionOpen(false);
+  }
+
   return (
     <div key={isShowingSession ? "session" : "home"} className="fade">
       {isShowingSession ? (
@@ -42,8 +47,7 @@ export function Root(): ReactElement {
           provider={provider}
           language={language}
           launch={launch}
-          onProviderChange={preferenceStore.saveProvider}
-          onLanguageChange={preferenceStore.saveLanguage}
+          onClose={closeSession}
         />
       ) : (
         <HomeScreen

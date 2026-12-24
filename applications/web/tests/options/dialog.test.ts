@@ -71,6 +71,8 @@ describe("OptionsDialog", () => {
     expect(markup).toContain("Memoria");
     expect(markup).toContain("Enviar comentarios");
     expect(markup).toContain("template=feedback.yml");
+    expect(markup).toContain("XR Engine by Niantic Spatial, © 2026");
+    expect(markup).toContain('href="/room/1.0.0/LICENSE.txt"');
     expect(markup).not.toContain("Olvidar claves");
     expect(markup).not.toContain("Exportar logs");
   });

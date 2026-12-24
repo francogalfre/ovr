@@ -79,9 +79,8 @@ The tokens live in `applications/web/src/styles/global.css` as Tailwind theme va
 ## Interface
 
 - The camera fills the screen. Controls sit on top of it, few and large.
-- One primary action per screen: the talk button, centered at the bottom. It shows a microphone before a session and a stop square during one.
-- A smaller mute button sits beside it while the microphone is live.
-- On phones that can run it, a small cube button on the left turns room mode on. A short notice says to move the phone slowly until a surface is found, or that the place was lost.
+- The camera screen has only two controls at the bottom, mute the microphone and flip the camera, and a small close button at the top that ends the conversation and goes back home. While talking it shows no provider choice, settings, room button, caption or other text, only errors and the offline line.
+- Room mode stays out of the interface for now: the room modules and `session.room` remain ready to turn on from "Start" later, and no cube button shows.
 - A visible indicator shows when audio or a frame is leaving the device.
 - No gradients, glow, glassmorphism, or icons inside colored tiles.
 - No animation other than a 200 ms fade of the screen. Reduced motion removes the fade.
@@ -99,7 +98,7 @@ Home is one centered column, at most 320 px wide, with 24 px side padding, safe 
 - After 24 px, one 12 to 13 px Gris line that is itself a button opening the options sheet. It always states the catch of the chosen provider, with "Más" or "More" underlined: Gemini "Gratis: Google puede usar lo que enviás. +18." or "Free: Google may use what you send. 18+."; OpenAI "OpenAI te cobra por minuto." or "OpenAI charges you per minute."
 - Offline shows one short line above the button. With a key held, stored or in memory, the field gives way to "Empezar" and a small "Cambiar clave" under it. A stored task resumes as before and appears in the memory panel.
 
-The options sheet is a native dialog: a bottom sheet on phones, a centered 448 px dialog on wide screens, 16 px radius, rows of 48 px and no explanatory paragraphs except the data and cost notice, which is a disclosure. It holds the language, the full data and cost notice for both providers, memory, feedback, forget keys, and the diagnostics export only with `?debug=1`. Nothing else.
+The options sheet is a native dialog: a bottom sheet on phones, a centered 448 px dialog on wide screens, 16 px radius, rows of 48 px and no explanatory paragraphs except the data and cost notice, which is a disclosure. It holds the language, the full data and cost notice for both providers, memory, feedback, forget keys, the diagnostics export only with `?debug=1`, and one quiet line that credits the XR Engine and links to its license. Nothing else.
 
 - Controls (buttons, fields, segmented choices) are pills. Surfaces (sheet, panel, dialog, open disclosure) have a 16 px radius.
 - Borders are 1 px Gris at 50 percent, dividers Gris at 25 percent. A field to type in has a solid Gris border.

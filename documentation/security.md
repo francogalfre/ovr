@@ -126,7 +126,7 @@ Text the model reads from the world (a manual photo, a web page found by search)
 The 8th Wall engine binary is closed code we may not read ([license](https://8thwall.org/docs/engine/license)). It runs in the page, so it can reach what the page can, including the camera frames and the key in memory.
 
 - It is an exact version of an npm package, copied unmodified and served from our origin, and loaded only when the user turns room mode on.
-- Its LICENSE is copied byte for byte and served as `LICENSE.txt` under `/room/1.0.0/`, so browsers open it as text. The settings credit is one short line that links to the license.
+- Its LICENSE is copied byte for byte and served as `LICENSE.txt` under `/room/1.0.0/`, so browsers open it as text. The options sheet carries one quiet credit line that links to the license.
 - What it may do: open the camera, read motion events, draw on its canvas.
 - What it may not do: send anything. `connect-src` allows only our origin and the two providers, and in headless Chrome with other hosts blocked it asked for nothing else (2026-12-23). The policy does not stop it from calling a provider, and this was not observed on a phone.
 - A new version needs that check again before it ships.

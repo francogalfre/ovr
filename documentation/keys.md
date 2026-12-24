@@ -33,7 +33,7 @@ Chosen: A for both providers. The browser calls Gemini and OpenAI directly with 
 - Both keys are never logged, never put in the app's own URL, and sent only to their provider: the Gemini key to Google and the OpenAI key to OpenAI. Both calls come directly from the browser; there is no relay.
 - A strict Content Security Policy and no third party scripts, because any injected script could read the key. `connect-src` allows the Gemini endpoints and `https://api.openai.com`.
 - The data and cost notice in the options sheet tells the user to create a key used only for Ovr and to set a spending limit on it.
-- "Empezar" or "Start" saves the key, opens the camera screen and starts the live session in the same tap. Camera and microphone permission, audio unlock and the prepared stream start inside that tap so iOS keeps the user gesture; the talk button stays for a retry if the session cannot start.
+- "Empezar" or "Start" saves the key, opens the camera screen and starts the live session in the same tap. Camera and microphone permission, audio unlock and the prepared stream start inside that tap so iOS keeps the user gesture. If the session cannot start, the error stays on the camera screen and closing it returns home to try again.
 
 ## Hosting
 

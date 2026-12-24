@@ -191,15 +191,12 @@ export type CameraSharing = {
 };
 
 export type SessionActions = {
-  toggleSession: () => void;
+  stopSession: () => void;
   toggleMute: () => void;
 };
 
 export type SessionActionsRequest = {
   controller: SessionController;
-  audio: HTMLAudioElement;
-  settings: SessionSettings;
-  isSessionActive: boolean;
   isMuted: boolean;
 };
 
@@ -236,7 +233,7 @@ export type Session = SessionCamera &
     failure: SessionFailure | null;
     isMuted: boolean;
     videoElementRef: RefObject<HTMLVideoElement | null>;
-    toggleSession: () => void;
+    stopSession: () => void;
     toggleMute: () => void;
     resumeCamera: () => void;
     room: RoomControls;

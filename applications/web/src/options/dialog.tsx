@@ -15,6 +15,7 @@ import { OptionsNotice } from "@/options/notice";
 import { selectOptionsMessages } from "@/options/messages";
 import { LanguageControl } from "@/preference/languages";
 import type { LanguageChoice } from "@/preference/schema";
+import { RoomCredit } from "@/room/credit";
 
 export type OptionsDialogProps = {
   store: KeyStore;
@@ -99,6 +100,9 @@ export function OptionsDialog(props: OptionsDialogProps): ReactElement {
             <DebugExport logs={logs} language={language} />
           </div>
         )}
+        <div className="flex justify-center pt-3">
+          <RoomCredit />
+        </div>
       </div>
     </dialog>
   );

@@ -1,53 +1,26 @@
-import type { SessionState } from "@/session/machine";
 import type { SessionFailure } from "@/session/schema";
 
 type SessionMessages = {
-  microphone: Record<SessionState, string>;
-  state: Record<SessionState, string>;
   camera: {
-    enabled: string;
-    disabled: string;
-    unavailable: string;
-    paused: string;
     switch: string;
   };
   mute: {
     mute: string;
     unmute: string;
-    notice: string;
   };
-  settings: string;
+  close: string;
   failures: Record<SessionFailure, string>;
 };
 
 const SPANISH_MESSAGES = {
-  microphone: {
-    idle: "Iniciar conversación",
-    connecting: "Cancelar conexión",
-    listening: "Terminar conversación",
-    speaking: "Terminar conversación",
-    error: "Intentar de nuevo",
-  },
-  state: {
-    idle: "Tocá el micrófono para hablar.",
-    connecting: "Conectando.",
-    listening: "Te escucho.",
-    speaking: "Ovr está hablando.",
-    error: "Revisá la conexión e intentá de nuevo.",
-  },
   camera: {
-    enabled: "Dejar de compartir cámara",
-    disabled: "Compartir cámara",
-    unavailable: "Cámara no disponible",
-    paused: "Dejé de mirar. Tocá la cámara para seguir.",
     switch: "Cambiar de cámara",
   },
   mute: {
     mute: "Silenciar micrófono",
     unmute: "Activar micrófono",
-    notice: "Micrófono en silencio. El proveedor puede seguir cobrando la sesión.",
   },
-  settings: "Ajustes",
+  close: "Cerrar conversación",
   failures: {
     invalidKey: "La clave no es válida. Olvidala y pegá una nueva.",
     noModelAccess: "Tu clave no tiene acceso al modelo. Revisá tu cuenta o cambiá de proveedor.",
@@ -60,33 +33,14 @@ const SPANISH_MESSAGES = {
 } as const satisfies SessionMessages;
 
 const ENGLISH_MESSAGES = {
-  microphone: {
-    idle: "Start conversation",
-    connecting: "Cancel connection",
-    listening: "End conversation",
-    speaking: "End conversation",
-    error: "Try again",
-  },
-  state: {
-    idle: "Tap the microphone to talk.",
-    connecting: "Connecting.",
-    listening: "I'm listening.",
-    speaking: "Ovr is speaking.",
-    error: "Check the connection and try again.",
-  },
   camera: {
-    enabled: "Stop sharing camera",
-    disabled: "Share camera",
-    unavailable: "Camera unavailable",
-    paused: "I stopped looking. Tap the camera to resume.",
     switch: "Switch camera",
   },
   mute: {
     mute: "Mute microphone",
     unmute: "Unmute microphone",
-    notice: "Microphone muted. The provider may still bill the session.",
   },
-  settings: "Settings",
+  close: "Close conversation",
   failures: {
     invalidKey: "The key is not valid. Forget it and paste a new one.",
     noModelAccess: "Your key has no access to the model. Check your account or switch provider.",
