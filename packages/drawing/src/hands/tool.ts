@@ -6,10 +6,18 @@ import { OVERLAY_CAPTURE_WIDTH_IN_PIXELS } from "@ovr/contracts/overlay/limits";
 import type { PointFound } from "@ovr/contracts/point/schema";
 import { NOOP_LOGGER } from "@ovr/observability/logger";
 
+import { describeRequest, isRepeated, isStillWanted } from "@ovr/drawing/hands/repeat";
 import { removeHands } from "@ovr/drawing/hands/store";
-import type { HandsDependencies, HandsOptions, HandsRun } from "@ovr/drawing/hands/schema";
+import type {
+  HandsAnswer,
+  HandsDependencies,
+  HandsOptions,
+  HandsRun,
+  HandsShow,
+} from "@ovr/drawing/hands/schema";
 import { normalizedBox, normalizedPoint } from "@ovr/drawing/overlay/batch";
 import { encodeImage } from "@ovr/drawing/overlay/encode";
+import { announceUnmarked } from "@ovr/drawing/overlay/messages";
 import { normalizeTarget } from "@ovr/drawing/overlay/targets";
 
 export const HANDS_ANSWER_IN_MILLISECONDS = 3000;
@@ -28,7 +36,8 @@ const FAILED_MESSAGE = "The hands could not be shown. Explain it in words or try
 const NOT_FOUND_MESSAGE =
   "The thing is not in view, so no hands are shown. Ask the user to show it, then try once.";
 
-const PREPARING_MESSAGE = "The hands appear in a moment. Keep explaining and do not call again.";
+const STILL_LOOKING_ADVICE =
+  "Still looking. Say so and do not call again: the hands appear by themselves.";
 
 export async function answerHandsToolCall(
   toolCall: LiveToolCall,
@@ -47,6 +56,15 @@ export async function answerHandsToolCall(
     return { error: UNSUPPORTED_MESSAGE };
   }
 
+  const key = describeRequest(parsed.data);
+  const previous = dependencies.handsStore.readShow();
+
+  if (previous !== null && isRepeated(previous, key)) {
+    const repeated = await answerInTime(previous);
+
+    return repeated.output;
+  }
+
   removeHands(dependencies.drawingStore);
 
   const run: HandsRun = {
@@ -57,19 +75,50 @@ export async function answerHandsToolCall(
     generation: dependencies.handsStore.begin(),
     clearCount: dependencies.solidStore.readClearCount(),
   };
-  const preparing = dependencies.solidClock
-    .wait(HANDS_ANSWER_IN_MILLISECONDS)
-    .then(() => ({ preparing: PREPARING_MESSAGE }));
+  const show = startShow(key, run);
+  const answer = await answerInTime(show);
 
-  return Promise.race([present(run), preparing]);
+  if (!show.isSettled) {
+    void announceLate(show);
+  }
+
+  return answer.output;
 }
 
-async function present(run: HandsRun): Promise<LiveToolOutput> {
+function startShow(key: string, run: HandsRun): HandsShow {
+  const show: HandsShow = { key, run, answer: present(run), isSettled: false };
+
+  run.dependencies.handsStore.keepShow(show);
+  void show.answer.then(() => {
+    show.isSettled = true;
+  });
+
+  return show;
+}
+
+function answerInTime({ run, answer }: HandsShow): Promise<HandsAnswer> {
+  const stillLooking = run.request.hands.map(({ target }) => target);
+  const early = run.dependencies.solidClock
+    .wait(HANDS_ANSWER_IN_MILLISECONDS)
+    .then(() => ({ output: { stillLooking, reason: STILL_LOOKING_ADVICE }, missing: [] }));
+
+  return Promise.race([answer, early]);
+}
+
+async function announceLate({ run, answer }: HandsShow): Promise<void> {
+  const { missing } = await answer;
+
+  if (isStillWanted(run)) {
+    announceUnmarked(run.dependencies, missing);
+  }
+}
+
+async function present(run: HandsRun): Promise<HandsAnswer> {
   try {
     const found = await locateTargets(run);
 
     if (!isStillWanted(run)) {
-      return { error: REPLACED_MESSAGE };
+      return { output: { error: REPLACED_MESSAGE }, missing: [] };
     }
 
     return showHands(run, found);
@@ -78,15 +127,11 @@ async function present(run: HandsRun): Promise<LiveToolOutput> {
       .withScope("hands")
       .warn("hands.failed", { callId: run.callId });
 
-    return { error: FAILED_MESSAGE };
+    return {
+      output: { error: FAILED_MESSAGE },
+      missing: run.request.hands.map(({ target }) => target),
+    };
   }
-}
-
-function isStillWanted({ generation, clearCount, dependencies }: HandsRun): boolean {
-  return (
-    dependencies.handsStore.isCurrent(generation) &&
-    dependencies.solidStore.readClearCount() === clearCount
-  );
 }
 
 async function locateTargets({ request, dependencies }: HandsRun) {
@@ -107,7 +152,7 @@ async function locateTargets({ request, dependencies }: HandsRun) {
 function showHands(
   run: HandsRun,
   { points, reference }: Awaited<ReturnType<typeof locateTargets>>,
-): LiveToolOutput {
+): HandsAnswer {
   const shown: HandAction[] = [];
   const missing: string[] = [];
 
@@ -123,7 +168,7 @@ function showHands(
     shown.push(action);
   }
 
-  return describeHands(shown, missing);
+  return { output: describeHands(shown, missing), missing };
 }
 
 type Addition = {

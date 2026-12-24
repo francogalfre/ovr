@@ -20,7 +20,7 @@ const STEP_CALL_PREFIX = "step-";
 const DrawingAnswerSchema = z.object({ missing: z.array(z.string()) });
 
 const HandsAnswerSchema = z.union([
-  z.object({ preparing: z.string() }).transform(() => ({ missing: [] })),
+  z.object({ stillLooking: z.array(z.string()) }).transform(() => ({ missing: [] })),
   z.object({ shown: z.array(z.json()), missing: z.array(z.string()).default([]) }),
   z.object({ error: z.string(), missing: z.array(z.string()) }),
 ]);

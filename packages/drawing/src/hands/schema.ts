@@ -1,4 +1,5 @@
 import type { HandsArguments } from "@ovr/contracts/hands/schema";
+import type { LiveToolOutput } from "@ovr/contracts/live/contract";
 
 import type { HandsStore } from "@ovr/drawing/hands/store";
 import type { ObjectDependencies } from "@ovr/drawing/object/schema";
@@ -18,4 +19,13 @@ export type HandsRun = {
   shouldKeep: boolean;
   generation: number;
   clearCount: number;
+};
+
+export type HandsAnswer = { output: LiveToolOutput; missing: string[] };
+
+export type HandsShow = {
+  key: string;
+  run: HandsRun;
+  answer: Promise<HandsAnswer>;
+  isSettled: boolean;
 };

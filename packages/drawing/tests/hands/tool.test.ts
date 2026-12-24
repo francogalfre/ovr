@@ -5,6 +5,7 @@ import type { JsonObject } from "@ovr/contracts/live/contract";
 import { createHandsStore } from "@ovr/drawing/hands/store";
 import { listPlacements } from "@ovr/drawing/hands/sync";
 import { answerHandsToolCall } from "@ovr/drawing/hands/tool";
+import { answerOverlayToolCall } from "@ovr/drawing/overlay/tool";
 import { createSolidStore } from "@ovr/drawing/solid/store";
 import { createHarness, pointFound } from "@ovr/drawing/tests/overlay/harness";
 
@@ -14,11 +15,27 @@ const TURN = { hands: [{ target: "knob", movement: "turn", direction: "clockwise
 
 function createHandsHarness(found = [KNOB]) {
   const harness = createHarness({ found });
+  const notices: string[] = [];
+  const timers: (() => void)[] = [];
+  const clock = {
+    now: () => 0,
+    wait: () => {
+      const timer = Promise.withResolvers<void>();
+
+      timers.push(timer.resolve);
+
+      return timer.promise;
+    },
+  };
   const dependencies = {
     ...harness.dependencies,
     handsStore: createHandsStore(),
     solidStore: createSolidStore(),
-    solidClock: { now: () => 0, wait: () => Promise.withResolvers<void>().promise },
+    solidClock: clock,
+    language: "en",
+    showNotice: (text: string) => {
+      notices.push(text);
+    },
     checkSolidSupport: () => {},
   };
   const answer = (callId: string, argumentsObject: JsonObject) =>
@@ -35,7 +52,9 @@ function createHandsHarness(found = [KNOB]) {
       readTimeInMilliseconds: () => 5000,
     });
 
-  return { ...harness, dependencies, answer, listIds, place };
+  const passDeadline = () => timers.forEach((resolve) => resolve());
+
+  return { ...harness, dependencies, answer, listIds, place, notices, passDeadline };
 }
 
 describe("hands tool", () => {
@@ -65,7 +84,9 @@ describe("hands tool", () => {
     const harness = createHandsHarness();
 
     await harness.answer("call-1", TURN);
-    await harness.answer("call-2", TURN);
+    await harness.answer("call-2", {
+      hands: [{ target: "knob", movement: "turn", direction: "counterclockwise" }],
+    });
 
     expect(harness.listIds()).toEqual(["call-2-hands-1"]);
   });
@@ -105,5 +126,74 @@ describe("hands tool", () => {
     harness.drawingStore.hideDrawing("call-1-hands-1");
 
     expect(harness.place()[0]?.opacity).toBe(0);
+  });
+
+  test("is never replaced, reused or colored by a mark of the same thing", async () => {
+    const harness = createHandsHarness();
+    await harness.answer("call-1", TURN);
+
+    await answerOverlayToolCall(
+      {
+        callId: "call-2",
+        name: "overlay",
+        arguments: { items: [{ kind: "box", target: "knob" }] },
+      },
+      harness.dependencies,
+    );
+    const drawings = harness.drawingStore.getDrawings().map(({ drawing }) => drawing);
+
+    expect(drawings.map((drawing) => drawing.id)).toEqual(["call-1-hands-1", "call-2-box-1"]);
+    expect(drawings[0]?.color).toBeUndefined();
+    expect(drawings[1]).not.toHaveProperty("isAnchorOnly");
+    expect(harness.place()).toHaveLength(1);
+  });
+
+  test("answers a repeated call from the first one without asking again", async () => {
+    const harness = createHandsHarness();
+
+    const [first, second] = await Promise.all([
+      harness.answer("call-1", TURN),
+      harness.answer("call-2", TURN),
+    ]);
+    const third = await harness.answer("call-3", TURN);
+
+    expect(second).toEqual(first);
+    expect(third).toEqual(first);
+    expect(harness.pointRequests).toHaveLength(1);
+    expect(harness.listIds()).toEqual(["call-1-hands-1"]);
+  });
+
+  test("asks again for the same hands after clear", async () => {
+    const harness = createHandsHarness();
+    await harness.answer("call-1", TURN);
+
+    harness.drawingStore.clearDrawings();
+    await harness.answer("call-2", TURN);
+
+    expect(harness.pointRequests).toHaveLength(2);
+    expect(harness.listIds()).toEqual(["call-2-hands-1"]);
+  });
+
+  test("says it is still looking and then that the thing was not found", async () => {
+    const harness = createHandsHarness([]);
+
+    const pending = harness.answer("call-1", TURN);
+    harness.passDeadline();
+
+    expect(await pending).toMatchObject({ stillLooking: ["knob"] });
+    await Bun.sleep(10);
+    expect(harness.notices).toEqual(["Could not mark: knob."]);
+  });
+
+  test("keeps quiet about a late failure after clear", async () => {
+    const harness = createHandsHarness([]);
+
+    const pending = harness.answer("call-1", TURN);
+    harness.passDeadline();
+    await pending;
+    harness.dependencies.solidStore.markCleared();
+    await Bun.sleep(10);
+
+    expect(harness.notices).toEqual([]);
   });
 });
