@@ -16,7 +16,10 @@ The Ovr logo in the formats it is used in. Usage rules live in [documentation/de
 | `icons/touch.png` | 180 | Apple touch icon |
 | `icons/small.png`, `icons/large.png` | 192, 512 | Installed app |
 | `icons/maskable.png` | 512 | Android adaptive icon |
-| `social/card.png` | 1200 x 630 | Link previews |
+| `social/card.png` | 1200 x 630 | Link previews, served as `applications/web/public/card.jpg` |
+| `social/hero.webp` | 1200 x 750 | Animation at the top of the README |
+
+The photos in `social/` are credited in the [README](../README.md#credits-and-licenses).
 
 Colours: background dark `#0B0B0F`, background light `#F4F1EA`, cyan `#22D3E6` on dark and `#00859C` on light.
 

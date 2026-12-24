@@ -66,10 +66,10 @@ describe("installable shell", () => {
     const page = (await readPublicFile("../../index.html")).replaceAll(/\s+/gu, " ");
     const site = "https://ovr.francogalfre-code.workers.dev/";
 
-    expect(page).toContain("<title>Ovr</title>");
+    expect(page).toContain("<title>Ovr: the copilot that draws what to do</title>");
     expect(page).toContain(`rel="canonical" href="${site}"`);
     expect(page).toContain('property="og:type" content="website"');
-    expect(page).toContain('property="og:title" content="Ovr"');
+    expect(page).toContain('property="og:title" content="Ovr: the copilot that draws what to do"');
     expect(page).toContain(`property="og:url" content="${site}"`);
     expect(page).toContain(`property="og:image" content="${site}card.jpg"`);
     expect(page).toContain('property="og:image:width" content="1200"');
