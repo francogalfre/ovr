@@ -243,3 +243,37 @@ describe("room store", () => {
     expect(room.getState()).toEqual({ isOn: false, status: "off", failure: "denied", run: 1 });
   });
 });
+
+describe("sketch in the room", () => {
+  const AT = { x: 500, y: 700 };
+
+  test("keeps a drawing put on a place as a panel that faces the user", async () => {
+    const { call, list, dependencies } = createRoom();
+
+    const output = await call("sketch", { drawings: ["a plug"], at: AT });
+
+    expect(output).toMatchObject({ drawn: ["a plug"], inRoom: ["a plug"] });
+    const anchor = list()[0]?.anchor;
+
+    expect(anchor?.panel?.toward).toEqual(dependencies.room.readView()?.position);
+    expect(anchor?.panel?.figure.strokes.length).toBeGreaterThan(0);
+  });
+
+  test("keeps a drawing without a place on the screen", async () => {
+    const { call, list, dependencies } = createRoom();
+
+    await call("sketch", { drawings: ["a plug"] });
+
+    expect(list()).toEqual([]);
+    expect(dependencies.drawingStore.getDrawings()).toHaveLength(1);
+  });
+
+  test("turns a moved drawing to where the user now stands", async () => {
+    const { call, list } = createRoom();
+
+    await call("sketch", { drawings: ["a plug"], at: AT });
+    await call("room", { action: "move", name: "a plug", at: { x: 800, y: 700 } });
+
+    expect(list()[0]?.anchor.panel).toBeDefined();
+  });
+});

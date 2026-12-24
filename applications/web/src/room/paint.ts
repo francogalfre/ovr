@@ -78,6 +78,11 @@ function addRoomNode(state: PainterState, roomNode: RoomNode): void {
     return;
   }
 
+  if (roomNode.kind === "panel") {
+    state.scene.add(roomNode.mesh);
+    return;
+  }
+
   state.scene.add(roomNode.node.anchor, roomNode.tag);
 }
 
@@ -123,7 +128,9 @@ function scaleTags(state: PainterState, pose: RoomPose, { height }: PixelSize): 
       continue;
     }
 
-    roomNode.tag.scale.set(tagHeight * roomNode.aspect, tagHeight, 1);
+    if (roomNode.kind === "solid") {
+      roomNode.tag.scale.set(tagHeight * roomNode.aspect, tagHeight, 1);
+    }
   }
 }
 
