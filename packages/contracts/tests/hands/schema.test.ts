@@ -50,3 +50,17 @@ describe("a task step with hands", () => {
     expect(stored.task.steps[0]?.draw).toMatchObject(step.draw);
   });
 });
+
+describe("hands in sequence", () => {
+  test("keep the side of the first hand", () => {
+    const parsed = HandsArgumentsSchema.parse({
+      order: "sequence",
+      hands: [
+        { target: "lid", movement: "turn" },
+        { target: "lid", movement: "open" },
+      ],
+    });
+
+    expect(parsed.hands.map(({ hand }) => hand)).toEqual(["right", "right"]);
+  });
+});

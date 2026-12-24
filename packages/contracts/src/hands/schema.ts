@@ -84,15 +84,17 @@ export const HandsArgumentsSchema = z
       .pipe(z.array(z.custom<RequestedHand>()).min(1)),
     order: z.enum(HAND_ORDERS).default("together").catch("together"),
   })
-  .transform(({ hands, order }) => ({ hands: completeHands(hands), order }));
+  .transform(({ hands, order }) => ({ hands: completeHands(hands, order), order }));
 
 export type HandsArguments = z.infer<typeof HandsArgumentsSchema>;
 
-function completeHands(requested: readonly RequestedHand[]): HandAction[] {
+function completeHands(requested: readonly RequestedHand[], order: HandOrder): HandAction[] {
   const [first] = requested;
-  const otherSide = first?.hand === "left" ? "right" : "left";
+  const leading = first?.hand ?? "right";
+  const other = leading === "left" ? "right" : "left";
+  const second = order === "sequence" ? leading : other;
 
-  return requested.map((hand, index) => completeHand(hand, index === 0 ? "right" : otherSide));
+  return requested.map((hand, index) => completeHand(hand, index === 0 ? "right" : second));
 }
 
 function completeHand(requested: RequestedHand, fallbackSide: HandSide): HandAction {

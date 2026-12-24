@@ -25,7 +25,7 @@ const BLOCKERS = new Map<Movement, (radius: number) => Blocker>([
   [
     "hold",
     (radius) => ({
-      geometry: new CylinderGeometry(radius * 0.96, radius * 0.96, radius * 2.4, SEGMENT_COUNT),
+      geometry: new CylinderGeometry(radius * 0.75, radius * 0.75, radius * 2.4, SEGMENT_COUNT),
       depth: 0,
     }),
   ],

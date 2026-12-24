@@ -12,6 +12,10 @@ const HALF_TURN_IN_RADIANS = 0.96;
 
 const OPEN_ANGLE_IN_DEGREES = 100;
 
+const PRESS_BACK_IN_METERS = 0.02;
+
+const SMALLEST_OPENING_IN_METERS = 0.035;
+
 export type Act = {
   offset: Vector3;
   angle: number;
@@ -67,7 +71,16 @@ function actPressing({ action, target, time }: Moment): Act {
   const down = ease(local / 0.35) * (1 - ease((local - 0.55) / 0.3));
   const height = 0.026 * action.distance * (1 - down) - 0.006 * down;
 
-  return { ...restingAct(), offset: target.axis.clone().multiplyScalar(height), press: 1 - down };
+  const back = target.from
+    .clone()
+    .addScaledVector(target.axis, -target.from.dot(target.axis))
+    .normalize();
+  const offset = target.axis
+    .clone()
+    .multiplyScalar(height)
+    .addScaledVector(back, PRESS_BACK_IN_METERS * (1 - down));
+
+  return { ...restingAct(), offset, press: 1 - down };
 }
 
 function actStirring({ action, target, time, total }: Moment): Act {
@@ -109,7 +122,7 @@ function actOpening(moment: Moment): Act {
   const { action, target } = moment;
   const way = readWay(action).projectOnPlane(target.axis).normalize();
   const reach = action.direction === "up" || action.direction === "down" ? "halfHeight" : "radius";
-  const half = Math.max(target[reach], 0.02);
+  const half = Math.max(target[reach], SMALLEST_OPENING_IN_METERS);
   const angle = measureProgress(moment) * OPEN_ANGLE_IN_DEGREES * DEGREES;
   const offset = way
     .clone()

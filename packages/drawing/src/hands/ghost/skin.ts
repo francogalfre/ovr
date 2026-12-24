@@ -58,6 +58,6 @@ void main() {
   }
   float behind = texture2D(occluder, gl_FragCoord.xy / resolution).r;
   float hidden = step(behind + 0.00002, gl_FragCoord.z);
-  float cover = opacity * vFade * mix(1.0, 0.16, hidden);
+  float cover = opacity * vFade * mix(1.0, 0.3, hidden);
   gl_FragColor = vec4(shade * cover, max(rim, plate * 0.3) * cover, hidden * cover, cover);
 }`;
