@@ -18,8 +18,11 @@ The Ovr logo in the formats it is used in. Usage rules live in [documentation/de
 | `icons/maskable.png` | 512 | Android adaptive icon |
 | `social/card.png` | 1200 x 630 | Link previews, served as `applications/web/public/card.jpg` |
 | `social/hero.webp` | 1200 x 750 | Animation at the top of the README |
+| `social/logo-dark.webp`, `social/logo-light.webp` | 360 | Logo at the top of the README |
+| `social/marks.webp`, `diagram.webp`, `object.webp`, `hands.webp` | 600 | README picture grid, app screenshots |
+| `social/flow.svg` | vector | README diagram of how it works |
 
-The photos in `social/` are credited in the [README](../README.md#credits-and-licenses).
+The photos in `social/` are credited in [CREDITS.md](../CREDITS.md).
 
 Colours: background dark `#0B0B0F`, background light `#F4F1EA`, cyan `#22D3E6` on dark and `#00859C` on light.
 

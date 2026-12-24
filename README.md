@@ -1,96 +1,88 @@
-<a id="readme-top"></a>
-
-[![TypeScript][typescript-shield]][typescript-url]
-[![Bun][bun-shield]][bun-url]
-[![React][react-shield]][react-url]
-[![Vite][vite-shield]][vite-url]
-[![Cloudflare Workers][workers-shield]][workers-url]
-[![Gemini][gemini-shield]][gemini-url]
-
-<br />
 <div align="center">
-  <img src="branding/icons/large.png" alt="The Ovr eclipse logo" width="180">
 
-  <h3 align="center">Ovr</h3>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="branding/social/logo-dark.webp">
+  <img src="branding/social/logo-light.webp" alt="The Ovr eclipse logo" width="180">
+</picture>
 
-  <p align="center">
-    The copilot that draws what to do.
-    <br />
-    <br />
-    <a href="documentation">Explore the documentation »</a>
-  </p>
-  <img src="branding/social/hero.webp" alt="Marks drawing themselves on three phone pictures: screws beside a furniture manual, a coffee machine switch and a washing machine program" width="800">
-  <p><sub>Photos with Ovr's marks placed on them, not a recorded session.</sub></p>
+<h1>Ovr</h1>
+
+<p>The copilot that draws what to do.</p>
+
+[![CI](https://img.shields.io/github/actions/workflow/status/francogalfre/ovr/deploy.yml?branch=main&label=CI&style=flat&labelColor=0B0B0F&color=8B8B95)](https://github.com/francogalfre/ovr/actions/workflows/deploy.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-8B8B95?style=flat&labelColor=0B0B0F)](LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-7-8B8B95?style=flat&labelColor=0B0B0F)](https://www.typescriptlang.org)
+[![Bun](https://img.shields.io/badge/Bun-1.4-8B8B95?style=flat&labelColor=0B0B0F)](https://bun.sh)
+[![Live site](https://img.shields.io/badge/live-site-8B8B95?style=flat&labelColor=0B0B0F)](https://ovr.francogalfre-code.workers.dev)
+
+<br>
+
+<img src="branding/social/hero.webp" alt="Marks drawing themselves on three photos: screws beside a furniture manual, a coffee machine switch and a washing machine program" width="800">
+
+<p><sub>Photos with Ovr's marks placed on them, not a recorded session.</sub></p>
+
 </div>
 
-## What it does
+<br>
 
-Point your camera and ask. Ovr answers out loud and draws on the picture: corners around the thing, an arrow where it goes, a sketch or a 3D object when that shows it better. Open source, in your browser, in Spanish or English, with your own key.
+## What it is
 
-Open it: **[ovr.francogalfre-code.workers.dev](https://ovr.francogalfre-code.workers.dev)**
+Point your camera at a task and ask. Ovr answers out loud and draws on the picture what to touch next. It is an open source web app, and you bring your own Gemini or OpenAI key.
 
-- Which knob do I turn? It marks it on the washing machine.
-- Which screws go here? It marks them on the table.
-- Where did the screwdriver go? It points at it if the camera sees it.
+<br>
 
-On 2026-12-22 the maintainer used the published site on their phone with a real Gemini key: conversation, recognizing tools and marking them worked. On 2026-12-24 a live Gemini session in headless Chrome marked a hammer and a washing machine screen with corners. Pointing arrows have not been tried with a real model, and neither has been tried on a phone.
+## What it can do
 
-## Start in a minute
+<div align="center">
 
-1. Open the [site](https://ovr.francogalfre-code.workers.dev).
-2. Choose Gemini or OpenAI, create a key, paste it.
+<img src="branding/social/marks.webp" alt="Corners around a cup and a yellow arrow to a gauge on a coffee machine" width="48%">
+<img src="branding/social/diagram.webp" alt="A four step wash cycle diagram over a washing machine" width="48%">
+<br>
+<img src="branding/social/object.webp" alt="A yellow 3D drill shown over a workbench" width="48%">
+<img src="branding/social/hands.webp" alt="A translucent hand turning a knob clockwise" width="48%">
+
+<p><sub>Screenshots of the app in headless Chrome, with photos as the camera and a simulated model. <a href="CREDITS.md#readme-pictures">Photo credits</a>.</sub></p>
+
+</div>
+
+| it draws | what for |
+| --- | --- |
+| **Marks** | Corners around the thing you ask about, with a name if it helps |
+| **Arrows** | Where to look, or where something goes |
+| **Sketches** | A line drawing of what the camera cannot show |
+| **Diagrams** | Boxes and links, laid out on the screen |
+| **3D objects** | A model over the camera. On a phone it stays where it was put in the room |
+| **Ghost hands** | Translucent hands that show the movement: turn, press, pull |
+| **Step by step** | A task split into steps, each one drawn |
+
+<br>
+
+## How it works
+
+<div align="center">
+
+<img src="branding/social/flow.svg" alt="Camera and microphone go to the live model, the model calls a tool, the tool draws on the camera, and tracking moves marks with the thing" width="480">
+
+</div>
+
+1. Camera and voice go from your browser straight to Google or OpenAI. Ovr has no server that receives them.
+2. When showing helps, the live model calls a tool.
+3. The tool runs in your browser. To find a thing, it asks a second model about one frame.
+4. Tracking on your device moves marks with their things. The Cloudflare Worker only serves files.
+
+<br>
+
+## Try it
+
+1. Open **[ovr.francogalfre-code.workers.dev](https://ovr.francogalfre-code.workers.dev)**.
+2. Choose a provider, create a key and paste it: [Google AI Studio](https://aistudio.google.com/apikey) or [OpenAI](https://platform.openai.com/api-keys).
 3. Tap Start and allow the camera and microphone.
 
-| provider | create a key | cost |
-| --- | --- | --- |
-| Gemini | [Google AI Studio](https://aistudio.google.com/apikey) | free tier with a small quota, or paid by tokens |
-| OpenAI | [OpenAI platform](https://platform.openai.com/api-keys) | paid: $0.05 per active minute, $0.07 while sharing video, plus small model calls |
+**Cost:** Ovr charges nothing, your provider bills your key. Gemini has a small free tier, OpenAI charges per minute. [Costs and limits](documentation/costs.md).
 
-Create a key only for Ovr and set a spending limit on it.
+**Privacy:** your key stays in your browser and Ovr stores no frames. On Gemini's free tier, Google may use what you send. Gemini requires age 18 or older. [Security and privacy](documentation/security.md).
 
-## What it costs
-
-Ovr charges nothing. Your provider bills your key. Figures read on 2026-12-22.
-
-| 10 minutes with the camera on | estimate from list prices |
-| --- | --- |
-| Gemini, free tier | $0, within the quota |
-| Gemini, paid tier | $0.27 to $3.15 |
-| OpenAI | about $0.71 |
-
-The Gemini free tier for the live model allows 5 requests per minute, 65,000 tokens per minute, 20 requests per day and 5 sessions at once, per project. These totals were not compared with a bill. Details and sources in [costs](documentation/costs.md).
-
-## Camera, voice and keys
-
-- Your key stays in memory and is gone when you close the tab, unless you choose "Remember on this device", which saves it in the browser.
-- The browser sends your camera, voice and text straight to Google or OpenAI. Ovr has no server that receives them and stores no frames.
-- Gemini free tier: Google may use your content to improve its products, and people may review it.
-- OpenAI: not used for training unless you opt in. It may be kept 30 days or more for abuse monitoring.
-- Gemini's terms require users to be 18 or older, limit the API to professional or business use, and allow only paid use for apps offered in the European Economic Area, Switzerland or the United Kingdom.
-
-Read [security](documentation/security.md) before you show or say anything private. To report a vulnerability, see [SECURITY.md](SECURITY.md).
-
-## Install on your phone
-
-- **iPhone (Safari):** open the site, open the Share menu, tap "Add to Home Screen", turn on "Open as Web App", tap "Add" ([Apple guide](https://support.apple.com/guide/iphone/iphea86e5236/ios)).
-- **Android (Chrome):** open the site, tap the menu, "Install and create shortcut", then "Install" ([Google guide](https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DAndroid)).
-
-The app needs a connection to talk to the provider.
-
-## Not built or not verified
-
-- Pointing arrows were tried only in headless Chrome, not with a real model. Neither corners nor arrows were tried on a phone.
-- No real GPT-Live session has been tried. OpenAI support is tested only against a simulated provider.
-- Guided tasks, step checks, photo reading, 3D objects and memory have not been tried with a real model.
-- Room mode starts by itself where the phone supports it and keeps 3D objects and placed sketches where they were drawn. The maintainer tried an earlier version, started from a button, on an iPhone; starting by itself is not tried on a phone, and real sizes are approximate.
-- Tracking, latency and pointing accuracy are not measured. Installing on a home screen is not tried.
-- No native app for phones or Meta Quest, and no wake word.
-
-The roadmap is in [plan](documentation/plan.md).
-
-## Feedback
-
-Use "Send feedback" in the options on the home screen, or [open the feedback form](https://github.com/francogalfre/ovr/issues/new?template=feedback.yml). Issues are public: never paste keys, photos or private data.
+<br>
 
 ## Run it locally
 
@@ -103,49 +95,37 @@ bun install
 bun run dev
 ```
 
-Open `http://localhost:5173`. Other commands are in [workflow](documentation/workflow.md).
+Open `http://localhost:5173`.
 
-## Project layout
+<br>
 
-| path | what it is |
+## Inside the repository
+
+| folder | what is in it |
 | --- | --- |
-| [`applications/web`](applications/web) | The PWA: camera, voice, marks. Vite, React 19, Tailwind 4 |
-| [`applications/edge`](applications/edge) | The Cloudflare Worker that serves the PWA |
-| [`applications/mobile`](applications/mobile), [`applications/meta-quest`](applications/meta-quest) | Empty shells for later apps |
-| [`packages`](packages) | Providers, Ovr's voice and tools, drawing, vision, shared types, logs and configuration |
-| [`documentation`](documentation) | The source of truth: [context](documentation/context.md), [engineering](documentation/engineering.md), [agent](documentation/agent.md) |
+| `applications/web` | The web app people open |
+| `applications/edge` | The Cloudflare Worker that serves it |
+| `applications/mobile`, `meta-quest` | Empty shells for later apps |
+| `packages/contracts` | Shared types and their validation |
+| `packages/shared` | Ovr's voice, skills and tool definitions |
+| `packages/gemini`, `packages/openai` | One package per provider |
+| `packages/live` | The same session and requests for either provider |
+| `packages/drawing` | Everything Ovr draws |
+| `packages/vision` | Everything Ovr sees: outlines and tracking |
+| `packages/copilot` | Session, tools, tasks, memory and keys |
+| `packages/ui` | React components and interface text |
+| `packages/observability` | Logs and local diagnostics |
 
-## Contributing
+The full map is in [engineering](documentation/engineering.md). The source of truth for every rule is [documentation](documentation).
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+<br>
 
-## Credits and licenses
+## Status
 
-Ovr is [MIT](LICENSE).
+Early. The maintainer has used it on a phone with a real Gemini key: conversation, marks and room mode worked.
 
-Room mode uses the XR Engine by Niantic Spatial, Copyright © 2026 Niantic Spatial, Inc., provided without warranties, under the [8th Wall engine license](https://8thwall.org/docs/engine/license). It is not covered by Ovr's MIT license. Its license and notices are served next to it.
+A real OpenAI session, ghost hands, step checks and memory are still to be tried with a real model. The full list is in the [plan](documentation/plan.md#not-built-or-not-verified).
 
-The ready drawings in `applications/web/public/pictures.json` are adapted from [OpenMoji](https://openmoji.org), the open-source emoji and icon project, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Only the black lines were kept and converted to paths.
+[Roadmap](documentation/plan.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Feedback](https://github.com/francogalfre/ovr/issues/new?template=feedback.yml) · [Credits and licenses](CREDITS.md)
 
-The photos in the hero and the link preview are by [Nik](https://unsplash.com/photos/egYiNe3ARvc), [Johannes Hofmann](https://unsplash.com/photos/ZYwIsEohync) and [Limi change](https://unsplash.com/photos/oIF2P4VcBBY), under the [Unsplash License](https://unsplash.com/license). The marks on them were placed by hand with Ovr's own renderers.
-
-The 3D models in `applications/web/public/models` come from [Kenney](https://kenney.nl): [Food Kit](https://kenney.nl/assets/food-kit) and [Survival Kit](https://kenney.nl/assets/survival-kit), both CC0. Each folder keeps its license. Only the texture path inside each file was changed.
-
-The ghost hands are the [generic hand](https://github.com/immersive-web/webxr-input-profiles/tree/main/packages/assets) of WebXR Input Profiles (`@webxr-input-profiles/assets` 1.0.20), MIT, Copyright (c) 2019 Amazon. The notice is in `applications/web/public/hands/LICENSE.txt`; the files are unchanged.
-
-Outlines use [MagicTouch](https://ai.google.dev/edge/mediapipe/solutions/vision/interactive_segmenter) and the [MediaPipe Tasks](https://www.npmjs.com/package/@mediapipe/tasks-vision) runtime by Google, both Apache 2.0, run on your device. The model is `applications/web/public/segmentation/magic_touch.tflite`, unchanged.
-
-<!-- MARKDOWN LINKS & IMAGES -->
-
-[typescript-shield]: https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white
-[typescript-url]: https://www.typescriptlang.org/
-[bun-shield]: https://img.shields.io/badge/Bun-000000?style=for-the-badge&logo=bun&logoColor=white
-[bun-url]: https://bun.sh/
-[react-shield]: https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB
-[react-url]: https://react.dev/
-[vite-shield]: https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white
-[vite-url]: https://vite.dev/
-[workers-shield]: https://img.shields.io/badge/Cloudflare_Workers-F38020?style=for-the-badge&logo=cloudflareworkers&logoColor=white
-[workers-url]: https://workers.cloudflare.com/
-[gemini-shield]: https://img.shields.io/badge/Gemini_Live-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white
-[gemini-url]: https://ai.google.dev/gemini-api/docs/live
+Ovr is [MIT](LICENSE). Some parts have their own licenses, listed in [credits](CREDITS.md).

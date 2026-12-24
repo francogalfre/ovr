@@ -88,6 +88,13 @@ The microphone uses tap to start and stop, not push to talk. The user can interr
 13. No video or photo is stored, on the device or on a server.
 14. The user pastes their own model key. It stays in their browser. See [keys.md](./keys.md).
 
+## Install on a phone
+
+- iPhone (Safari): open the site, open the Share menu, tap "Add to Home Screen", turn on "Open as Web App", tap "Add" ([Apple guide](https://support.apple.com/guide/iphone/iphea86e5236/ios)).
+- Android (Chrome): open the site, tap the menu, "Install and create shortcut", then "Install" ([Google guide](https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DAndroid)).
+
+The app needs a connection to talk to the provider. Installing on a home screen is not tried.
+
 ## Latency targets
 
 Targets, not measurements. Every number is measured on real hardware before it is claimed.
