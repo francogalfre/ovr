@@ -42,6 +42,12 @@ describe("describeRuntimeFailure", () => {
     expect(describeRuntimeFailure("immutable_field_update", "")).toBeNull();
   });
 
+  test("does not read a schema complaint as missing model access", () => {
+    expect(
+      describeRuntimeFailure("responses_validation_failed", "property 'x' not found"),
+    ).toContain("rejected_setup");
+  });
+
   test("ends it when the backend setup is rejected", () => {
     expect(describeRuntimeFailure("responses_validation_failed", "bad field")).toContain(
       "rejected_setup",

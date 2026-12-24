@@ -3,7 +3,7 @@ import type { MicrophoneFailure } from "@ovr/copilot/audio/schema";
 import type { FailurePattern, SessionFailure } from "@ovr/copilot/session/schema";
 
 const FAILURE_PATTERNS: readonly FailurePattern[] = [
-  { failure: "dailyQuota", pattern: /daily_quota|per.?day/i },
+  { failure: "dailyQuota", pattern: /daily_quota|^(?!.*per.?minute).*per.?day/is },
   {
     failure: "noCredit",
     pattern:

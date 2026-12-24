@@ -9,7 +9,8 @@ const INVALID_KEY_CODE = "invalid_api_key";
 
 const REJECTED_SETUP_CODE = "responses_validation_failed";
 
-const MODEL_ACCESS_PATTERN = /access|not found/i;
+const MODEL_ACCESS_PATTERN =
+  /\bmodel\b.{0,80}\b(does not exist|(do|does) not have access)\b|\bmodel_not_found\b/i;
 
 const FailureBodySchema = z.object({
   error: z.object({ code: z.string().nullish(), type: z.string().nullish() }),

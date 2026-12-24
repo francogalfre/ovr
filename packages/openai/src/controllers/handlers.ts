@@ -9,6 +9,8 @@ import { collectResponseEvent } from "@ovr/openai/tools/collect";
 
 const EXPIRED_REASON = "expired";
 
+const UNKNOWN_FAILURE_TEXT = "";
+
 export function createServerEventHandlers(
   runtime: SessionRuntime,
   attempt: ConnectionAttempt,
@@ -82,8 +84,8 @@ function reportFailure(
 function reportBackendFailure(runtime: SessionRuntime, event: ResponseEvent): boolean {
   if (event.type === "error") {
     return failOnRuntimeFailure(runtime, {
-      code: event.code ?? "",
-      message: event.message ?? "",
+      code: event.code ?? UNKNOWN_FAILURE_TEXT,
+      message: event.message ?? UNKNOWN_FAILURE_TEXT,
     });
   }
 
@@ -94,8 +96,8 @@ function reportBackendFailure(runtime: SessionRuntime, event: ResponseEvent): bo
   const { error } = event.response;
 
   return failOnRuntimeFailure(runtime, {
-    code: error?.code ?? "",
-    message: error?.message ?? "",
+    code: error?.code ?? UNKNOWN_FAILURE_TEXT,
+    message: error?.message ?? UNKNOWN_FAILURE_TEXT,
   });
 }
 
@@ -107,6 +109,7 @@ function failOnRuntimeFailure(runtime: SessionRuntime, failure: ServerFailure): 
   }
 
   failSession(runtime, description);
+
   return true;
 }
 

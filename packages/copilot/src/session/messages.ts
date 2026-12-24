@@ -37,8 +37,7 @@ const SPANISH_MESSAGES = {
     dailyQuota:
       "Se acabó el cupo de hoy de Gemini. Se renueva a la medianoche del Pacífico. Mientras, usá OpenAI.",
     noCredit: "Sin crédito o sin límite de gasto. Revisá tu cuenta o cambiá de proveedor.",
-    unreachable:
-      "OpenAI no aceptó la conexión. Suele ser la clave mal copiada o revocada. Revisá también internet.",
+    unreachable: "No pude conectar con OpenAI. Revisá internet y la clave.",
     expired: "La conversación llegó a su tiempo máximo. Tocá Reintentar.",
     rejectedSetup: "OpenAI no aceptó la configuración de dibujo. Cambiá a Gemini.",
     microphoneDenied: "Permití el acceso al micrófono e intentá de nuevo.",
@@ -69,8 +68,7 @@ const ENGLISH_MESSAGES = {
     dailyQuota:
       "Today's Gemini quota is used up. It resets at midnight Pacific time. Meanwhile, use OpenAI.",
     noCredit: "No credit or spend limit left. Check your account or switch provider.",
-    unreachable:
-      "OpenAI refused the connection. Usually the key is wrong or revoked. Check your internet too.",
+    unreachable: "I could not connect to OpenAI. Check your internet and your key.",
     expired: "The conversation reached its time limit. Tap Try again.",
     rejectedSetup: "OpenAI did not accept the drawing setup. Switch to Gemini.",
     microphoneDenied: "Allow microphone access and try again.",

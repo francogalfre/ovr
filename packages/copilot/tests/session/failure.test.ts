@@ -18,6 +18,8 @@ const CASES: readonly [string, SessionFailure][] = [
   ["OpenAI has no credit left for this key (no_credit, status 429)", "noCredit"],
   ["Gemini daily quota used up (daily_quota, rate_limited, status 429)", "dailyQuota"],
   ["Quota exceeded (too_many_requests)", "limit"],
+  ["Quota exceeded: GenerateRequestsPerDayPerProject", "dailyQuota"],
+  ["Quota exceeded: RequestsPerMinute\nand RequestsPerDay", "limit"],
   ["OpenAI Live did not answer (unreachable)", "unreachable"],
   ["OpenAI Live session reached its time limit (session_expired)", "expired"],
   ["OpenAI rejected the drawing setup (rejected_setup)", "rejectedSetup"],

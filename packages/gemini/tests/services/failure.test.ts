@@ -35,6 +35,18 @@ describe("describeGeminiFailure", () => {
     );
   });
 
+  test("calls it a rate limit when a per minute quota ran out too", async () => {
+    const violations = [
+      { quotaId: "GenerateRequestsPerDayPerProjectPerModel-FreeTier" },
+      { quotaId: "GenerateRequestsPerMinutePerProjectPerModel-FreeTier" },
+    ];
+    const body = { error: { code: 429, details: [{ violations }] } };
+
+    const message = await describeGeminiFailure(Response.json(body, { status: 429 }));
+
+    expect(message).toBe("Gemini rate limit reached (rate_limited, status 429)");
+  });
+
   test("describes a rate limit when the body is not JSON", async () => {
     expect(await describeGeminiFailure(new Response("busy", { status: 429 }))).toContain(
       "rate_limited",

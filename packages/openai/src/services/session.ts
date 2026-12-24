@@ -7,15 +7,7 @@ import type { OpenAISessionRequest } from "@ovr/openai/schema";
 import { describeOpenAIResponse } from "@ovr/openai/services/failure";
 
 export async function createOpenAISession(request: OpenAISessionRequest): Promise<string> {
-  try {
-    return await sendOnceMore(() => attemptSession(request), { signal: request.signal });
-  } catch (error) {
-    if (error instanceof TypeError) {
-      throw new Error("OpenAI Live did not answer (unreachable)", { cause: error });
-    }
-
-    throw error;
-  }
+  return sendOnceMore(() => attemptSession(request), { signal: request.signal });
 }
 
 async function attemptSession(request: OpenAISessionRequest): Promise<string> {
@@ -37,7 +29,17 @@ async function attemptSession(request: OpenAISessionRequest): Promise<string> {
 }
 
 async function postSession(request: OpenAISessionRequest): Promise<Response> {
-  const response = await request.fetch.call(globalThis, OPENAI_LIVE_SESSIONS_URL, {
+  const response = await fetchSession(request);
+
+  if (!response.ok) {
+    throw new Error(await describeOpenAIResponse(response));
+  }
+
+  return response;
+}
+
+async function fetchSession(request: OpenAISessionRequest): Promise<Response> {
+  const init: RequestInit = {
     method: "POST",
     signal: request.signal,
     headers: {
@@ -48,13 +50,17 @@ async function postSession(request: OpenAISessionRequest): Promise<Response> {
       session: request.configuration,
       transport: { type: "webrtc", sdp: request.offerSdp },
     }),
-  });
+  };
 
-  if (!response.ok) {
-    throw new Error(await describeOpenAIResponse(response));
+  try {
+    return await request.fetch.call(globalThis, OPENAI_LIVE_SESSIONS_URL, init);
+  } catch (error) {
+    if (error instanceof TypeError) {
+      throw new TypeError("OpenAI Live did not answer (unreachable)", { cause: error });
+    }
+
+    throw error;
   }
-
-  return response;
 }
 
 async function readAnswerSdp(response: Response): Promise<string> {
