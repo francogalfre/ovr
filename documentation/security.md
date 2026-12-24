@@ -97,7 +97,7 @@ Long version, for the README or a public page. It is not in the app.
 
 ## Notice before the first session
 
-The key screen carries the notice of the chosen provider, in Spanish and English, above the key field. One line is always visible: the catch (where camera, voice and text go; for Gemini, that on the free plan Google may use them and people may see them, and the age of 18; for OpenAI, that it bills per minute and may keep them). The full text opens from that line, before a key is sent. A remembered key skips that screen. The text lives in `applications/web/src/key/messages.ts`. It says where the camera, voice and text go, what the provider may do with them, and for Gemini that the provider asks for users to be 18 or older. There is no separate button to accept it.
+The home screen always carries one small line with the catch of the chosen provider, in Spanish and English, and it opens the options sheet. The catch says where camera, voice and text go: for Gemini, that on the free plan Google may use what you send and people may review it, and the age of 18; for OpenAI, that it charges per minute. In the sheet, a disclosure holds the full data and cost notice of both providers, and it keeps every fact about where data goes, what each provider does with it, the cost of each session and how to limit spending. The full text is one tap away before a key is sent, and the catch stays visible even when a key is already held on the device. The text lives in `applications/web/src/key/messages.ts`. There is no separate button to accept it, and diagnostics export appears only with `?debug=1`.
 
 ## Local diagnostics
 
@@ -113,9 +113,12 @@ Text the model reads from the world (a manual photo, a web page found by search)
 
 ## The web app
 
-- A strict Content Security Policy allows only our origin and the provider endpoints. `connect-src` includes `https://generativelanguage.googleapis.com` and `https://api.openai.com`.
-- `script-src` is `'self' 'wasm-unsafe-eval'`, for the room mode engine and the on-device segmentation runtime. It allows compiling WebAssembly, not running strings as JavaScript. `'unsafe-eval'` and `data:` are never added, because the page holds the user's key.
+- A strict Content Security Policy allows only our origin and the provider endpoints. `connect-src` includes `https://generativelanguage.googleapis.com` and `https://api.openai.com`. `upgrade-insecure-requests` is added and does not break local development on localhost.
+- `script-src` is `'self' 'wasm-unsafe-eval'`, for the room mode engine and the on-device segmentation runtime. It allows compiling WebAssembly, not running strings as JavaScript. `'unsafe-eval'` and `'unsafe-inline'` are never added, because the page holds the user's key.
 - No script from another origin runs on the camera page. The only third party code served from our origin next to our bundle is the room mode engine and the segmentation model runtime, see below.
+- Static assets send `Strict-Transport-Security: max-age=31536000; includeSubDomains` (no preload), `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin` and `X-Frame-Options: DENY`. The social card at `/card.jpg` detaches the same origin resource policy and sends `cross-origin` so link previews can fetch it.
+- `Permissions-Policy` allows camera, microphone, screen-wake-lock, accelerometer, gyroscope, autoplay and fullscreen for self, and denies geolocation, payment, usb, bluetooth, hid, serial, midi, magnetometer, clipboard read and write, display capture and xr spatial tracking.
+- The headers live in `applications/web/public/_headers` and apply to static assets on Cloudflare Workers. Worker code responses, such as `/api/health`, do not inherit them from that file.
 - The app is served over HTTPS only. Camera access requires it.
 
 ## The room mode engine

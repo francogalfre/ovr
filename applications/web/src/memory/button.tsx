@@ -26,7 +26,7 @@ export function MemoryButton({ ports, language }: MemoryButtonProps): ReactEleme
         type="button"
         aria-haspopup="dialog"
         onClick={() => setIsOpen(true)}
-        className="pointer-events-auto rounded-full border border-gris/50 bg-umbra px-4 py-2 text-sm text-gris hover:text-corona focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-corona"
+        className="pointer-events-auto flex min-h-12 w-full items-center rounded-none text-left text-sm text-corona hover:text-gris focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-corona"
       >
         {selectMemoryMessages(language).title}
       </button>

@@ -88,7 +88,7 @@ describe("SessionControls", () => {
   test("shows the offline message and still lets the user try", () => {
     const markup = renderControls({ isOnline: false, provider: "openai" });
 
-    expect(markup).toContain("Sin conexión. Ovr necesita internet para hablar con OpenAI.");
+    expect(markup).toContain("Sin conexión. Ovr necesita internet.");
     expect(markup).toContain('aria-label="Iniciar conversación"');
     expect(markup).not.toContain('disabled=""');
   });

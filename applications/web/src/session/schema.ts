@@ -7,13 +7,56 @@ import type { LiveSessionFactoryOptions } from "@ovr/live/session/factory";
 import type { Logger } from "@ovr/observability/schema";
 import type { InstructionDocuments } from "@ovr/shared/soul/schema";
 
-import type { CameraChoice, CameraDocument, CameraStatus } from "@/camera/schema";
+import type {
+  MicrophoneDevices,
+  MicrophoneStream,
+  MicrophoneTrack,
+  UnlockableAudio,
+  UnlockingContext,
+} from "@/audio/schema";
+import type {
+  CameraChoice,
+  CameraDevices,
+  CameraDocument,
+  CameraStatus,
+  CameraStream,
+  StartedCamera,
+} from "@/camera/schema";
 import type { SessionEvent, SessionState } from "@/session/machine";
 
 export type SessionSettings = {
   provider: Provider;
   apiKey: string;
   language: string;
+};
+
+export type PreparedValue<Value> =
+  | { isReady: true; value: Value }
+  | { isReady: false; error: Error };
+
+export type PreparedSession<Stream extends CameraStream, Track extends MicrophoneTrack> = {
+  camera: Promise<StartedCamera<Stream>>;
+  microphone: Promise<PreparedValue<Track>>;
+};
+
+export type BrowserSessionLaunch = PreparedSession<MediaStream, MediaStreamTrack>;
+
+export type PrepareSessionRequest<
+  Stream extends CameraStream,
+  Track extends MicrophoneTrack,
+  AudioStream,
+> = {
+  cameraDevices: CameraDevices<Stream> | undefined;
+  microphoneDevices: MicrophoneDevices<MicrophoneStream<Track>> | undefined;
+  isTouchDevice: boolean;
+  audio: UnlockableAudio<AudioStream> | null;
+  context: UnlockingContext<AudioStream>;
+  logger: Logger;
+};
+
+export type MicrophoneStarterRequest<Track extends MicrophoneTrack> = {
+  prepared: Promise<PreparedValue<Track>> | null;
+  startDefault: () => Promise<Track>;
 };
 
 export type RelocationSettings = Omit<SessionSettings, "language">;
@@ -154,7 +197,7 @@ export type SessionActions = {
 
 export type SessionActionsRequest = {
   controller: SessionController;
-  audioElementRef: RefObject<HTMLAudioElement | null>;
+  audio: HTMLAudioElement;
   settings: SessionSettings;
   isSessionActive: boolean;
   isMuted: boolean;
@@ -193,7 +236,6 @@ export type Session = SessionCamera &
     failure: SessionFailure | null;
     isMuted: boolean;
     videoElementRef: RefObject<HTMLVideoElement | null>;
-    audioElementRef: RefObject<HTMLAudioElement | null>;
     toggleSession: () => void;
     toggleMute: () => void;
     resumeCamera: () => void;

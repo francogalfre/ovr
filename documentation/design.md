@@ -10,9 +10,14 @@ Ovr draws on top of reality. The logo, the interface and the marks are the same 
 
 A total solar eclipse: a black disc, a white corona with many thin rays, a fine grain and cyan accents at the rim. The files live in [`branding/`](../branding/README.md).
 
-- The full logo is used from 180 px up: README, social cards, splash screens, installed app icon.
+- The full grained logo is used on the home screen and from 180 px up: README, social cards, splash screens, installed app icon. The app serves it as a transparent WebP of 416 px built from `branding/dark/transparent.png`, with an empty alt because the title follows; its disc is Umbra and blends into the background with no square edge.
 - The flat mark (a solid ring with sixteen short rays, no grain) is used below that and wherever one colour is required: favicon, embroidery, stickers.
 - The cyan of the corona belongs to the logo only. It is not an interface colour and it is never used for marks.
+
+### Logo sizes
+
+- Home logo: 136 px on phones shorter than 740 px, 184 px on phones 740 px or taller, and 208 px from 640 px wide.
+- Installed icons come from `branding/icons` at 192, 512, 512 maskable and 180 touch; the manifest points to WebP copies so the files fit their budget without changing the look.
 
 Never: a tesseract, an eye, a robot, a purple gradient.
 
@@ -22,7 +27,7 @@ Never: a tesseract, an eye, a robot, a purple gradient.
 | --- | --- | --- | --- |
 | background | Umbra | `#0B0B0F` | Backgrounds, the disc of the logo, the outline and label backdrop of marks |
 | text | Corona | `#F4F1EA` | Text, the ring of the logo, primary buttons |
-| secondary | Gris | `#8B8B95` | Secondary text, borders |
+| secondary | Gris | `#8B8B95` | Secondary text, borders (5.8:1 on Umbra) |
 | verified | OK | `#4BE38A` | A step that passed its check |
 | wrong | Error | `#FF5A4E` | A step done wrong |
 
@@ -53,8 +58,8 @@ The tokens live in `applications/web/src/styles/global.css` as Tailwind theme va
 
 ## Typography
 
-- Interface and web: Geist Sans and Geist Mono. Step numbers, timers and counts are in Geist Mono.
-- Landing headlines: Instrument Serif in italic, one sentence per screen.
+- Interface and web: Geist Sans and Geist Mono only, self hosted. Step numbers, timers and counts are in Geist Mono.
+- No serif in the interface.
 - Sentence case. No all-caps labels.
 
 ## Marks on the camera
@@ -79,17 +84,29 @@ The tokens live in `applications/web/src/styles/global.css` as Tailwind theme va
 - On phones that can run it, a small cube button on the left turns room mode on. A short notice says to move the phone slowly until a surface is found, or that the place was lost.
 - A visible indicator shows when audio or a frame is leaving the device.
 - No gradients, glow, glassmorphism, or icons inside colored tiles.
+- No animation other than a 200 ms fade of the screen. Reduced motion removes the fade.
 
 ## Screens and panels
 
-The key screen, the settings sheet and the memory panel share one rhythm.
+Home is one centered column, at most 320 px wide, with 24 px side padding, safe areas and Umbra background. It is vertically centered in the dynamic viewport height and has no header bar, cards, section borders or language control on screen. From top to bottom:
+
+- The full grained logo with an empty alt, followed 12 px later by the title "Ovr" as h1: 28 px, weight 500, letter spacing -0.02em.
+- One 15 px Gris sentence, centered, at most two lines. Spanish: "Apuntá la cámara y preguntá. Ovr te lo muestra." English: "Point your camera and ask. Ovr shows you."
+- After 32 px, one 44 px pill as wide as the column with a 1 px Gris border at 50 percent and two equal halves: Gemini and GPT. Text is centered in each half, Gris for the unselected one; the selected half is filled with Corona at 12 percent, inset 3 px inside the border, with Corona text. The language choice in the options sheet uses the same pill.
+- The tagline uses `text-wrap: balance` so no line is a single word at 390, 375 or 1280 px.
+- After 12 px, a 48 px key field pill with a visually hidden label, password type, 16 px text and the placeholder for the provider. While empty, a small "Conseguir" or "Get one" link sits inside it on the right and opens the provider key page in a new tab. Once something is typed, the link gives way to one small line under the field: an off-by-default checkbox "Recordar en este dispositivo" or "Remember on this device".
+- After 12 px, a 48 px pill button, "Empezar" or "Start". Without a key it is Corona at 12 percent with Corona text at 60 percent, 5.7:1 contrast; with a key it is full Corona with Umbra text. It stays focusable and explains in one short line under the field if pressed without a key. Errors stay there.
+- After 24 px, one 12 to 13 px Gris line that is itself a button opening the options sheet. It always states the catch of the chosen provider, with "Más" or "More" underlined: Gemini "Gratis: Google puede usar lo que enviás. +18." or "Free: Google may use what you send. 18+."; OpenAI "OpenAI te cobra por minuto." or "OpenAI charges you per minute."
+- Offline shows one short line above the button. With a key held, stored or in memory, the field gives way to "Empezar" and a small "Cambiar clave" under it. A stored task resumes as before and appears in the memory panel.
+
+The options sheet is a native dialog: a bottom sheet on phones, a centered 448 px dialog on wide screens, 16 px radius, rows of 48 px and no explanatory paragraphs except the data and cost notice, which is a disclosure. It holds the language, the full data and cost notice for both providers, memory, feedback, forget keys, and the diagnostics export only with `?debug=1`. Nothing else.
 
 - Controls (buttons, fields, segmented choices) are pills. Surfaces (sheet, panel, dialog, open disclosure) have a 16 px radius.
 - Borders are 1 px Gris at 50 percent, dividers Gris at 25 percent. A field to type in has a solid Gris border.
-- Screen and dialog titles are 20 px medium, everything else 14 px. Fields are 16 px on touch.
-- Spacing steps are 4, 8, 12 and 16 px, plus 32 px under the masthead on wide screens. Inputs and the main button are 48 px tall.
-- On a phone the main button is in view without scrolling at 375x667, with room left for the browser bars.
-- Long notes about data and cost sit behind a disclosure above the button they concern. Its summary line says the catch, never only the reassuring part.
+- Dialog titles are 20 px medium, everything else 14 px unless this section says otherwise. Fields are 16 px.
+- Spacing steps are 4, 8, 12 and 16 px. Inputs and the main button are 48 px tall.
+- On a phone the home column fits without scrolling at 375x667 and 390x844, in Spanish and English.
+- Every control has an accessible name, a visible focus outline and a target of at least 44 px.
 
 ## Voice
 

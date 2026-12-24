@@ -1,5 +1,6 @@
 import { createRef, useEffect, useReducer, useState } from "react";
 
+import { readAudioPlayer } from "@/audio/player";
 import { roomStore } from "@/room/store";
 import { useRoomMode } from "@/room/use/mode";
 import { useSessionActions } from "@/session/actions";
@@ -11,6 +12,7 @@ import type { SessionState } from "@/session/machine";
 import { useCameraSharing } from "@/session/sharing";
 import { useSessionEffects } from "@/session/effects";
 import type {
+  BrowserSessionLaunch,
   ReportingPorts,
   Session,
   SessionFailure,
@@ -19,16 +21,22 @@ import type {
   SessionController,
 } from "@/session/schema";
 
-export function useSession(settings: SessionSettings): Session {
+export function useSession(settings: SessionSettings, launch: BrowserSessionLaunch): Session {
   const { state, caption, failure, isMuted, ...reportPorts } = useSessionReport();
   const isSessionActive = isSessionActiveIn(state);
   const { camera, sharing } = useLookingCamera(state);
-  const { controller, videoElementRef, audioElementRef } = useSessionController({
-    ...reportPorts,
-    recordActivity: sharing.recordActivity,
-    readCameraGeneration: camera.readCameraGeneration,
-    isCameraStarting: camera.isCameraStarting,
-  });
+  const [audio] = useState(() => readAudioPlayer());
+  const [initialSettings] = useState(() => settings);
+  const { controller, videoElementRef } = useSessionController(
+    {
+      ...reportPorts,
+      recordActivity: sharing.recordActivity,
+      readCameraGeneration: camera.readCameraGeneration,
+      isCameraStarting: camera.isCameraStarting,
+    },
+    audio,
+    launch,
+  );
 
   useSessionEffects({
     controller,
@@ -39,9 +47,26 @@ export function useSession(settings: SessionSettings): Session {
     videoElementRef,
   });
 
+  useEffect(
+    function startLaunchedConversation() {
+      let isCancelled = false;
+
+      queueMicrotask(() => {
+        if (!isCancelled) {
+          void controller.start(initialSettings);
+        }
+      });
+
+      return () => {
+        isCancelled = true;
+      };
+    },
+    [controller, initialSettings],
+  );
+
   const actions = useSessionActions({
     controller,
-    audioElementRef,
+    audio,
     settings,
     isSessionActive,
     isMuted,
@@ -72,7 +97,6 @@ export function useSession(settings: SessionSettings): Session {
     failure,
     isMuted,
     videoElementRef,
-    audioElementRef,
     ...actions,
   };
 }
@@ -107,16 +131,22 @@ function useSessionReport() {
   return { state, dispatch, caption, showCaption, failure, showFailure, isMuted, showMuted };
 }
 
-function useSessionController(ports: ReportingPorts) {
+function useSessionController(
+  ports: ReportingPorts,
+  audio: HTMLAudioElement,
+  launch: BrowserSessionLaunch,
+) {
   const [videoHandle] = useState(() => createRef<HTMLVideoElement>());
-  const [audioHandle] = useState(() => createRef<HTMLAudioElement>());
   const [controller] = useState(() =>
     createSessionController(
-      createBrowserSessionDependencies({
-        ...ports,
-        readAudioElement: () => audioHandle.current,
-        readVideoElement: () => videoHandle.current,
-      }),
+      createBrowserSessionDependencies(
+        {
+          ...ports,
+          readAudioElement: () => audio,
+          readVideoElement: () => videoHandle.current,
+        },
+        launch,
+      ),
     ),
   );
 
@@ -127,5 +157,5 @@ function useSessionController(ports: ReportingPorts) {
     [controller],
   );
 
-  return { controller, videoElementRef: videoHandle, audioElementRef: audioHandle };
+  return { controller, videoElementRef: videoHandle };
 }

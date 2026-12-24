@@ -10,21 +10,14 @@ export type OfflineNoticeProps = {
   provider: Provider;
 };
 
-export function OfflineNotice({
-  isOnline,
-  language,
-  provider,
-}: OfflineNoticeProps): ReactElement | null {
+export function OfflineNotice({ isOnline, language }: OfflineNoticeProps): ReactElement | null {
   if (isOnline) {
     return null;
   }
 
   return (
-    <p
-      role="status"
-      className="w-full rounded-md border border-gris/50 bg-umbra px-4 py-2 text-center text-sm leading-5 text-corona"
-    >
-      {selectOfflineMessage(language, provider)}
+    <p role="status" className="w-full text-center text-xs leading-4 text-corona">
+      {selectOfflineMessage(language)}
     </p>
   );
 }

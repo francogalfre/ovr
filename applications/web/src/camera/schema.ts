@@ -70,9 +70,19 @@ export type CameraStreamRequest<Stream extends CameraStream> = {
   choice: CameraChoice;
 };
 
+export type StartedCamera<Stream> =
+  | { isReady: true; stream: Stream }
+  | { isReady: false; status: CameraStatus };
+
+export type CameraGestureRequest<Stream extends CameraStream> = {
+  mediaDevices: CameraDevices<Stream> | undefined;
+  choice: CameraChoice;
+};
+
 export type CameraPreviewRequest<Stream extends CameraStream> = {
   mediaDevices: CameraDevices<Stream> | undefined;
   choice: CameraChoice;
+  startedCamera?: Promise<StartedCamera<Stream>> | null;
   showStream: (stream: Stream) => void;
   reportStatus: (status: CameraStatus) => void;
 };

@@ -4,7 +4,7 @@ import { debugLogs } from "@/debug/client";
 import type { SessionActions, SessionActionsRequest } from "@/session/schema";
 
 export function useSessionActions(request: SessionActionsRequest): SessionActions {
-  const { controller, audioElementRef, settings, isSessionActive, isMuted } = request;
+  const { controller, audio, settings, isSessionActive, isMuted } = request;
 
   function toggleSession(): void {
     if (isSessionActive) {
@@ -13,7 +13,7 @@ export function useSessionActions(request: SessionActionsRequest): SessionAction
     }
 
     unlockAudioPlayback({
-      audio: audioElementRef.current,
+      audio,
       context: readSharedAudioContext(),
       logger: debugLogs.logger("audio"),
     });

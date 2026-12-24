@@ -8,7 +8,7 @@ export function KeyLink({ text, url }: ProviderLinkMessages): ReactElement {
       href={url}
       target="_blank"
       rel="noreferrer"
-      className="flex min-h-11 items-center rounded-full text-sm text-corona underline underline-offset-4 hover:text-gris focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-corona"
+      className="absolute inset-y-0 right-0 flex items-center rounded-full pr-4 pl-2 text-[13px] text-gris underline underline-offset-4 hover:text-corona focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-corona"
     >
       {text}
     </a>

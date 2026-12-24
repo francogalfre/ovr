@@ -24,6 +24,7 @@ import { selectFrameSize } from "@/overlay/project";
 import { drawingStore } from "@/overlay/store";
 import { createOverlayPointLookup } from "@/overlay/tool";
 import { roomStore } from "@/room/store";
+import { createMicrophoneStarter } from "@/session/prepare";
 import { buildSolid, createSceneLookup, createSupportCheck } from "@/solid/browser";
 import { createSceneQueue } from "@/solid/queue";
 import { solidStore } from "@/solid/store";
@@ -31,6 +32,7 @@ import { answerOnLiveCamera } from "@/session/bound";
 import { browserFetch } from "@/session/fetch";
 import { guardDrawingStore } from "@/session/guard";
 import type {
+  BrowserSessionLaunch,
   BrowserSessionPorts,
   SessionDependencies,
   SessionToolRequest,
@@ -60,14 +62,23 @@ const checkSolidSupport = createSupportCheck();
 
 const loadLibrary = createLibraryLoader(browserFetch, debugLogs.logger("sketch"));
 
-export function createBrowserSessionDependencies(ports: BrowserSessionPorts): SessionDependencies {
+function startDefaultMicrophone(): Promise<MediaStreamTrack> {
+  return startMicrophone<MediaStreamTrack, MediaStream>({
+    mediaDevices: window.isSecureContext ? navigator.mediaDevices : undefined,
+  });
+}
+
+export function createBrowserSessionDependencies(
+  ports: BrowserSessionPorts,
+  launch: BrowserSessionLaunch | null = null,
+): SessionDependencies {
   return {
     ...ports,
     documents: INSTRUCTION_DOCUMENTS,
-    startMicrophone: () =>
-      startMicrophone({
-        mediaDevices: window.isSecureContext ? navigator.mediaDevices : undefined,
-      }),
+    startMicrophone: createMicrophoneStarter({
+      prepared: launch?.microphone ?? null,
+      startDefault: startDefaultMicrophone,
+    }),
     createSession: (options) => {
       memoryStore.noteSessionStart();
       taskOwnership.noteSessionStart();

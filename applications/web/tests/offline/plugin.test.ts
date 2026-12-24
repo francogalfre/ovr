@@ -12,12 +12,14 @@ describe("selectShellFiles", () => {
       "assets/worker-abc.js",
       "manifest.webmanifest",
       "icon.svg",
+      "logo.webp",
     ]);
 
     expect(shellFiles).toEqual([
       "assets/worker-abc.js",
       "icon.svg",
       "index.html",
+      "logo.webp",
       "manifest.webmanifest",
     ]);
   });

@@ -28,30 +28,45 @@
   --color-ink-backdrop: #0b0b0fb3;
 }
 
-html,
-body {
-  background-color: var(--color-umbra);
-  color: var(--color-corona);
-  font-family: var(--font-sans);
-}
-
-html,
-body {
-  overscroll-behavior: none;
-}
-
-@media (pointer: coarse) {
-  button {
-    min-height: 2.75rem;
-    min-width: 2.75rem;
+@layer base {
+  html,
+  body {
+    background-color: var(--color-umbra);
+    color: var(--color-corona);
+    font-family: var(--font-sans);
+    color-scheme: dark;
+    overscroll-behavior: none;
   }
 
-  fieldset label > span {
-    padding-block: 0.75rem;
+  @media (pointer: coarse) {
+    button {
+      min-height: 2.75rem;
+      min-width: 2.75rem;
+    }
+
+    input,
+    textarea {
+      font-size: 1rem;
+    }
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
   }
 
-  input,
-  textarea {
-    font-size: 1rem;
+  to {
+    opacity: 1;
+  }
+}
+
+.fade {
+  animation: fade 200ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade {
+    animation: none;
   }
 }

@@ -10,23 +10,33 @@ export type KeyForgetButtonProps = {
   store: KeyStore;
   language: string;
   provider: Provider;
+  onForgotten?: () => void;
 };
 
 export function KeyForgetButton({
   store,
   language,
   provider,
+  onForgotten,
 }: KeyForgetButtonProps): ReactElement | null {
   const apiKey = useKey(store, provider);
+
   if (apiKey === null) {
     return null;
   }
+
   const messages = selectKeyMessages(language);
+
+  function forget(): void {
+    store.forgetKey();
+    onForgotten?.();
+  }
+
   return (
     <button
       type="button"
-      onClick={store.forgetKey}
-      className="pointer-events-auto rounded-full border border-gris/50 bg-umbra px-4 py-2 text-sm text-gris hover:text-corona focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-corona"
+      onClick={forget}
+      className="pointer-events-auto flex min-h-12 w-full items-center rounded-none text-left text-sm text-corona hover:text-gris focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-corona"
     >
       {messages.forgetLabel}
     </button>
