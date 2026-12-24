@@ -82,7 +82,7 @@ The app needs a connection to talk to the provider.
 
 ## Not built or not verified
 
-- Room mode anchors only 3D objects, marks and sketches follow in 2D. It is not tried on a real iPhone or Android phone, and real sizes are approximate.
+- Room mode is on by itself where the phone supports it. It keeps 3D objects and sketches placed on a spot; marks follow in 2D. It is not tried on a real iPhone or Android phone, and real sizes are approximate.
 - No native app for phones or Meta Quest, and no wake word.
 - No real GPT-Live session has been tried yet. OpenAI support is tested only against a simulated provider.
 - Guided tasks, step checks, photo reading, 3D objects and memory have not been tried with a real model.

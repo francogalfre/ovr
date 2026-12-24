@@ -82,7 +82,7 @@ The tokens live in `applications/web/src/styles/global.css` as Tailwind theme va
 - The camera fills the screen. Controls sit on top of it, few and large.
 - The camera screen has only two controls at the bottom, mute the microphone and flip the camera (56 px, Umbra at 70 percent, Corona icon, no border, 24 px apart; muted is Corona with an Umbra icon), and a close button at the top (a 32 px circle in a 44 px target) that ends the conversation and goes back home. While talking it shows no provider choice, settings, room button, transcript or other text.
 - Text appears only for errors, the offline line and one notice at a time, gone after 6 seconds. A failed or dropped conversation shows its reason and a 48 px "Reintentar" or "Try again" button. A paused camera resumes with a tap on the image.
-- Room mode stays out of the interface for now: the room modules and `session.room` remain ready to turn on from "Start" later, and no cube button shows.
+- Room mode has no control and no message: on a supported phone it is on, and elsewhere the screen is the same with the normal camera. A sketch placed on a spot stays there as a flat panel with the same ink, size and label, facing the user as they stood when it was made.
 - A visible indicator shows when audio or a frame is leaving the device: a 6 px Corona dot on a small Umbra disc over the buttons, at 40 percent while the video is paused, absent when nothing leaves. While connecting it gives way to three small dots.
 - No gradients, glow, glassmorphism, or icons inside colored tiles.
 - No animation other than a 200 ms fade of the screen and the live dot growing softly while Ovr speaks. Reduced motion removes both.
