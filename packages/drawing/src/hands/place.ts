@@ -2,34 +2,8 @@
 // measures are metres, x goes right, y up and z toward the viewer.
 import { Vector3 } from "three";
 
-import type { HandAction } from "@ovr/contracts/hands/schema";
-
 import { readWay } from "@ovr/drawing/hands/motion/way";
-
-export type Target = {
-  readonly radius: number;
-  readonly halfHeight: number;
-  readonly axis: Vector3;
-  readonly from: Vector3;
-};
-
-export type PictureBox = {
-  readonly x: number;
-  readonly y: number;
-  readonly width: number;
-  readonly height: number;
-};
-
-export type Picture = { readonly width: number; readonly height: number };
-
-export type Placement = { readonly pixelsPerMeter: number; readonly target: Target };
-
-export type PlaceRequest = {
-  action: HandAction;
-  box: PictureBox;
-  picture: Picture;
-  pixelsPerMeter?: number | undefined;
-};
+import type { PlaceRequest, Placement } from "@ovr/drawing/hands/schema";
 
 export const HAND_LENGTH_IN_METERS = 0.18;
 

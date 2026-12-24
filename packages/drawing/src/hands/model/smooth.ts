@@ -2,16 +2,11 @@
 // up close.
 import { BufferAttribute, BufferGeometry, Vector3 } from "three";
 
+import type { Vertices } from "@ovr/drawing/hands/model/schema";
+
 const BULGE_RATIO = 0.125;
 
 const BONES_PER_VERTEX = 4;
-
-type Vertices = {
-  positions: number[][];
-  normals: number[][];
-  bones: number[][];
-  weights: number[][];
-};
 
 export function smoothGeometry(source: BufferGeometry): BufferGeometry {
   const vertices: Vertices = {

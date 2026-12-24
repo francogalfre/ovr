@@ -1,29 +1,9 @@
 // What each pair of hands shows, by the id of the invisible mark it stands on. The mark carries the
 // place, the tracking, the lifetime and every way of being removed.
-import type { HandAction, HandOrder } from "@ovr/contracts/hands/schema";
 import type { DrawingStore } from "@ovr/contracts/overlay/drawing";
 
-import type { HandsShow } from "@ovr/drawing/hands/schema";
+import type { HandsEntry, HandsShow, HandsStore } from "@ovr/drawing/hands/schema";
 import { isAnchor } from "@ovr/drawing/overlay/anchor";
-
-export type HandsEntry = {
-  action: HandAction;
-  showId: string;
-  order: HandOrder;
-  index: number;
-};
-
-export type HandsStore = {
-  begin: () => number;
-  isCurrent: (generation: number) => boolean;
-  add: (drawingId: string, entry: HandsEntry) => void;
-  find: (drawingId: string) => HandsEntry | null;
-  remove: (drawingId: string) => void;
-  listIds: () => string[];
-  keepShow: (show: HandsShow) => void;
-  readShow: () => HandsShow | null;
-  forgetShow: () => void;
-};
 
 export function createHandsStore(): HandsStore {
   const entries = new Map<string, HandsEntry>();

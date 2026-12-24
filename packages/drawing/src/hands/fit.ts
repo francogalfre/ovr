@@ -3,9 +3,8 @@ import type { Vector3 } from "three";
 
 import { OPEN } from "@ovr/drawing/hands/grips";
 import { blendPose } from "@ovr/drawing/hands/pose";
-import type { Pose } from "@ovr/drawing/hands/pose";
+import type { FingerName, Fitting, Pose, Skeleton, Surface } from "@ovr/drawing/hands/schema";
 import { FINGERS, JOINT_NAMES } from "@ovr/drawing/hands/skeleton";
-import type { FingerName, Skeleton } from "@ovr/drawing/hands/skeleton";
 import { solvePose } from "@ovr/drawing/hands/solve";
 
 const FINGER_RADIUS_IN_METERS = 0.0085;
@@ -13,8 +12,6 @@ const FINGER_RADIUS_IN_METERS = 0.0085;
 const STEPS = 40;
 
 const SAMPLES_ALONG_BONE = [0, 0.25, 0.5, 0.75, 1];
-
-export type Surface = (point: Vector3) => number;
 
 export function createCylinder(
   center: Vector3,
@@ -30,8 +27,6 @@ export function createCylinder(
     return Math.max(radial, Math.abs(along) - halfLength);
   };
 }
-
-export type Fitting = { posture: Pose; surface: Surface };
 
 export function fitPose(skeleton: Skeleton, { posture, surface }: Fitting): Pose {
   const fitted = { ...posture };

@@ -3,9 +3,14 @@ import type { Vector3 } from "three";
 import type { Grip } from "@ovr/contracts/hands/schema";
 
 import { THUMB_LIMITS, blendPose, clampPose, limitThumb } from "@ovr/drawing/hands/pose";
-import type { Pose, ThumbAngles } from "@ovr/drawing/hands/pose";
+import type {
+  FingerName,
+  Opposition,
+  Pose,
+  Skeleton,
+  ThumbAngles,
+} from "@ovr/drawing/hands/schema";
 import { JOINT_NAMES } from "@ovr/drawing/hands/skeleton";
-import type { FingerName, Skeleton } from "@ovr/drawing/hands/skeleton";
 import { solveJoint } from "@ovr/drawing/hands/solve";
 
 const TIP_PAD_IN_METERS = 0.014;
@@ -81,11 +86,6 @@ export function tipOf(skeleton: Skeleton, pose: Pose, finger: FingerName): Vecto
 
   return solveJoint(skeleton, pose, names[names.length - 1] ?? names[0]);
 }
-
-export type Opposition = {
-  fingers: readonly FingerName[];
-  gap?: number;
-};
 
 export function oppose(skeleton: Skeleton, pose: Pose, { fingers, gap }: Opposition): Pose {
   const target = fingers

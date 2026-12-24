@@ -1,19 +1,9 @@
 // Loads the hands only when a mark asks for them, so the first screen does not carry them.
-import type { RefObject } from "react";
-
+import type { HandsSync } from "@ovr/drawing/hands/schema";
 import { forgetRemovedHands } from "@ovr/drawing/hands/store";
-import type { HandsStore } from "@ovr/drawing/hands/store";
-import type { HandsSync } from "@ovr/drawing/hands/sync";
-import type { DrawingStore } from "@ovr/contracts/overlay/drawing";
 
 import { debugLogs } from "@/debug/client";
-
-export type HandsFollowRequest = {
-  container: HTMLDivElement;
-  videoElementRef: RefObject<HTMLVideoElement | null>;
-  drawingStore: DrawingStore;
-  handsStore: HandsStore;
-};
+import type { HandsFollowRequest } from "@/hands/schema";
 
 export function followHands(request: HandsFollowRequest): () => void {
   let sync: HandsSync | null = null;

@@ -7,7 +7,7 @@ import { createArm } from "@ovr/drawing/hands/model/arm";
 import { createHandRig } from "@ovr/drawing/hands/model/rig";
 import { buildTool } from "@ovr/drawing/hands/model/tools";
 import { buildMotion } from "@ovr/drawing/hands/motion/build";
-import type { HandState } from "@ovr/drawing/hands/motion/build";
+import type { HandState } from "@ovr/drawing/hands/motion/schema";
 import { placeTarget } from "@ovr/drawing/hands/place";
 import { buildOccluder } from "@ovr/drawing/hands/scene/occluder";
 import type { Actor, ActorRequest, HandPlacement } from "@ovr/drawing/hands/scene/schema";

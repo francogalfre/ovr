@@ -5,7 +5,7 @@ import type { HandAction } from "@ovr/contracts/hands/schema";
 
 import { measureTravel } from "@ovr/drawing/hands/motion/acts";
 import { readTurnSign, readWay } from "@ovr/drawing/hands/motion/way";
-import type { Target } from "@ovr/drawing/hands/place";
+import type { Cue, Target } from "@ovr/drawing/hands/schema";
 import { DEGREES } from "@ovr/drawing/hands/vector";
 
 const ARC_SEGMENT_COUNT = 24;
@@ -13,8 +13,6 @@ const ARC_SEGMENT_COUNT = 24;
 const ARC_SWEEP_IN_DEGREES = 130;
 
 const SHORTEST_SHAFT_IN_METERS = 0.045;
-
-export type Cue = { points: readonly Vector3[]; isTapered: boolean };
 
 export function buildCue(action: HandAction, target: Target): Cue | null {
   switch (action.movement) {

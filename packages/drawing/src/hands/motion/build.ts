@@ -1,26 +1,22 @@
 // Turns one action into where the hand is at any time of its loop. Pure: no rendering, no page.
 import { Quaternion } from "three";
-import type { Vector3 } from "three";
 
-import type { HandAction, Movement } from "@ovr/contracts/hands/schema";
+import type { Movement } from "@ovr/contracts/hands/schema";
 
 import { OPEN } from "@ovr/drawing/hands/grips";
-import type { Grasp } from "@ovr/drawing/hands/holds/plain";
 import { actAt, measureTap } from "@ovr/drawing/hands/motion/acts";
-import type { Act } from "@ovr/drawing/hands/motion/acts";
 import { limitForearm, orientHand } from "@ovr/drawing/hands/motion/orient";
+import type { Act, HandState, Motion, MotionRequest, Plan } from "@ovr/drawing/hands/motion/schema";
 import {
   APPROACH_SECONDS,
   CLOSE_SECONDS,
   FADE_SECONDS,
-  measureActSeconds,
   RELEASE_SECONDS,
   REST_SECONDS,
   RETREAT_SECONDS,
+  measureActSeconds,
 } from "@ovr/drawing/hands/motion/timing";
-import type { Target } from "@ovr/drawing/hands/place";
 import { blendPose } from "@ovr/drawing/hands/pose";
-import type { Pose } from "@ovr/drawing/hands/pose";
 import { ease } from "@ovr/drawing/hands/vector";
 
 const FOREARM_IN_METERS = 0.3;
@@ -33,39 +29,6 @@ const HOVER_IN_METERS = new Map<Movement, number>([
 ]);
 
 const DEFAULT_HOVER_IN_METERS = 0.035;
-
-export type HandState = {
-  readonly position: Vector3;
-  readonly rotation: Quaternion;
-  readonly elbow: Vector3;
-  readonly pose: Pose;
-  readonly opacity: number;
-  readonly lift: number;
-  readonly tap: number | null;
-};
-
-export type Motion = {
-  readonly seconds: number;
-  readonly actStart: number;
-  readonly actSeconds: number;
-  at(time: number): HandState;
-};
-
-export type MotionRequest = {
-  action: HandAction;
-  grasp: Grasp;
-  target: Target;
-  atLeastSeconds: number;
-};
-
-type Plan = MotionRequest & {
-  actSeconds: number;
-  seconds: number;
-  rotation: Quaternion;
-  home: Vector3;
-  elbow: Vector3;
-  entry: Vector3;
-};
 
 export function buildMotion(request: MotionRequest): Motion {
   const plan = planMotion(request);

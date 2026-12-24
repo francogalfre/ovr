@@ -1,9 +1,8 @@
 // Follows the drawing store: a stage exists only while some mark carries hands.
-import type { DrawingStore, DrawingEntry } from "@ovr/contracts/overlay/drawing";
-import type { PixelSize } from "@ovr/contracts/overlay/schema";
+import type { DrawingEntry } from "@ovr/contracts/overlay/drawing";
 
 import type { HandPlacement, HandsStage } from "@ovr/drawing/hands/scene/schema";
-import type { HandsStore } from "@ovr/drawing/hands/store";
+import type { HandsSync, HandsSyncRequest, SyncState } from "@ovr/drawing/hands/schema";
 import { computeDrawingAppearance } from "@ovr/drawing/overlay/motion";
 import { projectBox, selectFrameSize } from "@ovr/drawing/overlay/project";
 import type { ProjectionRequest } from "@ovr/drawing/overlay/schema";
@@ -14,29 +13,8 @@ const REFRESH_INTERVAL_IN_MILLISECONDS = 100;
 
 const STEADY_STAGE_IN_MILLISECONDS = 30_000;
 
-export type HandsSyncRequest = {
-  drawingStore: DrawingStore;
-  handsStore: HandsStore;
-  readCanvasSize: () => PixelSize;
-  readVideoSize: () => PixelSize;
-  createStage: (onContextLost: () => void) => Promise<HandsStage>;
-  reportFailure: (reason: string) => void;
-  readTimeInMilliseconds: () => number;
-  startRepeating: (task: () => void, intervalInMilliseconds: number) => () => void;
-};
-
-export type HandsSync = { stop: () => void };
-
-type State = {
-  request: HandsSyncRequest;
-  stage: Promise<HandsStage> | null;
-  stopRefreshing: (() => void) | null;
-  restartCount: number;
-  lostAtInMilliseconds: number;
-};
-
 export function startHandsSync(request: HandsSyncRequest): HandsSync {
-  const state: State = {
+  const state: SyncState = {
     request,
     stage: null,
     stopRefreshing: null,
@@ -55,7 +33,7 @@ export function startHandsSync(request: HandsSyncRequest): HandsSync {
   };
 }
 
-function refresh(state: State): void {
+function refresh(state: SyncState): void {
   if (listPlacements(state.request).length === 0) {
     state.restartCount = 0;
     release(state);
@@ -76,7 +54,7 @@ function refresh(state: State): void {
   });
 }
 
-async function show(state: State, current: Promise<HandsStage>): Promise<void> {
+async function show(state: SyncState, current: Promise<HandsStage>): Promise<void> {
   const stage = await current;
 
   if (state.stage === current) {
@@ -84,7 +62,7 @@ async function show(state: State, current: Promise<HandsStage>): Promise<void> {
   }
 }
 
-function restart(state: State): void {
+function restart(state: SyncState): void {
   const now = state.request.readTimeInMilliseconds();
 
   if (now - state.lostAtInMilliseconds >= STEADY_STAGE_IN_MILLISECONDS) {
@@ -104,7 +82,7 @@ function restart(state: State): void {
   refresh(state);
 }
 
-function abandon(state: State, reason: string): void {
+function abandon(state: SyncState, reason: string): void {
   state.request.reportFailure(reason);
 
   for (const id of state.request.handsStore.listIds()) {
@@ -112,7 +90,7 @@ function abandon(state: State, reason: string): void {
   }
 }
 
-function release(state: State): void {
+function release(state: SyncState): void {
   const released = state.stage;
 
   state.stage = null;

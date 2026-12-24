@@ -2,7 +2,7 @@ import type { Vector3 } from "three";
 
 import type { HandSide } from "@ovr/contracts/hands/schema";
 
-export type FingerName = "thumb" | "index" | "middle" | "ring" | "pinky";
+import type { FingerName } from "@ovr/drawing/hands/schema";
 
 export const FINGERS: readonly FingerName[] = ["thumb", "index", "middle", "ring", "pinky"];
 
@@ -13,11 +13,6 @@ export const JOINT_NAMES = {
   ring: buildChain("ring"),
   pinky: buildChain("pinky"),
 } satisfies Record<FingerName, readonly [string, ...string[]]>;
-
-export type Skeleton = {
-  readonly side: HandSide;
-  readonly joints: ReadonlyMap<string, Vector3>;
-};
 
 function buildChain(finger: string): [string, ...string[]] {
   return [

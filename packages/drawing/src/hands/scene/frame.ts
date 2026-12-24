@@ -1,32 +1,9 @@
 // Paints one frame: where every hand is in its loop, on top of where its thing is now.
-import type { PixelSize } from "@ovr/contracts/overlay/schema";
-
 import { pickStill } from "@ovr/drawing/hands/motion/still";
 import { placeActor, poseActor, showActor } from "@ovr/drawing/hands/scene/actor";
-import type { Cast } from "@ovr/drawing/hands/scene/cast";
 import { paintCue } from "@ovr/drawing/hands/scene/cue";
-import type { Actor, HandPlacement } from "@ovr/drawing/hands/scene/schema";
-import type { Surfaces } from "@ovr/drawing/hands/scene/surfaces";
+import type { FrameRequest, HandPlacement, Posed } from "@ovr/drawing/hands/scene/schema";
 import { readBeat } from "@ovr/drawing/hands/scene/timeline";
-import type { DrawingPalette } from "@ovr/drawing/overlay/schema";
-
-export type FrameRequest = {
-  cast: Cast;
-  surfaces: Surfaces;
-  palette: DrawingPalette;
-  placements: readonly HandPlacement[];
-  size: PixelSize;
-  nowInMilliseconds: number;
-  isStill: boolean;
-};
-
-type Posed = {
-  actor: Actor;
-  opacity: number;
-  lift: number;
-  scale: number;
-  tap: number | null;
-};
 
 export function paintFrame(request: FrameRequest): void {
   const { cast, surfaces, size } = request;

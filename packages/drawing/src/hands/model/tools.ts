@@ -5,16 +5,15 @@ import {
   CylinderGeometry,
   Float32BufferAttribute,
   Group,
+  Matrix4,
   Mesh,
   SphereGeometry,
   Vector3,
-  Matrix4,
 } from "three";
 import type { Material } from "three";
 
-import type { Grasp, ToolName } from "@ovr/drawing/hands/holds/plain";
-
-type ToolPart = { geometry: BufferGeometry; along: number; flatten?: number };
+import type { Grasp, ToolName } from "@ovr/drawing/hands/holds/schema";
+import type { ToolPart } from "@ovr/drawing/hands/model/schema";
 
 const BLADE_SAMPLE_COUNT = 16;
 

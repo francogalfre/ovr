@@ -1,12 +1,11 @@
 import { readFileSync } from "node:fs";
-
 import { Vector3 } from "three";
 import { z } from "zod";
 
 import type { HandSide } from "@ovr/contracts/hands/schema";
 
 import { canonicalMatrix } from "@ovr/drawing/hands/canonical";
-import type { Skeleton } from "@ovr/drawing/hands/skeleton";
+import type { Skeleton } from "@ovr/drawing/hands/schema";
 
 const HEADER_BYTES = 20;
 

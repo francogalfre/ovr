@@ -1,17 +1,19 @@
 import { Quaternion, Vector3 } from "three";
 
 import { clampPose } from "@ovr/drawing/hands/pose";
-import type { FingerAngles, Pose, ThumbAngles } from "@ovr/drawing/hands/pose";
+import type {
+  Basis,
+  Bone,
+  Chain,
+  FingerAngles,
+  FingerName,
+  Pose,
+  PosedHand,
+  Skeleton,
+  ThumbAngles,
+} from "@ovr/drawing/hands/schema";
 import { FINGERS, JOINT_NAMES, radialSign, readJoint } from "@ovr/drawing/hands/skeleton";
-import type { FingerName, Skeleton } from "@ovr/drawing/hands/skeleton";
 import { DEGREES, buildBasis, quaternionOf, turnBasis } from "@ovr/drawing/hands/vector";
-import type { Basis } from "@ovr/drawing/hands/vector";
-
-export type Bone = { readonly position: Vector3; readonly rotation: Quaternion };
-
-export type PosedHand = ReadonlyMap<string, Bone>;
-
-type Chain = { bases: readonly Basis[]; hint: Vector3; names: readonly [string, ...string[]] };
 
 export function solvePose(skeleton: Skeleton, pose: Pose): PosedHand {
   const wrist = readJoint(skeleton.joints, "wrist").clone();

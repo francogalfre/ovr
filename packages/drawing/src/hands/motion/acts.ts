@@ -3,9 +3,10 @@ import { Quaternion, Vector3 } from "three";
 
 import type { HandAction, Movement } from "@ovr/contracts/hands/schema";
 
+import type { Act, Moment } from "@ovr/drawing/hands/motion/schema";
 import { PRESS_SECONDS, RETURN_SECONDS, STROKE_SECONDS } from "@ovr/drawing/hands/motion/timing";
 import { readTurnSign, readWay } from "@ovr/drawing/hands/motion/way";
-import type { Target } from "@ovr/drawing/hands/place";
+import type { Target } from "@ovr/drawing/hands/schema";
 import { DEGREES, buildBasis, ease, smoothstep } from "@ovr/drawing/hands/vector";
 
 const HALF_TURN_IN_RADIANS = 0.96;
@@ -25,21 +26,6 @@ const SLIDE_STRETCH = 1.7;
 const CUT_CLEARANCE_IN_METERS = 0.015;
 
 const SMALLEST_OPENING_IN_METERS = 0.035;
-
-export type Act = {
-  offset: Vector3;
-  angle: number;
-  tilt: Quaternion;
-  loose: number;
-  press: number;
-};
-
-export type Moment = {
-  action: HandAction;
-  target: Target;
-  time: number;
-  total: number;
-};
 
 export function restingAct(): Act {
   return { offset: new Vector3(), angle: 0, tilt: new Quaternion(), loose: 0, press: 0 };

@@ -3,22 +3,13 @@ import { PerspectiveCamera, WebGLRenderer } from "three";
 
 import type { PixelSize } from "@ovr/contracts/overlay/schema";
 
-import type { HandsStageEnvironment } from "@ovr/drawing/hands/scene/schema";
+import type { HandsStageEnvironment, Surfaces } from "@ovr/drawing/hands/scene/schema";
 
 const FIELD_OF_VIEW_IN_DEGREES = 24;
 
 const MAXIMUM_PIXEL_RATIO = 1.5;
 
 const CANVAS_CLASS = "absolute inset-0 size-full";
-
-export type Surfaces = {
-  renderer: WebGLRenderer;
-  camera: PerspectiveCamera;
-  flat: CanvasRenderingContext2D;
-  ratio: number;
-  resize: (size: PixelSize) => void;
-  dispose: () => void;
-};
 
 export function createSurfaces(
   container: HTMLElement,

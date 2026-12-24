@@ -13,31 +13,13 @@ import {
 } from "three";
 import type { IUniform, PerspectiveCamera, WebGLRenderer } from "three";
 
-import type { PixelSize } from "@ovr/contracts/overlay/schema";
-
 import { COMPOSITE_FRAGMENT, COMPOSITE_VERTEX } from "@ovr/drawing/hands/ghost/composite";
+import type { Ghost, Skin, SkinRequest } from "@ovr/drawing/hands/ghost/schema";
 import { BODY_FRAGMENT, SKIN_VERTEX } from "@ovr/drawing/hands/ghost/skin";
 
 const CREASE_AMOUNT = 1.9;
 
 const SAMPLE_COUNT = 4;
-
-export type GhostFrame = {
-  camera: PerspectiveCamera;
-  hands: Scene;
-  occluders: Scene;
-  pixelsPerMeter: number;
-  lift: number;
-};
-
-export type Skin = { readonly material: ShaderMaterial; fade: (opacity: number) => void };
-
-export type Ghost = {
-  createSkin: (hasNails: boolean) => Skin;
-  resize: (size: PixelSize) => void;
-  render: (renderer: WebGLRenderer, frame: GhostFrame) => void;
-  dispose: () => void;
-};
 
 export function createGhost(): Ghost {
   const resolution = new Vector2(1, 1);
@@ -101,8 +83,6 @@ function createComposite(uniforms: Record<string, IUniform>): ShaderMaterial {
     depthTest: false,
   });
 }
-
-type SkinRequest = { hasNails: boolean; behind: WebGLRenderTarget; resolution: Vector2 };
 
 function createSkin({ hasNails, behind, resolution }: SkinRequest): Skin {
   const opacity = { value: 1 };

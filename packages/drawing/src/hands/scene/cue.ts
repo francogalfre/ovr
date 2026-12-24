@@ -1,13 +1,12 @@
 // The faint white arrow and tap ring, painted flat over the hands from points in the thing's frame.
 import { Vector3 } from "three";
-import type { PerspectiveCamera } from "three";
 
 import type { PixelPoint, PixelSize } from "@ovr/contracts/overlay/schema";
 
+import type { CueRequest } from "@ovr/drawing/hands/scene/schema";
 import { drawHead, measureHeadLength } from "@ovr/drawing/overlay/kinds/head";
 import { strokePathWithOutline } from "@ovr/drawing/overlay/paint";
-import type { DrawingPalette, HeadRequest } from "@ovr/drawing/overlay/schema";
-import type { Actor } from "@ovr/drawing/hands/scene/schema";
+import type { HeadRequest } from "@ovr/drawing/overlay/schema";
 
 const CUE_WIDTH_IN_PIXELS = 1.75;
 
@@ -22,16 +21,6 @@ const RING_START_IN_METERS = 0.008;
 const RING_GROWTH_IN_METERS = 0.018;
 
 const SCREEN_MARGIN_IN_PIXELS = 16;
-
-export type CueRequest = {
-  surface: CanvasRenderingContext2D;
-  palette: DrawingPalette;
-  camera: PerspectiveCamera;
-  size: PixelSize;
-  actor: Actor;
-  opacity: number;
-  tap: number | null;
-};
 
 export function paintCue(request: CueRequest): void {
   paintRing(request);

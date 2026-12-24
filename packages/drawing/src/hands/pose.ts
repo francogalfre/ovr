@@ -1,22 +1,4 @@
-export type FingerAngles = readonly [bend: number, spread: number, middle: number, end: number];
-
-export type ThumbAngles = readonly [
-  out: number,
-  fore: number,
-  roll: number,
-  knuckle: number,
-  end: number,
-];
-
-export type Pose = {
-  readonly thumb: ThumbAngles;
-  readonly index: FingerAngles;
-  readonly middle: FingerAngles;
-  readonly ring: FingerAngles;
-  readonly pinky: FingerAngles;
-};
-
-type Limit = readonly [low: number, high: number];
+import type { FingerAngles, Limit, Pose, ThumbAngles } from "@ovr/drawing/hands/schema";
 
 export const FINGER_LIMITS: readonly [Limit, Limit, Limit, Limit] = [
   [-15, 90],

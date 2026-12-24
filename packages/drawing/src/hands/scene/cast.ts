@@ -1,28 +1,7 @@
 // Keeps one actor per placement, and the time each show started.
-import type { Scene } from "three";
-
-import type { PixelSize } from "@ovr/contracts/overlay/schema";
-
-import type { Ghost } from "@ovr/drawing/hands/ghost/pass";
 import { measureActSeconds } from "@ovr/drawing/hands/motion/timing";
 import { buildActor, disposeActor } from "@ovr/drawing/hands/scene/actor";
-import type { Actor, HandAssets, HandPlacement } from "@ovr/drawing/hands/scene/schema";
-
-export type Cast = {
-  actors: Map<string, Actor>;
-  startedAt: Map<string, number>;
-  hands: Scene;
-  occluders: Scene;
-  ghost: Ghost;
-  assets: HandAssets;
-};
-
-export type Casting = {
-  cast: Cast;
-  placements: readonly HandPlacement[];
-  picture: PixelSize;
-  nowInMilliseconds: number;
-};
+import type { Cast, Casting, HandPlacement } from "@ovr/drawing/hands/scene/schema";
 
 export function updateCast(casting: Casting): void {
   const { cast, placements } = casting;

@@ -7,7 +7,7 @@ import type { HandAction } from "@ovr/contracts/hands/schema";
 import { buildCue } from "@ovr/drawing/hands/cue";
 import { measureTap } from "@ovr/drawing/hands/motion/acts";
 import { PRESS_SECONDS } from "@ovr/drawing/hands/motion/timing";
-import type { Target } from "@ovr/drawing/hands/place";
+import type { Target } from "@ovr/drawing/hands/schema";
 
 const TARGET: Target = {
   radius: 0.03,

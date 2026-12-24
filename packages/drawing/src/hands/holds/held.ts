@@ -2,10 +2,10 @@
 import { Vector3 } from "three";
 
 import { createCylinder, fitPose } from "@ovr/drawing/hands/fit";
-import { closeFrom, GRIP_POSES } from "@ovr/drawing/hands/grips";
+import { GRIP_POSES, closeFrom } from "@ovr/drawing/hands/grips";
 import { plainGrasp } from "@ovr/drawing/hands/holds/plain";
-import type { Grasp, GraspRequest } from "@ovr/drawing/hands/holds/plain";
-import type { Pose } from "@ovr/drawing/hands/pose";
+import type { Grasp, GraspRequest } from "@ovr/drawing/hands/holds/schema";
+import type { Pose } from "@ovr/drawing/hands/schema";
 import { radialSign } from "@ovr/drawing/hands/skeleton";
 import { solveJoint } from "@ovr/drawing/hands/solve";
 

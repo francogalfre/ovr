@@ -4,9 +4,7 @@ import { Vector3 } from "three";
 
 import type { HandAction } from "@ovr/contracts/hands/schema";
 
-import { closeFrom, oppose, GRIP_POSES, tipOf } from "@ovr/drawing/hands/grips";
-import { plainGrasp } from "@ovr/drawing/hands/holds/plain";
-import type { Grasp, GraspRequest } from "@ovr/drawing/hands/holds/plain";
+import { GRIP_POSES, closeFrom, oppose, tipOf } from "@ovr/drawing/hands/grips";
 import {
   buildHoldGrasp,
   buildKnifeGrasp,
@@ -14,7 +12,9 @@ import {
   buildSpoonGrasp,
   buildWrapGrasp,
 } from "@ovr/drawing/hands/holds/held";
-import type { Pose } from "@ovr/drawing/hands/pose";
+import { plainGrasp } from "@ovr/drawing/hands/holds/plain";
+import type { Grasp, GraspRequest } from "@ovr/drawing/hands/holds/schema";
+import type { Pose } from "@ovr/drawing/hands/schema";
 import { radialSign } from "@ovr/drawing/hands/skeleton";
 import { solveJoint } from "@ovr/drawing/hands/solve";
 

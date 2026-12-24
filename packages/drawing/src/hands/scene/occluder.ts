@@ -1,18 +1,16 @@
 // The thing itself, drawn only into depth, so fingers that go behind it fade.
 import { BoxGeometry, CylinderGeometry, DoubleSide, Mesh, MeshBasicMaterial, Vector3 } from "three";
-import type { BufferGeometry } from "three";
 
 import type { Movement } from "@ovr/contracts/hands/schema";
 
-import type { Target } from "@ovr/drawing/hands/place";
+import type { Blocker } from "@ovr/drawing/hands/scene/schema";
+import type { Target } from "@ovr/drawing/hands/schema";
 
 const SEGMENT_COUNT = 48;
 
 const SHEET_DEPTH_IN_METERS = 0.001;
 
 const DEPTH_ONLY = new MeshBasicMaterial({ side: DoubleSide });
-
-type Blocker = { geometry: BufferGeometry; depth: number; normal?: Vector3 };
 
 const BLOCKERS = new Map<Movement, (radius: number) => Blocker>([
   [

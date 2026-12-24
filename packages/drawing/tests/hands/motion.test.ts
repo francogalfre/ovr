@@ -7,10 +7,10 @@ import type { HandAction, HandSide, Movement } from "@ovr/contracts/hands/schema
 import { buildGrasp } from "@ovr/drawing/hands/grasp";
 import { GRIP_POSES, tipOf } from "@ovr/drawing/hands/grips";
 import { buildMotion } from "@ovr/drawing/hands/motion/build";
-import type { Motion } from "@ovr/drawing/hands/motion/build";
+import type { Motion } from "@ovr/drawing/hands/motion/schema";
 import { placeTarget } from "@ovr/drawing/hands/place";
 import { FINGER_LIMITS, THUMB_LIMITS } from "@ovr/drawing/hands/pose";
-import type { Pose } from "@ovr/drawing/hands/pose";
+import type { Pose } from "@ovr/drawing/hands/schema";
 import { radialSign, readJoint } from "@ovr/drawing/hands/skeleton";
 import { loadSkeleton } from "@ovr/drawing/tests/hands/skeleton";
 

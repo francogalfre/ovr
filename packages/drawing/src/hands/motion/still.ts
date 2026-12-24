@@ -1,13 +1,11 @@
 // Reduced motion shows three still poses, start, middle and end of the movement, fading between them.
-import type { Motion } from "@ovr/drawing/hands/motion/build";
+import type { Motion, Still } from "@ovr/drawing/hands/motion/schema";
 
 const SHOWN_SECONDS = 2.2;
 
 const CROSSFADE_SECONDS = 0.4;
 
 const POSE_SHARES = [0, 0.5, 0.999];
-
-export type Still = { time: number; opacity: number };
 
 export function pickStill(elapsedSeconds: number, motion: Motion): Still {
   const cycle = elapsedSeconds % (SHOWN_SECONDS * POSE_SHARES.length);

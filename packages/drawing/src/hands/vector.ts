@@ -1,6 +1,6 @@
 import { Matrix4, Quaternion, Vector3 } from "three";
 
-export type Basis = { readonly x: Vector3; readonly y: Vector3; readonly z: Vector3 };
+import type { Basis } from "@ovr/drawing/hands/schema";
 
 export const DEGREES = Math.PI / 180;
 

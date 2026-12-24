@@ -3,19 +3,10 @@
 import { Vector3 } from "three";
 import type { Quaternion } from "three";
 
-import type { HandAction } from "@ovr/contracts/hands/schema";
-
-import type { Grasp } from "@ovr/drawing/hands/holds/plain";
-import type { Target } from "@ovr/drawing/hands/place";
+import type { Alignment, Orientation } from "@ovr/drawing/hands/motion/schema";
+import type { Target } from "@ovr/drawing/hands/schema";
 import { radialSign } from "@ovr/drawing/hands/skeleton";
 import { buildBasis, quaternionOf } from "@ovr/drawing/hands/vector";
-
-export type Orientation = { action: HandAction; grasp: Grasp; target: Target };
-
-type Alignment = {
-  hand: readonly [Vector3, Vector3];
-  world: readonly [Vector3, Vector3];
-};
 
 const WRIST_BEND_LIMIT_IN_RADIANS = 0.55;
 

@@ -2,8 +2,9 @@
 import { BufferAttribute, Vector3 } from "three";
 import type { BufferGeometry } from "three";
 
+import type { Vertex } from "@ovr/drawing/hands/model/schema";
+import type { FingerName, Skeleton } from "@ovr/drawing/hands/schema";
 import { FINGERS, JOINT_NAMES, radialSign, readJoint } from "@ovr/drawing/hands/skeleton";
-import type { FingerName, Skeleton } from "@ovr/drawing/hands/skeleton";
 import { buildBasis } from "@ovr/drawing/hands/vector";
 
 const NAIL_HALF_WIDTH_IN_METERS = 0.0058;
@@ -11,8 +12,6 @@ const NAIL_HALF_WIDTH_IN_METERS = 0.0058;
 const CREASE_REACH_IN_METERS = 0.02;
 
 const NO_NAIL = 9;
-
-type Vertex = { point: Vector3; facing: Vector3; bone: string };
 
 export function paintDetails(
   geometry: BufferGeometry,

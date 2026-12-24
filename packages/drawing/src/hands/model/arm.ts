@@ -2,13 +2,12 @@
 import { BufferAttribute, BufferGeometry, Mesh, Vector3 } from "three";
 import type { Material } from "three";
 
+import type { Arm } from "@ovr/drawing/hands/model/schema";
 import { buildBasis, smoothstep } from "@ovr/drawing/hands/vector";
 
 const RING_COUNT = 32;
 
 const LENGTH_IN_METERS = 0.2;
-
-export type Arm = { readonly mesh: Mesh; aim: (direction: Vector3) => void };
 
 export function createArm(material: Material, loop: readonly Vector3[]): Arm {
   const geometry = buildTube(loop.length);

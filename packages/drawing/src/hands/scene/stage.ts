@@ -5,39 +5,20 @@ import type { PixelSize } from "@ovr/contracts/overlay/schema";
 
 import { createGhost } from "@ovr/drawing/hands/ghost/pass";
 import { clearCast, updateCast } from "@ovr/drawing/hands/scene/cast";
-import type { Cast } from "@ovr/drawing/hands/scene/cast";
 import { paintFrame } from "@ovr/drawing/hands/scene/frame";
 import type {
-  HandAssets,
   HandPlacement,
   HandsStage,
-  HandsStageEnvironment,
+  HandsStageRequest,
+  StageState,
+  Surfaces,
 } from "@ovr/drawing/hands/scene/schema";
 import { createSurfaces } from "@ovr/drawing/hands/scene/surfaces";
-import type { Surfaces } from "@ovr/drawing/hands/scene/surfaces";
 import { readDrawingPalette } from "@ovr/drawing/overlay/theme";
-import type { DrawingPalette } from "@ovr/drawing/overlay/schema";
 
 const FRAME_INTERVAL_IN_MILLISECONDS = 1000 / 30;
 
 const FRAME_JITTER_IN_MILLISECONDS = 4;
-
-type State = {
-  environment: HandsStageEnvironment;
-  surfaces: Surfaces;
-  cast: Cast;
-  palette: DrawingPalette;
-  placements: readonly HandPlacement[];
-  size: PixelSize;
-  frameId: number | null;
-  paintedAtInMilliseconds: number;
-};
-
-export type HandsStageRequest = {
-  container: HTMLElement;
-  environment: HandsStageEnvironment;
-  assets: HandAssets;
-};
 
 export function createHandsStage(request: HandsStageRequest): HandsStage {
   const state = createState(request);
@@ -55,7 +36,7 @@ export function createHandsStage(request: HandsStageRequest): HandsStage {
   };
 }
 
-function createState(request: HandsStageRequest): State {
+function createState(request: HandsStageRequest): StageState {
   const surfaces = createSurfaces(request.container, request.environment);
 
   try {
@@ -69,7 +50,7 @@ function createState(request: HandsStageRequest): State {
 function buildState(
   { container, environment, assets }: HandsStageRequest,
   surfaces: Surfaces,
-): State {
+): StageState {
   const palette = readDrawingPalette(container, getComputedStyle);
 
   return {
@@ -91,7 +72,7 @@ function buildState(
   };
 }
 
-function show(state: State, placements: readonly HandPlacement[], size: PixelSize): void {
+function show(state: StageState, placements: readonly HandPlacement[], size: PixelSize): void {
   if (size.width === 0 || size.height === 0) {
     return;
   }
@@ -116,11 +97,11 @@ function show(state: State, placements: readonly HandPlacement[], size: PixelSiz
   scheduleFrame(state);
 }
 
-function scheduleFrame(state: State): void {
+function scheduleFrame(state: StageState): void {
   state.frameId ??= requestAnimationFrame(() => runFrame(state));
 }
 
-function runFrame(state: State): void {
+function runFrame(state: StageState): void {
   state.frameId = null;
 
   if (state.environment.document.hidden || state.placements.length === 0) {
@@ -146,7 +127,7 @@ function runFrame(state: State): void {
   scheduleFrame(state);
 }
 
-function dispose(state: State): void {
+function dispose(state: StageState): void {
   if (state.frameId !== null) {
     cancelAnimationFrame(state.frameId);
     state.frameId = null;

@@ -1,27 +1,18 @@
 // Loads one hand model into the common frame and poses its bones.
 import { Bone, Group, Matrix4, Skeleton as BoneSet, SkinnedMesh, Vector3 } from "three";
-import type { BufferGeometry, Material, Object3D } from "three";
+import type { Material, Object3D } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 import type { HandSide } from "@ovr/contracts/hands/schema";
 
 import { canonicalMatrix } from "@ovr/drawing/hands/canonical";
 import { paintDetails } from "@ovr/drawing/hands/model/details";
+import type { HandAsset, HandRig } from "@ovr/drawing/hands/model/schema";
 import { smoothGeometry } from "@ovr/drawing/hands/model/smooth";
 import { listWristLoop } from "@ovr/drawing/hands/model/wrist";
-import type { Pose } from "@ovr/drawing/hands/pose";
+import type { Pose } from "@ovr/drawing/hands/schema";
 import { readJoint } from "@ovr/drawing/hands/skeleton";
-import type { Skeleton } from "@ovr/drawing/hands/skeleton";
 import { solvePose } from "@ovr/drawing/hands/solve";
-
-export type HandAsset = {
-  readonly skeleton: Skeleton;
-  readonly geometry: BufferGeometry;
-  readonly order: readonly string[];
-  readonly loop: readonly Vector3[];
-};
-
-export type HandRig = { readonly group: Group; pose: (pose: Pose) => void };
 
 export async function loadHandAsset(url: string, side: HandSide): Promise<HandAsset> {
   const gltf = await new GLTFLoader().loadAsync(url);

@@ -1,21 +1,22 @@
 import { HandsArgumentsSchema } from "@ovr/contracts/hands/schema";
 import type { HandAction, HandsArguments } from "@ovr/contracts/hands/schema";
 import type { LiveToolCall, LiveToolOutput } from "@ovr/contracts/live/contract";
-import type { NormalizedBox } from "@ovr/contracts/overlay/schema";
 import { OVERLAY_CAPTURE_WIDTH_IN_PIXELS } from "@ovr/contracts/overlay/limits";
+import type { NormalizedBox } from "@ovr/contracts/overlay/schema";
 import type { PointFound } from "@ovr/contracts/point/schema";
-import type { ReferenceFrame } from "@ovr/contracts/overlay/drawing";
 import { NOOP_LOGGER } from "@ovr/observability/logger";
 
 import { describeRequest, isRepeated, isStillWanted } from "@ovr/drawing/hands/repeat";
-import { removeHands } from "@ovr/drawing/hands/store";
 import type {
+  Addition,
   HandsAnswer,
   HandsDependencies,
   HandsOptions,
   HandsRun,
   HandsShow,
+  TargetSearch,
 } from "@ovr/drawing/hands/schema";
+import { removeHands } from "@ovr/drawing/hands/store";
 import { normalizedBox, normalizedPoint } from "@ovr/drawing/overlay/batch";
 import { encodeImage } from "@ovr/drawing/overlay/encode";
 import { announceUnmarked } from "@ovr/drawing/overlay/messages";
@@ -120,11 +121,6 @@ async function announceLate(run: HandsRun, answer: Promise<HandsAnswer>): Promis
   }
 }
 
-type TargetSearch = {
-  points: ReadonlyMap<string, PointFound>;
-  reference: ReferenceFrame | null;
-};
-
 async function present(run: HandsRun): Promise<HandsAnswer> {
   try {
     const found = await locateTargets(run);
@@ -179,14 +175,6 @@ function showHands(run: HandsRun, { points, reference }: TargetSearch): HandsAns
 
   return { output: describeHands(shown, missing), missing };
 }
-
-type Addition = {
-  run: HandsRun;
-  action: HandAction;
-  index: number;
-  found: PointFound;
-  reference: TargetSearch["reference"];
-};
 
 function addHand({ run, action, index, found, reference }: Addition): void {
   const { dependencies, request, callId } = run;

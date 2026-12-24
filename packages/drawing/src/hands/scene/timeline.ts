@@ -1,7 +1,5 @@
 // When each hand of one show plays: both at once, or one after the other.
-import type { Actor } from "@ovr/drawing/hands/scene/schema";
-
-export type Beat = { localSeconds: number; isShown: boolean };
+import type { Actor, Beat } from "@ovr/drawing/hands/scene/schema";
 
 export function readBeat(actor: Actor, show: readonly Actor[], elapsedSeconds: number): Beat {
   if (actor.entry.order === "together") {
