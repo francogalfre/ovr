@@ -1,3 +1,4 @@
+import anchoringSkill from "@ovr/shared/skills/anchoring.md?raw";
 import diagrammingSkill from "@ovr/shared/skills/diagramming.md?raw";
 import findingSkill from "@ovr/shared/skills/finding.md?raw";
 import guidingSkill from "@ovr/shared/skills/guiding.md?raw";
@@ -19,6 +20,7 @@ export const INSTRUCTION_DOCUMENTS: InstructionDocuments = {
     sketchingSkill,
     diagrammingSkill,
     modelingSkill,
+    anchoringSkill,
     findingSkill,
     guidingSkill,
     rememberingSkill,

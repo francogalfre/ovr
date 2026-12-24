@@ -3,7 +3,7 @@ import { ObjectArgumentsSchema } from "@ovr/contracts/object/schema";
 import type { ObjectArguments } from "@ovr/contracts/object/schema";
 import { NOOP_LOGGER } from "@ovr/observability/logger";
 
-import { isShowingAll } from "@/solid/jobs";
+import { isShowingAll, listRoomBuildingNames } from "@/solid/jobs";
 import { describeBuilding, describeObjects } from "@/solid/report";
 import { buildObjects, startRun } from "@/solid/run";
 import type { ObjectRun } from "@/solid/schema";
@@ -37,7 +37,10 @@ async function presentObjects(
   const objects = keepOneFromCamera(objectArguments.objects);
 
   if (isShowingAll(objects, dependencies)) {
-    return describeBuilding(objects.map((requested) => requested.name));
+    return describeBuilding(
+      objects.map((requested) => requested.name),
+      listRoomBuildingNames(objects, dependencies),
+    );
   }
 
   const run = startRun(callId, { ...objectArguments, objects }, dependencies);

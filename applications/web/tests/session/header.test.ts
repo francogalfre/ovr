@@ -28,6 +28,7 @@ describe("SessionHeader", () => {
         keyStore: createKeyStore(),
         logs: DISABLED_LOGS,
         memory: createMemoryHarness().ports,
+        hasRoomMode: false,
         onProviderChange: () => {},
         onLanguageChange: () => {},
       }),

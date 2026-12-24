@@ -7,6 +7,7 @@ import type {
   FillRequest,
   ObjectRun,
   ObjectState,
+  RoomSlot,
   ScreenSlot,
   ShownObject,
   Slot,
@@ -20,14 +21,18 @@ const TARGET_SIDE_RATIOS = { small: 0.12, medium: 0.18, large: 0.26 } as const;
 
 const OBJECT_ID_MARKER = "-object-";
 
-export function fillSlot(request: FillRequest): ObjectState {
+export async function fillSlot(request: FillRequest): Promise<ObjectState> {
   const { slot, entryId, shown, run } = request;
   const entry = findEntry(slot?.id, run);
 
   run.dependencies.solidStore.removeSign(entryId);
 
   if (slot === undefined || entry === undefined) {
-    return "replaced";
+    return fillMissingSlot(request);
+  }
+
+  if (slot.kind === "room") {
+    return fillRoomSlotLazily(request, slot);
   }
 
   if (isOutdated(request, slot)) {
@@ -42,9 +47,66 @@ export function fillSlot(request: FillRequest): ObjectState {
     return "failed";
   }
 
+  return retryOrFill(request, slot, entry);
+}
+
+async function fillMissingSlot(request: FillRequest): Promise<ObjectState> {
+  const { slot, entryId, run } = request;
+
+  if (slot?.kind === "room" && run.dependencies.room.getState().isOn) {
+    const { removeRoomObject } = await import("@/room/place");
+
+    removeRoomObject(entryId, run.dependencies);
+
+    return "replaced";
+  }
+
+  if (slot?.kind === "room") {
+    return fillRoomSlotLazily(request, slot);
+  }
+
+  return "replaced";
+}
+
+async function fillRoomSlotLazily(request: FillRequest, slot: RoomSlot): Promise<ObjectState> {
+  const { fillRoomSlot } = await import("@/room/fill");
+
+  return fillRoomSlot(request, slot);
+}
+
+async function retryOrFill(
+  request: FillRequest,
+  slot: ScreenSlot | TargetSlot,
+  entry: DrawingEntry,
+): Promise<ObjectState> {
+  const retried = await retryRoomPlacement(request, slot);
+
+  if (retried !== null) {
+    return retried;
+  }
+
   return slot.kind === "screen"
-    ? fillScreenSlot(slot, entry, shown, run)
-    : fillTargetSlot(slot, entry, shown, run);
+    ? fillScreenSlot(slot, entry, request.shown, request.run)
+    : fillTargetSlot(slot, entry, request.shown, request.run);
+}
+
+async function retryRoomPlacement(
+  request: FillRequest,
+  slot: ScreenSlot | TargetSlot,
+): Promise<ObjectState | null> {
+  const { run, shown } = request;
+
+  if (
+    run.room.retry[slot.index] !== true ||
+    shown.model === null ||
+    !run.dependencies.room.getState().isOn
+  ) {
+    return null;
+  }
+
+  const roomFill = await import("@/room/fill");
+
+  return roomFill.retryRoomPlacement(request, slot);
 }
 
 function findEntry(id: string | undefined, { dependencies }: ObjectRun): DrawingEntry | undefined {

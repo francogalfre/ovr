@@ -33,6 +33,7 @@ export function SessionScreen(props: SessionScreenProps): ReactElement {
       <CameraPreview
         isEnabled={session.isCameraEnabled}
         isMirrored={session.isMirrored}
+        isRoom={session.room.isOn}
         choice={session.cameraChoice}
         onTrackChange={session.updateCameraTrack}
         onStatusChange={session.reportCameraStatus}
@@ -53,6 +54,7 @@ export function SessionScreen(props: SessionScreenProps): ReactElement {
         keyStore={keyStore}
         logs={debugLogs}
         memory={memoryPorts}
+        hasRoomMode={session.room.isSupported}
         onProviderChange={props.onProviderChange}
         onLanguageChange={props.onLanguageChange}
       />

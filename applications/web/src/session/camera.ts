@@ -21,13 +21,17 @@ export function useSessionCamera(): SessionCamera {
   const facing = readCameraFacing(cameraTrack, selection.current.facing);
   useDismissedNotice(selection.hasSwitchFailed, dispatch);
 
+  function releaseCamera(): void {
+    state.leaveCamera();
+    dropCameraDrawings(drawingStore);
+  }
+
   function switchCamera(): void {
     if (cameraTrack === null) {
       return;
     }
 
-    state.leaveCamera();
-    dropCameraDrawings(drawingStore);
+    releaseCamera();
     const next = chooseNextCamera(cameraTrack.getSettings(), cameraIds, facing);
     dispatch({ type: "switch", next });
   }
@@ -45,6 +49,7 @@ export function useSessionCamera(): SessionCamera {
     updateCameraTrack: state.updateCameraTrack,
     reportCameraStatus: state.reportCameraStatus,
     switchCamera,
+    releaseCamera,
     toggleCamera: () => setIsCameraEnabled((isEnabled) => !isEnabled),
     readCameraGeneration: state.readCameraGeneration,
     isCameraStarting: state.isCameraStarting,

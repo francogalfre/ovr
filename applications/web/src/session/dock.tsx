@@ -5,6 +5,7 @@ import type { Provider } from "@ovr/contracts/provider/schema";
 import { selectCameraMessage } from "@/camera/messages";
 import { browserConnection } from "@/offline/connection";
 import { useOnline } from "@/offline/use";
+import { selectRoomMessage } from "@/room/messages";
 import { SessionControls } from "@/session/controls";
 import { selectSessionMessages } from "@/session/messages";
 import type { Session } from "@/session/schema";
@@ -34,6 +35,7 @@ export function SessionDock({ session, provider, language }: SessionDockProps): 
       isOnline={isOnline}
       language={language}
       provider={provider}
+      room={session.room}
       onToggleListening={session.toggleSession}
       onToggleMute={session.toggleMute}
       onToggleCamera={session.toggleCamera}
@@ -46,6 +48,12 @@ export function SessionDock({ session, provider, language }: SessionDockProps): 
 function selectCameraNotice(session: Session, language: string): string {
   if (!session.isCameraEnabled) {
     return "";
+  }
+
+  const roomNotice = selectRoomMessage(session.room, language);
+
+  if (roomNotice !== "") {
+    return roomNotice;
   }
 
   if (session.hasSwitchFailed) {

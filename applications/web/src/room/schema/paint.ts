@@ -1,0 +1,78 @@
+import type { Object3D, PerspectiveCamera, Scene, Sprite, WebGLRenderer } from "three";
+
+import type { PixelSize } from "@ovr/contracts/overlay/schema";
+
+import type { RoomPose, RoomVector } from "@/room/schema/geometry";
+import type { RoomSceneDependencies } from "@/room/schema/scene";
+import type { RoomStore } from "@/room/schema/state";
+import type { SolidNode } from "@/solid/schema";
+
+export type RoomPlacement = {
+  id: string;
+  model: Object3D;
+  spot: RoomVector;
+  widthInUnits: number;
+  turn: number;
+  label: string;
+  isVisible: boolean;
+  isBuilding: boolean;
+};
+
+export type NameTagText = {
+  text: string;
+  font: string;
+};
+
+export type NameTag = {
+  sprite: Sprite;
+  aspect: number;
+};
+
+export type RoomSign = {
+  sprite: Sprite;
+  aspect: number;
+};
+
+export type RoomSolidNode = {
+  kind: "solid";
+  model: Object3D;
+  node: SolidNode;
+  tag: Sprite;
+  aspect: number;
+  extent: number;
+  height: number;
+};
+
+export type RoomSignNode = {
+  kind: "sign";
+  model: Object3D;
+  sign: Sprite;
+  aspect: number;
+};
+
+export type RoomNode = RoomSolidNode | RoomSignNode;
+
+export type PainterState = {
+  renderer: WebGLRenderer;
+  scene: Scene;
+  camera: PerspectiveCamera;
+  nodes: Map<string, RoomNode>;
+};
+
+export type RoomPainter = {
+  show: (placements: readonly RoomPlacement[]) => void;
+  draw: (pose: RoomPose, canvasSize: PixelSize) => void;
+  dispose: () => void;
+};
+
+export type RoomViewRequest = RoomSceneDependencies & {
+  canvas: HTMLCanvasElement;
+  container: HTMLElement;
+  store: Pick<RoomStore, "getState" | "onFrame">;
+};
+
+export type ViewState = {
+  painter: RoomPainter | null;
+  isLoading: boolean;
+  isStopped: boolean;
+};

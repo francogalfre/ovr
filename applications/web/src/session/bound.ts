@@ -1,6 +1,7 @@
 import { FIND_TOOL_NAME } from "@ovr/shared/tools/find";
 import { OBJECT_TOOL_NAME } from "@ovr/shared/tools/object";
 import { OVERLAY_TOOL_NAME } from "@ovr/shared/tools/overlay";
+import { ROOM_TOOL_NAME } from "@ovr/shared/tools/room";
 import { SKETCH_TOOL_NAME } from "@ovr/shared/tools/sketch";
 import type { LiveToolOutput } from "@ovr/contracts/live/contract";
 
@@ -19,6 +20,7 @@ const CAMERA_BOUND_TOOL_NAMES: ReadonlySet<string> = new Set([
   FIND_TOOL_NAME,
   SKETCH_TOOL_NAME,
   OBJECT_TOOL_NAME,
+  ROOM_TOOL_NAME,
 ]);
 
 export async function answerOnLiveCamera(request: CameraBoundRequest): Promise<LiveToolOutput> {

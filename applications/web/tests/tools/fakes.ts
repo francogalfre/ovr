@@ -1,3 +1,4 @@
+import { createRoomStore } from "@/room/store";
 import { Group } from "three";
 
 import type { LiveToolCall, JsonObject } from "@ovr/contracts/live/contract";
@@ -66,6 +67,7 @@ export function createToolHarness(overrides: Partial<ToolDependencies> = {}) {
     searchClock: { now: () => 0, wait: async () => {} },
     isPageHidden: () => false,
     memoryStore: { remember: async () => "session" },
+    room: createRoomStore(),
     readHeldKeys: () => [],
     drawingDeadlineInMilliseconds: 60_000,
     ...overrides,

@@ -12,6 +12,7 @@ import { MemoryButton } from "@/memory/button";
 import type { MemoryPorts } from "@/memory/schema";
 import { LanguageControl } from "@/preference/languages";
 import { ProviderControl } from "@/preference/providers";
+import { RoomCredit } from "@/room/credit";
 import type { LanguageChoice } from "@/preference/schema";
 import { selectSessionMessages } from "@/session/messages";
 import { SettingsButton } from "@/session/settings";
@@ -22,6 +23,7 @@ export type SessionHeaderProps = {
   keyStore: KeyStore;
   logs: DebugLogs;
   memory: MemoryPorts;
+  hasRoomMode: boolean;
   onProviderChange: (provider: Provider) => void;
   onLanguageChange: (language: LanguageChoice) => void;
 };
@@ -58,6 +60,7 @@ export function SessionHeader(props: SessionHeaderProps): ReactElement {
             language={props.language}
           />
           <FeedbackLink provider={props.provider} language={props.language} />
+          {props.hasRoomMode && <RoomCredit />}
         </div>
       </div>
     </header>

@@ -10,6 +10,7 @@ import {
   ON_DEMAND_CHUNK_NAME,
   WORKER_FILE_NAME,
 } from "@ovr/web/offline/plugin";
+import { createRoomPlugin } from "@ovr/web/room/plugin";
 
 const SOURCE_DIRECTORY = fileURLToPath(new URL("src", import.meta.url));
 const DISTRIBUTION_DIRECTORY = fileURLToPath(new URL("dist", import.meta.url));
@@ -24,6 +25,7 @@ export default defineConfig({
     react(),
     babel({ presets: [reactCompilerPreset()] }),
     tailwindcss(),
+    createRoomPlugin(),
     createOfflinePlugin(DISTRIBUTION_DIRECTORY),
   ],
   resolve: { alias: { "@": SOURCE_DIRECTORY } },

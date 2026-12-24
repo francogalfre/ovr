@@ -1,3 +1,4 @@
+import type { RoomControls } from "@/room/schema/state";
 import type { RefObject } from "react";
 
 import type { LiveSession, LiveToolCall, LiveToolOutput } from "@ovr/contracts/live/contract";
@@ -126,6 +127,7 @@ export type SessionCamera = {
   updateCameraTrack: (track: MediaStreamTrack | null) => void;
   reportCameraStatus: (status: CameraStatus) => void;
   switchCamera: () => void;
+  releaseCamera: () => void;
   toggleCamera: () => void;
   readCameraGeneration: () => number;
   isCameraStarting: () => boolean;
@@ -195,6 +197,7 @@ export type Session = SessionCamera &
     toggleSession: () => void;
     toggleMute: () => void;
     resumeCamera: () => void;
+    room: RoomControls;
   };
 
 export type ReportingPorts = Pick<

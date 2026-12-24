@@ -23,6 +23,7 @@ describe("createSessionController", () => {
       "sketch",
       "diagram",
       "object",
+      "room",
       "clear",
       "start_task",
       "next_step",
