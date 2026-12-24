@@ -59,7 +59,11 @@ export function createSurfaces(
     dispose: () => {
       renderer.domElement.removeEventListener("webglcontextlost", reportLoss);
       renderer.dispose();
-      renderer.forceContextLoss();
+
+      if (!renderer.getContext().isContextLost()) {
+        renderer.forceContextLoss();
+      }
+
       renderer.domElement.remove();
       canvas.remove();
     },
