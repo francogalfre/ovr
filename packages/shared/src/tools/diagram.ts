@@ -15,7 +15,7 @@ export const DIAGRAM_TOOL_NAME = "diagram";
 export const DIAGRAM_TOOL_DEFINITION: LiveToolDefinition = {
   name: DIAGRAM_TOOL_NAME,
   description:
-    "Show a diagram of boxes and arrows on screen at once: processes, systems, steps, comparisons and how something works. Send only the structure, the layout is automatic. It replaces the previous diagram and every sketch not placed with at. To change the picture, call it again with everything that should be visible.",
+    "Show a diagram of boxes and arrows on screen at once: processes, systems, steps, comparisons and how something works. Send the boxes and the links between them, the layout is automatic. Steps, cycles and flows always need links, one from each box to the next. It replaces the previous diagram and every sketch not placed with at. To change the picture, call it again with everything that should be visible.",
   parameters: {
     type: "object",
     properties: {
@@ -54,6 +54,8 @@ export const DIAGRAM_TOOL_DEFINITION: LiveToolDefinition = {
       },
       links: {
         type: "array",
+        description:
+          "Arrows between boxes. Send an empty list only for a plain comparison. In a cycle, link the last box to the first",
         maxItems: MAXIMUM_DIAGRAM_LINK_COUNT,
         items: {
           type: "object",
@@ -70,6 +72,6 @@ export const DIAGRAM_TOOL_DEFINITION: LiveToolDefinition = {
         },
       },
     },
-    required: ["nodes"],
+    required: ["nodes", "links"],
   },
 };
