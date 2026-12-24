@@ -20,6 +20,7 @@ import type {
   CameraDocument,
   CameraStatus,
   CameraStream,
+  CameraTimers,
   StartedCamera,
 } from "@/camera/schema";
 import type { SessionEvent, SessionState } from "@/session/machine";
@@ -75,7 +76,13 @@ export type SessionFailure =
   | "microphoneDenied"
   | "microphoneMissing"
   | "insecure"
+  | "dropped"
   | "generic";
+
+export type NoticeBoardRequest = {
+  timers: CameraTimers;
+  show: (text: string) => void;
+};
 
 export type SessionToolRequest = {
   toolCall: LiveToolCall;
@@ -101,7 +108,7 @@ export type SessionDependencies = {
   endTask: () => void;
   forgetSearchView: () => void;
   dispatch: (event: SessionEvent) => void;
-  showCaption: (caption: string) => void;
+  showNotice: (text: string) => void;
   showFailure: (failure: SessionFailure | null) => void;
 };
 
@@ -139,7 +146,7 @@ export type SessionListenerRequest = {
 
 export type BrowserSessionPorts = Pick<
   SessionDependencies,
-  "dispatch" | "showCaption" | "showFailure" | "readAudioElement" | "recordActivity" | "showMuted"
+  "dispatch" | "showNotice" | "showFailure" | "readAudioElement" | "recordActivity" | "showMuted"
 > & {
   readVideoElement: () => HTMLVideoElement | null;
   readCameraGeneration: () => number;
@@ -229,7 +236,8 @@ export type ScreenAwakeRequest = {
 export type Session = SessionCamera &
   Omit<CameraSharing, "recordActivity"> & {
     state: SessionState;
-    caption: string;
+    notice: string;
+    retrySession: () => void;
     failure: SessionFailure | null;
     isMuted: boolean;
     videoElementRef: RefObject<HTMLVideoElement | null>;
@@ -242,7 +250,7 @@ export type Session = SessionCamera &
 export type ReportingPorts = Pick<
   BrowserSessionPorts,
   | "dispatch"
-  | "showCaption"
+  | "showNotice"
   | "showFailure"
   | "recordActivity"
   | "showMuted"

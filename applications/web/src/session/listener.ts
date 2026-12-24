@@ -29,12 +29,9 @@ export function createSessionListener(request: SessionListenerRequest): LiveSess
   return {
     transcript: (transcript) =>
       whenCurrent(() => {
-        if (transcript.source === "model") {
-          dependencies.showCaption(transcript.text);
-          return;
+        if (transcript.source !== "model") {
+          dependencies.recordActivity();
         }
-
-        dependencies.recordActivity();
       }),
     speakingStarted: () => whenCurrent(() => dependencies.dispatch("speakingStarted")),
     speakingStopped: () => whenCurrent(() => dependencies.dispatch("speakingStopped")),

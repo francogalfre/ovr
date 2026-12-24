@@ -115,7 +115,7 @@ export function createBrowserSessionDependencies(
 
 function answerBrowserToolCall(
   request: SessionToolRequest,
-  { readVideoElement, isCameraStarting, showCaption }: BrowserSessionPorts,
+  { readVideoElement, isCameraStarting, showNotice }: BrowserSessionPorts,
   isSameCamera: () => boolean,
 ): Promise<LiveToolOutput> {
   const { toolCall, settings, sessionId } = request;
@@ -153,7 +153,7 @@ function answerBrowserToolCall(
     searchClock: BROWSER_CLOCK,
     solidClock: BROWSER_CLOCK,
     sceneQueue,
-    showNotice: showCaption,
+    showNotice,
     isPageHidden: () => document.hidden,
     memoryStore,
     room: roomStore,

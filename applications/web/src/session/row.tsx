@@ -11,7 +11,7 @@ export function ControlRow(props: SessionControlsProps): ReactElement {
   const isMuteVisible = isSessionActiveIn(props.state);
 
   return (
-    <div className="flex w-full items-center justify-center gap-3 sm:gap-4">
+    <div className="flex w-full items-center justify-center gap-6">
       {isMuteVisible && (
         <MuteButton
           isMuted={props.isMuted}

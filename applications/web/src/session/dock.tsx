@@ -22,6 +22,9 @@ export function SessionDock({ session, provider, language }: SessionDockProps): 
     <SessionControls
       state={session.state}
       error={selectError(session, language)}
+      notice={session.notice}
+      isSendingVideo={session.sharedTrack !== null}
+      isCameraPaused={session.isCameraPaused}
       isCameraEnabled={session.isCameraEnabled}
       isCameraStarting={session.cameraStatus === "starting"}
       canSwitchCamera={session.canSwitchCamera}
@@ -31,6 +34,7 @@ export function SessionDock({ session, provider, language }: SessionDockProps): 
       provider={provider}
       onToggleMute={session.toggleMute}
       onSwitchCamera={session.switchCamera}
+      onRetry={session.retrySession}
     />
   );
 }

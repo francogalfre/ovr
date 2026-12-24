@@ -8,6 +8,7 @@ import { selectSessionMessages } from "@/session/messages";
 import type { BrowserSessionLaunch } from "@/session/schema";
 import { SessionDock } from "@/session/dock";
 import { SessionHeader } from "@/session/header";
+import { ResumeButton } from "@/session/resume";
 import { useSession } from "@/session/use";
 import { SolidLayer } from "@/solid/layer";
 
@@ -47,6 +48,10 @@ export function SessionScreen(props: SessionScreenProps): ReactElement {
           isMirrored={session.isMirrored}
         />
       </CameraPreview>
+
+      {session.isCameraPaused && (
+        <ResumeButton label={messages.resume} onPress={session.resumeCamera} />
+      )}
 
       <SessionHeader label={messages.close} onClose={closeSession} />
 

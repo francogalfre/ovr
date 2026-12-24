@@ -1,14 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 
-import type { CameraTimers, CameraVideoControls } from "@/camera/schema";
+import type { CameraVideoControls } from "@/camera/schema";
 import { shareCameraVideo } from "@/camera/video";
 import type { CameraSharing, CameraSharingRequest } from "@/session/schema";
-
-const BROWSER_TIMERS: CameraTimers = {
-  scheduleTimeout: (callback, delay) => window.setTimeout(callback, delay),
-  cancelTimeout: (timerId) => window.clearTimeout(timerId),
-};
+import { BROWSER_TIMERS } from "@/session/timers";
 
 export function useCameraSharing(request: CameraSharingRequest): CameraSharing {
   const { track, isCameraEnabled, isSessionActive } = request;

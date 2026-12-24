@@ -9,6 +9,10 @@ type SessionMessages = {
     unmute: string;
   };
   close: string;
+  connecting: string;
+  sending: string;
+  resume: string;
+  retry: string;
   failures: Record<SessionFailure, string>;
 };
 
@@ -21,7 +25,12 @@ const SPANISH_MESSAGES = {
     unmute: "Activar micrófono",
   },
   close: "Cerrar conversación",
+  connecting: "Conectando.",
+  sending: "Ovr está recibiendo audio o video.",
+  resume: "Reanudar cámara",
+  retry: "Reintentar",
   failures: {
+    dropped: "Se cortó la conversación.",
     invalidKey: "La clave no es válida. Olvidala y pegá una nueva.",
     noModelAccess: "Tu clave no tiene acceso al modelo. Revisá tu cuenta o cambiá de proveedor.",
     limit: "Sin cupo o sin crédito. Esperá un momento o revisá tu plan.",
@@ -41,7 +50,12 @@ const ENGLISH_MESSAGES = {
     unmute: "Unmute microphone",
   },
   close: "Close conversation",
+  connecting: "Connecting.",
+  sending: "Ovr is receiving audio or video.",
+  resume: "Resume camera",
+  retry: "Try again",
   failures: {
+    dropped: "The conversation dropped.",
     invalidKey: "The key is not valid. Forget it and paste a new one.",
     noModelAccess: "Your key has no access to the model. Check your account or switch provider.",
     limit: "Rate limit or no credit left. Wait a moment or check your plan.",

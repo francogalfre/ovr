@@ -1,6 +1,9 @@
 import { createRef, useEffect, useReducer, useState } from "react";
 
+import { readSharedAudioContext } from "@/audio/context";
 import { readAudioPlayer } from "@/audio/player";
+import { unlockAudioPlayback } from "@/audio/unlock";
+import { debugLogs } from "@/debug/client";
 import { roomStore } from "@/room/store";
 import { useRoomMode } from "@/room/use/mode";
 import { useSessionActions } from "@/session/actions";
@@ -9,8 +12,10 @@ import { useSessionCamera } from "@/session/camera";
 import { createSessionController } from "@/session/controller";
 import { INITIAL_SESSION_STATE, isSessionActiveIn, transitionSession } from "@/session/machine";
 import type { SessionState } from "@/session/machine";
+import { createNoticeBoard } from "@/session/notice";
 import { useCameraSharing } from "@/session/sharing";
 import { useSessionEffects } from "@/session/effects";
+import { BROWSER_TIMERS } from "@/session/timers";
 import type {
   BrowserSessionLaunch,
   ReportingPorts,
@@ -22,7 +27,7 @@ import type {
 } from "@/session/schema";
 
 export function useSession(settings: SessionSettings, launch: BrowserSessionLaunch): Session {
-  const { state, caption, failure, isMuted, ...reportPorts } = useSessionReport();
+  const { state, notice, failure, isMuted, ...reportPorts } = useSessionReport();
   const isSessionActive = isSessionActiveIn(state);
   const { camera, sharing } = useLookingCamera(state);
   const [audio] = useState(() => readAudioPlayer());
@@ -90,11 +95,27 @@ export function useSession(settings: SessionSettings, launch: BrowserSessionLaun
     resumeCamera: sharing.recordActivity,
     switchCamera: createCameraSwitch(controller, camera),
     state,
-    caption,
+    notice,
+    retrySession: createRetry(controller, audio, initialSettings),
     failure,
     isMuted,
     videoElementRef,
     ...actions,
+  };
+}
+
+function createRetry(
+  controller: SessionController,
+  audio: HTMLAudioElement,
+  settings: SessionSettings,
+): () => void {
+  return function retrySession(): void {
+    unlockAudioPlayback({
+      audio,
+      context: readSharedAudioContext(),
+      logger: debugLogs.logger("audio"),
+    });
+    void controller.start(settings);
   };
 }
 
@@ -120,12 +141,15 @@ function useLookingCamera(state: SessionState) {
 
 function useSessionReport() {
   const [state, dispatch] = useReducer(transitionSession, INITIAL_SESSION_STATE);
-  const [caption, showCaption] = useState("");
+  const [notice, setNotice] = useState("");
+  const [showNotice] = useState(() =>
+    createNoticeBoard({ timers: BROWSER_TIMERS, show: setNotice }),
+  );
   const [failure, showFailure] = useState<SessionFailure | null>(null);
 
   const [isMuted, showMuted] = useState(false);
 
-  return { state, dispatch, caption, showCaption, failure, showFailure, isMuted, showMuted };
+  return { state, dispatch, notice, showNotice, failure, showFailure, isMuted, showMuted };
 }
 
 function useSessionController(

@@ -12,21 +12,23 @@ export function SessionHeader({ label, onClose }: SessionHeaderProps): ReactElem
         type="button"
         aria-label={label}
         onClick={onClose}
-        className="pointer-events-auto flex size-11 items-center justify-center rounded-full border border-gris/50 bg-umbra text-corona hover:bg-gris/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-corona"
+        className="group pointer-events-auto flex size-11 items-center justify-center rounded-full text-corona focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-corona"
       >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.75"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-          focusable="false"
-          className="size-5"
-        >
-          <path d="M6 6l12 12M18 6L6 18" />
-        </svg>
+        <span className="flex size-8 items-center justify-center rounded-full bg-umbra/70 group-hover:bg-umbra">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            focusable="false"
+            className="size-4"
+          >
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </span>
       </button>
     </header>
   );

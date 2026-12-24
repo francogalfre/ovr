@@ -65,7 +65,22 @@
   animation: fade 200ms ease-out;
 }
 
+@keyframes voice {
+  from {
+    transform: scale(1);
+  }
+
+  to {
+    transform: scale(1.8);
+  }
+}
+
+.voice {
+  animation: voice 600ms ease-in-out infinite alternate;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .voice,
   .fade {
     animation: none;
   }
