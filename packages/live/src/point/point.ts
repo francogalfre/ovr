@@ -1,8 +1,5 @@
 import { NOOP_LOGGER } from "@ovr/observability/logger";
 
-import type { AnswerQuality } from "@ovr/contracts/answer/schema";
-import { OPENAI_ANSWER_MODEL } from "@ovr/openai/limits";
-
 import {
   POINT_IMAGE_MIME_TYPE,
   POINT_REQUEST_TIMEOUT_IN_MILLISECONDS,
@@ -18,7 +15,8 @@ import { calculateBase64ByteLength } from "@ovr/contracts/point/size";
 import { keepRequestedLabels, parseModelAnswer } from "@ovr/live/point/answer";
 import { POINT_RESPONSE_NAME, POINT_RESPONSE_SCHEMA } from "@ovr/live/point/format";
 import { buildPointPrompt, buildScenePrompt } from "@ovr/live/point/prompt";
-import type { PointAnswerRequest, PointingRace, RaceOutcome } from "@ovr/live/point/schema";
+import { raceRequests } from "@ovr/live/point/race";
+import type { PointAnswerRequest, RaceOutcome } from "@ovr/live/point/schema";
 import { selectAnswerService } from "@ovr/live/provider/answer";
 
 const MILLISECONDS_PER_SECOND = 1000;
@@ -36,11 +34,11 @@ async function requestPointAnswer(
   request: PointAnswerRequest,
 ): Promise<RaceOutcome<PointResponse>> {
   const requestAnswer = selectAnswerService(request.provider);
-  const attempt = async (quality: AnswerQuality, signal?: AbortSignal): Promise<PointResponse> => {
+  const attempt = async (signal?: AbortSignal): Promise<PointResponse> => {
     const answerText = await requestAnswer({
-      quality,
+      quality: "fast",
       signal,
-      reserveExtraRequest: request.reserveExtraRequest,
+      isHedged: true,
       fetch: request.fetch,
       apiKey: request.apiKey,
       prompt: request.prompt,
@@ -59,36 +57,25 @@ async function requestPointAnswer(
     return askOnce(attempt);
   }
 
-  const race = request.race ?? (await import("@ovr/live/point/race")).sharedPointingRace;
-
-  return race({
-    apiKey: request.apiKey,
-    reserveExtraRequest: request.reserveExtraRequest,
-    attempt,
-  });
+  return raceRequests({ reserveExtraRequest: request.reserveExtraRequest, attempt });
 }
 
-async function askOnce(
-  attempt: (quality: AnswerQuality) => Promise<PointResponse>,
-): Promise<RaceOutcome<PointResponse>> {
+async function askOnce(attempt: () => Promise<PointResponse>): Promise<RaceOutcome<PointResponse>> {
   const startedAt = performance.now();
-  const answer = await attempt("fast");
+  const answer = await attempt();
 
   return {
     answer,
-    model: OPENAI_ANSWER_MODEL,
-    hasStartedSecondModel: false,
+    hasStartedSecondRequest: false,
     seconds: (performance.now() - startedAt) / MILLISECONDS_PER_SECOND,
   };
 }
 
-function describeRace({ model, hasStartedSecondModel, seconds }: RaceOutcome<PointResponse>) {
-  return { model, hasStartedSecondModel, seconds };
+function describeRace({ hasStartedSecondRequest, seconds }: RaceOutcome<PointResponse>) {
+  return { hasStartedSecondRequest, seconds };
 }
 
-export async function findPoints(
-  request: PointRequest & { race?: PointingRace },
-): Promise<PointResponse> {
+export async function findPoints(request: PointRequest): Promise<PointResponse> {
   const input = PointInputSchema.parse({
     provider: request.provider,
     apiKey: request.apiKey,
@@ -114,7 +101,6 @@ export async function findPoints(
       apiKey: input.apiKey,
       image: input.image,
       reserveExtraRequest: request.reserveExtraRequest,
-      race: request.race,
       prompt: buildPointPrompt(input.labels),
       responseSchema: POINT_RESPONSE_SCHEMA,
       logger,
@@ -131,9 +117,7 @@ export async function findPoints(
   }
 }
 
-export async function scanScene(
-  request: SceneRequest & { race?: PointingRace },
-): Promise<PointResponse> {
+export async function scanScene(request: SceneRequest): Promise<PointResponse> {
   const input = SceneInputSchema.parse({
     provider: request.provider,
     apiKey: request.apiKey,
@@ -153,7 +137,6 @@ export async function scanScene(
       fetch: request.fetch,
       apiKey: input.apiKey,
       image: input.image,
-      race: request.race,
       prompt: buildScenePrompt(),
       responseSchema: POINT_RESPONSE_SCHEMA,
       logger,

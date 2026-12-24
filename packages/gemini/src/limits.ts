@@ -11,10 +11,6 @@ export const GEMINI_LIVE_MODEL = "gemini-live-1";
 
 export const GEMINI_ANSWER_MODEL = "gemini-3.5-flash-lite";
 
-export const GEMINI_POINTING_MODEL = "gemini-robotics-er-2-preview";
-
-export const GEMINI_POINTING_THINKING_LEVEL = "minimal";
-
 export const GEMINI_DETAILED_ANSWER_MODEL = "gemini-helium";
 
 export const GEMINI_DETAILED_THINKING_LEVEL = "low";

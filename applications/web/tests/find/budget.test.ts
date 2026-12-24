@@ -238,7 +238,7 @@ describe("remembered view", () => {
   });
 });
 
-describe("second pointing model", () => {
+describe("second pointing request", () => {
   test("counts its requests against the caps of the search and the window", async () => {
     const reserved: boolean[] = [];
     let offset = 0;

@@ -1,5 +1,3 @@
-import type { AnswerQuality } from "@ovr/contracts/answer/schema";
-
 import type { RaceClock } from "@ovr/live/point/schema";
 
 type Scheduled = {
@@ -12,7 +10,6 @@ export type FakeRaceClock = RaceClock & {
 };
 
 export type HeldAttempt = {
-  quality: AnswerQuality;
   signal: AbortSignal;
   answer: (text: string) => void;
   fail: (message: string) => void;
@@ -20,7 +17,7 @@ export type HeldAttempt = {
 
 export type HeldModels = {
   attempts: HeldAttempt[];
-  attempt: (quality: AnswerQuality, signal: AbortSignal) => Promise<string>;
+  attempt: (signal: AbortSignal) => Promise<string>;
 };
 
 export function createFakeRaceClock(): FakeRaceClock {
@@ -57,11 +54,10 @@ export function createHeldModels(): HeldModels {
 
   return {
     attempts,
-    attempt: (quality, signal) => {
+    attempt: (signal) => {
       const held = Promise.withResolvers<string>();
 
       attempts.push({
-        quality,
         signal,
         answer: held.resolve,
         fail: (message) => held.reject(new Error(message)),

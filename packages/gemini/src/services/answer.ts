@@ -13,8 +13,6 @@ import {
   GEMINI_DETAILED_THINKING_LEVEL,
   GEMINI_OVERLOADED_STATUS,
   GEMINI_OVERLOAD_RETRY_DELAY_IN_MILLISECONDS,
-  GEMINI_POINTING_MODEL,
-  GEMINI_POINTING_THINKING_LEVEL,
 } from "@ovr/gemini/limits";
 import { describeGeminiFailure } from "@ovr/gemini/services/failure";
 import { GeminiEnvelopeSchema } from "@ovr/gemini/services/schema";
@@ -55,17 +53,13 @@ function startAnswerSpan(request: AnswerRequest, url: string): Span {
 async function sendWithRetry(request: AnswerRequest, url: string, span: Span): Promise<Response> {
   const response = await sendAnswerRequest(request, url, span);
 
-  if (response.status !== GEMINI_OVERLOADED_STATUS || request.quality === "pointing") {
+  if (response.status !== GEMINI_OVERLOADED_STATUS || request.isHedged) {
     return response;
   }
 
   await new Promise((resolve) => {
     globalThis.setTimeout(resolve, GEMINI_OVERLOAD_RETRY_DELAY_IN_MILLISECONDS);
   });
-
-  if (request.signal?.aborted || request.reserveExtraRequest?.() === false) {
-    return response;
-  }
 
   return sendAnswerRequest(request, url, span);
 }
@@ -133,14 +127,7 @@ async function readAnswerText(response: Response, span: Span): Promise<string> {
 }
 
 function selectAnswerModel(quality: AnswerQuality): string {
-  switch (quality) {
-    case "detailed":
-      return GEMINI_DETAILED_ANSWER_MODEL;
-    case "pointing":
-      return GEMINI_POINTING_MODEL;
-    case "fast":
-      return GEMINI_ANSWER_MODEL;
-  }
+  return quality === "detailed" ? GEMINI_DETAILED_ANSWER_MODEL : GEMINI_ANSWER_MODEL;
 }
 
 function buildGeminiUrl(quality: AnswerQuality): string {
@@ -173,12 +160,7 @@ function buildGenerationConfiguration(request: AnswerRequest): JsonObject {
     return configuration;
   }
 
-  const thinkingLevel =
-    request.quality === "pointing"
-      ? GEMINI_POINTING_THINKING_LEVEL
-      : GEMINI_DETAILED_THINKING_LEVEL;
-
-  return { ...configuration, thinkingConfig: { thinkingLevel } };
+  return { ...configuration, thinkingConfig: { thinkingLevel: GEMINI_DETAILED_THINKING_LEVEL } };
 }
 
 async function readEnvelope(response: Response): Promise<GeminiEnvelope> {

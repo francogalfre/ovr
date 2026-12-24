@@ -1,16 +1,9 @@
-import { GEMINI_ANSWER_MODEL, GEMINI_POINTING_MODEL } from "@ovr/gemini/limits";
+/*
+ * A slow or failed request is sent once more, and the first answer that parses wins.
+ */
+import type { Race, RaceClock, RaceOutcome, RaceRequest } from "@ovr/live/point/schema";
 
-import type {
-  PointingRace,
-  Race,
-  RaceClock,
-  RaceOutcome,
-  RaceRequest,
-} from "@ovr/live/point/schema";
-
-export const SECOND_MODEL_DELAY_IN_MILLISECONDS = 2_500;
-
-export const FIRST_MODEL_PAUSE_IN_MILLISECONDS = 60_000;
+export const SECOND_REQUEST_DELAY_IN_MILLISECONDS = 2_500;
 
 const REJECTED_KEY_MARKER = "invalid_api_key";
 
@@ -27,77 +20,44 @@ const BROWSER_RACE_CLOCK: RaceClock = {
   },
 };
 
-export function createPointingRace(clock: RaceClock = BROWSER_RACE_CLOCK): PointingRace {
-  const pausedUntil = new Map<string, number>();
-
-  return <Answer>(request: RaceRequest<Answer>) => {
-    if (clock.now() < (pausedUntil.get(request.apiKey) ?? 0)) {
-      return askSecondAlone(request, clock);
-    }
-
-    const race = createRace(request, clock, pausedUntil);
-
-    race.cancelDelay = clock.schedule(() => startSecond(race), SECOND_MODEL_DELAY_IN_MILLISECONDS);
-    void request.attempt("pointing", race.first.signal).then(
-      (answer) => win(race, answer, race.first),
-      (error: Error) => failFirst(race, error),
-    );
-
-    return race.settle.promise;
-  };
-}
-
-async function askSecondAlone<Answer>(
+export function raceRequests<Answer>(
   request: RaceRequest<Answer>,
-  clock: RaceClock,
+  clock: RaceClock = BROWSER_RACE_CLOCK,
 ): Promise<RaceOutcome<Answer>> {
-  const startedAt = clock.now();
-  const answer = await request.attempt("fast", new AbortController().signal);
-
-  return {
-    answer,
-    model: GEMINI_ANSWER_MODEL,
-    hasStartedSecondModel: false,
-    seconds: measureSeconds(clock, startedAt),
-  };
-}
-
-function createRace<Answer>(
-  request: RaceRequest<Answer>,
-  clock: RaceClock,
-  pausedUntil: Map<string, number>,
-): Race<Answer> {
-  return {
+  const race: Race<Answer> = {
     request,
     clock,
-    pausedUntil,
     startedAt: clock.now(),
     first: new AbortController(),
     second: new AbortController(),
     hasStartedSecond: false,
-    firstFailure: null,
-    secondFailure: null,
+    pendingCount: 0,
+    rateLimit: null,
     cancelDelay: () => undefined,
     settle: Promise.withResolvers<RaceOutcome<Answer>>(),
   };
+
+  race.cancelDelay = clock.schedule(() => startSecond(race), SECOND_REQUEST_DELAY_IN_MILLISECONDS);
+  send(race, race.first);
+
+  return race.settle.promise;
+}
+
+function send<Answer>(race: Race<Answer>, controller: AbortController): void {
+  race.pendingCount += 1;
+  void race.request.attempt(controller.signal).then(
+    (answer) => win(race, answer, controller),
+    (error: Error) => fail(race, error, controller),
+  );
 }
 
 function startSecond<Answer>(race: Race<Answer>): boolean {
-  const { request, second } = race;
-
-  if (race.hasStartedSecond) {
-    return true;
-  }
-
-  if (second.signal.aborted || request.reserveExtraRequest?.() === false) {
+  if (race.hasStartedSecond || race.request.reserveExtraRequest?.() === false) {
     return false;
   }
 
   race.hasStartedSecond = true;
-  void request.attempt("fast", second.signal).then(
-    (answer) => win(race, answer, race.second),
-    (error: Error) => failSecond(race, error),
-  );
+  send(race, race.second);
 
   return true;
 }
@@ -113,58 +73,38 @@ function win<Answer>(race: Race<Answer>, answer: Answer, winner: AbortController
   loser.abort();
   race.settle.resolve({
     answer,
-    model: winner === race.first ? GEMINI_POINTING_MODEL : GEMINI_ANSWER_MODEL,
-    hasStartedSecondModel: race.hasStartedSecond,
-    seconds: measureSeconds(race.clock, race.startedAt),
+    hasStartedSecondRequest: race.hasStartedSecond,
+    seconds: (race.clock.now() - race.startedAt) / MILLISECONDS_PER_SECOND,
   });
 }
 
-function failFirst<Answer>(race: Race<Answer>, error: Error): void {
-  if (race.first.signal.aborted) {
+function fail<Answer>(race: Race<Answer>, error: Error, controller: AbortController): void {
+  if (controller.signal.aborted) {
     return;
   }
 
-  race.firstFailure = error;
-  race.cancelDelay();
+  race.pendingCount -= 1;
+
+  if (error.message.includes(REJECTED_KEY_MARKER)) {
+    reject(race, error);
+
+    return;
+  }
 
   if (error.message.includes(RATE_LIMIT_MARKER)) {
-    const until = race.clock.now() + FIRST_MODEL_PAUSE_IN_MILLISECONDS;
-
-    race.pausedUntil.set(race.request.apiKey, until);
+    race.rateLimit = error;
   }
 
-  if (error.message.includes(REJECTED_KEY_MARKER) || !startSecond(race)) {
-    reject(race, error);
-  } else if (race.secondFailure !== null) {
-    reject(race, race.secondFailure);
-  }
-}
-
-function failSecond<Answer>(race: Race<Answer>, error: Error): void {
-  if (race.second.signal.aborted) {
+  if (race.pendingCount > 0 || (race.rateLimit === null && startSecond(race))) {
     return;
   }
 
-  race.secondFailure = error;
-
-  if (race.firstFailure !== null || error.message.includes(REJECTED_KEY_MARKER)) {
-    reject(race, error);
-  }
+  reject(race, race.rateLimit ?? error);
 }
 
 function reject<Answer>(race: Race<Answer>, error: Error): void {
-  stop(race);
-  race.settle.reject(error);
-}
-
-function stop<Answer>(race: Race<Answer>): void {
   race.cancelDelay();
   race.first.abort();
   race.second.abort();
+  race.settle.reject(error);
 }
-
-function measureSeconds(clock: RaceClock, startedAt: number): number {
-  return (clock.now() - startedAt) / MILLISECONDS_PER_SECOND;
-}
-
-export const sharedPointingRace = createPointingRace();

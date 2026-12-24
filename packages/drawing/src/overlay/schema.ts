@@ -1,6 +1,6 @@
 import type { Logger } from "@ovr/observability/schema";
 
-import type { ReserveExtraRequest } from "@ovr/contracts/answer/schema";
+import type { ReserveExtraRequest } from "@ovr/contracts/point/schema";
 
 import type { FigureColor } from "@ovr/contracts/overlay/figures";
 import type {

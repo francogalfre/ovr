@@ -1,9 +1,6 @@
-import type {
-  AnswerFetcher,
-  AnswerQuality,
-  ReserveExtraRequest,
-} from "@ovr/contracts/answer/schema";
+import type { AnswerFetcher } from "@ovr/contracts/answer/schema";
 import type { JsonObject } from "@ovr/contracts/live/contract";
+import type { ReserveExtraRequest } from "@ovr/contracts/point/schema";
 import type { Provider } from "@ovr/contracts/provider/schema";
 import type { Logger } from "@ovr/observability/schema";
 
@@ -17,7 +14,6 @@ export type PointAnswerRequest = {
   logger: Logger;
   parentSpanId: string | null;
   reserveExtraRequest?: ReserveExtraRequest | undefined;
-  race?: PointingRace | undefined;
 };
 
 export type RaceClock = {
@@ -26,30 +22,25 @@ export type RaceClock = {
 };
 
 export type RaceRequest<Answer> = {
-  apiKey: string;
   reserveExtraRequest?: ReserveExtraRequest | undefined;
-  attempt: (quality: AnswerQuality, signal: AbortSignal) => Promise<Answer>;
+  attempt: (signal: AbortSignal) => Promise<Answer>;
 };
 
 export type RaceOutcome<Answer> = {
   answer: Answer;
-  model: string;
-  hasStartedSecondModel: boolean;
+  hasStartedSecondRequest: boolean;
   seconds: number;
 };
-
-export type PointingRace = <Answer>(request: RaceRequest<Answer>) => Promise<RaceOutcome<Answer>>;
 
 export type Race<Answer> = {
   request: RaceRequest<Answer>;
   clock: RaceClock;
-  pausedUntil: Map<string, number>;
   startedAt: number;
   first: AbortController;
   second: AbortController;
   hasStartedSecond: boolean;
-  firstFailure: Error | null;
-  secondFailure: Error | null;
+  pendingCount: number;
+  rateLimit: Error | null;
   cancelDelay: () => void;
   settle: PromiseWithResolvers<RaceOutcome<Answer>>;
 };

@@ -3,9 +3,7 @@ import type { Logger } from "@ovr/observability/schema";
 
 export type AnswerFetcher = (url: string, options: RequestInit) => Promise<Response>;
 
-export type ReserveExtraRequest = () => boolean;
-
-export type AnswerQuality = "fast" | "detailed" | "pointing";
+export type AnswerQuality = "fast" | "detailed";
 
 export type AnswerRequest = {
   quality: AnswerQuality;
@@ -19,7 +17,7 @@ export type AnswerRequest = {
   logger?: Logger | undefined;
   parentSpanId?: string | null | undefined;
   signal?: AbortSignal | undefined;
-  reserveExtraRequest?: ReserveExtraRequest | undefined;
+  isHedged?: boolean | undefined;
 };
 
 export type AnswerService = (request: AnswerRequest) => Promise<string>;

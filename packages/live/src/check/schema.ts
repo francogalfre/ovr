@@ -1,12 +1,11 @@
 import { z } from "zod";
 
-import type { AnswerFetcher, AnswerQuality } from "@ovr/contracts/answer/schema";
+import type { AnswerFetcher } from "@ovr/contracts/answer/schema";
 import type { GuideStepError } from "@ovr/contracts/guide/schema";
 import { COORDINATE_MAXIMUM, COORDINATE_MINIMUM } from "@ovr/contracts/point/limits";
 import type { Box, Coordinates } from "@ovr/contracts/point/schema";
 import type { Provider } from "@ovr/contracts/provider/schema";
 import type { Logger } from "@ovr/observability/schema";
-import type { PointingRace } from "@ovr/live/point/schema";
 import {
   MAXIMUM_CHECK_EXPLANATION_LENGTH,
   MAXIMUM_CHECK_LABEL_LENGTH,
@@ -65,18 +64,15 @@ export type StepCheckRequest = StepCheckInput & {
   fetch: AnswerFetcher;
   timeoutInMilliseconds?: number | undefined;
   logger?: Logger | undefined;
-  race?: PointingRace | undefined;
 };
 
 export type CheckedAnswer = {
   check: StepCheck;
-  model?: string;
-  hasStartedSecondModel?: boolean;
+  hasStartedSecondRequest?: boolean;
   seconds?: number;
 };
 
 export type CheckAsked = {
-  quality: AnswerQuality;
   signal: AbortSignal | undefined;
   timeoutInMilliseconds: number;
   logger: Logger;

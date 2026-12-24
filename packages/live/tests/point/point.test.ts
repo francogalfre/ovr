@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { MAXIMUM_IMAGE_BYTES } from "@ovr/contracts/point/limits";
-import { GEMINI_POINTING_MODEL } from "@ovr/gemini/limits";
+import { GEMINI_ANSWER_MODEL } from "@ovr/gemini/limits";
 import { findPoints } from "@ovr/live/point/point";
 import type { ModelAnswer, PointFetcher } from "@ovr/contracts/point/schema";
 import {
@@ -67,7 +67,7 @@ describe("findPoints", () => {
     });
 
     expect(gateway.capturedUrls).toHaveLength(1);
-    expect(gateway.capturedUrls[0]).toContain(GEMINI_POINTING_MODEL);
+    expect(gateway.capturedUrls[0]).toContain(GEMINI_ANSWER_MODEL);
     expect(gateway.capturedUrls[0]).not.toContain(API_KEY);
     expect(gateway.capturedHeaders[0]?.get("x-goog-api-key")).toBe(API_KEY);
   });

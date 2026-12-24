@@ -2,8 +2,6 @@ import { z } from "zod";
 
 import type { Logger } from "@ovr/observability/schema";
 
-import type { ReserveExtraRequest } from "@ovr/contracts/answer/schema";
-
 import { ProviderSchema } from "@ovr/contracts/provider/schema";
 import {
   MAXIMUM_IMAGE_BYTES,
@@ -85,6 +83,8 @@ export const SceneInputSchema = z.object({
 
 export type PointInput = z.infer<typeof PointInputSchema>;
 export type SceneInput = z.infer<typeof SceneInputSchema>;
+
+export type ReserveExtraRequest = () => boolean;
 
 export type PointRequest = PointInput & {
   fetch: PointFetcher;

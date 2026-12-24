@@ -10,7 +10,8 @@ This file is about the product agent. The rules for coding agents working on thi
 2. The live model listens to the audio and receives the camera video (Gemini gets about one frame per second). It answers by voice and calls tools when it needs them.
 3. When it calls `overlay`, the browser takes a fresh high resolution frame, asks the pointing model for the point, and draws the mark and tracks it on every frame.
 4. Before a tool that looks at the camera, Ovr says two or three words. `overlay` answers within 3 seconds: what is not located yet comes back as `stillLooking` and appears by itself, unless the screen was cleared, the camera changed, the conversation stopped or a newer call marked the same thing. A late miss shows a short notice. The model never says a thing is marked until a result says it was drawn.
-5. A connection that fails to start for the network, a 5xx or an unreadable answer is tried once more after 700 ms, with no message.
+5. A pointing request to Gemini that is slow (2.5 s) or fails is sent once more, never after a rejected key or a rate limit.
+6. A connection that fails to start for the network, a 5xx or an unreadable answer is tried once more after 700 ms, with no message.
 
 ## Tools
 

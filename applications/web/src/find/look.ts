@@ -1,4 +1,4 @@
-import type { ReserveExtraRequest } from "@ovr/contracts/answer/schema";
+import type { ReserveExtraRequest } from "@ovr/contracts/point/schema";
 import type { ReferenceFrame } from "@ovr/contracts/overlay/drawing";
 import { OVERLAY_CAPTURE_WIDTH_IN_PIXELS } from "@ovr/contracts/overlay/limits";
 import { encodeImage } from "@ovr/drawing/overlay/encode";

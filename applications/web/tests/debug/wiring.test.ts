@@ -107,7 +107,7 @@ describe("overlay diagnostics wiring", () => {
 
     const pointFetch = findSpan(records, "answer.fetch", "end");
     expect(pointFetch?.fields).toMatchObject({
-      model: "gemini-robotics-er-2-preview",
+      model: "gemini-3.5-flash-lite",
       mimeType: "image/jpeg",
       frameSizeInBytes: 3,
       status: 200,

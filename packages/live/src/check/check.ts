@@ -1,4 +1,3 @@
-import type { AnswerQuality } from "@ovr/contracts/answer/schema";
 import { NOOP_LOGGER } from "@ovr/observability/logger";
 import type { Logger } from "@ovr/observability/schema";
 
@@ -13,6 +12,7 @@ import type {
   StepCheck,
   StepCheckRequest,
 } from "@ovr/live/check/schema";
+import { raceRequests } from "@ovr/live/point/race";
 import { selectAnswerService } from "@ovr/live/provider/answer";
 import { settleBeforeDeadline } from "@ovr/live/provider/deadline";
 
@@ -45,8 +45,8 @@ async function requestBeforeDeadline(
   parentSpanId: string | null,
 ): Promise<CheckedAnswer> {
   const timeoutInMilliseconds = request.timeoutInMilliseconds ?? CHECK_TIMEOUT_IN_MILLISECONDS;
-  const attempt = (quality: AnswerQuality, signal?: AbortSignal): Promise<StepCheck> =>
-    askCheck(request, { quality, signal, timeoutInMilliseconds, logger, parentSpanId });
+  const attempt = (signal?: AbortSignal): Promise<StepCheck> =>
+    askCheck(request, { signal, timeoutInMilliseconds, logger, parentSpanId });
 
   return settleBeforeDeadline({
     answer: raceCheck(request, attempt),
@@ -57,14 +57,13 @@ async function requestBeforeDeadline(
 
 async function raceCheck(
   request: StepCheckRequest,
-  attempt: (quality: AnswerQuality, signal?: AbortSignal) => Promise<StepCheck>,
+  attempt: (signal?: AbortSignal) => Promise<StepCheck>,
 ): Promise<CheckedAnswer> {
   if (request.provider === "openai") {
-    return { check: await attempt("fast") };
+    return { check: await attempt() };
   }
 
-  const race = request.race ?? (await import("@ovr/live/point/race")).sharedPointingRace;
-  const { answer, ...outcome } = await race({ apiKey: request.apiKey, attempt });
+  const { answer, ...outcome } = await raceRequests({ attempt });
 
   return { check: answer, ...outcome };
 }
@@ -72,8 +71,9 @@ async function raceCheck(
 async function askCheck(request: StepCheckRequest, asked: CheckAsked): Promise<StepCheck> {
   const requestAnswer = selectAnswerService(request.provider);
   const answerText = await requestAnswer({
-    quality: asked.quality,
+    quality: "fast",
     signal: asked.signal,
+    isHedged: true,
     fetch: request.fetch,
     apiKey: request.apiKey,
     prompt: buildCheckPrompt(request),

@@ -7,7 +7,7 @@ What a session costs on the user's own key. Every price and limit on this page w
 | job | Gemini | OpenAI |
 | --- | --- | --- |
 | Live voice and video | `gemini-live-1` | `gpt-live-1.2`, which delegates tool work to `gpt-6-luna` |
-| Pointing and step checks | `gemini-robotics-er-2-preview`, plus `gemini-3.5-flash-lite` when it is slow or fails | `gpt-6-luna` |
+| Pointing and step checks | `gemini-3.5-flash-lite`, sent twice when slow or failed | `gpt-6-luna` |
 | Sketches with no ready drawing | `gemini-helium`, then `gemini-3.5-flash-lite` as rescue | `gpt-6-luna` |
 
 The ids are in `packages/gemini/src/limits.ts` and `packages/openai/src/limits.ts`. Ready drawings and diagrams make no model request.
@@ -20,7 +20,6 @@ USD. "1M" means one million tokens.
 | --- | --- | --- | --- | --- |
 | `gemini-live-1` | text $0.75 / 1M. Audio $3.00 / 1M or $0.005 / min. Image or video $1.00 / 1M or about $0.015 / min at 1 frame per second | text $4.50 / 1M. Audio $12.00 / 1M or $0.018 / min | yes | [Gemini pricing](https://aistudio.google.com/docs/pricing) |
 | `gemini-helium` | $1.50 / 1M | $7.50 / 1M, thinking included | yes | [Gemini pricing](https://aistudio.google.com/docs/pricing) |
-| `gemini-robotics-er-2-preview` | $1.00 / 1M through 2026-12-31, then $2.00 | $5.00 / 1M, thinking included, then $10.00 from 2027-01-01 | yes | [Gemini pricing](https://aistudio.google.com/docs/pricing), read 2026-12-24 |
 | `gemini-3.5-flash-lite` | $0.30 / 1M | $2.50 / 1M, thinking included | yes | [Gemini pricing](https://aistudio.google.com/docs/pricing) |
 | `gpt-live-1.2` | $0.05 per active minute, $0.07 while sharing video, $0.02 on standby | included | not found | [model page](https://developers.openai.com/api/docs/models/gpt-live-1.2) |
 | `gpt-6-luna` | $0.10 / 1M, cached $0.01 / 1M | $0.50 / 1M | no | [model page](https://developers.openai.com/api/docs/models/gpt-6-luna) |
@@ -39,7 +38,6 @@ Billing rules that change the total:
 | --- | --- | --- | --- |
 | `gemini-live-1` | 5 requests per minute, 65,000 tokens per minute, 20 requests per day, 5 sessions at once | 150 requests per minute, 250,000 tokens per minute, 5,000 requests per day, 100 sessions at once | [Gemini rate limits](https://aistudio.google.com/docs/rate-limits) |
 | `gemini-helium` | not found | not found | shown per project in [AI Studio](https://aistudio.google.com/rate-limit) |
-| `gemini-robotics-er-2-preview` | not found | not found | same, preview |
 | `gemini-3.5-flash-lite` | not found | not found | same |
 | `gpt-live-1.2` | not found | not found | [model page](https://developers.openai.com/api/docs/models/gpt-live-1.2) |
 | `gpt-6-luna` | not supported | "Build" tier: 5,000 requests per minute, 2,000,000 tokens per minute | [model page](https://developers.openai.com/api/docs/models/gpt-6-luna) |
@@ -63,19 +61,19 @@ All of these are estimates, chosen to make the arithmetic repeatable.
 
 Estimates, not measured. One `check_step` is one request to the pointing model with one frame: about 1,620 input tokens on Gemini and 1,500 on OpenAI (the frame plus the prompt) and 200 output.
 
-- Gemini: 1,620 x $1.00 / 1M + 200 x $5.00 / 1M = $0.0026, plus $0.0010 when the second model also runs.
+- Gemini: 1,620 x $0.30 / 1M + 200 x $2.50 / 1M = $0.0010. A second request, when the first is slow or fails, can double it.
 - OpenAI: 1,500 x $0.10 / 1M + 200 x $0.50 / 1M = $0.00025, plus the delegation that calls the tool, $0.00075 with the camera.
 
-Ten checks cost about $0.03 on Gemini and $0.003 on OpenAI. The session totals below do not include checks, and the live turn that reads the result is billed as any other turn.
+Ten checks cost about $0.01 on either provider. The session totals below do not include checks, and the live turn that reads the result is billed as any other turn.
 
 ## One object search
 
 Estimates from list prices, not measured. One `find` call makes at most 6 pointing requests, and no more than 15 are made in any 30 seconds, so a session that keeps searching can reach 30 a minute. A still camera makes 2 in a full call.
 
-- Gemini: 1 to 6 requests, $0.0026 each, or $0.0036 when the second model also runs for one (it counts against the 6): at most $0.016 per call and $0.047 for 3 calls.
+- Gemini: 1 to 6 x $0.0010 = $0.001 to $0.006 per call, at most $0.018 for 3 calls. A second request for a slow one counts against the 6.
 - OpenAI: 1 to 6 x $0.00025 = $0.00025 to $0.0015 per call, at most $0.0045 for 3 calls, plus one delegation per call, $0.00075 with the camera.
 
-A request still in flight when the call ends is billed. Free tier limits for the pointing models were not found, so how soon a search meets them is unknown. The session totals below do not include searches.
+A request still in flight when the call ends is billed. Free tier limits for `gemini-3.5-flash-lite` were not found, so how soon a search meets them is unknown. The session totals below do not include searches.
 
 ## One photo read
 
@@ -95,7 +93,7 @@ Per minute, counting each minute once:
 
 Calls outside the live session:
 
-- Pointing: 1,620 x $1.00 / 1M + 200 x $5.00 / 1M = $0.0026. The second model, when it also runs, adds $0.0010 and is not counted below.
+- Pointing: 1,620 x $0.30 / 1M + 200 x $2.50 / 1M = $0.0010. A second request is not counted below.
 - Sketch: 1,000 x $1.50 / 1M + 2,000 x $7.50 / 1M = $0.0165.
 
 The **low** figure counts each minute once. The **high** figure bills the whole history again on each of the 3 turns per minute, with no caching and no compaction, capped at the 131,072 input tokens of the [model](https://aistudio.google.com/docs/models/gemini-live-1). A real bill should fall between them. Where is not known: cached tokens are discounted 95% and the compaction size is not published.
@@ -105,13 +103,13 @@ Tokens per minute, from the prices above: 1,667 of input audio, 375 of Ovr's own
 | session | live, low to high | calls | total estimate |
 | --- | --- | --- | --- |
 | 5 min, camera off | $0.05 to $0.27 | $0.01 | $0.06 to $0.28 |
-| 5 min, camera on | $0.12 to $0.87 | $0.01 | $0.14 to $0.88 |
+| 5 min, camera on | $0.12 to $0.87 | $0.01 | $0.13 to $0.88 |
 | 10 min, camera off | $0.10 to $0.99 | $0.02 | $0.11 to $1.01 |
-| 10 min, camera on | $0.25 to $3.13 | $0.03 | $0.27 to $3.16 |
+| 10 min, camera on | $0.25 to $3.13 | $0.02 | $0.27 to $3.15 |
 | 30 min, camera off | $0.29 to $8.50 | $0.05 | $0.33 to $8.55 |
-| 30 min, camera on | $0.74 to $12.96 | $0.09 | $0.82 to $13.05 |
+| 30 min, camera on | $0.74 to $12.96 | $0.06 | $0.80 to $13.03 |
 
-Totals are added before rounding. Calls: minutes / 10 sketches x $0.0165, plus minutes x 0.5 x $0.0026 with the camera on, at the price through 2026-12-31.
+Totals are added before rounding. Calls: minutes / 10 sketches x $0.0165, plus minutes x 0.5 x $0.0010 with the camera on.
 
 ## Gemini, free tier
 

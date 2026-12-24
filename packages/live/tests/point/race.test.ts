@@ -1,140 +1,105 @@
 import { describe, expect, test } from "bun:test";
 
-import { GEMINI_ANSWER_MODEL, GEMINI_POINTING_MODEL } from "@ovr/gemini/limits";
-
-import {
-  createPointingRace,
-  FIRST_MODEL_PAUSE_IN_MILLISECONDS,
-  SECOND_MODEL_DELAY_IN_MILLISECONDS,
-} from "@ovr/live/point/race";
+import { raceRequests, SECOND_REQUEST_DELAY_IN_MILLISECONDS } from "@ovr/live/point/race";
 import { createFakeRaceClock, createHeldModels } from "@tests/point/clock";
-import type { HeldModels } from "@tests/point/clock";
 
 const RATE_LIMITED = "Gemini answer request failed (rate_limited, status 429)";
 
 const REJECTED_KEY = "Gemini rejected the API key (invalid_api_key, status 401)";
 
+const OVERLOADED = "Gemini answer request failed (status 503)";
+
 function start(reserveExtraRequest?: () => boolean) {
   const clock = createFakeRaceClock();
-  const race = createPointingRace(clock);
   const models = createHeldModels();
-  const ask = (held: HeldModels = models) =>
-    race({ apiKey: "key", reserveExtraRequest, attempt: held.attempt });
+  const outcome = raceRequests({ reserveExtraRequest, attempt: models.attempt }, clock);
 
-  return { clock, models, ask };
+  return { clock, models, outcome };
 }
 
-function settle(): Promise<void> {
-  return new Promise((resolve) => {
-    setImmediate(resolve);
-  });
-}
+describe("raceRequests", () => {
+  test("sends the second request only after the delay", () => {
+    const { clock, models } = start();
 
-describe("createPointingRace", () => {
-  test("starts the second model only after the delay", async () => {
-    const { clock, models, ask } = start();
-
-    void ask();
-    clock.advance(SECOND_MODEL_DELAY_IN_MILLISECONDS - 1);
-    expect(models.attempts.map((held) => held.quality)).toEqual(["pointing"]);
+    clock.advance(SECOND_REQUEST_DELAY_IN_MILLISECONDS - 1);
+    expect(models.attempts).toHaveLength(1);
 
     clock.advance(1);
-    expect(models.attempts.map((held) => held.quality)).toEqual(["pointing", "fast"]);
+    expect(models.attempts).toHaveLength(2);
   });
 
-  test("starts the second model as soon as the first fails", async () => {
-    const { models, ask } = start();
-    const outcome = ask();
+  test("sends the second request as soon as the first fails", async () => {
+    const { models, outcome } = start();
 
-    models.attempts[0]?.fail("Gemini answer request failed (status 503)");
-    await settle();
+    models.attempts[0]?.fail(OVERLOADED);
+    await Bun.sleep(1);
     models.attempts[1]?.answer("second");
 
-    expect(await outcome).toMatchObject({
-      answer: "second",
-      model: GEMINI_ANSWER_MODEL,
-      hasStartedSecondModel: true,
-    });
+    expect(await outcome).toMatchObject({ answer: "second", hasStartedSecondRequest: true });
   });
 
   test("keeps the first good answer, aborts the other and ignores it", async () => {
-    const { clock, models, ask } = start();
-    const outcome = ask();
+    const { clock, models, outcome } = start();
 
-    clock.advance(SECOND_MODEL_DELAY_IN_MILLISECONDS);
+    clock.advance(SECOND_REQUEST_DELAY_IN_MILLISECONDS);
     models.attempts[0]?.answer("first");
     models.attempts[1]?.answer("late");
 
     expect(await outcome).toEqual({
       answer: "first",
-      model: GEMINI_POINTING_MODEL,
-      hasStartedSecondModel: true,
+      hasStartedSecondRequest: true,
       seconds: 2.5,
     });
     expect(models.attempts[1]?.signal.aborted).toBe(true);
     expect(models.attempts[0]?.signal.aborted).toBe(false);
   });
 
-  test("waits for the second model when the first fails after it started", async () => {
-    const { clock, models, ask } = start();
-    const outcome = ask();
+  test("waits for the second when the first fails after it was sent", async () => {
+    const { clock, models, outcome } = start();
 
-    clock.advance(SECOND_MODEL_DELAY_IN_MILLISECONDS);
-    models.attempts[0]?.fail("Gemini answer request failed (status 500)");
+    clock.advance(SECOND_REQUEST_DELAY_IN_MILLISECONDS);
+    models.attempts[0]?.fail(OVERLOADED);
     models.attempts[1]?.answer("second");
 
     expect(await outcome).toMatchObject({ answer: "second" });
   });
 
-  test("fails with the last failure when both models fail", async () => {
-    const { models, ask } = start();
-    const outcome = ask();
+  test("fails with the last failure when both fail, without a third request", async () => {
+    const { models, outcome } = start();
 
     models.attempts[0]?.fail("first failed");
-    await settle();
+    await Bun.sleep(1);
     models.attempts[1]?.fail("second failed");
 
-    expect(outcome).rejects.toThrow("second failed");
+    await expect(outcome).rejects.toThrow("second failed");
+    expect(models.attempts).toHaveLength(2);
   });
 
-  test("never starts the second model for a rejected key", async () => {
-    const { clock, models, ask } = start();
-    const outcome = ask();
+  test.each([REJECTED_KEY, RATE_LIMITED])("sends nothing more after %s", async (message) => {
+    const { clock, models, outcome } = start();
 
-    models.attempts[0]?.fail(REJECTED_KEY);
+    models.attempts[0]?.fail(message);
 
-    await expect(outcome).rejects.toThrow("invalid_api_key");
-    clock.advance(SECOND_MODEL_DELAY_IN_MILLISECONDS);
+    await expect(outcome).rejects.toThrow(message);
+    clock.advance(SECOND_REQUEST_DELAY_IN_MILLISECONDS);
     expect(models.attempts).toHaveLength(1);
   });
 
-  test("skips the first model for one minute after a rate limit", async () => {
-    const { clock, models, ask } = start();
-    const outcome = ask();
+  test("reports the rate limit when the second request also fails", async () => {
+    const { clock, models, outcome } = start();
 
-    models.attempts[0]?.fail(RATE_LIMITED);
-    await settle();
-    models.attempts[1]?.answer("second");
-    await outcome;
+    clock.advance(SECOND_REQUEST_DELAY_IN_MILLISECONDS);
+    models.attempts[1]?.fail(RATE_LIMITED);
+    await Bun.sleep(1);
+    models.attempts[0]?.fail(OVERLOADED);
 
-    const paused = createHeldModels();
-
-    void ask(paused);
-    expect(paused.attempts.map((held) => held.quality)).toEqual(["fast"]);
-
-    clock.advance(FIRST_MODEL_PAUSE_IN_MILLISECONDS);
-
-    const later = createHeldModels();
-
-    void ask(later);
-    expect(later.attempts.map((held) => held.quality)).toEqual(["pointing"]);
+    await expect(outcome).rejects.toThrow("rate_limited");
   });
 
-  test("does not start a second request the caller cannot pay for", async () => {
-    const { clock, models, ask } = start(() => false);
-    const outcome = ask();
+  test("does not send a second request the caller cannot pay for", async () => {
+    const { clock, models, outcome } = start(() => false);
 
-    clock.advance(SECOND_MODEL_DELAY_IN_MILLISECONDS);
+    clock.advance(SECOND_REQUEST_DELAY_IN_MILLISECONDS);
     expect(models.attempts).toHaveLength(1);
 
     models.attempts[0]?.fail("first failed");
