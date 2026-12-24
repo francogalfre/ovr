@@ -1,28 +1,18 @@
-import { createRoomStore } from "@/room/store";
 import { Group } from "three";
 
+import type { SketchLookupRequest } from "@ovr/drawing/sketch/schema";
+import type { Viewport } from "@ovr/drawing/screen/schema";
 import type { LiveToolCall, JsonObject } from "@ovr/contracts/live/contract";
-import type { Piece } from "@ovr/contracts/object/scene";
+import { createSceneQueue } from "@ovr/drawing/solid/queue";
+import { BOX_PIECE } from "@ovr/drawing/tests/solid/fakes";
+import { SQUARE_STROKES } from "@ovr/drawing/tests/screen/fakes";
+import { createSolidStore } from "@ovr/drawing/solid/store";
+import { createHarness } from "@ovr/drawing/tests/overlay/harness";
 
+import { createRoomStore } from "@/room/store";
 import { createSearchStore } from "@/find/store";
-import { createSceneQueue } from "@/solid/queue";
-import { createSolidStore } from "@/solid/store";
 import { createTaskStore } from "@/guide/store";
-import type { SketchLookupRequest, ToolDependencies, Viewport } from "@/tools/schema";
-
-import { createHarness } from "@tests/overlay/harness";
-
-export const SQUARE_STROKES = [{ path: "M10 10 H90 V90 H10 Z", color: "white" }] as const;
-
-export const BOX_PIECE: Extract<Piece, { solid: "box" }> = {
-  solid: "box",
-  position: [0, 0, 0],
-  rotation: [0, 0, 0],
-  size: [10, 10, 10],
-  color: "gray",
-  material: "plastic",
-  copies: [],
-};
+import type { ToolDependencies } from "@/tools/schema";
 
 const CAMERA_SOURCE = new Blob();
 

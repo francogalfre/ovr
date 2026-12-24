@@ -37,7 +37,7 @@ Earlier on 2026-12-23, on an 11 object subset and the first version of the cut, 
 | method | mean IoU | time per object | download | license | needs |
 | --- | --- | --- | --- | --- | --- |
 | the box alone | 0.51 | none | 0 | | |
-| color cut in TypeScript (`applications/web/src/contour`) | 0.65, 0.67 with the box fallback | median 70 ms, max 236 ms | 10 kB | ours | no change |
+| color cut in TypeScript (`packages/vision/src/contour`) | 0.65, 0.67 with the box fallback | median 70 ms, max 236 ms | 10 kB | ours | no change |
 | EdgeTAM, fp16 encoder | 0.63 | 1.7 s | 44 MB | Apache 2.0 | `wasm-unsafe-eval` |
 | MediaPipe MagicTouch v1, cropped to the box | 0.63 | 0.12 s | 18 MB | Apache 2.0 | `wasm-unsafe-eval` |
 | MediaPipe MagicTouch v2, cropped to the box | 0.56 | 5.5 s | 45 MB, one file over 25 MiB | Apache 2.0 | `wasm-unsafe-eval` |
@@ -90,7 +90,7 @@ Both needed files are under the 25 MiB asset limit. In headless Chrome under our
 
 The 60 cm assumption is gone. A placed object keeps its `widthInUnits` when the scene scale changes; only the `room` tool `resize` action changes it. `centimeters` is approximate and defaults to 15 cm when missing. The 0.5 m correction makes objects 2.7 times too large on a floor that is the only visible plane, which is the known limit of this rule.
 
-The contact shadow in room screenshots comes from `applications/web/src/solid/node.ts` (`buildContactShadow`), called by `room/node.ts` through `buildSolidNode`; `room/` has no shadow code of its own.
+The contact shadow in room screenshots comes from `packages/drawing/src/solid/node.ts` (`buildContactShadow`), called by `room/node.ts` through `buildSolidNode`; `room/` has no shadow code of its own.
 
 In the whole app, with a simulated provider, a placed object stayed at the same screen position across four loops of the camera path (64 s), also with the camera covered for 6 s in each loop. None of this was run on a phone: tracking with real sensors and a real camera, frame rate, heat, the motion permission prompt and the true size of things are not measured.
 

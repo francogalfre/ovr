@@ -1,6 +1,7 @@
+import type { RoomFailure } from "@ovr/drawing/room/state";
+
 import { CENTER_POINT, SURFACE_SEARCH_INTERVAL_IN_MILLISECONDS } from "@/room/limits";
 import type { RoomCameraRequest, RoomListeners, RoomStream } from "@/room/schema/camera";
-import type { RoomFailure } from "@/room/schema/state";
 import { findSpot } from "@/room/spot";
 
 const ignoreEndedListener = (): void => {};

@@ -1,9 +1,10 @@
 import { Box3, Vector3 } from "three";
 
+import { buildSolidNode, disposeSolidNode } from "@ovr/drawing/solid/node";
+
 import type { RoomNode, RoomPlacement } from "@/room/schema/paint";
 import { buildRoomSign } from "@/room/sign";
 import { buildNameTag } from "@/room/tag";
-import { buildSolidNode, disposeSolidNode } from "@/solid/node";
 
 export function buildRoomNode(placement: RoomPlacement): RoomNode {
   if (placement.isBuilding) {

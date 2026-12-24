@@ -5,10 +5,10 @@ import smiley from "@ovr/contracts/guide/examples/smiley";
 import { GuideSchema } from "@ovr/contracts/guide/schema";
 import { buildGuideTask } from "@ovr/shared/guide/convert";
 import { start } from "@ovr/shared/guide/machine";
+import { pointFound } from "@ovr/drawing/tests/overlay/harness";
 
 import { answerToolCall } from "@/tools/dispatch";
 
-import { pointFound } from "@tests/overlay/harness";
 import { createToolCall, createToolHarness } from "@tests/tools/fakes";
 
 const SALAD = {

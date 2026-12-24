@@ -2,8 +2,7 @@ import type { ReferenceFrame } from "@ovr/contracts/overlay/drawing";
 import type { NormalizedPoint, PixelPoint, PixelSize } from "@ovr/contracts/overlay/schema";
 import type { PointFound } from "@ovr/contracts/point/schema";
 import type { Provider } from "@ovr/contracts/provider/schema";
-
-import type { OverlayCapture, OverlayPointLookup } from "@/overlay/schema";
+import type { OverlayCapture, OverlayPointLookup } from "@ovr/drawing/overlay/schema";
 
 export type SearchClock = {
   now: () => number;

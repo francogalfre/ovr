@@ -1,3 +1,4 @@
+import type { Viewport } from "@ovr/drawing/screen/schema";
 import { requestStepCheck } from "@ovr/live/check/check";
 import { requestPhotoGuide } from "@ovr/live/photo/photo";
 import { createLiveSession } from "@ovr/live/session/factory";
@@ -6,27 +7,28 @@ import { describeMemory } from "@ovr/shared/memory/context";
 import { OBJECT_TOOL_NAME } from "@ovr/shared/tools/object";
 import { INSTRUCTION_DOCUMENTS } from "@ovr/shared/soul/documents";
 import type { LiveToolOutput } from "@ovr/contracts/live/contract";
+import { cutBrowserOutlines } from "@ovr/vision/contour/browser";
+import { addDeviceOutlines } from "@ovr/vision/contour/lookup";
+import { createLibraryLoader } from "@ovr/drawing/library/load";
+import { selectFrameSize } from "@ovr/drawing/overlay/project";
+import { drawingStore } from "@ovr/drawing/overlay/store";
+import { createOverlayPointLookup } from "@ovr/drawing/overlay/tool";
+import { buildSolid, createSceneLookup, createSupportCheck } from "@ovr/drawing/solid/browser";
+import { createSceneQueue } from "@ovr/drawing/solid/queue";
+import { solidStore } from "@ovr/drawing/solid/store";
+import { createReferenceCapture } from "@ovr/vision/tracking/capture";
 
 import { startMicrophone } from "@/audio/microphone";
 import { watchBrowserMicrophone } from "@/audio/browser";
 import { createBrowserCameraCapture } from "@/camera/browser-capture";
-import { cutBrowserOutlines } from "@/contour/browser";
-import { addDeviceOutlines } from "@/contour/lookup";
 import { isShowingLiveVideo } from "@/camera/live";
 import { debugLogs } from "@/debug/client";
 import { createDebugIdentifier } from "@/debug/identifier";
 import { searchStore } from "@/find/store";
 import { taskOwnership, taskStore } from "@/guide/store";
 import { readHeldKeys } from "@/key/held";
-import { createLibraryLoader } from "@/library/load";
 import { memoryStore } from "@/memory/client";
-import { selectFrameSize } from "@/overlay/project";
-import { drawingStore } from "@/overlay/store";
-import { createOverlayPointLookup } from "@/overlay/tool";
 import { roomStore } from "@/room/store";
-import { buildSolid, createSceneLookup, createSupportCheck } from "@/solid/browser";
-import { createSceneQueue } from "@/solid/queue";
-import { solidStore } from "@/solid/store";
 import { answerOnLiveCamera } from "@/session/bound";
 import { browserFetch } from "@/session/fetch";
 import { guardDrawingStore } from "@/session/guard";
@@ -37,8 +39,6 @@ import type {
 } from "@/session/schema";
 import { answerToolCall } from "@/tools/dispatch";
 import { createSketchLookup } from "@/tools/lookup";
-import type { Viewport } from "@/tools/schema";
-import { createReferenceCapture } from "@/tracking/capture";
 
 const DRAWING_DEADLINE_IN_MILLISECONDS = 4000;
 

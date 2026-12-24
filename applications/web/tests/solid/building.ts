@@ -1,8 +1,10 @@
+import { BOX_PIECE } from "@ovr/drawing/tests/solid/fakes";
+
 import type { ToolDependencies } from "@/tools/schema";
 import { answerToolCall } from "@/tools/dispatch";
 import { ANSWER_WITHIN_IN_MILLISECONDS } from "@/solid/tool";
 
-import { BOX_PIECE, createToolHarness } from "@tests/tools/fakes";
+import { createToolHarness } from "@tests/tools/fakes";
 
 export function createSceneBoard() {
   const requests = new Map<string, PromiseWithResolvers<(typeof BOX_PIECE)[]>>();

@@ -1,10 +1,10 @@
 import type { RefObject } from "react";
 
 import type { Logger } from "@ovr/observability/schema";
+import type { RoomPose, RoomVector } from "@ovr/drawing/room/geometry";
 
 import type { CameraStatus } from "@/camera/schema";
 import type { Engine } from "@/room/binding";
-import type { RoomPose, RoomVector } from "@/room/schema/geometry";
 import type { RoomStore } from "@/room/schema/state";
 
 export type RoomTrack = {

@@ -1,5 +1,6 @@
+import type { RoomAnchor } from "@ovr/drawing/room/geometry";
+
 import { addRoomObject, findRoomObjects } from "@/room/register";
-import type { RoomAnchor } from "@/room/schema/geometry";
 import type {
   RoomPlaceholderRequest,
   RoomSceneDependencies,

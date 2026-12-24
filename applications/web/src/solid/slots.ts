@@ -1,9 +1,7 @@
 import type { NormalizedPoint } from "@ovr/contracts/overlay/schema";
 import type { RequestedObject } from "@ovr/contracts/object/schema";
-
-import { normalizeTarget } from "@/overlay/targets";
-import type { RoomView } from "@/room/schema/geometry";
-import type { RoomSlotPlan } from "@/room/schema/scene";
+import { normalizeTarget } from "@ovr/drawing/overlay/targets";
+import type { RoomView } from "@ovr/drawing/room/geometry";
 import type {
   LocatedObjects,
   ObjectRun,
@@ -11,10 +9,12 @@ import type {
   ScreenSlot,
   Slot,
   SlotEntry,
-} from "@/solid/schema";
-import { addSign, openTargetSlot, placeSigns } from "@/solid/signs";
-import { isStillWanted } from "@/solid/wanted";
-import { isScreenPicture, removeScreenPictures } from "@/tools/pictures";
+} from "@ovr/drawing/solid/schema";
+import { addSign, openTargetSlot, placeSigns } from "@ovr/drawing/solid/signs";
+import { isStillWanted } from "@ovr/drawing/solid/wanted";
+import { isScreenPicture, removeScreenPictures } from "@ovr/drawing/screen/pictures";
+
+import type { RoomSlotPlan } from "@/room/schema/scene";
 
 export function listEntries({ callId, objectArguments }: ObjectRun): SlotEntry[] {
   return objectArguments.objects.map((requested, index) => ({

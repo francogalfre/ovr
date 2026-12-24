@@ -1,13 +1,13 @@
 import type { LiveToolOutput } from "@ovr/contracts/live/contract";
 import type { RoomArguments } from "@ovr/contracts/room/schema";
+import { normalizeTarget } from "@ovr/drawing/overlay/targets";
+import type { RoomSpot, RoomView } from "@ovr/drawing/room/geometry";
+import { locateObjectTargets } from "@ovr/drawing/solid/locate";
 
-import { normalizeTarget } from "@/overlay/targets";
 import { selectDestination } from "@/room/destination";
 import { turnToward } from "@/room/spread";
 import { findSpot } from "@/room/spot";
-import type { RoomSpot, RoomView } from "@/room/schema/geometry";
 import type { RoomObject } from "@/room/schema/scene";
-import { locateObjectTargets } from "@/solid/locate";
 import type { ToolDependencies } from "@/tools/schema";
 
 const NO_SURFACE_MESSAGE =

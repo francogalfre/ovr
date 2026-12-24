@@ -1,8 +1,7 @@
 import { MAXIMUM_OBJECT_LABEL_LENGTH } from "@ovr/contracts/object/schema";
 import type { DrawingEntry } from "@ovr/contracts/overlay/drawing";
 import type { NormalizedPoint } from "@ovr/contracts/overlay/schema";
-
-import { normalizeTarget } from "@/overlay/targets";
+import { normalizeTarget } from "@ovr/drawing/overlay/targets";
 import type {
   FillRequest,
   ObjectRun,
@@ -13,9 +12,9 @@ import type {
   Slot,
   Solid,
   TargetSlot,
-} from "@/solid/schema";
-import { isStillWanted } from "@/solid/wanted";
-import { placeSketches } from "@/tools/place";
+} from "@ovr/drawing/solid/schema";
+import { isStillWanted } from "@ovr/drawing/solid/wanted";
+import { placeSketches } from "@ovr/drawing/screen/place";
 
 const TARGET_SIDE_RATIOS = { small: 0.12, medium: 0.18, large: 0.26 } as const;
 

@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
 
 import type { PointResponse } from "@ovr/contracts/point/schema";
+import { pointFound } from "@ovr/drawing/tests/overlay/harness";
 
 import { createSceneBoard, startShow } from "@tests/solid/building";
-import { pointFound } from "@tests/overlay/harness";
 
 describe("older and newer pictures", () => {
   test("opens the signs on screen before looking for targets", async () => {

@@ -4,13 +4,11 @@ import { createRecordBuffer } from "@ovr/observability/buffer";
 import { createObservability } from "@ovr/observability/logger";
 import { EMPTY_LOG_CONTEXT } from "@ovr/observability/schema";
 import type { ObservabilityRecord, SpanRecord } from "@ovr/observability/schema";
-
-import { answerOverlayToolCall, createOverlayPointLookup } from "@/overlay/tool";
-import type { OverlayToolDependencies } from "@/overlay/schema";
-import { createDrawingStore } from "@/overlay/store";
+import { answerOverlayToolCall, createOverlayPointLookup } from "@ovr/drawing/overlay/tool";
+import type { OverlayToolDependencies } from "@ovr/drawing/overlay/schema";
+import { createDrawingStore } from "@ovr/drawing/overlay/store";
 import type { LiveToolCall } from "@ovr/contracts/live/contract";
-
-import { API_KEY, createFakeGateway } from "@tests/point/fakes";
+import { API_KEY, createFakeGateway } from "@ovr/drawing/tests/point/fakes";
 
 const TOOL_CALL: LiveToolCall = {
   callId: "call-1",

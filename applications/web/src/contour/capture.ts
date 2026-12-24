@@ -1,12 +1,12 @@
 import type { ReferenceFrame } from "@ovr/contracts/overlay/drawing";
 import { OVERLAY_CAPTURE_WIDTH_IN_PIXELS } from "@ovr/contracts/overlay/limits";
+import { CORRECTION_VIEW_WIDTH_IN_PIXELS } from "@ovr/vision/contour/limits";
+import type { CorrectionCapture, CorrectionFrame } from "@ovr/vision/contour/schema";
+import { encodeImage } from "@ovr/drawing/overlay/encode";
+import { grayFrameFromImageData } from "@ovr/vision/tracking/gray";
+import { TRACKING_FRAME_WIDTH_IN_PIXELS } from "@ovr/vision/tracking/limits";
 
 import { createBrowserCameraCapture } from "@/camera/browser-capture";
-import { CORRECTION_VIEW_WIDTH_IN_PIXELS } from "@/contour/limits";
-import type { CorrectionCapture, CorrectionFrame } from "@/contour/schema";
-import { encodeImage } from "@/overlay/encode";
-import { grayFrameFromImageData } from "@/tracking/gray";
-import { TRACKING_FRAME_WIDTH_IN_PIXELS } from "@/tracking/limits";
 
 function readCanvas(
   canvas: HTMLCanvasElement,

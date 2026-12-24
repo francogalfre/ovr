@@ -1,11 +1,11 @@
 import type { Object3D, PerspectiveCamera, Scene, Sprite, WebGLRenderer } from "three";
 
 import type { PixelSize } from "@ovr/contracts/overlay/schema";
+import type { RoomPose, RoomVector } from "@ovr/drawing/room/geometry";
+import type { SolidNode } from "@ovr/drawing/solid/schema";
 
-import type { RoomPose, RoomVector } from "@/room/schema/geometry";
 import type { RoomSceneDependencies } from "@/room/schema/scene";
 import type { RoomStore } from "@/room/schema/state";
-import type { SolidNode } from "@/solid/schema";
 
 export type RoomPlacement = {
   id: string;

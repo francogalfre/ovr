@@ -1,3 +1,5 @@
+import type { RoomView } from "@ovr/drawing/room/geometry";
+
 import {
   CLOSE_SURFACE_DISTANCE_IN_METERS,
   CLOSE_SURFACE_HEIGHT_IN_METERS,
@@ -5,7 +7,6 @@ import {
   MINIMUM_ROOM_POINT_COUNT,
   RAISED_SURFACE_RATIO,
 } from "@/room/limits";
-import type { RoomView } from "@/room/schema/geometry";
 
 export function selectUnitsPerMeter(view: RoomView, surfaceHeight: number): number {
   const isCloseSurface = Math.abs(surfaceHeight) <= CLOSE_SURFACE_HEIGHT_IN_METERS;

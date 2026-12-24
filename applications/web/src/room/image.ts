@@ -1,7 +1,6 @@
 import { NORMALIZED_COORDINATE_MAXIMUM } from "@ovr/contracts/overlay/limits";
-
-import { computeProjectionMetrics } from "@/overlay/project";
-import type { CanvasPoint, ImagePointRequest } from "@/room/schema/geometry";
+import { computeProjectionMetrics } from "@ovr/drawing/overlay/project";
+import type { CanvasPoint, ImagePointRequest } from "@ovr/drawing/room/geometry";
 
 export function toCanvasPoint({ point, videoSize, canvasSize }: ImagePointRequest): CanvasPoint {
   const metrics = computeProjectionMetrics({ canvasSize, videoSize, isMirrored: false });

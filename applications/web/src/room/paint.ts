@@ -1,9 +1,10 @@
 import { DirectionalLight, HemisphereLight, PerspectiveCamera, Scene, WebGLRenderer } from "three";
 
-import { buildRoomNode, disposeRoomNode, positionRoomNode } from "@/room/node";
-import type { RoomPose } from "@/room/schema/geometry";
-import type { PainterState, RoomNode, RoomPainter, RoomPlacement } from "@/room/schema/paint";
+import type { RoomPose } from "@ovr/drawing/room/geometry";
 import type { PixelSize } from "@ovr/contracts/overlay/schema";
+
+import { buildRoomNode, disposeRoomNode, positionRoomNode } from "@/room/node";
+import type { PainterState, RoomNode, RoomPainter, RoomPlacement } from "@/room/schema/paint";
 
 const TAG_HEIGHT_IN_CANVAS_PIXELS = 56;
 

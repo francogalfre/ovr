@@ -1,8 +1,8 @@
 import type { Drawing, DrawingStore } from "@ovr/contracts/overlay/drawing";
+import { assignInks } from "@ovr/drawing/overlay/ink";
+import { normalizeTarget } from "@ovr/drawing/overlay/targets";
 
 import type { Marking, SearchOutcome } from "@/find/schema";
-import { assignInks } from "@/overlay/ink";
-import { normalizeTarget } from "@/overlay/targets";
 
 const FIND_MARK_PREFIX = "find-";
 

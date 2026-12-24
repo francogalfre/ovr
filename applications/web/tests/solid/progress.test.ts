@@ -1,11 +1,14 @@
 import { describe, expect, test } from "bun:test";
+
 import { Group } from "three";
+
+import { PENDING_STROKES, PENDING_TEXT } from "@ovr/drawing/solid/signs";
+import { BOX_PIECE } from "@ovr/drawing/tests/solid/fakes";
 
 import type { ToolDependencies } from "@/tools/schema";
 import { answerToolCall } from "@/tools/dispatch";
-import { PENDING_STROKES, PENDING_TEXT } from "@/solid/signs";
 
-import { BOX_PIECE, createToolCall, createToolHarness } from "@tests/tools/fakes";
+import { createToolCall, createToolHarness } from "@tests/tools/fakes";
 import { startShow } from "@tests/solid/building";
 
 const FRAME = {
