@@ -92,7 +92,7 @@ The tokens live in `applications/web/src/styles/global.css` as Tailwind theme va
 Home is one centered column, at most 320 px wide, with 24 px side padding, safe areas and Umbra background. It is vertically centered in the dynamic viewport height and has no header bar, cards, section borders or language control on screen. From top to bottom:
 
 - The full grained logo with an empty alt, followed 12 px later by the title "Ovr" as h1: 28 px, weight 500, letter spacing -0.02em.
-- One 15 px Gris sentence, centered, at most two lines. Spanish: "Apuntá la cámara y preguntá. Ovr te lo muestra." English: "Point your camera and ask. Ovr shows you."
+- One 15 px Gris sentence, centered, at most two lines. Spanish: "Apuntá la cámara y preguntá. Ovr te dibuja qué hacer." English: "Point your camera and ask. Ovr draws what to do."
 - After 32 px, one 44 px pill as wide as the column with a 1 px Gris border at 50 percent and two equal halves: Gemini and GPT. Text is centered in each half, Gris for the unselected one; the selected half is filled with Corona at 12 percent, inset 3 px inside the border, with Corona text. The language choice in the options sheet uses the same pill.
 - The tagline uses `text-wrap: balance` so no line is a single word at 390, 375 or 1280 px.
 - After 12 px, a 48 px key field pill with a visually hidden label, password type, 16 px text and the placeholder for the provider. While empty, a small "Conseguir" or "Get one" link sits inside it on the right and opens the provider key page in a new tab. Once something is typed, the link gives way to one small line under the field: an off-by-default checkbox "Recordar en este dispositivo" or "Remember on this device".
@@ -118,11 +118,27 @@ Ovr talks like a friend who knows how to do it and has busy hands.
 - Never paragraphs, never "great question", no exclamation marks in text.
 - When unsure, say so and ask.
 
-## Taglines
+## How Ovr talks about itself
 
-- Main, English: "Don't tell me. Show me."
-- Alternative: "Every manual, alive."
-- Spanish: "No te lo explica. Te lo muestra."
+The promise, on the link preview, README, manifest and context: "El copiloto que te dibuja qué hacer." and "The copilot that draws what to do." The home line and the page description say how: point the camera and ask.
+
+- Each language is written on its own, not translated. Spanish is Rioplatense.
+- Say: copiloto, dibuja, marca, señala, preguntá, mostrale, cámara. copilot, draw, mark, point, ask, show, camera.
+- Name the thing: the screw, the knob, the key. Not "objects" or "content".
+- Avoid: AI, assistant, revolutionary, seamless, unlock, smart, magic, vision, multimodal, pairs of opposites, exclamation marks.
+
+A picture shows:
+
+- A real photo of an everyday task, license recorded and credited, no readable personal data, no faces.
+- Marks rendered by `packages/drawing/src/overlay`, never redrawn by hand, on the exact part.
+- At most two marks, white and one ink. No invented interface. It says that the marks were placed on a photo.
+
+Not claimed until tried on a real phone with a real model:
+
+- Checking steps, reading a manual photo, keeping 3D objects in the room, memory, finding things.
+- Anything about OpenAI, speed, accuracy or how well marks follow.
+- Pointing arrows: tried only in headless Chrome. Corners: also one live Gemini session in headless Chrome (2026-12-24), never on a phone.
+- That it is free: the Gemini free tier is small and has age and region limits.
 
 ## Writing for this repository
 
