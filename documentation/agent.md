@@ -9,7 +9,9 @@ This file is about the product agent. The rules for coding agents working on thi
 1. The user presses the microphone. The browser opens the live session with the selected provider, Gemini or OpenAI, directly with the user's own key.
 2. The live model listens to the audio and receives the camera video (Gemini gets about one frame per second). It answers by voice and calls tools when it needs them.
 3. When it calls `overlay`, the browser takes a fresh high resolution frame, asks the pointing model for the point, and draws the mark and tracks it on every frame.
-4. Tools do not block the voice. Ovr keeps talking while the mark is computed.
+4. Before a tool that looks at the camera, Ovr says two or three words. `overlay` answers within 3 seconds: what is not located yet comes back as `stillLooking` and appears by itself, unless the screen was cleared, the camera changed, the conversation stopped or a newer call marked the same thing. A late miss shows a short notice. The model never says a thing is marked until a result says it was drawn.
+5. A pointing request to Gemini that is slow (2.5 s) or fails is sent once more, never after a rejected key or a rate limit.
+6. A connection that fails to start for the network, a 5xx or an unreadable answer is tried once more after 700 ms, with no message.
 
 ## Tools
 
@@ -17,7 +19,7 @@ In version 1, every tool runs in the browser. Tool names in the code are English
 
 | tool | what it does |
 | --- | --- |
-| `overlay` | Draws on objects the camera sees: box (four corners, the default), arrow (at one target or from one to another), ring, outline and label items, plus free geometry shapes whose lines and paths can carry an arrow head. An outline is cut on the device from the box of the pointing request and falls back to a box. An item takes an optional `color`; anything not drawn is answered with the reason |
+| `overlay` | Draws on objects the camera sees: box (four corners, the default), arrow (at one target or from one to another), ring, outline and label items, plus free geometry shapes whose lines and paths can carry an arrow head. An outline is cut on the device from the box of the pointing request and falls back to a box. An item takes an optional `color`; anything not drawn is answered with the reason. A new mark on a thing already marked replaces it, easing like a corrected outline. The corners of a box that runs off the screen stay on the part that shows |
 | `find` | Looks for 1 to 3 things on fresh frames while the user pans, with the pointing model, and marks the first that appears with a ring and its name |
 | `sketch` | Draws up to six things from ideas as line drawings: ready ones by emoji, the rest with one answer model request |
 | `object` | Shows any thing in 3D, up to six at once: a ready model when the name is exactly that thing, the rest built from solids, one answer model request each, with a sketch as fallback; each shows when ready, on screen, on a spot or above a thing the camera sees. The call answers within about 3 seconds with what is still being built. With `fromCamera` the current frame goes with the request |

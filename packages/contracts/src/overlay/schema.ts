@@ -144,4 +144,5 @@ export type OverlayOutput = {
   reason?: string;
   error?: string;
   droppedFigureCount?: number;
+  stillLooking?: string[];
 };

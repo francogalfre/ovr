@@ -227,3 +227,27 @@ describe("requestGeminiAnswer", () => {
     ).toMatchObject({ fields: { model: GEMINI_ANSWER_MODEL } });
   });
 });
+
+describe("requestGeminiAnswer for a hedged request", () => {
+  test("leaves a 503 to the second request instead of sending it again", async () => {
+    const { fetcher, urls } = createFetch(async () => createEnvelope("{}", 503));
+
+    await captureError(requestGeminiAnswer(createRequest(fetcher, { isHedged: true })));
+
+    expect(urls).toHaveLength(1);
+  });
+
+  test("says it was superseded when the other request answered first", async () => {
+    const controller = new AbortController();
+    const { fetcher } = createFetch(async () => {
+      controller.abort();
+
+      throw new DOMException("Aborted", "AbortError");
+    });
+    const request = createRequest(fetcher, { isHedged: true, signal: controller.signal });
+
+    const failure = await captureError(requestGeminiAnswer(request));
+
+    expect(failure.message).toBe("Gemini answer request failed (superseded)");
+  });
+});

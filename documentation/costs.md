@@ -7,7 +7,7 @@ What a session costs on the user's own key. Every price and limit on this page w
 | job | Gemini | OpenAI |
 | --- | --- | --- |
 | Live voice and video | `gemini-live-1` | `gpt-live-1.2`, which delegates tool work to `gpt-6-luna` |
-| Pointing and step checks | `gemini-3.5-flash-lite` | `gpt-6-luna` |
+| Pointing and step checks | `gemini-3.5-flash-lite`, sent twice when slow or failed | `gpt-6-luna` |
 | Sketches with no ready drawing | `gemini-helium`, then `gemini-3.5-flash-lite` as rescue | `gpt-6-luna` |
 
 The ids are in `packages/gemini/src/limits.ts` and `packages/openai/src/limits.ts`. Ready drawings and diagrams make no model request.
@@ -61,7 +61,7 @@ All of these are estimates, chosen to make the arithmetic repeatable.
 
 Estimates, not measured. One `check_step` is one request to the pointing model with one frame: about 1,620 input tokens on Gemini and 1,500 on OpenAI (the frame plus the prompt) and 200 output.
 
-- Gemini: 1,620 x $0.30 / 1M + 200 x $2.50 / 1M = $0.0010. A retried 503 can double it.
+- Gemini: 1,620 x $0.30 / 1M + 200 x $2.50 / 1M = $0.0010. A second request, when the first is slow or fails, can double it.
 - OpenAI: 1,500 x $0.10 / 1M + 200 x $0.50 / 1M = $0.00025, plus the delegation that calls the tool, $0.00075 with the camera.
 
 Ten checks cost about $0.01 on either provider. The session totals below do not include checks, and the live turn that reads the result is billed as any other turn.
@@ -70,7 +70,7 @@ Ten checks cost about $0.01 on either provider. The session totals below do not 
 
 Estimates from list prices, not measured. One `find` call makes at most 6 pointing requests, and no more than 15 are made in any 30 seconds, so a session that keeps searching can reach 30 a minute. A still camera makes 2 in a full call.
 
-- Gemini: 1 to 6 x $0.0010 = $0.001 to $0.006 per call, at most $0.018 for 3 calls. A retried 503 can double it.
+- Gemini: 1 to 6 x $0.0010 = $0.001 to $0.006 per call, at most $0.018 for 3 calls. A second request for a slow one counts against the 6.
 - OpenAI: 1 to 6 x $0.00025 = $0.00025 to $0.0015 per call, at most $0.0045 for 3 calls, plus one delegation per call, $0.00075 with the camera.
 
 A request still in flight when the call ends is billed. Free tier limits for `gemini-3.5-flash-lite` were not found, so how soon a search meets them is unknown. The session totals below do not include searches.
@@ -93,7 +93,7 @@ Per minute, counting each minute once:
 
 Calls outside the live session:
 
-- Pointing: 1,620 x $0.30 / 1M + 200 x $2.50 / 1M = $0.0010.
+- Pointing: 1,620 x $0.30 / 1M + 200 x $2.50 / 1M = $0.0010. A second request is not counted below.
 - Sketch: 1,000 x $1.50 / 1M + 2,000 x $7.50 / 1M = $0.0165.
 
 The **low** figure counts each minute once. The **high** figure bills the whole history again on each of the 3 turns per minute, with no caching and no compaction, capped at the 131,072 input tokens of the [model](https://aistudio.google.com/docs/models/gemini-live-1). A real bill should fall between them. Where is not known: cached tokens are discounted 95% and the compaction size is not published.

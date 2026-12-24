@@ -80,3 +80,32 @@ describe("renderBox", () => {
     expect(surface.texts[0]?.y).toBeCloseTo(500 - 106 * Math.SQRT2 - 20, 5);
   });
 });
+
+function shownFrom(box: BoxDrawing["box"], turn = 0): { x: number; y: number }[] {
+  return cornersOf({ ...SQUARE, box, turn });
+}
+
+function isInside({ x, y }: { x: number; y: number }): boolean {
+  return x >= 12 && x <= 988 && y >= 12 && y <= 988;
+}
+
+describe("renderBox at the edge of the screen", () => {
+  test.each([
+    ["left", { x: -100, y: 400, width: 300, height: 200 }],
+    ["right", { x: 800, y: 400, width: 300, height: 200 }],
+    ["top", { x: 400, y: -100, width: 200, height: 300 }],
+    ["bottom", { x: 400, y: 800, width: 200, height: 300 }],
+  ])("shows four corners on screen when the box leaves at the %s", (_side, box) => {
+    const corners = shownFrom(box);
+    const turned = shownFrom(box, 0.4);
+
+    expect(corners).toHaveLength(4);
+    expect(corners.every(isInside)).toBe(true);
+    expect(turned).toHaveLength(4);
+    expect(turned.every(isInside)).toBe(true);
+  });
+
+  test("shows nothing for a box fully out of view", () => {
+    expect(shownFrom({ x: 1200, y: 400, width: 200, height: 200 })).toEqual([]);
+  });
+});

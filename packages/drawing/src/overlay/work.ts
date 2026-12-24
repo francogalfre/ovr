@@ -44,7 +44,7 @@ function isOutlineMorphing(
 
   return (
     morph !== undefined &&
-    entry.drawing.kind === "outline" &&
+    (entry.drawing.kind === "outline" || entry.drawing.kind === "box") &&
     entry.isVisible &&
     !prefersReducedMotion &&
     nowInMilliseconds < morph.startedAtInMilliseconds + OUTLINE_MORPH_IN_MILLISECONDS

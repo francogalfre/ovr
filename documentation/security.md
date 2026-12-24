@@ -54,7 +54,7 @@ Read on 2026-12-22. The provider's page wins over this summary.
 | The frame of a page, recipe or table to read | to `gemini-helium`, then `gemini-3.5-flash-lite` if it fails | to `gpt-6-luna` |
 | Instructions, tool calls, sketch requests | to Google | to OpenAI |
 
-Nothing passes through an Ovr server.
+Nothing passes through an Ovr server. `gemini-robotics-er-2-preview` was rejected for pointing (2026-12-24): its privacy notice requires the consent of every identifiable person near the camera.
 
 ### Gemini API, free tier
 

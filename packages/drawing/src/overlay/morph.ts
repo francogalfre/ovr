@@ -1,4 +1,4 @@
-import type { OutlineDrawing, OutlineMorph } from "@ovr/contracts/overlay/drawing";
+import type { BoxDrawing, OutlineDrawing, OutlineMorph } from "@ovr/contracts/overlay/drawing";
 import type { NormalizedPoint } from "@ovr/contracts/overlay/schema";
 
 import { OUTLINE_MORPH_IN_MILLISECONDS } from "@ovr/drawing/overlay/limits";
@@ -145,4 +145,38 @@ export function morphOutline(
   const progress = ease(elapsedInMilliseconds / OUTLINE_MORPH_IN_MILLISECONDS);
 
   return { ...drawing, points: interpolate(from, to, progress) };
+}
+
+export function morphBox(
+  drawing: BoxDrawing,
+  morph: OutlineMorph,
+  nowInMilliseconds: number,
+  prefersReducedMotion: boolean,
+): BoxDrawing {
+  const elapsedInMilliseconds = nowInMilliseconds - morph.startedAtInMilliseconds;
+  const [first, last] = morph.points;
+  const isOver = elapsedInMilliseconds >= OUTLINE_MORPH_IN_MILLISECONDS;
+
+  if (prefersReducedMotion || isOver || first === undefined || last === undefined) {
+    return drawing;
+  }
+
+  const progress = ease(Math.max(elapsedInMilliseconds / OUTLINE_MORPH_IN_MILLISECONDS, 0));
+  const { x, y, width, height } = drawing.box;
+  const [start, end] = interpolate(
+    [first, last],
+    [
+      { x, y },
+      { x: x + width, y: y + height },
+    ],
+    progress,
+  );
+
+  if (start === undefined || end === undefined) {
+    return drawing;
+  }
+
+  const box = { x: start.x, y: start.y, width: end.x - start.x, height: end.y - start.y };
+
+  return { ...drawing, box };
 }

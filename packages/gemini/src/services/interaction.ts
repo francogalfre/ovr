@@ -3,6 +3,7 @@ import { redactUrl } from "@ovr/observability/redact";
 import type { Logger, Span } from "@ovr/observability/schema";
 
 import type { JsonObject } from "@ovr/contracts/live/contract";
+import { sendOnceMore } from "@ovr/contracts/live/retry";
 import {
   GEMINI_INTERACTIONS_URL,
   GEMINI_LIVE_MODEL,
@@ -21,10 +22,16 @@ export async function createInteraction(
   logger?: Logger,
 ): Promise<string> {
   const log = (logger ?? NOOP_LOGGER).withScope("gemini");
+  const post = { apiKey, body, requestFetch, signal };
+
+  return sendOnceMore(() => attemptInteraction(post, log), { signal });
+}
+
+async function attemptInteraction(post: InteractionPost, log: Logger): Promise<string> {
   const span = log.span("gemini.interaction", { url: redactUrl(GEMINI_INTERACTIONS_URL) });
 
   try {
-    const response = await postInteraction({ apiKey, body, requestFetch, signal });
+    const response = await postInteraction(post);
     const interactionId = await readInteractionId(response, span);
 
     span.end({ status: response.status, interactionId });

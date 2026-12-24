@@ -12,6 +12,7 @@
     "./point/outline": "./src/point/outline.ts",
     "./point/prompt": "./src/point/prompt.ts",
     "./point/point": "./src/point/point.ts",
+    "./point/race": "./src/point/race.ts",
     "./point/format": "./src/point/format.ts",
     "./point/schema": "./src/point/schema.ts",
     "./provider/answer": "./src/provider/answer.ts",

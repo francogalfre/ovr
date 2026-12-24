@@ -65,3 +65,16 @@ export type StepCheckRequest = StepCheckInput & {
   timeoutInMilliseconds?: number | undefined;
   logger?: Logger | undefined;
 };
+
+export type CheckedAnswer = {
+  check: StepCheck;
+  hasStartedSecondRequest?: boolean;
+  seconds?: number;
+};
+
+export type CheckAsked = {
+  signal: AbortSignal | undefined;
+  timeoutInMilliseconds: number;
+  logger: Logger;
+  parentSpanId: string | null;
+};

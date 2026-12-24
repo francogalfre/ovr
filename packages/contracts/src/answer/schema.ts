@@ -16,6 +16,8 @@ export type AnswerRequest = {
   timeoutInMilliseconds: number;
   logger?: Logger | undefined;
   parentSpanId?: string | null | undefined;
+  signal?: AbortSignal | undefined;
+  isHedged?: boolean | undefined;
 };
 
 export type AnswerService = (request: AnswerRequest) => Promise<string>;

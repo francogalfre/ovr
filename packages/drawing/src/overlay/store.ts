@@ -4,7 +4,6 @@ import type {
   DrawingStore,
   ReferenceFrame,
 } from "@ovr/contracts/overlay/drawing";
-import type { NormalizedPoint } from "@ovr/contracts/overlay/schema";
 import type { FigureColor } from "@ovr/contracts/overlay/figures";
 
 import type { DrawingStoreState } from "@ovr/drawing/overlay/contract";
@@ -12,7 +11,7 @@ import {
   DRAWING_FADE_OUT_IN_MILLISECONDS,
   DRAWING_LIFETIME_IN_MILLISECONDS,
 } from "@ovr/drawing/overlay/limits";
-import { swingBox } from "@ovr/drawing/overlay/swing";
+import { changeVisibility, replaceDrawing } from "@ovr/drawing/overlay/transition";
 
 function notifyListeners(state: DrawingStoreState): void {
   for (const listener of state.listeners) {
@@ -23,56 +22,6 @@ function notifyListeners(state: DrawingStoreState): void {
 function setEntries(state: DrawingStoreState, nextEntries: readonly DrawingEntry[]): void {
   state.entries = nextEntries;
   notifyListeners(state);
-}
-
-function changeVisibility(
-  entry: DrawingEntry,
-  isVisible: boolean,
-  nowInMilliseconds: number,
-): DrawingEntry {
-  if (entry.isVisible === isVisible) {
-    return entry;
-  }
-
-  return { ...entry, isVisible, visibilityChangedAtInMilliseconds: nowInMilliseconds };
-}
-
-function replaceDrawing(
-  entry: DrawingEntry,
-  drawing: Drawing,
-  nowInMilliseconds: number,
-  shouldMorph: boolean,
-): DrawingEntry {
-  const visible = changeVisibility(entry, true, nowInMilliseconds);
-
-  if (drawing.kind === "box") {
-    return swingBox(visible, drawing, nowInMilliseconds);
-  }
-
-  const replaced = { ...visible, drawing };
-
-  if (!shouldMorph || entry.drawing.kind !== "outline" || drawing.kind !== "outline") {
-    return replaced;
-  }
-
-  if (areRingsEqual(entry.drawing.points, drawing.points)) {
-    return replaced;
-  }
-
-  return {
-    ...replaced,
-    morph: { points: entry.drawing.points, startedAtInMilliseconds: nowInMilliseconds },
-  };
-}
-
-function areRingsEqual(
-  first: readonly NormalizedPoint[],
-  second: readonly NormalizedPoint[],
-): boolean {
-  return (
-    first.length === second.length &&
-    first.every((point, index) => point.x === second[index]?.x && point.y === second[index]?.y)
-  );
 }
 
 function addDrawing(
@@ -184,6 +133,19 @@ function keepDrawing(state: DrawingStoreState, id: string): void {
   );
 }
 
+function renewDrawing(state: DrawingStoreState, id: string): void {
+  const expiresAtInMilliseconds = state.clock() + DRAWING_LIFETIME_IN_MILLISECONDS;
+
+  setEntries(
+    state,
+    state.entries.map((entry) =>
+      entry.drawing.id === id && entry.expiresAtInMilliseconds !== null
+        ? { ...entry, expiresAtInMilliseconds }
+        : entry,
+    ),
+  );
+}
+
 function removeDrawing(state: DrawingStoreState, id: string): void {
   const hasMatchingDrawing = state.entries.some((entry) => entry.drawing.id === id);
 
@@ -268,6 +230,7 @@ export function createDrawingStore(clock: () => number): DrawingStore {
     recolorDrawing: (id: string, color: FigureColor) => recolorDrawing(state, id, color),
     hideDrawing: (id: string) => hideDrawing(state, id),
     keepDrawing: (id: string) => keepDrawing(state, id),
+    renewDrawing: (id: string) => renewDrawing(state, id),
     removeDrawing: (id: string) => removeDrawing(state, id),
     clearDrawings: () => clearDrawings(state),
     removeExpiredDrawings: (nowInMilliseconds: number) =>
