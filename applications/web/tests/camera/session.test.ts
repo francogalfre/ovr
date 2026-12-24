@@ -96,4 +96,42 @@ describe("openCameraPreview", () => {
 
     expect(reportedStatuses).toEqual(["insecure"]);
   });
+
+  test("shows a camera stream started in the tap without asking again", async () => {
+    const stream = createFakeCameraStream();
+    const reportedStatuses: CameraStatus[] = [];
+    const shownStreams: FakeCameraStream[] = [];
+
+    const closeCameraPreview = openCameraPreview({
+      mediaDevices: undefined,
+      choice: USER_CAMERA,
+      startedCamera: Promise.resolve({ isReady: true, stream }),
+      showStream: (shownStream) => shownStreams.push(shownStream),
+      reportStatus: (status) => reportedStatuses.push(status),
+    });
+
+    await waitForPendingPromises();
+
+    expect(shownStreams).toEqual([stream]);
+    expect(reportedStatuses).toEqual(["starting", "live"]);
+
+    closeCameraPreview();
+    expect(stream.tracks.every((track) => track.isStopped)).toBe(true);
+  });
+
+  test("reports a failure from a camera started in the tap", async () => {
+    const reportedStatuses: CameraStatus[] = [];
+
+    openCameraPreview({
+      mediaDevices: undefined,
+      choice: USER_CAMERA,
+      startedCamera: Promise.resolve({ isReady: false, status: "denied" }),
+      showStream: () => {},
+      reportStatus: (status) => reportedStatuses.push(status),
+    });
+
+    await waitForPendingPromises();
+
+    expect(reportedStatuses).toEqual(["starting", "denied"]);
+  });
 });

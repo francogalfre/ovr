@@ -8,7 +8,7 @@ import { selectPreferenceMessages } from "@/preference/messages";
 
 const PROVIDER_CHOICES: readonly Choice<Provider>[] = [
   { value: "gemini", label: "Gemini" },
-  { value: "openai", label: "OpenAI" },
+  { value: "openai", label: "GPT" },
 ];
 
 export type ProviderControlProps = {

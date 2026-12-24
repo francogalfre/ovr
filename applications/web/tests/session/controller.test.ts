@@ -137,7 +137,7 @@ describe("createSessionController", () => {
     expect(harness.events).toEqual(["start", "error"]);
   });
 
-  test("stays stopped when the provider closes during connect", async () => {
+  test("fails without connecting when the provider closes during connect", async () => {
     const session = createFakeLiveSession();
     const harness = createSessionHarness(
       {},
@@ -146,7 +146,7 @@ describe("createSessionController", () => {
 
     await createSessionController(harness.dependencies).start(SETTINGS);
 
-    expect(harness.events).toEqual(["start", "stop"]);
+    expect(harness.events).toEqual(["start", "error"]);
     expect(harness.microphone.isStopped).toBe(true);
   });
 

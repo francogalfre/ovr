@@ -67,14 +67,14 @@ function abandonSession(resources: SessionResources, dependencies: SessionDepend
   dependencies.forgetSearchView();
 }
 
-function resetCaption(dependencies: SessionDependencies): void {
-  dependencies.showCaption("");
+function resetMessages(dependencies: SessionDependencies): void {
+  dependencies.showNotice("");
   dependencies.showFailure(null);
 }
 
 function stopSession(resources: SessionResources, dependencies: SessionDependencies): void {
   abandonSession(resources, dependencies);
-  resetCaption(dependencies);
+  resetMessages(dependencies);
   dependencies.clearDrawings();
   dependencies.dispatch("stop");
 }
@@ -89,6 +89,26 @@ function failSession(
   dependencies.dispatch("error");
 }
 
+function dropSession(resources: SessionResources, dependencies: SessionDependencies): void {
+  dependencies.clearDrawings();
+  failSession(resources, dependencies, "dropped");
+}
+
+function failLiveSession(
+  resources: SessionResources,
+  dependencies: SessionDependencies,
+  failure: SessionFailure,
+): void {
+  const isConnected = resources.redrawStep !== null;
+
+  if (isConnected && failure === "generic") {
+    dropSession(resources, dependencies);
+    return;
+  }
+
+  failSession(resources, dependencies, failure);
+}
+
 async function startSession(
   resources: SessionResources,
   dependencies: SessionDependencies,
@@ -98,7 +118,7 @@ async function startSession(
 
   const attempt = resources.attempt;
 
-  resetCaption(dependencies);
+  resetMessages(dependencies);
   dependencies.clearDrawings();
   dependencies.dispatch("start");
 
@@ -198,8 +218,8 @@ function openSession(
       sessionId,
       dependencies,
       isCurrentSession: () => resources.liveSession === liveSession,
-      fail: (failure) => failSession(resources, dependencies, failure),
-      end: () => stopSession(resources, dependencies),
+      fail: (failure) => failLiveSession(resources, dependencies, failure),
+      end: () => dropSession(resources, dependencies),
     }),
   );
 

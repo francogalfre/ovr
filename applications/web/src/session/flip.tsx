@@ -26,7 +26,7 @@ export function FlipButton({ isBusy, label, onPress }: FlipButtonProps): ReactEl
         strokeLinejoin="round"
         aria-hidden="true"
         focusable="false"
-        className="size-5"
+        className="size-6"
       >
         <path d="M20 11a8 8 0 0 0-14-4L4 9" />
         <path d="M4 4v5h5" />

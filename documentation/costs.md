@@ -141,7 +141,7 @@ Recommendation: keep Gemini as the preselected provider, because it has a free t
 | Gemini | Gemini (tiene plan gratuito) | Gemini (has a free tier) |
 | OpenAI | OpenAI (se paga por minuto) | OpenAI (paid per minute) |
 
-The notice the key screen shows is described in [security.md](./security.md#notice-before-the-first-session).
+The notice the home screen and options sheet show is described in [security.md](./security.md#notice-before-the-first-session).
 
 ## Not verified
 

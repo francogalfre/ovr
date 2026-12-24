@@ -9,152 +9,131 @@ import type { SessionControlsProps } from "@/session/controls";
 function renderControls(overrides: Partial<SessionControlsProps> = {}): string {
   return renderToStaticMarkup(
     createElement(SessionControls, {
-      state: "idle",
-      caption: "",
+      state: "listening",
+      error: "",
       notice: "",
-      isCameraEnabled: false,
+      isSendingVideo: true,
       isCameraPaused: false,
+      isCameraEnabled: true,
       isCameraStarting: false,
-      hasCamera: true,
       canSwitchCamera: false,
       isMuted: false,
       isOnline: true,
       language: "es-AR",
       provider: "gemini",
-      room: { isSupported: false, isOn: false, status: "off", failure: null, toggle: () => {} },
-      onToggleListening: () => {},
       onToggleMute: () => {},
-      onToggleCamera: () => {},
-      onResumeCamera: () => {},
       onSwitchCamera: () => {},
+      onRetry: () => {},
       ...overrides,
     }),
   );
 }
 
 describe("SessionControls", () => {
-  test("renders idle controls with accessible labels and large targets", () => {
-    const markup = renderControls();
+  test("renders only mute and flip as bottom controls with accessible labels and large targets", () => {
+    const markup = renderControls({ canSwitchCamera: true });
 
-    expect(markup).toContain('aria-label="Iniciar conversación"');
-    expect(markup).toContain('aria-pressed="false"');
-    expect(markup).toContain('aria-label="Compartir cámara"');
-    expect(markup).toContain("Tocá el micrófono para hablar.");
-    expect(markup).toContain("size-20");
-    expect(markup).toContain("size-12");
+    expect(markup).toContain('aria-label="Silenciar micrófono"');
+    expect(markup).toContain('aria-label="Cambiar de cámara"');
+    expect(markup).toContain("size-14");
     expect(markup).toContain("focus-visible:outline");
     expect(markup).toContain('type="button"');
+    expect(markup).not.toContain("Iniciar conversación");
+    expect(markup).not.toContain("Terminar conversación");
+    expect(markup).not.toContain("Compartir cámara");
+    expect(markup).not.toContain("Dejar las cosas en la sala");
+    expect(markup).not.toContain("Ajustes");
   });
 
-  test("shows connecting state and allows canceling the connection", () => {
-    const markup = renderControls({ state: "connecting" });
-
-    expect(markup).toContain('aria-label="Cancelar conexión"');
-    expect(markup).not.toContain('disabled=""');
-    expect(markup).toContain("Conectando.");
+  test("shows mute only while a session is active", () => {
+    expect(renderControls({ state: "idle" })).not.toContain("Silenciar micrófono");
+    expect(renderControls({ state: "connecting" })).toContain("Silenciar micrófono");
+    expect(renderControls({ state: "error" })).not.toContain("Silenciar micrófono");
   });
 
-  test("shows listening state as pressed and renders the live caption", () => {
-    const markup = renderControls({
-      state: "listening",
-      caption: "Girá hasta que haga clic.",
-    });
+  test("shows the muted state on the mute button", () => {
+    const markup = renderControls({ isMuted: true });
 
-    expect(markup).toContain('aria-label="Terminar conversación"');
+    expect(markup).toContain('aria-label="Activar micrófono"');
     expect(markup).toContain('aria-pressed="true"');
-    expect(markup).toContain("Girá hasta que haga clic.");
-    expect(markup).not.toContain("Tocá el micrófono para hablar.");
+    expect(markup).not.toContain("seguir cobrando");
   });
 
-  test("shows speaking state with an empty-caption placeholder", () => {
+  test("keeps the screen free of status text while talking", () => {
     const markup = renderControls({ state: "speaking" });
 
-    expect(markup).toContain('aria-label="Terminar conversación"');
-    expect(markup).toContain('aria-pressed="true"');
-    expect(markup).toContain("Ovr está hablando.");
+    expect(markup).not.toContain("Ovr está hablando.");
+    expect(markup).not.toContain("Conectando.");
+    expect(markup).not.toContain("Te escucho.");
+    expect(markup).not.toContain("Silenciar micrófono.");
   });
 
-  test("shows error state as retryable", () => {
+  test("shows only error text in the live region", () => {
     const markup = renderControls({
       state: "error",
-      caption: "Permití el acceso al micrófono e intentá de nuevo.",
+      error: "La clave no es válida. Olvidala y pegá una nueva.",
     });
 
-    expect(markup).toContain('aria-label="Intentar de nuevo"');
-    expect(markup).toContain("Permití el acceso al micrófono e intentá de nuevo.");
-    expect(markup).not.toContain('disabled=""');
+    expect(markup).toContain("La clave no es válida. Olvidala y pegá una nueva.");
+    expect(markup).toContain('aria-live="polite"');
   });
 
-  test("shows the offline message and still lets the user try", () => {
+  test("shows the offline message as an error", () => {
     const markup = renderControls({ isOnline: false, provider: "openai" });
 
-    expect(markup).toContain("Sin conexión. Ovr necesita internet para hablar con OpenAI.");
-    expect(markup).toContain('aria-label="Iniciar conversación"');
-    expect(markup).not.toContain('disabled=""');
-  });
-
-  test("reflects the camera state on the camera toggle", () => {
-    const enabledMarkup = renderControls({ isCameraEnabled: true });
-    const disabledMarkup = renderControls({ isCameraEnabled: false });
-
-    expect(enabledMarkup).toContain('aria-label="Dejar de compartir cámara"');
-    expect(enabledMarkup).toContain('aria-pressed="true"');
-    expect(enabledMarkup).not.toContain("M4 4l16 16");
-    expect(disabledMarkup).toContain('aria-label="Compartir cámara"');
-    expect(disabledMarkup).toContain('aria-pressed="false"');
-    expect(disabledMarkup).toContain("M4 4l16 16");
-  });
-
-  test("shows mute only while the microphone is live and says it may bill", () => {
-    expect(renderControls()).not.toContain("Silenciar micrófono");
-    expect(renderControls({ state: "listening" })).toContain('aria-label="Silenciar micrófono"');
-
-    const muted = renderControls({ state: "listening", isMuted: true });
-
-    expect(muted).toContain('aria-label="Activar micrófono"');
-    expect(muted).toContain("seguir cobrando");
-  });
-
-  test("keeps the talk button centered with the room and camera buttons balanced", () => {
-    const markup = renderControls({
-      isCameraEnabled: true,
-      room: { isSupported: true, isOn: false, status: "off", failure: null, toggle: () => {} },
-    });
-
-    expect(markup).toContain("grid-cols-[1fr_auto_1fr]");
-    expect(markup).toContain('aria-label="Dejar las cosas en la sala"');
-    expect(markup).toContain('aria-label="Dejar de compartir cámara"');
+    expect(markup).toContain("Sin conexión. Ovr necesita internet.");
+    expect(markup).toContain('aria-label="Silenciar micrófono"');
   });
 
   test("offers the camera switch only with more than one camera", () => {
-    expect(renderControls({ isCameraEnabled: true })).not.toContain("Cambiar de cámara");
-    expect(renderControls({ isCameraEnabled: true, canSwitchCamera: true })).toContain(
-      'aria-label="Cambiar de cámara"',
-    );
-  });
-
-  test("says when it stopped looking", () => {
-    const markup = renderControls({ isCameraEnabled: true, isCameraPaused: true });
-
-    expect(markup).toContain("Dejé de mirar");
-    expect(markup).toContain("M4 4l16 16");
-  });
-
-  test("shows a stop icon instead of a second microphone during a session", () => {
-    const stopIcon = 'x="7" y="7"';
-
-    expect(renderControls()).not.toContain(stopIcon);
-    expect(renderControls({ state: "connecting" })).toContain(stopIcon);
-    expect(renderControls({ state: "listening" })).toContain(stopIcon);
+    expect(renderControls()).not.toContain("Cambiar de cámara");
+    expect(renderControls({ canSwitchCamera: true })).toContain('aria-label="Cambiar de cámara"');
   });
 
   test("disables the camera switch while the camera is starting", () => {
-    const markup = renderControls({
-      isCameraEnabled: true,
-      canSwitchCamera: true,
-      isCameraStarting: true,
-    });
+    const markup = renderControls({ canSwitchCamera: true, isCameraStarting: true });
 
     expect(markup).toContain('aria-label="Cambiar de cámara" disabled=""');
+  });
+
+  test("shows three dots with a status while connecting", () => {
+    const markup = renderControls({ state: "connecting" });
+
+    expect(markup).toContain('role="status"');
+    expect(markup).toContain("Conectando.");
+    expect(markup).not.toContain("recibiendo audio o video");
+  });
+
+  test("shows the live dot only while something leaves the device", () => {
+    const label = "Ovr está recibiendo audio o video.";
+
+    expect(renderControls()).toContain(label);
+    expect(renderControls({ isMuted: true })).toContain(label);
+    expect(renderControls({ isSendingVideo: false })).toContain(label);
+    expect(renderControls({ isMuted: true, isSendingVideo: false })).not.toContain(label);
+    expect(renderControls({ state: "idle" })).not.toContain(label);
+    expect(renderControls({ state: "error" })).not.toContain(label);
+  });
+
+  test("moves the dot while Ovr speaks and dims it while the video is paused", () => {
+    expect(renderControls()).not.toContain(" voice");
+    expect(renderControls({ state: "speaking" })).toContain(" voice");
+    expect(renderControls({ isSendingVideo: false, isCameraPaused: true })).toContain(
+      "bg-corona/40",
+    );
+  });
+
+  test("offers a retry under the reason only after a failure", () => {
+    const markup = renderControls({ state: "error", error: "Se cortó la conversación." });
+
+    expect(markup.indexOf("Se cortó")).toBeLessThan(markup.indexOf("Reintentar"));
+    expect(renderControls()).not.toContain("Reintentar");
+  });
+
+  test("shows a notice in the live region, behind an error", () => {
+    expect(renderControls({ notice: "Apuntá a una mesa." })).toContain("Apuntá a una mesa.");
+    expect(renderControls({ notice: "Apuntá a una mesa.", error: "Falló." })).not.toContain(
+      "Apuntá a una mesa.",
+    );
   });
 });

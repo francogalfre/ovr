@@ -1,10 +1,11 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 import type { CameraPreviewProps } from "@/camera/preview";
 import { openCameraPreview } from "@/camera/session";
 
 export function useCameraConnection(props: CameraPreviewProps): void {
   const { isEnabled, isRoom, choice, onTrackChange, onStatusChange, videoElementRef } = props;
+  const startedCameraReference = useRef(props.startedCamera ?? null);
 
   useEffect(
     function connectCameraToVideo() {
@@ -19,9 +20,13 @@ export function useCameraConnection(props: CameraPreviewProps): void {
         return;
       }
 
-      const closePreview = openCameraPreview({
+      const startedCamera = startedCameraReference.current;
+      startedCameraReference.current = null;
+
+      const closePreview = openCameraPreview<MediaStream>({
         mediaDevices: window.isSecureContext ? navigator.mediaDevices : undefined,
         choice,
+        startedCamera,
         showStream: (stream: MediaStream) => {
           if (videoElement !== null) {
             videoElement.srcObject = stream;

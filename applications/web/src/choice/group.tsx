@@ -14,15 +14,15 @@ export type ChoiceGroupProps<Value extends string> = {
 };
 
 const OPTION_CLASS_NAME =
-  "block cursor-pointer rounded-full px-4 py-2 text-center text-sm text-gris hover:text-corona peer-checked:bg-corona/15 peer-checked:text-corona peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-corona";
+  "flex h-full w-full cursor-pointer items-center justify-center rounded-full px-4 text-center text-sm text-gris peer-checked:bg-corona/[0.12] peer-checked:text-corona peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-corona";
 
 export function ChoiceGroup<Value extends string>(props: ChoiceGroupProps<Value>): ReactElement {
   return (
-    <fieldset className="pointer-events-auto min-w-0">
+    <fieldset className="pointer-events-auto w-full min-w-0">
       <legend className="sr-only">{props.legend}</legend>
-      <div className="flex gap-1 rounded-full border border-gris/50 bg-umbra p-0.5">
+      <div className="flex h-11 w-full rounded-full border border-gris/50">
         {props.choices.map((choice) => (
-          <label key={choice.value} className="flex-1">
+          <label key={choice.value} className="flex h-full flex-1 p-[3px]">
             <input
               type="radio"
               name={props.name}

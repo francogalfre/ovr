@@ -29,6 +29,7 @@ const SHELL_FILE_EXTENSIONS = new Set([
   "png",
   "svg",
   "webmanifest",
+  "webp",
   "woff",
   "woff2",
 ]);

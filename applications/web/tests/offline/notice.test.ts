@@ -16,7 +16,7 @@ describe("OfflineNotice", () => {
     );
 
     expect(markup).toContain('role="status"');
-    expect(markup).toContain("Sin conexión. Ovr necesita internet para hablar con Gemini.");
+    expect(markup).toContain("Sin conexión. Ovr necesita internet.");
   });
 
   test("disappears when the connection returns", () => {

@@ -13,7 +13,7 @@ export type DebugExportProps = {
 };
 
 const BUTTON_CLASS_NAME =
-  "text-sm text-gris underline underline-offset-4 hover:text-corona focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-corona";
+  "inline-flex min-h-11 items-center text-sm text-gris underline underline-offset-4 hover:text-corona focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-corona";
 
 export function DebugExport({ logs, language }: DebugExportProps): ReactElement | null {
   const [status, setStatus] = useState("");

@@ -29,10 +29,12 @@ import { taskOwnership, taskStore } from "@/guide/store";
 import { readHeldKeys } from "@/key/held";
 import { memoryStore } from "@/memory/client";
 import { roomStore } from "@/room/store";
+import { createMicrophoneStarter } from "@/session/prepare";
 import { answerOnLiveCamera } from "@/session/bound";
 import { browserFetch } from "@/session/fetch";
 import { guardDrawingStore } from "@/session/guard";
 import type {
+  BrowserSessionLaunch,
   BrowserSessionPorts,
   SessionDependencies,
   SessionToolRequest,
@@ -60,14 +62,23 @@ const checkSolidSupport = createSupportCheck();
 
 const loadLibrary = createLibraryLoader(browserFetch, debugLogs.logger("sketch"));
 
-export function createBrowserSessionDependencies(ports: BrowserSessionPorts): SessionDependencies {
+function startDefaultMicrophone(): Promise<MediaStreamTrack> {
+  return startMicrophone<MediaStreamTrack, MediaStream>({
+    mediaDevices: window.isSecureContext ? navigator.mediaDevices : undefined,
+  });
+}
+
+export function createBrowserSessionDependencies(
+  ports: BrowserSessionPorts,
+  launch: BrowserSessionLaunch | null = null,
+): SessionDependencies {
   return {
     ...ports,
     documents: INSTRUCTION_DOCUMENTS,
-    startMicrophone: () =>
-      startMicrophone({
-        mediaDevices: window.isSecureContext ? navigator.mediaDevices : undefined,
-      }),
+    startMicrophone: createMicrophoneStarter({
+      prepared: launch?.microphone ?? null,
+      startDefault: startDefaultMicrophone,
+    }),
     createSession: (options) => {
       memoryStore.noteSessionStart();
       taskOwnership.noteSessionStart();
@@ -104,7 +115,7 @@ export function createBrowserSessionDependencies(ports: BrowserSessionPorts): Se
 
 function answerBrowserToolCall(
   request: SessionToolRequest,
-  { readVideoElement, isCameraStarting, showCaption }: BrowserSessionPorts,
+  { readVideoElement, isCameraStarting, showNotice }: BrowserSessionPorts,
   isSameCamera: () => boolean,
 ): Promise<LiveToolOutput> {
   const { toolCall, settings, sessionId } = request;
@@ -142,7 +153,7 @@ function answerBrowserToolCall(
     searchClock: BROWSER_CLOCK,
     solidClock: BROWSER_CLOCK,
     sceneQueue,
-    showNotice: showCaption,
+    showNotice,
     isPageHidden: () => document.hidden,
     memoryStore,
     room: roomStore,

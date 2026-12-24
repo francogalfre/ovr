@@ -4,7 +4,7 @@ import type { ReactElement, ReactNode, RefObject } from "react";
 import { DrawingCanvas } from "@ovr/drawing/overlay/canvas";
 import { drawingStore } from "@ovr/drawing/overlay/store";
 
-import type { CameraChoice, CameraStatus } from "@/camera/schema";
+import type { CameraChoice, CameraStatus, StartedCamera } from "@/camera/schema";
 import { useCameraConnection } from "@/camera/connection";
 import { loadRoomPreview } from "@/room/load";
 import type { RoomPreviewComponent } from "@/room/load";
@@ -14,6 +14,7 @@ export type CameraPreviewProps = {
   isMirrored: boolean;
   isRoom: boolean;
   choice: CameraChoice;
+  startedCamera?: Promise<StartedCamera<MediaStream>> | null;
   onTrackChange: (track: MediaStreamTrack | null) => void;
   onStatusChange: (status: CameraStatus) => void;
   videoElementRef: RefObject<HTMLVideoElement | null>;

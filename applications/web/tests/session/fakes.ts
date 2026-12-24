@@ -50,7 +50,7 @@ export function createSessionHarness(
   const sessions: FakeLiveSession[] = [];
   const createdOptions: LiveSessionFactoryOptions[] = [];
   const events: SessionEvent[] = [];
-  const captions: string[] = [];
+  const notices: string[] = [];
   const failures: (SessionFailure | null)[] = [];
   const toolRequests: SessionToolRequest[] = [];
   let clearCount = 0;
@@ -83,7 +83,7 @@ export function createSessionHarness(
     endTask: () => {},
     forgetSearchView: () => {},
     dispatch: (event) => events.push(event),
-    showCaption: (caption) => captions.push(caption),
+    showNotice: (text) => notices.push(text),
     showFailure: (failure) => failures.push(failure),
     ...overrides,
   };
@@ -94,7 +94,7 @@ export function createSessionHarness(
     sessions,
     createdOptions,
     events,
-    captions,
+    notices,
     failures,
     toolRequests,
     readClearCount: () => clearCount,

@@ -81,5 +81,5 @@ Goal: people who are not developers can use it.
 
 Done when:
 
-- [ ] It is decided whether a key screen is enough or accounts and a paid plan are needed.
+- [ ] It is decided whether a home screen that asks for a key is enough or accounts and a paid plan are needed.
 - [ ] The iPhone App Clip is decided from how many iPhone users stay without AR.
