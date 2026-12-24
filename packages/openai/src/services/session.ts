@@ -1,11 +1,16 @@
 import { redactUrl } from "@ovr/observability/redact";
 
+import { sendOnceMore } from "@ovr/contracts/live/retry";
 import { OPENAI_LIVE_SESSIONS_URL } from "@ovr/openai/limits";
 import { OpenAISessionResponseSchema } from "@ovr/openai/schema";
 import type { OpenAISessionRequest } from "@ovr/openai/schema";
 import { describeOpenAIFailure } from "@ovr/openai/services/failure";
 
 export async function createOpenAISession(request: OpenAISessionRequest): Promise<string> {
+  return sendOnceMore(() => attemptSession(request), { signal: request.signal });
+}
+
+async function attemptSession(request: OpenAISessionRequest): Promise<string> {
   const span = request.logger.span("openai.session", {
     url: redactUrl(OPENAI_LIVE_SESSIONS_URL),
   });

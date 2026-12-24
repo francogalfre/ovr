@@ -1,6 +1,7 @@
 import { redactUrl } from "@ovr/observability/redact";
 import type { Span } from "@ovr/observability/schema";
 
+import { sendOnceMore } from "@ovr/contracts/live/retry";
 import { GEMINI_INTERACTIONS_URL } from "@ovr/gemini/limits";
 import { createOfferSdp } from "@ovr/gemini/peer/offer";
 import { AnswerResponseSchema } from "@ovr/gemini/peer/schema";
@@ -17,7 +18,9 @@ export async function negotiatePeerConnection(request: NegotiationRequest): Prom
 
   try {
     const offerSdp = await createOfferSdp(peerConnection, request.signal);
-    const answer = await requestAnswer(request, { url, offerSdp, span });
+    const answer = await sendOnceMore(() => requestAnswer(request, { url, offerSdp, span }), {
+      signal: request.signal,
+    });
 
     await peerConnection.setRemoteDescription({ type: "answer", sdp: answer.sdp });
     span.end({ status: answer.status, interactionId });
@@ -65,7 +68,7 @@ async function readAnswer(response: Response, span: Span): Promise<SessionDescri
 function failAnswer(span: Span, status: number, message: string): Error {
   const failure = new Error(message);
 
-  span.fail(failure, { status });
+  span.diagnostic("gemini.webrtc.attempt", { status, message });
 
   return failure;
 }

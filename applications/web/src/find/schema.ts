@@ -60,6 +60,7 @@ export type SearchStore = {
   countMissedCalls: (key: string, nowInMilliseconds: number) => number;
   recordMissedCalls: (missedCalls: MissedCalls) => void;
   trackRequest: (request: LookRequest) => void;
+  countExtraRequest: (nowInMilliseconds: number) => void;
   isRequestInFlight: () => boolean;
   countRecentRequests: (nowInMilliseconds: number) => number;
   readLastSentAt: () => number;

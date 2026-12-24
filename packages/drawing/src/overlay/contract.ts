@@ -1,8 +1,23 @@
 import type { RefObject } from "react";
 
-import type { DrawingEntry, DrawingStore, ReferenceFrame } from "@ovr/contracts/overlay/drawing";
+import type { Figure } from "@ovr/contracts/overlay/figures";
+import type {
+  Drawing,
+  DrawingEntry,
+  DrawingStore,
+  ReferenceFrame,
+} from "@ovr/contracts/overlay/drawing";
+import type { OverlayItem } from "@ovr/contracts/overlay/schema";
+import type { Logger, Span } from "@ovr/observability/schema";
 
-import type { ArrowAim, CreatePath, DrawingPalette } from "@ovr/drawing/overlay/schema";
+import type {
+  ArrowAim,
+  CreatePath,
+  DrawingPalette,
+  MarkClaims,
+  OverlayLookupRequest,
+  OverlayToolDependencies,
+} from "@ovr/drawing/overlay/schema";
 
 export type ProjectionMetrics = {
   scale: number;
@@ -57,4 +72,40 @@ export type DrawingStoreState = {
   listeners: Set<() => void>;
   clock: () => number;
   referencesById: Map<string, ReferenceFrame>;
+};
+
+export type Replacement = {
+  drawings: readonly Drawing[];
+  reusedIds: readonly string[];
+};
+
+export type MarkedReport = {
+  callId: string;
+  isLate: boolean;
+  secondsSinceCall: number;
+};
+
+export type LateMarks = {
+  callId: string;
+  items: readonly OverlayItem[];
+  targets: readonly string[];
+  shouldKeep: boolean;
+  claims: MarkClaims;
+  sequence: number;
+  dependencies: OverlayToolDependencies;
+  logger: Logger;
+  span: Span;
+  describeMarked: (isLate: boolean) => MarkedReport;
+};
+
+export type OverlayCall = LateMarks & {
+  figures: readonly Figure[];
+  droppedFigureCount: number;
+  lookup: OverlayLookupRequest;
+};
+
+export type DrawingAddition = {
+  drawings: readonly Drawing[];
+  reference: ReferenceFrame | null;
+  shouldKeep: boolean;
 };

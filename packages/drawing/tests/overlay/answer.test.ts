@@ -1,11 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
 import type { OverlayToolDependencies } from "@ovr/drawing/overlay/schema";
-import {
-  answerOverlayToolCall,
-  createOverlayPointLookup,
-  handleOverlayToolCall,
-} from "@ovr/drawing/overlay/tool";
+import { answerOverlayToolCall, handleOverlayToolCall } from "@ovr/drawing/overlay/tool";
+import { createOverlayPointLookup } from "@ovr/drawing/overlay/lookup";
 
 import { createHarness } from "@ovr/drawing/tests/overlay/harness";
 import { API_KEY, createFakeGateway } from "@ovr/drawing/tests/point/fakes";

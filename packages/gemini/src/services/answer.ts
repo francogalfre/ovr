@@ -53,7 +53,7 @@ function startAnswerSpan(request: AnswerRequest, url: string): Span {
 async function sendWithRetry(request: AnswerRequest, url: string, span: Span): Promise<Response> {
   const response = await sendAnswerRequest(request, url, span);
 
-  if (response.status !== GEMINI_OVERLOADED_STATUS) {
+  if (response.status !== GEMINI_OVERLOADED_STATUS || request.isHedged) {
     return response;
   }
 
@@ -74,14 +74,19 @@ async function sendAnswerRequest(
     () => abortController.abort(),
     request.timeoutInMilliseconds,
   );
+  const signal =
+    request.signal === undefined
+      ? abortController.signal
+      : AbortSignal.any([abortController.signal, request.signal]);
 
   try {
-    return await request.fetch.call(
-      globalThis,
-      url,
-      buildAnswerInit(request, abortController.signal),
-    );
+    return await request.fetch.call(globalThis, url, buildAnswerInit(request, signal));
   } catch {
+    if (request.signal?.aborted) {
+      span.cancel({ reason: "superseded" });
+      throw new Error("Gemini answer request failed (superseded)");
+    }
+
     const cause = abortController.signal.aborted ? "timeout" : "network";
     const failure = new Error(`Gemini answer request failed (${cause})`);
 

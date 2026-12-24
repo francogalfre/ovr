@@ -13,7 +13,7 @@ import { handsStore } from "@ovr/drawing/hands/store";
 import { createLibraryLoader } from "@ovr/drawing/library/load";
 import { selectFrameSize } from "@ovr/drawing/overlay/project";
 import { drawingStore } from "@ovr/drawing/overlay/store";
-import { createOverlayPointLookup } from "@ovr/drawing/overlay/tool";
+import { createOverlayPointLookup } from "@ovr/drawing/overlay/lookup";
 import { buildSolid, createSceneLookup, createSupportCheck } from "@ovr/drawing/solid/browser";
 import { createSceneQueue } from "@ovr/drawing/solid/queue";
 import { solidStore } from "@ovr/drawing/solid/store";

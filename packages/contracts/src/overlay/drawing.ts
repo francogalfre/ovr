@@ -98,6 +98,7 @@ export type DrawingStore = {
   recolorDrawing: (id: string, color: FigureColor) => void;
   hideDrawing: (id: string) => void;
   keepDrawing: (id: string) => void;
+  renewDrawing: (id: string) => void;
   removeDrawing: (id: string) => void;
   clearDrawings: () => void;
   removeExpiredDrawings: (nowInMilliseconds: number) => void;

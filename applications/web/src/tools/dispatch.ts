@@ -22,13 +22,14 @@ import { ObjectArgumentsSchema } from "@ovr/contracts/object/schema";
 import { OverlayArgumentsSchema } from "@ovr/contracts/overlay/schema";
 import { SketchArgumentsSchema } from "@ovr/contracts/sketch/schema";
 import { NOOP_LOGGER } from "@ovr/observability/logger";
-import { answerOverlayToolCall } from "@ovr/drawing/overlay/tool";
 
 import { answerFindToolCall } from "@/find/tool";
 import { answerObjectToolCall } from "@/solid/tool";
 import { answerCheckStepToolCall } from "@/tools/check";
 import { answerClearToolCall } from "@/tools/clear";
 import { answerDiagramToolCall } from "@/tools/diagram";
+import { OVERLAY_ANSWER_WITHIN_IN_MILLISECONDS } from "@/tools/limits";
+import { loadOverlayTool } from "@/tools/marking";
 import { answerReadPhotoToolCall, ReadPhotoArgumentsSchema } from "@/tools/photo";
 import { answerRememberToolCall } from "@/tools/remember";
 import type { ToolDependencies } from "@/tools/schema";
@@ -53,6 +54,8 @@ const SEARCH_ENDING_ARGUMENTS: ReadonlyMap<string, z.ZodType> = new Map<string, 
 ]);
 
 const TOOL_FAILED_MESSAGE = "The tool failed. Tell the user or try once more.";
+
+void loadOverlayTool();
 
 export async function answerToolCall(
   toolCall: LiveToolCall,
@@ -81,7 +84,10 @@ async function routeToolCall(
 
   switch (toolCall.name) {
     case OVERLAY_TOOL_NAME:
-      return answerOverlayToolCall(toolCall, dependencies);
+      return (await loadOverlayTool()).answerOverlayToolCall(toolCall, {
+        ...dependencies,
+        answerWithinInMilliseconds: OVERLAY_ANSWER_WITHIN_IN_MILLISECONDS,
+      });
     case FIND_TOOL_NAME:
       return answerFindToolCall(toolCall, dependencies);
     case SKETCH_TOOL_NAME:

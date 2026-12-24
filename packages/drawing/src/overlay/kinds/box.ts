@@ -1,6 +1,7 @@
 import type { BoxDrawing } from "@ovr/contracts/overlay/drawing";
 import type { PixelPoint } from "@ovr/contracts/overlay/schema";
 
+import { findVisiblePart, keepInside } from "@ovr/drawing/overlay/visible";
 import {
   CORNER_ARM_MAXIMUM_IN_PIXELS,
   CORNER_ARM_MINIMUM_IN_PIXELS,
@@ -8,6 +9,7 @@ import {
   CORNER_GAP_IN_PIXELS,
   CORNER_LABEL_OFFSET_IN_PIXELS,
   CORNER_RADIUS_IN_PIXELS,
+  CORNER_SCREEN_MARGIN_IN_PIXELS,
   CORNER_STROKE_IN_PIXELS,
 } from "@ovr/drawing/overlay/limits";
 import { renderLabelText } from "@ovr/drawing/overlay/kinds/label";
@@ -93,20 +95,31 @@ export function renderBox(drawing: BoxDrawing, context: DrawingRenderContext): v
   }
 
   const box = hugBox(projectBox(drawing.box, context.projection));
-  const color = selectDrawingColor(drawing, context.palette);
-  const center = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   const turn = (drawing.turn ?? 0) * (context.projection.isMirrored ? -1 : 1);
-  const place = (point: PixelPoint): PixelPoint => turnPoint(point, center, turn);
-  const style = styleCorners(box);
-  const pins = buildCornerPins(box);
+  const view = findVisiblePart(box, turn, context.projection.canvasSize);
 
-  for (const corner of pins) {
-    drawCorner(corner, style, place, color, context);
+  if (view === null) {
+    return;
+  }
+
+  const color = selectDrawingColor(drawing, context.palette);
+  const center = { x: view.x + view.width / 2, y: view.y + view.height / 2 };
+  const style = styleCorners(view);
+  const place = (point: PixelPoint): PixelPoint => turnPoint(point, center, turn);
+  const corners = buildCornerPins(view).map((corner) =>
+    keepInside(corner, style, place, context.projection.canvasSize),
+  );
+
+  for (const { corner, placed } of corners) {
+    drawCorner(corner, style, placed, color, context);
   }
 
   if (drawing.text) {
-    const top = Math.min(...pins.map((pin) => place(pin).y));
-    const above = { x: center.x, y: top - CORNER_LABEL_OFFSET_IN_PIXELS };
+    const top = Math.min(...corners.map(({ corner, placed }) => placed(corner).y));
+    const above = {
+      x: center.x,
+      y: Math.max(top - CORNER_LABEL_OFFSET_IN_PIXELS, CORNER_SCREEN_MARGIN_IN_PIXELS),
+    };
 
     renderLabelText(above, drawing.text, color, context);
   }

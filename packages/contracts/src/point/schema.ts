@@ -84,8 +84,11 @@ export const SceneInputSchema = z.object({
 export type PointInput = z.infer<typeof PointInputSchema>;
 export type SceneInput = z.infer<typeof SceneInputSchema>;
 
+export type ReserveExtraRequest = () => boolean;
+
 export type PointRequest = PointInput & {
   fetch: PointFetcher;
+  reserveExtraRequest?: ReserveExtraRequest;
   logger?: Logger;
   parentSpanId?: string;
 };
