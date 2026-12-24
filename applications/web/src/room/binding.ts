@@ -52,6 +52,8 @@ export type Engine = {
   clearCameraPipelineModules: () => void;
   run: (options: { canvas: HTMLCanvasElement }) => void;
   stop: () => void;
+  pause: () => void;
+  resume: () => void;
 };
 
 export type EngineDependencies = {
@@ -62,6 +64,7 @@ export type EngineState = {
   engine: Engine | null;
   generation: number;
   reality: EngineReality | undefined;
+  isResting: boolean;
 };
 
 declare global {

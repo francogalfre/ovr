@@ -20,6 +20,7 @@ function createCanvas(): HTMLCanvasElement {
 function createListeners(events: string[]): RoomListeners {
   return {
     onStream: () => events.push("stream"),
+    onAsking: () => events.push("asking"),
     onPose: (pose) => events.push(`pose ${pose.position.join(",")}`),
     onTracking: (isTracking) => events.push(isTracking ? "tracking" : "lost"),
     onFailure: () => events.push("failure"),
@@ -68,6 +69,16 @@ describe("createEngineAdapter", () => {
     });
 
     expect(adapter.readPoints()).toEqual([[1, 0, -1]]);
+  });
+
+  test("pauses while resting and resumes once", async () => {
+    const { fake, adapter } = await startAdapter();
+
+    adapter.rest(true);
+    adapter.rest(true);
+    adapter.rest(false);
+
+    expect(fake.calls.slice(2)).toEqual(["pause", "resume"]);
   });
 
   test("reports a camera that fails", async () => {

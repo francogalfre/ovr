@@ -51,6 +51,8 @@ export function createFakeEngine() {
     clearCameraPipelineModules: () => calls.push("clear"),
     run: () => calls.push("run"),
     stop: () => calls.push("stop"),
+    pause: () => calls.push("pause"),
+    resume: () => calls.push("resume"),
   };
   const update = (reality: EngineReality): void => {
     modules.forEach((added) => added.onUpdate?.({ processCpuResult: { reality } }));
@@ -125,6 +127,9 @@ export function createFakeRoomAdapter(): FakeRoomAdapter {
     stop: () => {
       calls.push("stop");
     },
+    rest: (isResting) => {
+      calls.push(isResting ? "rest" : "wake");
+    },
     readPoints: () => [],
   };
 }
@@ -146,4 +151,26 @@ export function createRecordingLogger() {
   });
 
   return { logger: observability.logger("room"), events };
+}
+
+export function createFakeTimers() {
+  const scheduled = new Map<number, () => void>();
+  let count = 0;
+
+  return {
+    scheduleTimeout: (callback: () => void) => {
+      count += 1;
+      scheduled.set(count, callback);
+
+      return count;
+    },
+    cancelTimeout: (timerId: number) => {
+      scheduled.delete(timerId);
+    },
+    run: () => {
+      [...scheduled.values()].forEach((callback) => callback());
+      scheduled.clear();
+    },
+    count: () => scheduled.size,
+  };
 }

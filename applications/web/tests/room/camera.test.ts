@@ -8,6 +8,7 @@ import { createRoomStore } from "@/room/store";
 import {
   createFakeRoomAdapter,
   createFakeRoomStream,
+  createFakeTimers,
   createRecordingLogger,
   type FakeRoomStream,
 } from "@tests/room/fakes";
@@ -22,6 +23,7 @@ function createCameraHarness(store: RoomStore = createRoomStore()) {
   const shown: FakeRoomStream[] = [];
   const statuses: string[] = [];
   const { logger, events } = createRecordingLogger();
+  const timers = createFakeTimers();
   const request: RoomCameraRequest<FakeRoomStream> = {
     adapter,
     store,
@@ -29,11 +31,13 @@ function createCameraHarness(store: RoomStore = createRoomStore()) {
     readTime: () => 0,
     showStream: (stream) => shown.push(stream),
     reportStatus: (status) => statuses.push(status),
+    fail: (failure) => store.turnOff(failure),
+    timers,
     logger,
   };
   const close = openRoomCamera(request);
 
-  return { adapter, close, events, shown, statuses, store };
+  return { adapter, close, events, shown, statuses, store, timers };
 }
 
 describe("openRoomCamera", () => {
@@ -72,7 +76,7 @@ describe("openRoomCamera", () => {
 
     expect(adapter.calls).toContain("stop");
     expect(stream.tracks.every((track) => track.isStopped)).toBe(true);
-    expect(store.getState()).toEqual({ isOn: false, status: "off", failure: "failed" });
+    expect(store.getState().failure).toBe("interrupted");
     expect(events).toContain("room.camera.failed");
     expect(shown).toEqual([stream]);
   });
@@ -87,7 +91,12 @@ describe("openRoomCamera", () => {
     track?.endedListeners.forEach((listener) => listener());
 
     expect(track?.isStopped).toBe(true);
-    expect(store.getState()).toEqual({ isOn: false, status: "off", failure: "interrupted" });
+    expect(store.getState()).toEqual({
+      isOn: false,
+      status: "off",
+      failure: "interrupted",
+      run: 1,
+    });
   });
 
   test("ignores late stream, pose, tracking and failure events after close", () => {
@@ -109,7 +118,7 @@ describe("openRoomCamera", () => {
 
     expect(shown).toEqual([]);
     expect(lateStream.tracks.every((track) => track.isStopped)).toBe(true);
-    expect(store.getState()).toEqual({ isOn: true, status: "loading", failure: null });
+    expect(store.getState()).toEqual({ isOn: true, status: "loading", failure: null, run: 1 });
     expect(store.readView()).toBeNull();
     expect(statuses).toEqual(["starting"]);
     expect(events).toEqual([]);
@@ -121,7 +130,35 @@ describe("openRoomCamera", () => {
     adapter.rejectStart(new Error("no engine"));
     await Bun.sleep(0);
 
-    expect(store.getState()).toEqual({ isOn: false, status: "off", failure: "failed" });
+    expect(store.getState()).toEqual({ isOn: false, status: "off", failure: "failed", run: 1 });
     expect(events).toEqual(["room.camera.failed"]);
+  });
+
+  test("gives up when the engine asks for no camera in time", () => {
+    const { adapter, store, timers } = createCameraHarness();
+
+    timers.run();
+
+    expect(store.getState().failure).toBe("failed");
+    expect(adapter.calls).toEqual(["stop"]);
+  });
+
+  test("waits for the user once the camera is being asked", () => {
+    const { adapter, store, timers } = createCameraHarness();
+
+    adapter.listeners()?.onAsking();
+    timers.run();
+
+    expect(store.getState().isOn).toBe(true);
+    expect(timers.count()).toBe(0);
+  });
+
+  test("reports an engine failure after the stream as an interruption", () => {
+    const { adapter, store } = createCameraHarness();
+
+    adapter.listeners()?.onStream(createFakeRoomStream());
+    adapter.listeners()?.onFailure();
+
+    expect(store.getState().failure).toBe("interrupted");
   });
 });

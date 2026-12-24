@@ -14,7 +14,7 @@ export function listRoomPlacements(
       return [];
     }
 
-    const { spot, widthInUnits, turn, label, isBuilding } = solid.anchor;
+    const { spot, widthInUnits, turn, label, isBuilding, panel } = solid.anchor;
 
     return [
       {
@@ -26,6 +26,7 @@ export function listRoomPlacements(
         label,
         isVisible: isVisible && isTracking,
         isBuilding: isBuilding === true,
+        panel: panel ?? null,
       },
     ];
   });

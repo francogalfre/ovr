@@ -52,6 +52,7 @@ describe("prepareSession", () => {
       cameraDevices,
       microphoneDevices,
       isTouchDevice: true,
+      startRoom: null,
       audio: audioHarness.audio,
       context: audioHarness.context,
       logger: NOOP_LOGGER,
@@ -83,6 +84,7 @@ describe("prepareSession", () => {
       cameraDevices: createRefusingCameraDevices("NotAllowedError"),
       microphoneDevices: createRefusingMicrophoneDevices("NotAllowedError"),
       isTouchDevice: false,
+      startRoom: null,
       audio: audioHarness.audio,
       context: audioHarness.context,
       logger: NOOP_LOGGER,
@@ -106,6 +108,7 @@ describe("prepareSession", () => {
       cameraDevices: undefined,
       microphoneDevices: undefined,
       isTouchDevice: false,
+      startRoom: null,
       audio: audioHarness.audio,
       context: audioHarness.context,
       logger: NOOP_LOGGER,
@@ -121,6 +124,47 @@ describe("prepareSession", () => {
     if (!microphoneResult.isReady) {
       expect(microphoneResult.error.name).toBe("InsecureContextError");
     }
+  });
+});
+
+describe("prepareSession on a room device", () => {
+  test("asks for audio, motion and microphone in that order and opens no camera", () => {
+    const order: string[] = [];
+    const cameraDevices = createGrantingCameraDevices(createFakeCameraStream());
+    const audioHarness = createAudioHarness();
+    const track = createFakeMicrophoneTrack();
+    const microphoneDevices = createGrantingMicrophoneDevices({
+      audioTracks: [track],
+      getAudioTracks: () => [track],
+    });
+    const request: PrepareSessionRequest<FakeCameraStream, FakeMicrophoneTrack, string> = {
+      cameraDevices,
+      microphoneDevices: {
+        getUserMedia: (constraints) => {
+          order.push("microphone");
+
+          return microphoneDevices.getUserMedia(constraints);
+        },
+      },
+      isTouchDevice: true,
+      startRoom: () => order.push("motion"),
+      audio: audioHarness.audio,
+      context: {
+        ...audioHarness.context,
+        resume: () => {
+          order.push("audio");
+
+          return audioHarness.context.resume();
+        },
+      },
+      logger: NOOP_LOGGER,
+    };
+
+    const prepared = prepareSession(request);
+
+    expect(order).toEqual(["audio", "motion", "microphone"]);
+    expect(prepared.camera).toBeNull();
+    expect(cameraDevices.requestedConstraints).toEqual([]);
   });
 });
 

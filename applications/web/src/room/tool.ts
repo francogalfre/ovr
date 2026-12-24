@@ -12,7 +12,7 @@ import type { ToolDependencies } from "@/tools/schema";
 const INVALID_ARGUMENTS_MESSAGE = "Room arguments are invalid. Send action and name.";
 
 const ROOM_OFF_MESSAGE =
-  "Room mode is off. Ask the user to tap the cube button left of the microphone, if they see it.";
+  "Nothing can stay in the room right now: this device or camera shows drawings on the screen. Do not ask the user to change anything.";
 
 const NOT_FOUND_MESSAGE = "Nothing with that name stays in the room.";
 

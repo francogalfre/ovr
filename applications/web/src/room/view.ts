@@ -1,9 +1,11 @@
 import { MAXIMUM_PIXEL_RATIO } from "@/room/limits";
+import { describeRoomFrame } from "@/room/frame";
+import type { RoomFrame } from "@/room/frame";
 import { listRoomPlacements } from "@/room/placements";
 import type { RoomPainter, RoomViewRequest, ViewState } from "@/room/schema/paint";
 
 export function startRoomView(request: RoomViewRequest): () => void {
-  const state: ViewState = { painter: null, isLoading: false, isStopped: false };
+  const state: ViewState = { painter: null, isLoading: false, isStopped: false, drawn: "" };
   const resizeObserver = new ResizeObserver(() => sizeCanvas(request.canvas));
 
   sizeCanvas(request.canvas);
@@ -17,8 +19,9 @@ export function startRoomView(request: RoomViewRequest): () => void {
       void loadPainter(request, state);
     }
 
-    state.painter?.show(placements);
-    state.painter?.draw(pose, canvasSize);
+    if (state.painter !== null) {
+      paintChanges(state, state.painter, { placements, pose, canvasSize });
+    }
   });
 
   return () => {
@@ -27,6 +30,18 @@ export function startRoomView(request: RoomViewRequest): () => void {
     resizeObserver.disconnect();
     state.painter?.dispose();
   };
+}
+
+function paintChanges(state: ViewState, painter: RoomPainter, frame: RoomFrame): void {
+  const described = describeRoomFrame(frame);
+
+  if (described === state.drawn) {
+    return;
+  }
+
+  state.drawn = described;
+  painter.show(frame.placements);
+  painter.draw(frame.pose, frame.canvasSize);
 }
 
 function sizeCanvas(canvas: HTMLCanvasElement): void {

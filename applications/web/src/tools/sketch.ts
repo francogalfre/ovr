@@ -53,6 +53,10 @@ async function drawSketches(
   sketchArguments: SketchArguments,
   dependencies: ToolDependencies,
 ): Promise<LiveToolOutput> {
+  const roomView =
+    sketchArguments.at === null || !dependencies.room.getState().isOn
+      ? null
+      : dependencies.room.readView();
   const answer = await dependencies.findSketch({
     provider: dependencies.provider,
     apiKey: dependencies.apiKey,
@@ -67,6 +71,27 @@ async function drawSketches(
     isMirrored: dependencies.isMirrored,
     ...dependencies.readViewport(),
   });
+  const missing = listMissingSubjects(sketchArguments, answer);
+
+  if (roomView !== null && sketchArguments.at !== null) {
+    const { placeRoomSketches } = await import("@/room/sketch");
+    const inRoom = await placeRoomSketches({
+      callId,
+      view: roomView,
+      at: sketchArguments.at,
+      sketches: figures.map((figure, index) => ({
+        subject: pictures[index]?.subject ?? "sketch",
+        figure,
+      })),
+      dependencies,
+      ...dependencies.readViewport(),
+    });
+
+    if (inRoom.length > 0) {
+      return { drawn: inRoom, inRoom, missing };
+    }
+  }
+
   const drawings = figures.map((figure, index) =>
     buildSketchDrawing(callId, index, pictures, figure, sketchArguments.at === null),
   );
@@ -80,10 +105,7 @@ async function drawSketches(
     dependencies.drawingStore.keepDrawing(drawing.id);
   }
 
-  return {
-    drawn: drawings.map((drawing) => drawing.target),
-    missing: listMissingSubjects(sketchArguments, answer),
-  };
+  return { drawn: drawings.map((drawing) => drawing.target), missing };
 }
 
 function collectPictures(sketchArguments: SketchArguments, answer: SketchAnswer): SketchPicture[] {

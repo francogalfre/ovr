@@ -2,8 +2,9 @@ import type { RefObject } from "react";
 
 import type { Logger } from "@ovr/observability/schema";
 import type { RoomPose, RoomVector } from "@ovr/drawing/room/geometry";
+import type { RoomFailure } from "@ovr/drawing/room/state";
 
-import type { CameraStatus } from "@/camera/schema";
+import type { CameraStatus, CameraTimers } from "@/camera/schema";
 import type { Engine } from "@/room/binding";
 import type { RoomStore } from "@/room/schema/state";
 
@@ -20,6 +21,7 @@ export type RoomStream = {
 
 export type RoomListeners<Stream extends RoomStream = MediaStream> = {
   onStream: (stream: Stream) => void;
+  onAsking: () => void;
   onPose: (pose: RoomPose) => void;
   onTracking: (isTracking: boolean) => void;
   onFailure: () => void;
@@ -33,6 +35,7 @@ export type RoomStartRequest<Stream extends RoomStream = MediaStream> = {
 export type RoomAdapter<Stream extends RoomStream = MediaStream> = {
   start: (request: RoomStartRequest<Stream>) => Promise<void>;
   stop: () => void;
+  rest: (isResting: boolean) => void;
   readPoints: () => readonly RoomVector[];
 };
 
@@ -43,11 +46,14 @@ export type RoomCameraRequest<Stream extends RoomStream = MediaStream> = {
   readTime: () => number;
   showStream: (stream: Stream) => void;
   reportStatus: (status: CameraStatus) => void;
+  fail: (failure: RoomFailure) => void;
+  timers: CameraTimers;
   logger: Logger;
 };
 
 export type RoomConnectionProps = {
   isOpen: boolean;
+  isResting: boolean;
   canvasRef: RefObject<HTMLCanvasElement | null>;
   videoElementRef: RefObject<HTMLVideoElement | null>;
   onTrackChange: (track: MediaStreamTrack | null) => void;

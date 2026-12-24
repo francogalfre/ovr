@@ -1,18 +1,22 @@
 import { useEffect, useState } from "react";
 import type { ReactElement, ReactNode, RefObject } from "react";
 
+import type { RoomState } from "@ovr/drawing/room/state";
 import { DrawingCanvas } from "@ovr/drawing/overlay/canvas";
 import { drawingStore } from "@ovr/drawing/overlay/store";
+import { solidStore } from "@ovr/drawing/solid/store";
 
 import type { CameraChoice, CameraStatus, StartedCamera } from "@/camera/schema";
 import { useCameraConnection } from "@/camera/connection";
 import { loadRoomPreview } from "@/room/load";
 import type { RoomPreviewComponent } from "@/room/load";
+import { listRoomObjects } from "@/room/register";
 
 export type CameraPreviewProps = {
   isEnabled: boolean;
   isMirrored: boolean;
-  isRoom: boolean;
+  room: RoomState;
+  isResting: boolean;
   choice: CameraChoice;
   startedCamera?: Promise<StartedCamera<MediaStream>> | null;
   onTrackChange: (track: MediaStreamTrack | null) => void;
@@ -25,11 +29,13 @@ export function CameraPreview(props: CameraPreviewProps): ReactElement {
   const { videoElementRef } = props;
   const [RoomPreview, setRoomPreview] = useState<RoomPreviewComponent | null>(null);
 
-  useCameraConnection(props);
+  const isRoom = props.room.isOn;
+
+  useCameraConnection({ ...props, isRoom });
 
   useEffect(
     function loadRoomPreviewWhenOpen() {
-      if (!props.isRoom || !props.isEnabled || RoomPreview !== null) {
+      if (!isRoom || !props.isEnabled || RoomPreview !== null) {
         return;
       }
 
@@ -45,7 +51,7 @@ export function CameraPreview(props: CameraPreviewProps): ReactElement {
         isCurrent = false;
       };
     },
-    [props.isRoom, props.isEnabled, RoomPreview],
+    [isRoom, props.isEnabled, RoomPreview],
   );
 
   return (
@@ -61,9 +67,11 @@ export function CameraPreview(props: CameraPreviewProps): ReactElement {
         }
       />
 
-      {props.isRoom && RoomPreview !== null && (
+      {isRoom && RoomPreview !== null && (
         <RoomPreview
-          isEnabled={props.isEnabled}
+          key={props.room.run}
+          isEnabled={props.isEnabled && props.room.status !== "waiting"}
+          isResting={props.isResting && listRoomObjects({ drawingStore, solidStore }).length === 0}
           videoElementRef={videoElementRef}
           onTrackChange={props.onTrackChange}
           onStatusChange={props.onStatusChange}

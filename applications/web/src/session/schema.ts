@@ -1,4 +1,4 @@
-import type { RoomControls } from "@/room/schema/state";
+import type { RoomState } from "@ovr/drawing/room/state";
 import type { RefObject } from "react";
 
 import type { LiveSession, LiveToolCall, LiveToolOutput } from "@ovr/contracts/live/contract";
@@ -36,7 +36,7 @@ export type PreparedValue<Value> =
   | { isReady: false; error: Error };
 
 export type PreparedSession<Stream extends CameraStream, Track extends MicrophoneTrack> = {
-  camera: Promise<StartedCamera<Stream>>;
+  camera: Promise<StartedCamera<Stream>> | null;
   microphone: Promise<PreparedValue<Track>>;
 };
 
@@ -50,6 +50,7 @@ export type PrepareSessionRequest<
   cameraDevices: CameraDevices<Stream> | undefined;
   microphoneDevices: MicrophoneDevices<MicrophoneStream<Track>> | undefined;
   isTouchDevice: boolean;
+  startRoom: (() => void) | null;
   audio: UnlockableAudio<AudioStream> | null;
   context: UnlockingContext<AudioStream>;
   logger: Logger;
@@ -176,7 +177,7 @@ export type SessionCamera = {
   hasSwitchFailed: boolean;
   updateCameraTrack: (track: MediaStreamTrack | null) => void;
   reportCameraStatus: (status: CameraStatus) => void;
-  switchCamera: () => void;
+  switchCamera: (beforeRelease?: (next: CameraChoice) => void) => void;
   releaseCamera: () => void;
   toggleCamera: () => void;
   readCameraGeneration: () => number;
@@ -244,7 +245,7 @@ export type Session = SessionCamera &
     stopSession: () => void;
     toggleMute: () => void;
     resumeCamera: () => void;
-    room: RoomControls;
+    room: RoomState;
   };
 
 export type ReportingPorts = Pick<

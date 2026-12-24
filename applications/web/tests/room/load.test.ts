@@ -25,13 +25,13 @@ describe("loadRoomPreview", () => {
     };
 
     store.turnOn();
-    expect(await loadRoomPreview({ load, store, logger })).toBeNull();
-    expect(store.getState()).toEqual({ isOn: false, status: "off", failure: "failed" });
+    expect(await loadRoomPreview({ load, fail: store.turnOff, logger })).toBeNull();
+    expect(store.getState()).toEqual({ isOn: false, status: "off", failure: "failed", run: 1 });
     expect(events).toEqual(["room.preview.failed"]);
 
     store.turnOn();
-    expect(await loadRoomPreview({ load, store, logger })).toBe(FakePreview);
-    expect(store.getState()).toEqual({ isOn: true, status: "loading", failure: null });
+    expect(await loadRoomPreview({ load, fail: store.turnOff, logger })).toBe(FakePreview);
+    expect(store.getState()).toEqual({ isOn: true, status: "loading", failure: null, run: 2 });
     expect(attempts).toBe(2);
   });
 });

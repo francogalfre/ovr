@@ -1,5 +1,15 @@
-import { Box3, Vector3 } from "three";
+import {
+  Box3,
+  CanvasTexture,
+  Mesh,
+  MeshBasicMaterial,
+  PlaneGeometry,
+  SRGBColorSpace,
+  Vector3,
+} from "three";
 
+import type { RoomPanel } from "@ovr/drawing/room/geometry";
+import { paintPanel } from "@ovr/drawing/room/texture";
 import { buildSolidNode, disposeSolidNode } from "@ovr/drawing/solid/node";
 
 import type { RoomNode, RoomPlacement } from "@/room/schema/paint";
@@ -7,6 +17,10 @@ import { buildRoomSign } from "@/room/sign";
 import { buildNameTag } from "@/room/tag";
 
 export function buildRoomNode(placement: RoomPlacement): RoomNode {
+  if (placement.panel !== null) {
+    return buildPanelNode(placement.model, placement.panel);
+  }
+
   if (placement.isBuilding) {
     const sign = buildRoomSign();
 
@@ -42,6 +56,12 @@ export function positionRoomNode(roomNode: RoomNode, placement: RoomPlacement): 
     return;
   }
 
+  if (roomNode.kind === "panel") {
+    positionPanel(roomNode, placement);
+
+    return;
+  }
+
   const { node, tag, extent, height } = roomNode;
   const scale = placement.widthInUnits / extent;
 
@@ -62,8 +82,45 @@ export function disposeRoomNode(roomNode: RoomNode): void {
     return;
   }
 
+  if (roomNode.kind === "panel") {
+    roomNode.mesh.removeFromParent();
+    roomNode.mesh.geometry.dispose();
+    roomNode.mesh.material.map?.dispose();
+    roomNode.mesh.material.dispose();
+
+    return;
+  }
+
   disposeSolidNode(roomNode.node);
   roomNode.tag.removeFromParent();
   roomNode.tag.material.map?.dispose();
   roomNode.tag.material.dispose();
+}
+
+function buildPanelNode(model: RoomPlacement["model"], panel: RoomPanel): RoomNode {
+  const map = new CanvasTexture(paintPanel(panel, document));
+  const aspect = panel.widthInPixels / panel.heightInPixels;
+
+  map.colorSpace = SRGBColorSpace;
+
+  const material = new MeshBasicMaterial({ map, transparent: true, depthWrite: false });
+  const mesh = new Mesh(new PlaneGeometry(1, 1 / aspect), material);
+
+  return { kind: "panel", model, mesh, aspect };
+}
+
+function positionPanel(
+  { mesh, aspect }: Extract<RoomNode, { kind: "panel" }>,
+  { spot, widthInUnits, panel, isVisible }: RoomPlacement,
+): void {
+  const [horizontal, level, depth] = spot;
+
+  mesh.scale.setScalar(widthInUnits);
+  mesh.position.set(horizontal, level + widthInUnits / aspect / 2, depth);
+
+  if (panel !== null) {
+    mesh.lookAt(...panel.toward);
+  }
+
+  mesh.visible = isVisible;
 }
