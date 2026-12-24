@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { DIRECTIONS, MOVEMENTS } from "@ovr/contracts/hands/limits";
 import {
   MAXIMUM_PHOTO_ITEM_COUNT,
   MAXIMUM_PHOTO_NAME_LENGTH,
@@ -64,7 +65,14 @@ const storedStepSchema = z.object({
   say: z.string().min(1).max(MAXIMUM_TASK_SAY_LENGTH),
   success: z.string().min(1).max(MAXIMUM_TASK_SUCCESS_LENGTH).optional(),
   draw: z
-    .array(z.object({ name: nameSchema, emoji: z.string().max(MAXIMUM_EMOJI_LENGTH).optional() }))
+    .array(
+      z.object({
+        name: nameSchema,
+        emoji: z.string().max(MAXIMUM_EMOJI_LENGTH).optional(),
+        movement: z.enum(MOVEMENTS).optional().catch(undefined),
+        direction: z.enum(DIRECTIONS).optional().catch(undefined),
+      }),
+    )
     .max(MAXIMUM_STEP_THING_COUNT),
   errors: z.array(GuideStepErrorSchema),
   ["shapes"]: z.array(FigureSchema).max(MAXIMUM_FIGURE_COUNT).optional(),

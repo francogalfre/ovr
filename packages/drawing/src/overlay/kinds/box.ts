@@ -90,6 +90,10 @@ function drawCorner(
 }
 
 export function renderBox(drawing: BoxDrawing, context: DrawingRenderContext): void {
+  if (drawing.isAnchorOnly === true) {
+    return;
+  }
+
   const box = hugBox(projectBox(drawing.box, context.projection));
   const turn = (drawing.turn ?? 0) * (context.projection.isMirrored ? -1 : 1);
   const view = findVisiblePart(box, turn, context.projection.canvasSize);

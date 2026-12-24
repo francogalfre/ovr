@@ -18,7 +18,8 @@ const HTML_ENTRY = fileURLToPath(new URL("index.html", import.meta.url));
 const WORKER_ENTRY = fileURLToPath(new URL("src/offline/service.ts", import.meta.url));
 const EDGE_URL = "http://localhost:8787";
 const WORKER_ENTRY_NAME = "offline";
-const ON_DEMAND_LIBRARY_PATH = "/node_modules/three/";
+const ON_DEMAND_MODULE_PATTERN =
+  /\/node_modules\/three\/|\/drawing\/src\/hands\/(?:engine|sync|tool|scene|model|ghost)/u;
 
 export default defineConfig({
   plugins: [
@@ -35,7 +36,7 @@ export default defineConfig({
       input: { main: HTML_ENTRY, [WORKER_ENTRY_NAME]: WORKER_ENTRY },
       output: {
         chunkFileNames: (chunk) =>
-          chunk.moduleIds.some((id) => id.includes(ON_DEMAND_LIBRARY_PATH))
+          chunk.moduleIds.some((id) => ON_DEMAND_MODULE_PATTERN.test(id))
             ? `assets/${ON_DEMAND_CHUNK_NAME}-[hash].js`
             : "assets/[name]-[hash].js",
         entryFileNames: (chunk) =>

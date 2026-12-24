@@ -6,7 +6,7 @@ import type { Drawing } from "@ovr/contracts/overlay/drawing";
 
 import { addDrawings } from "@ovr/drawing/overlay/add";
 import { buildDrawingBatch } from "@ovr/drawing/overlay/batch";
-import { selectOverlayNotices } from "@ovr/drawing/overlay/messages";
+import { announceUnmarked } from "@ovr/drawing/overlay/messages";
 import type { LateMarks } from "@ovr/drawing/overlay/contract";
 import type { LocatedTargets } from "@ovr/drawing/overlay/schema";
 
@@ -28,7 +28,7 @@ export async function finishLate(
     });
 
     if (!isStale(marks, clearCount)) {
-      announceUnmarked(marks, marks.targets);
+      announceUnmarked(marks.dependencies, marks.targets);
     }
   }
 }
@@ -58,21 +58,11 @@ function showLate(marks: LateMarks, { points, reference }: LocatedTargets): void
   }
 
   announceUnmarked(
-    marks,
+    marks.dependencies,
     batch.missing.filter((target) => !claims.isOutdated(sequence, target)),
   );
 }
 
 function isWanted({ claims, sequence }: LateMarks, drawing: Drawing): boolean {
   return !claims.isOutdated(sequence, drawing.target);
-}
-
-function announceUnmarked({ dependencies }: LateMarks, targets: readonly string[]): void {
-  if (targets.length === 0) {
-    return;
-  }
-
-  const notices = selectOverlayNotices(dependencies.language ?? "");
-
-  dependencies.showNotice?.(`${notices.unmarked}: ${targets.join(", ")}.`);
 }

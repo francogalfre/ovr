@@ -131,6 +131,8 @@ The photos in the hero and the link preview are by [Nik](https://unsplash.com/ph
 
 The 3D models in `applications/web/public/models` come from [Kenney](https://kenney.nl): [Food Kit](https://kenney.nl/assets/food-kit) and [Survival Kit](https://kenney.nl/assets/survival-kit), both CC0. Each folder keeps its license. Only the texture path inside each file was changed.
 
+The ghost hands are the [generic hand](https://github.com/immersive-web/webxr-input-profiles/tree/main/packages/assets) of WebXR Input Profiles (`@webxr-input-profiles/assets` 1.0.20), MIT, Copyright (c) 2019 Amazon. The notice is in `applications/web/public/hands/LICENSE.txt`; the files are unchanged.
+
 Outlines use [MagicTouch](https://ai.google.dev/edge/mediapipe/solutions/vision/interactive_segmenter) and the [MediaPipe Tasks](https://www.npmjs.com/package/@mediapipe/tasks-vision) runtime by Google, both Apache 2.0, run on your device. The model is `applications/web/public/segmentation/magic_touch.tflite`, unchanged.
 
 <!-- MARKDOWN LINKS & IMAGES -->

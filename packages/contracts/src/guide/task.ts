@@ -13,11 +13,15 @@ import {
 import type { GuideStepError } from "@ovr/contracts/guide/schema";
 import { createTruncatedTextSchema } from "@ovr/contracts/overlay/bounds";
 import type { Figure } from "@ovr/contracts/overlay/figures";
+import { DIRECTIONS, MOVEMENTS } from "@ovr/contracts/hands/limits";
+import type { Direction, Movement } from "@ovr/contracts/hands/schema";
 import { MAXIMUM_EMOJI_LENGTH } from "@ovr/contracts/sketch/schema";
 
 export type TaskThing = {
   name: string;
   emoji?: string | undefined;
+  movement?: Movement | undefined;
+  direction?: Direction | undefined;
 };
 
 export type TaskStep = {
@@ -47,6 +51,8 @@ const nameSchema = createLineSchema(MAXIMUM_TASK_NAME_LENGTH);
 const thingSchema = z.object({
   name: nameSchema,
   emoji: createTruncatedTextSchema(MAXIMUM_EMOJI_LENGTH).optional().catch(undefined),
+  movement: z.enum(MOVEMENTS).optional().catch(undefined),
+  direction: z.enum(DIRECTIONS).optional().catch(undefined),
 });
 
 const stepSchema = z.object({

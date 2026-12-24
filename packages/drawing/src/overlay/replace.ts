@@ -2,6 +2,7 @@ import type { Drawing, DrawingEntry, DrawingStore } from "@ovr/contracts/overlay
 import type { NormalizedBox } from "@ovr/contracts/overlay/schema";
 import { findRequestedLabel } from "@ovr/live/point/label";
 
+import { isAnchor } from "@ovr/drawing/overlay/anchor";
 import { MINIMUM_SAME_THING_OVERLAP } from "@ovr/drawing/overlay/limits";
 import type { Replacement } from "@ovr/drawing/overlay/contract";
 
@@ -100,6 +101,10 @@ function isSameThing(drawing: Drawing, previous: Drawing): boolean {
 }
 
 function describeRole(drawing: Drawing): "mark" | "movement" | "label" | null {
+  if (isAnchor(drawing)) {
+    return null;
+  }
+
   switch (drawing.kind) {
     case "box":
     case "ring":

@@ -1,11 +1,16 @@
 import type { Drawing, DrawingEntry, DrawingStore } from "@ovr/contracts/overlay/drawing";
 import type { FigureColor } from "@ovr/contracts/overlay/figures";
 
+import { isAnchor } from "@ovr/drawing/overlay/anchor";
 import { MARK_INK_ORDER } from "@ovr/drawing/overlay/limits";
 import { normalizeTarget } from "@ovr/drawing/overlay/targets";
 
 function isMark(drawing: Drawing): boolean {
-  return drawing.kind !== "figure" && drawing.kind !== "diagram" && drawing.style !== "error";
+  if (drawing.kind === "figure" || drawing.kind === "diagram") {
+    return false;
+  }
+
+  return drawing.style !== "error" && !isAnchor(drawing);
 }
 
 function describeMark(drawing: Drawing): string {

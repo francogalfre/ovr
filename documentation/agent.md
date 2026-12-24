@@ -24,6 +24,7 @@ In version 1, every tool runs in the browser. Tool names in the code are English
 | `sketch` | Draws up to six things from ideas as line drawings: ready ones by emoji, the rest with one answer model request |
 | `object` | Shows any thing in 3D, up to six at once: a ready model when the name is exactly that thing, the rest built from solids, one answer model request each, with a sketch as fallback; each shows when ready, on screen, on a spot or above a thing the camera sees. The call answers within about 3 seconds with what is still being built. With `fromCamera` the current frame goes with the request |
 | `room` | In room mode, moves, resizes or removes a thing that stays in the room |
+| `hands` | Shows one or two translucent hands over a thing the camera sees, looping how to do a physical action: press, turn, screw, insert, push, pull, slide, stir, hold, cut, lift, place or open. Only `target` and `movement` are needed; grip, direction, turns, distance, facing and size have defaults per movement. `order` is together or sequence. One pointing request. A task step shows them when a `draw` thing has a `movement`. Not for which thing (that is `overlay`), and never for mains electricity, gas or medical actions |
 | `diagram` | Draws boxes and arrows with names, laid out by the browser |
 | `clear` | Erases marks |
 | `start_task` | Starts a step by step task from a title, items and 2 to 12 steps the live model writes, and returns step 1 |
