@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { beforeAll, describe, expect, test } from "bun:test";
 
 import type { ToolDependencies } from "@/tools/schema";
 import { selectDestination } from "@/room/destination";
@@ -8,6 +8,7 @@ import type { RoomView } from "@/room/schema/geometry";
 import { findSpot } from "@/room/spot";
 
 import { createReadyRoom, CANVAS_SIZE, LOOKING_DOWN_POSE, TABLE_POINTS } from "@tests/room/fakes";
+import { loadRoomModules } from "@tests/room/modules";
 import { pointFound } from "@tests/overlay/harness";
 import { createSceneBoard, startShow } from "@tests/solid/building";
 import { BOX_PIECE } from "@tests/tools/fakes";
@@ -41,6 +42,8 @@ function startRoomShow(overrides: Partial<ToolDependencies> = {}) {
 
   return { room, show: startShow({ room, ...overrides }) };
 }
+
+beforeAll(loadRoomModules);
 
 describe("objects that stay in the room", () => {
   test("places the finished object at the spot chosen at the start", async () => {

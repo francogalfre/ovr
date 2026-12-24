@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { beforeAll, describe, expect, test } from "bun:test";
 
 import type { ToolDependencies } from "@/tools/schema";
 import { answerToolCall } from "@/tools/dispatch";
@@ -9,6 +9,7 @@ import { removeSolidDrawings, startSolidSync } from "@/solid/sync";
 import { PENDING_STROKES } from "@/solid/signs";
 
 import { createReadyRoom } from "@tests/room/fakes";
+import { loadRoomModules } from "@tests/room/modules";
 import { createSceneBoard, startShow } from "@tests/solid/building";
 import { pointFound } from "@tests/overlay/harness";
 import { BOX_PIECE, createToolCall } from "@tests/tools/fakes";
@@ -32,6 +33,8 @@ function startRoomShow(overrides: Partial<ToolDependencies> = {}) {
 
   return { room, show: startShow({ room, ...overrides }) };
 }
+
+beforeAll(loadRoomModules);
 
 describe("objects that stay in the room", () => {
   test("moves a building object to the screen when the room turns off", async () => {
