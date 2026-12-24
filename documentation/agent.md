@@ -1,6 +1,6 @@
 # The Ovr agent
 
-How Ovr itself thinks and acts during a session: the live session, its tools, the guide as a state machine, its voice and its memory. Read it before touching anything under `applications/web/src/session`, `applications/web/src/overlay`, `packages/shared`, `packages/gemini` or `packages/openai`.
+How Ovr itself thinks and acts during a session: the live session, its tools, the guide as a state machine, its voice and its memory. Read it before touching anything under `applications/web/src/session`, `packages/drawing`, `packages/vision`, `packages/shared`, `packages/gemini` or `packages/openai`.
 
 This file is about the product agent. The rules for coding agents working on this repository live in [`.agents/AGENTS.md`](../.agents/AGENTS.md).
 
