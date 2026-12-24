@@ -4,6 +4,9 @@ import type { LiveToolOutput } from "@ovr/contracts/live/contract";
 import type { DrawingStore } from "@ovr/contracts/overlay/drawing";
 import type { TaskStep, TaskThing } from "@ovr/contracts/guide/task";
 import type { TaskMachine } from "@ovr/shared/guide/schema";
+import { removeHands } from "@ovr/drawing/hands/store";
+import { HANDS_TOOL_NAME } from "@ovr/shared/tools/hands";
+import { MAXIMUM_HAND_COUNT } from "@ovr/contracts/hands/limits";
 import { OVERLAY_TOOL_NAME } from "@ovr/shared/tools/overlay";
 import { SKETCH_TOOL_NAME } from "@ovr/shared/tools/sketch";
 import { answerOverlayToolCall } from "@ovr/drawing/overlay/tool";
@@ -15,6 +18,12 @@ import { answerSketchToolCall } from "@/tools/sketch";
 const STEP_CALL_PREFIX = "step-";
 
 const DrawingAnswerSchema = z.object({ missing: z.array(z.string()) });
+
+const HandsAnswerSchema = z.union([
+  z.object({ preparing: z.string() }).transform(() => ({ missing: [] })),
+  z.object({ shown: z.array(z.json()), missing: z.array(z.string()).default([]) }),
+  z.object({ error: z.string(), missing: z.array(z.string()) }),
+]);
 
 export function removeStepDrawings(drawingStore: DrawingStore): void {
   for (const { drawing } of drawingStore.getDrawings()) {
@@ -32,6 +41,8 @@ export async function drawStep(
   const step = machine.current();
 
   removeStepDrawings(dependencies.drawingStore);
+  removeHands(dependencies.drawingStore);
+  dependencies.handsStore.begin();
 
   if (step === null) {
     return { missing: [] };
@@ -46,10 +57,15 @@ export async function drawStep(
       () => true,
     ),
   };
+  const acted = step.draw
+    .filter((thing) => thing.movement !== undefined)
+    .slice(0, MAXIMUM_HAND_COUNT);
+  const rest = { ...step, draw: step.draw.filter((thing) => !acted.includes(thing)) };
   const drawing = Promise.all([
-    markThings(callId, step, stepDependencies),
-    showPictures(callId, step, stepDependencies),
-  ]).then(([unmarked, unshown]) => ({ missing: [...unmarked, ...unshown] }));
+    showHands(callId, acted, stepDependencies),
+    markThings(callId, rest, stepDependencies),
+    showPictures(callId, rest, stepDependencies),
+  ]).then((missing) => ({ missing: missing.flat() }));
 
   return raceDeadline(drawing, dependencies.drawingDeadlineInMilliseconds);
 }
@@ -79,6 +95,35 @@ function raceDeadline(
     drawing.finally(() => globalThis.clearTimeout(timeoutId)),
     deadline.promise,
   ]);
+}
+
+async function showHands(
+  callId: string,
+  things: readonly TaskThing[],
+  dependencies: ToolDependencies,
+): Promise<string[]> {
+  if (things.length === 0) {
+    return [];
+  }
+
+  const hands = things.map(({ name, movement, direction }) => ({
+    target: name,
+    movement,
+    ...(direction !== undefined && { direction }),
+  }));
+  const { answerHandsToolCall } = await import("@ovr/drawing/hands/tool");
+  const output = await answerHandsToolCall(
+    {
+      callId: `${STEP_CALL_PREFIX}${callId}-hands`,
+      name: HANDS_TOOL_NAME,
+      arguments: { hands: z.array(z.json()).parse(hands) },
+    },
+    dependencies,
+    { shouldKeep: true },
+  );
+  const answer = HandsAnswerSchema.safeParse(output);
+
+  return answer.success ? answer.data.missing : things.map((thing) => thing.name);
 }
 
 async function markThings(

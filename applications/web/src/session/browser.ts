@@ -9,6 +9,7 @@ import { INSTRUCTION_DOCUMENTS } from "@ovr/shared/soul/documents";
 import type { LiveToolOutput } from "@ovr/contracts/live/contract";
 import { cutBrowserOutlines } from "@ovr/vision/contour/browser";
 import { addDeviceOutlines } from "@ovr/vision/contour/lookup";
+import { handsStore } from "@ovr/drawing/hands/store";
 import { createLibraryLoader } from "@ovr/drawing/library/load";
 import { selectFrameSize } from "@ovr/drawing/overlay/project";
 import { drawingStore } from "@ovr/drawing/overlay/store";
@@ -150,6 +151,7 @@ function answerBrowserToolCall(
     checkSolidSupport,
     buildSolid,
     solidStore,
+    handsStore,
     objectDeadlineInMilliseconds: OBJECT_DEADLINE_IN_MILLISECONDS,
     isMirrored: videoElement?.dataset["mirrored"] !== "false",
     taskStore,

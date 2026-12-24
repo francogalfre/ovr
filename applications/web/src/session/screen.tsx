@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import type { Provider } from "@ovr/contracts/provider/schema";
 
 import { CameraPreview } from "@/camera/preview";
+import { HandsLayer } from "@/hands/layer";
 import { isSessionActiveIn } from "@/session/machine";
 import { selectSessionMessages } from "@/session/messages";
 import type { BrowserSessionLaunch } from "@/session/schema";
@@ -48,6 +49,7 @@ export function SessionScreen(props: SessionScreenProps): ReactElement {
           isSessionActive={isSessionActiveIn(session.state)}
           isMirrored={session.isMirrored}
         />
+        <HandsLayer videoElementRef={session.videoElementRef} isMirrored={session.isMirrored} />
       </CameraPreview>
 
       {session.isCameraPaused && (

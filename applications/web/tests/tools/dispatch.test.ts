@@ -12,7 +12,7 @@ describe("answerToolCall", () => {
 
     expect(output).toEqual({
       error:
-        "Unknown tool. Use start_task, next_step, check_step, read_photo, overlay, find, sketch, diagram, object, room, clear or remember.",
+        "Unknown tool. Use start_task, next_step, check_step, read_photo, overlay, find, sketch, diagram, object, hands, room, clear or remember.",
     });
   });
 

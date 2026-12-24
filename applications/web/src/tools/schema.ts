@@ -1,6 +1,7 @@
 import type { AnswerFetcher } from "@ovr/contracts/answer/schema";
 import type { TaskStep } from "@ovr/contracts/guide/task";
 import type { DrawingStore, ReferenceFrame } from "@ovr/contracts/overlay/drawing";
+import type { HandsStore } from "@ovr/drawing/hands/store";
 import type { PictureLibraryLoader } from "@ovr/drawing/library/schema";
 import type { ObjectDependencies } from "@ovr/drawing/object/schema";
 import type { ProblemRegion, StepCheck, StepCheckInput } from "@ovr/live/check/schema";
@@ -23,6 +24,7 @@ export type StepCheckLookup = (input: StepCheckInput) => Promise<StepCheck>;
 export type PhotoLookup = (input: PhotoInput) => Promise<PhotoReading>;
 
 export type ToolDependencies = ObjectDependencies & {
+  handsStore: HandsStore;
   checkStep: StepCheckLookup;
   readPhoto: PhotoLookup;
   readCameraSource: () => MediaProvider | null;

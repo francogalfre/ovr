@@ -1,4 +1,5 @@
 import { FIND_TOOL_NAME } from "@ovr/shared/tools/find";
+import { HANDS_TOOL_NAME } from "@ovr/shared/tools/hands";
 import { OBJECT_TOOL_NAME } from "@ovr/shared/tools/object";
 import { OVERLAY_TOOL_NAME } from "@ovr/shared/tools/overlay";
 import { ROOM_TOOL_NAME } from "@ovr/shared/tools/room";
@@ -20,6 +21,7 @@ const CAMERA_BOUND_TOOL_NAMES: ReadonlySet<string> = new Set([
   FIND_TOOL_NAME,
   SKETCH_TOOL_NAME,
   OBJECT_TOOL_NAME,
+  HANDS_TOOL_NAME,
   ROOM_TOOL_NAME,
 ]);
 

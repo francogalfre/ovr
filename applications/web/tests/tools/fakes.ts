@@ -3,6 +3,7 @@ import { Group } from "three";
 import type { SketchLookupRequest } from "@ovr/drawing/sketch/schema";
 import type { Viewport } from "@ovr/drawing/screen/schema";
 import type { LiveToolCall, JsonObject } from "@ovr/contracts/live/contract";
+import { createHandsStore } from "@ovr/drawing/hands/store";
 import { createSceneQueue } from "@ovr/drawing/solid/queue";
 import { BOX_PIECE } from "@ovr/drawing/tests/solid/fakes";
 import { SQUARE_STROKES } from "@ovr/drawing/tests/screen/fakes";
@@ -47,6 +48,7 @@ export function createToolHarness(overrides: Partial<ToolDependencies> = {}) {
     checkSolidSupport: () => {},
     buildSolid: async () => new Group(),
     solidStore: createSolidStore(),
+    handsStore: createHandsStore(),
     objectDeadlineInMilliseconds: 60_000,
     solidClock: { now: () => performance.now(), wait: (milliseconds) => Bun.sleep(milliseconds) },
     sceneQueue: createSceneQueue(2),
