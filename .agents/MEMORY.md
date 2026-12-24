@@ -28,6 +28,7 @@ How to write here:
 
 - 2026-12-24: Room mode is always on (issue 89). Headless checks: scripts and shots in `~/.cache/ovr/always`. A fake file camera is one device with no `facingMode`: the harness patches `enumerateDevices` and track settings to get a flip button. Not tried on a phone or with a real model: prompt order on iOS, panels, things reappearing after a flip, pause and resume, battery.
 - 2026-12-24: Ghost hands (issue 93) are headless checked only: harness, scenes, contact sheet and video in `~/.cache/ovr/hands/product` (`work/{videos,sheet,film,timing}.ts`, set `DIST`). On an RX 6600 they add about 2 ms of main thread per painted frame over a tracked mark (5 ms at 4x CPU throttle). Gemini accepted the `hands` schema and picked it in `gemini-3.5-flash-lite` text requests (engineering.md). Not tried: the live voice model, phone, room mode on a device. Room mode, context loss and the mirrored camera: `product/work/{room,room2,loss}.ts`. In the synthetic room video tracking loses and recovers, so hands come and go like box marks.
+- 2026-12-24: README grid pictures (`branding/social/{marks,diagram,object,hands}.webp`) come from `~/.cache/ovr/readme/work`: `DIST=<build> bun capture.ts && python3 -I tiles.py <repo>/branding/social`; `render.ts` screenshots the README as GitHub roughly shows it, with badges stubbed.
 
 ## Learned
 

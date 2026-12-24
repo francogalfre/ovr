@@ -1,7 +1,5 @@
 <div align="center">
 
-<br>
-
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="branding/social/logo-dark.webp">
   <img src="branding/social/logo-light.webp" alt="The Ovr eclipse logo" width="180">
@@ -47,13 +45,13 @@ Point your camera at a task and ask. Ovr answers out loud and draws on the pictu
 
 </div>
 
-| | |
+| it draws | what for |
 | --- | --- |
 | **Marks** | Corners around the thing you ask about, with a name if it helps |
 | **Arrows** | Where to look, or where something goes |
 | **Sketches** | A line drawing of what the camera cannot show |
 | **Diagrams** | Boxes and links, laid out on the screen |
-| **3D objects** | A thing you can see from every side, and on supported phones place in the room |
+| **3D objects** | A model over the camera. Room mode, not confirmed on a phone, keeps it in place |
 | **Ghost hands** | Translucent hands that show the movement: turn, press, pull |
 | **Step by step** | A task split into steps, each one drawn |
 
@@ -63,15 +61,14 @@ Point your camera at a task and ask. Ovr answers out loud and draws on the pictu
 
 <div align="center">
 
-<img src="branding/social/flow.svg" alt="Camera and microphone go to the live model, the model calls a tool, the tool draws on the camera, and tracking keeps marks on the thing" width="480">
+<img src="branding/social/flow.svg" alt="Camera and microphone go to the live model, the model calls a tool, the tool draws on the camera, and tracking moves marks with the thing" width="480">
 
 </div>
 
 1. Camera and voice go from your browser straight to Google or OpenAI. Ovr has no server that receives them.
 2. When showing helps, the live model calls a tool.
 3. The tool runs in your browser. To find a thing, it asks a second model about one frame.
-4. Tracking runs on your device, so a mark stays on its thing when the camera moves.
-5. The Cloudflare Worker only serves the app's files.
+4. Tracking on your device moves marks with their things. The Cloudflare Worker only serves files.
 
 <br>
 
@@ -108,7 +105,7 @@ Open `http://localhost:5173`.
 | --- | --- |
 | `applications/web` | The web app people open |
 | `applications/edge` | The Cloudflare Worker that serves it |
-| `applications/mobile`, `applications/meta-quest` | Empty shells for later apps |
+| `applications/mobile`, `meta-quest` | Empty shells for later apps |
 | `packages/contracts` | Shared types and their validation |
 | `packages/shared` | Ovr's voice, skills and tool definitions |
 | `packages/gemini`, `packages/openai` | One package per provider |

@@ -4,16 +4,14 @@ The source of truth is [documentation/](./documentation/). If a rule is not writ
 
 ## How a request travels
 
-| step | what happens | where |
-| --- | --- | --- |
-| 1 | You speak. The browser sends your voice and camera to the live model | `packages/copilot`, `packages/gemini`, `packages/openai` |
-| 2 | The model knows who it is and which tools it has | `packages/shared` |
-| 3 | The model calls a tool with arguments | `packages/live` |
-| 4 | The arguments are validated and the tool runs | `packages/contracts`, `packages/copilot` |
-| 5 | If it needs a position, a second model looks at one frame | `packages/live` |
-| 6 | The result is drawn on the camera | `packages/drawing` |
-| 7 | The drawing follows the object | `packages/vision` |
-| 8 | The tool answers, and the model speaks | `packages/copilot` |
+1. You speak. The browser sends your voice and camera to the live model. `packages/copilot`, `packages/gemini`, `packages/openai`
+2. The model knows who it is and which tools it has. `packages/shared`
+3. The model calls a tool with arguments. `packages/live`
+4. The arguments are validated and the tool runs. `packages/contracts`, `packages/copilot`
+5. If it needs a position, a second model looks at one frame. `packages/live`
+6. The result is drawn on the camera. `packages/drawing`
+7. The drawing follows the object. `packages/vision`
+8. The tool answers, and the model speaks. `packages/copilot`
 
 The buttons and screens are in `packages/ui`. The app that puts it together is `applications/web`. The layout and its boundaries are in [engineering.md](./documentation/engineering.md).
 
