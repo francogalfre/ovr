@@ -50,4 +50,14 @@ describe("on demand files", () => {
 
     expect(selectShellFiles(files)).toEqual(["assets/main-1.js"]);
   });
+
+  test("leaves the cut model runtime to the first outline", () => {
+    const files = [
+      "assets/main-1.js",
+      "assets/segmenter-2.js",
+      "assets/vision_wasm_module_internal-3.js",
+    ];
+
+    expect(selectShellFiles(files)).toEqual(["assets/main-1.js"]);
+  });
 });

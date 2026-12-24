@@ -5,7 +5,7 @@ import {
   TRACKING_WIDE_SEARCH_MINIMUM_CONFIDENCE,
 } from "@/tracking/limits";
 import { findGrayPatchInFrame, isTrackingMatchConfident } from "@/tracking/match";
-import type { PatchTemplate, SearchFrames } from "@/tracking/schema";
+import type { PatchTemplate, SearchFrames, TemplateLocation } from "@/tracking/schema";
 import { findGrayPatchAnywhere, shrinkGrayFrame } from "@/tracking/wide";
 
 export function locateAnywhere(frames: SearchFrames, template: PatchTemplate): PixelPoint | null {
@@ -20,7 +20,10 @@ export function locateAnywhere(frames: SearchFrames, template: PatchTemplate): P
   return match.center;
 }
 
-export function locateTemplate(frames: SearchFrames, template: PatchTemplate): PixelPoint | null {
+export function locateTemplate(
+  frames: SearchFrames,
+  template: PatchTemplate,
+): TemplateLocation | null {
   const match = findGrayPatchInFrame(
     frames.full,
     template.patch,
@@ -29,8 +32,10 @@ export function locateTemplate(frames: SearchFrames, template: PatchTemplate): P
   );
 
   if (isTrackingMatchConfident(match.confidence)) {
-    return match.center;
+    return { center: match.center, isWide: false };
   }
 
-  return locateAnywhere(frames, template);
+  const center = locateAnywhere(frames, template);
+
+  return center === null ? null : { center, isWide: true };
 }

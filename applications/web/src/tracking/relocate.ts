@@ -53,7 +53,7 @@ function placeOutline(drawing: OutlineDrawing, target: PointFound): Drawing | nu
 
   const { points: _lostPoints, ...shared } = drawing;
 
-  return { ...shared, kind: "box", box: normalizedBox(target.box) };
+  return { ...shared, kind: "box", box: normalizedBox(target.box), canBecomeOutline: true };
 }
 
 function buildLookup(

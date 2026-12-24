@@ -24,7 +24,7 @@ Ovr points a camera and a microphone at people's homes. Read this before touchin
 - Nothing is captured in the background. Closing the session stops the tracks.
 - During a session, camera video and audio go to the selected provider: Google for Gemini or OpenAI for GPT-Live. What each provider may do with them is below.
 - Frames sent for a mark or a check are used for that call and dropped.
-- Outlines are cut on the device: a web worker reads the frame the pointing request already sent, keeps it only for that cut and sends nothing anywhere.
+- Outlines are cut and cut again on the device: web workers read camera frames, keep them only for that cut, run the MediaPipe MagicTouch model on the device and send nothing anywhere.
 - No analytics tool receives frames, audio or transcripts.
 - Memory keeps short text, never images, audio, transcripts, provider answers or keys, see below.
 
@@ -112,7 +112,7 @@ Text the model reads from the world (a manual photo, a web page found by search)
 ## The web app
 
 - A strict Content Security Policy allows only our origin and the provider endpoints. `connect-src` includes `https://generativelanguage.googleapis.com` and `https://api.openai.com`.
-- No third party scripts on the camera page.
+- No third party scripts on the camera page. The only script exception is `'wasm-unsafe-eval'`, needed by the on-device segmentation runtime; there is no `'unsafe-eval'`.
 - The app is served over HTTPS only. Camera access requires it.
 
 ## The repository and CI

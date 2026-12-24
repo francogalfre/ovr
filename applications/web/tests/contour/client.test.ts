@@ -7,9 +7,22 @@ import type { FakeWorker } from "@tests/contour/worker";
 
 const TARGET: OutlineTarget = { box: [100, 100, 500, 500], point: [300, 300] };
 
+const SEEDED: OutlineTarget = {
+  ...TARGET,
+  seed: [
+    [100, 100],
+    [100, 500],
+    [500, 500],
+  ],
+};
+
 const DEADLINE_IN_MILLISECONDS = 30;
 
-function createCutter(workers: FakeWorker[], deadlineInMilliseconds = DEADLINE_IN_MILLISECONDS) {
+function createCutter(
+  workers: FakeWorker[],
+  deadlineInMilliseconds = DEADLINE_IN_MILLISECONDS,
+  correctionDeadlineInMilliseconds = deadlineInMilliseconds,
+) {
   const started: FakeWorker[] = [];
   const cutter = createOutlineCutter({
     createWorker: () => {
@@ -20,6 +33,7 @@ function createCutter(workers: FakeWorker[], deadlineInMilliseconds = DEADLINE_I
       return worker;
     },
     deadlineInMilliseconds,
+    correctionDeadlineInMilliseconds,
   });
 
   return { ...cutter, started };
@@ -81,6 +95,7 @@ describe("createOutlineCutter", () => {
         throw new Error("unsupported");
       },
       deadlineInMilliseconds: DEADLINE_IN_MILLISECONDS,
+      correctionDeadlineInMilliseconds: DEADLINE_IN_MILLISECONDS,
     });
 
     expect(await cut("image", [TARGET])).toEqual([null]);
@@ -106,5 +121,85 @@ describe("createOutlineCutter", () => {
     expect(await pending).toEqual([null]);
     expect(first.isTerminated()).toBe(true);
     expect(await cut("image", [TARGET])).toEqual([OUTLINE]);
+  });
+});
+
+describe("correction cuts", () => {
+  test("lets a correction outlive the first cut deadline without killing its worker", async () => {
+    const worker = createFakeWorker(({ id, kind }) =>
+      kind === "outline" ? [{ kind: "outline", id, outline: OUTLINE }] : [],
+    );
+    const { cut, correct } = createCutter([worker], 20, 200);
+
+    expect(await cut("image", [TARGET])).toEqual([OUTLINE]);
+
+    const pending = correct("frame", SEEDED);
+
+    await Bun.sleep(40);
+
+    expect(worker.isTerminated()).toBe(false);
+
+    worker.send({ kind: "outline", id: 1, outline: OUTLINE });
+
+    expect(await pending).toEqual({ kind: "outline", outline: OUTLINE });
+    expect(worker.isTerminated()).toBe(false);
+    expect(worker.commands[1]).toMatchObject({ kind: "correction", useModel: true });
+  });
+
+  test("turns the model and corrections off after a late first cut", async () => {
+    const lateWorker = createFakeWorker();
+    const nextWorker = createFakeWorker(answerEveryTarget);
+    const { cut, correct, isCorrectionAvailable } = createCutter([lateWorker, nextWorker], 15, 200);
+
+    expect(await cut("first", [TARGET])).toEqual([null]);
+    expect(lateWorker.isTerminated()).toBe(true);
+    expect(isCorrectionAvailable()).toBe(false);
+    expect(await correct("frame", SEEDED)).toEqual({ kind: "stopped" });
+    expect(await cut("second", [TARGET])).toEqual([OUTLINE]);
+    expect(nextWorker.commands[0]).toMatchObject({ kind: "outline", useModel: false });
+  });
+
+  test("keeps the model off in a new worker after the worker reports it dropped", async () => {
+    const first = createFakeWorker(answerEveryTarget);
+    const second = createFakeWorker(answerEveryTarget);
+    const third = createFakeWorker(answerEveryTarget);
+    const { cut, correct, isCorrectionAvailable, stop } = createCutter([first, second, third], 200);
+
+    expect(await cut("first", [TARGET])).toEqual([OUTLINE]);
+
+    first.send({ kind: "model", state: "stopped" });
+
+    expect(isCorrectionAvailable()).toBe(false);
+    expect(await correct("frame", SEEDED)).toEqual({ kind: "stopped" });
+
+    first.fail();
+
+    expect(await cut("second", [TARGET])).toEqual([OUTLINE]);
+    expect(second.commands[0]).toMatchObject({ kind: "outline", useModel: false });
+
+    stop();
+
+    expect(await cut("third", [TARGET])).toEqual([OUTLINE]);
+    expect(third.commands[0]).toMatchObject({ useModel: true });
+  });
+
+  test("runs a new outline before a correction that has not started", async () => {
+    const worker = createFakeWorker(({ id }) => (id === 0 ? [] : []));
+    const { cut, correct } = createCutter([worker], 200);
+
+    const first = cut("first", [TARGET]);
+    const correction = correct("corr", SEEDED);
+    const next = cut("next", [TARGET]);
+
+    worker.send({ kind: "outline", id: 0, outline: OUTLINE });
+    expect(await first).toEqual([OUTLINE]);
+    expect(worker.commands[1]).toMatchObject({ kind: "outline", image: "next" });
+
+    worker.send({ kind: "outline", id: 2, outline: OUTLINE });
+    expect(await next).toEqual([OUTLINE]);
+    expect(worker.commands[2]).toMatchObject({ kind: "correction", image: "corr" });
+
+    worker.send({ kind: "outline", id: 1, outline: OUTLINE });
+    expect(await correction).toEqual({ kind: "outline", outline: OUTLINE });
   });
 });
