@@ -79,10 +79,17 @@ function syncDrawings(runtime: TrackingRuntime): void {
   }
 }
 
-function moveStoredDrawing(runtime: TrackingRuntime, drawing: Drawing): void {
+function moveStoredDrawing(
+  runtime: TrackingRuntime,
+  drawing: Drawing,
+  matchedShare?: number,
+): void {
   const color = runtime.drawingsById.get(drawing.id)?.color;
 
-  runtime.drawingStore.updateDrawing(color === undefined ? drawing : { ...drawing, color });
+  runtime.drawingStore.updateDrawing(
+    color === undefined ? drawing : { ...drawing, color },
+    matchedShare,
+  );
 }
 
 function isCurrentRegistration(runtime: TrackingRuntime, update: TrackingUpdate): boolean {
@@ -102,7 +109,7 @@ function applyUpdate(runtime: TrackingRuntime, update: TrackingUpdate): void {
 
   runtime.lostIds.delete(update.drawingId);
   runtime.pointRetry.forgetLoss(update.drawingId);
-  moveStoredDrawing(runtime, update.drawing);
+  moveStoredDrawing(runtime, update.drawing, update.matchedShare);
 }
 
 function handleWorkerMessage(
@@ -134,7 +141,7 @@ async function relocateDrawing(runtime: TrackingRuntime, drawing: Drawing): Prom
   runtime.lostIds.delete(drawing.id);
   runtime.pointRetry.forgetLoss(drawing.id);
   registerAnchoredDrawing(runtime, relocation.drawing, relocation.reference);
-  moveStoredDrawing(runtime, relocation.drawing);
+  moveStoredDrawing(runtime, relocation.drawing, 1);
 }
 
 function captureAndSendFrame(runtime: TrackingRuntime): void {

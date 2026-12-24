@@ -12,7 +12,7 @@ import type {
   CorrectionState,
   OutlineTarget,
 } from "@/contour/schema";
-import { findEntry } from "@/contour/select";
+import { findEntry, hasEnoughMatchedPatches } from "@/contour/select";
 
 function isCurrentAttempt(
   request: CorrectionRequest,
@@ -28,6 +28,7 @@ function isCurrentAttempt(
     state.requestToken === token &&
     entry !== undefined &&
     entry.isVisible &&
+    hasEnoughMatchedPatches(entry) &&
     entry.createdAtInMilliseconds === createdAtInMilliseconds
   );
 }

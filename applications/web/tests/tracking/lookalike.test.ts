@@ -96,7 +96,7 @@ describe("whole frame matches", () => {
 
     const lookalike = createLookalikeFrame(cluster);
 
-    expect(followCluster({ full: lookalike, small: null }, cluster)).toBeNull();
+    expect(followCluster({ full: lookalike, small: null }, cluster, 0)).toBeNull();
   });
 
   test("keeps the old rule for a mark with a single usable patch", () => {
@@ -114,7 +114,7 @@ describe("whole frame matches", () => {
     }
 
     const single: PatchCluster = { ...cluster, others: [] };
-    const pose = followCluster({ full: createLookalikeFrame(cluster), small: null }, single);
+    const pose = followCluster({ full: createLookalikeFrame(cluster), small: null }, single, 0);
 
     expect(pose).not.toBeNull();
     expect(applyPose(pose ?? STILL_POSE, cluster.main.center).x).toBeLessThan(60);
