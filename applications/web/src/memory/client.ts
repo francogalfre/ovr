@@ -1,3 +1,5 @@
+import { drawingStore } from "@ovr/drawing/overlay/store";
+
 import { findBrowserStorage } from "@/browser/storage";
 import { debugLogs } from "@/debug/client";
 import { endSearchWhenMemoryIsErased } from "@/find/owner";
@@ -9,7 +11,6 @@ import { eraseEverything } from "@/memory/erase";
 import type { MemoryPorts } from "@/memory/schema";
 import { createEraseMarker } from "@/memory/marker";
 import { createMemoryStore } from "@/memory/store";
-import { drawingStore } from "@/overlay/store";
 import { preferenceStore } from "@/preference/store";
 import { removeStepDrawings } from "@/tools/step";
 

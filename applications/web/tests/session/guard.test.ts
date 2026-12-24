@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test";
 
-import { createDrawingStore } from "@/overlay/store";
+import { createDrawingStore } from "@ovr/drawing/overlay/store";
+import { createRingDrawing } from "@ovr/drawing/tests/overlay/fakes";
+
 import { dropCameraDrawings } from "@/session/drop";
 import { guardDrawingStore } from "@/session/guard";
-
-import { createRingDrawing } from "@tests/overlay/fakes";
 
 describe("guardDrawingStore", () => {
   test("writes while the session is current and stops afterwards", () => {

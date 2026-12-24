@@ -1,0 +1,39 @@
+{
+  "name": "@ovr/drawing",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./overlay/canvas": "./src/overlay/canvas.tsx",
+    "./overlay/*": "./src/overlay/*.ts",
+    "./diagram/*": "./src/diagram/*.ts",
+    "./library/*": "./src/library/*.ts",
+    "./solid/*": "./src/solid/*.ts",
+    "./object/*": "./src/object/*.ts",
+    "./screen/*": "./src/screen/*.ts",
+    "./frame/*": "./src/frame/*.ts",
+    "./sketch/*": "./src/sketch/*.ts",
+    "./room/*": "./src/room/*.ts",
+    "./tests/*": "./tests/*.ts"
+  },
+  "scripts": {
+    "check:types": "tsc --project tsconfig.json",
+    "test": "bun test ./tests"
+  },
+  "dependencies": {
+    "@ovr/contracts": "workspace:*",
+    "@ovr/live": "workspace:*",
+    "@ovr/observability": "workspace:*",
+    "@ovr/shared": "workspace:*",
+    "react": "19.3.1",
+    "three": "0.187.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@ovr/configuration": "workspace:*",
+    "@types/bun": "1.4.5",
+    "@types/react": "19.3.3",
+    "@types/three": "0.187.0",
+    "vite": "8.4.2"
+  }
+}

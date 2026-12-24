@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
+import type { RoomVector, RoomView } from "@ovr/drawing/room/geometry";
+
 import { selectUnitsPerMeter } from "@/room/scale";
-import type { RoomVector, RoomView } from "@/room/schema/geometry";
 
 import { CANVAS_SIZE, LOOKING_DOWN_POSE } from "@tests/room/fakes";
 

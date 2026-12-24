@@ -2,8 +2,8 @@ import { describe, expect, test } from "bun:test";
 
 import { NOOP_LOGGER } from "@ovr/observability/logger";
 import type { RequestedDrawing } from "@ovr/contracts/sketch/schema";
+import type { PictureLibrary } from "@ovr/drawing/library/schema";
 
-import type { PictureLibrary } from "@/library/schema";
 import { createSketchLookup } from "@/tools/lookup";
 
 const TOMATO_PATH = "M10 10 L20 20";

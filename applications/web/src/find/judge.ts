@@ -1,11 +1,11 @@
 import type { ReferenceFrame } from "@ovr/contracts/overlay/drawing";
+import { normalizedPoint } from "@ovr/drawing/overlay/batch";
+import { normalizeTarget } from "@ovr/drawing/overlay/targets";
 
 import { CAMERA_NOT_READY_REASON } from "@/find/gate";
 import { MINIMUM_FIND_CONFIDENCE } from "@/find/limits";
 import { placeSighting } from "@/find/place";
 import type { Judgement, Marking, Placement, Search, Sighting } from "@/find/schema";
-import { normalizedPoint } from "@/overlay/batch";
-import { normalizeTarget } from "@/overlay/targets";
 
 export function judgeAnswer(
   search: Search,

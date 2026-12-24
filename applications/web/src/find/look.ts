@@ -1,8 +1,8 @@
 import type { ReferenceFrame } from "@ovr/contracts/overlay/drawing";
 import { OVERLAY_CAPTURE_WIDTH_IN_PIXELS } from "@ovr/contracts/overlay/limits";
+import { encodeImage } from "@ovr/drawing/overlay/encode";
 
 import type { LookAnswer, SearchPorts, SearchTarget } from "@/find/schema";
-import { encodeImage } from "@/overlay/encode";
 
 export async function lookForTargets(
   targets: readonly SearchTarget[],

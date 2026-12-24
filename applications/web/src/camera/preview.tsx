@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import type { ReactElement, ReactNode, RefObject } from "react";
 
+import { DrawingCanvas } from "@ovr/drawing/overlay/canvas";
+import { drawingStore } from "@ovr/drawing/overlay/store";
+
 import type { CameraChoice, CameraStatus, StartedCamera } from "@/camera/schema";
 import { useCameraConnection } from "@/camera/connection";
-import { DrawingCanvas } from "@/overlay/canvas";
-import { drawingStore } from "@/overlay/store";
 import { loadRoomPreview } from "@/room/load";
 import type { RoomPreviewComponent } from "@/room/load";
 

@@ -4,20 +4,20 @@
  */
 import type { ReferenceFrame } from "@ovr/contracts/overlay/drawing";
 import type { NormalizedPoint, PixelPoint } from "@ovr/contracts/overlay/schema";
+import {
+  normalizedPointFromVideoPoint,
+  projectPoint,
+  videoPointFromNormalizedPoint,
+} from "@ovr/drawing/overlay/project";
+import { locateAnywhere } from "@ovr/vision/tracking/locate";
+import { findGrayPatchInFrame, isTrackingMatchConfident } from "@ovr/vision/tracking/match";
+import type { PatchTemplate } from "@ovr/vision/tracking/schema";
+import { buildTemplates } from "@ovr/vision/tracking/templates";
 
 import { SHIFT_AGREEMENT_RADIUS_IN_PIXELS } from "@/find/limits";
 import { estimateShift } from "@/find/motion";
 import type { Placement, ScreenSide, SearchView } from "@/find/schema";
 import { isSameSpot } from "@/find/spot";
-import {
-  normalizedPointFromVideoPoint,
-  projectPoint,
-  videoPointFromNormalizedPoint,
-} from "@/overlay/project";
-import { locateAnywhere } from "@/tracking/locate";
-import { findGrayPatchInFrame, isTrackingMatchConfident } from "@/tracking/match";
-import type { PatchTemplate } from "@/tracking/schema";
-import { buildTemplates } from "@/tracking/templates";
 
 const UNVERIFIED: Placement = { kind: "unverified" };
 

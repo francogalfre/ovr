@@ -1,5 +1,7 @@
 import { useEffect, useReducer, useRef, useState } from "react";
 
+import { drawingStore } from "@ovr/drawing/overlay/store";
+
 import { chooseInitialCamera, chooseNextCamera } from "@/camera/choose";
 import { listCameraIds } from "@/camera/devices";
 import { readCameraFacing } from "@/camera/facing";
@@ -7,7 +9,6 @@ import { retryWhenVisible, watchCameraTrack } from "@/camera/recover";
 import { SWITCH_FAILURE_NOTICE_IN_MILLISECONDS, TOUCH_DEVICE_QUERY } from "@/camera/limits";
 import { createCameraSelection, reduceCameraSelection } from "@/camera/selection";
 import type { CameraSelectionEvent, CameraStatus } from "@/camera/schema";
-import { drawingStore } from "@/overlay/store";
 import { dropCameraDrawings } from "@/session/drop";
 import type { SessionCamera } from "@/session/schema";
 

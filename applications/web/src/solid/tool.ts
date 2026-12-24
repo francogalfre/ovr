@@ -2,11 +2,11 @@ import type { LiveToolCall, LiveToolOutput } from "@ovr/contracts/live/contract"
 import { ObjectArgumentsSchema } from "@ovr/contracts/object/schema";
 import type { ObjectArguments } from "@ovr/contracts/object/schema";
 import { NOOP_LOGGER } from "@ovr/observability/logger";
+import { isShowingAll, listRoomBuildingNames } from "@ovr/drawing/solid/jobs";
+import { describeBuilding, describeObjects } from "@ovr/drawing/solid/report";
+import type { ObjectRun } from "@ovr/drawing/solid/schema";
 
-import { isShowingAll, listRoomBuildingNames } from "@/solid/jobs";
-import { describeBuilding, describeObjects } from "@/solid/report";
 import { buildObjects, startRun } from "@/solid/run";
-import type { ObjectRun } from "@/solid/schema";
 import type { ToolDependencies } from "@/tools/schema";
 
 const INVALID_ARGUMENTS_MESSAGE =

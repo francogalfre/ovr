@@ -3,9 +3,8 @@ import type { Object3D } from "three";
 import type { ObjectArguments, RequestedObject } from "@ovr/contracts/object/schema";
 import type { DrawingStore } from "@ovr/contracts/overlay/drawing";
 import type { NormalizedPoint, PixelSize } from "@ovr/contracts/overlay/schema";
-
-import type { RoomAnchor, RoomSpot, RoomView } from "@/room/schema/geometry";
-import type { SolidStore } from "@/solid/schema";
+import type { RoomAnchor, RoomSpot, RoomView } from "@ovr/drawing/room/geometry";
+import type { SolidStore } from "@ovr/drawing/solid/schema";
 
 export type RoomSceneDependencies = {
   drawingStore: DrawingStore;

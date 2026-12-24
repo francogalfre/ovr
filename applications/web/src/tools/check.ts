@@ -1,15 +1,16 @@
 import { z } from "zod";
 
+import type { CheckFrame } from "@ovr/drawing/frame/schema";
 import type { LiveToolCall, LiveToolOutput } from "@ovr/contracts/live/contract";
 import { OVERLAY_CAPTURE_WIDTH_IN_PIXELS } from "@ovr/contracts/overlay/limits";
 import type { GuideStepError } from "@ovr/contracts/guide/schema";
 import type { TaskStep } from "@ovr/contracts/guide/task";
 import type { StepCheck, StepCheckInput } from "@ovr/live/check/schema";
 import type { TaskMachine } from "@ovr/shared/guide/schema";
+import { takeFrame } from "@ovr/drawing/frame/take";
 
-import { takeFrame } from "@/tools/frame";
 import { isProblemVisible, markProblem, removeCheckMarks } from "@/tools/mark";
-import type { CheckAttempt, CheckFrame, ToolDependencies } from "@/tools/schema";
+import type { CheckAttempt, ToolDependencies } from "@/tools/schema";
 import { enterStep, NO_TASK_MESSAGE, refuseMove } from "@/tools/task";
 
 const NO_CONDITION_REASON = "this step has nothing to check on camera";

@@ -1,5 +1,6 @@
+import type { OverlayCapture } from "@ovr/drawing/overlay/schema";
+
 import { capture } from "@/camera/capture";
-import type { OverlayCapture } from "@/overlay/schema";
 
 const CAMERA_OFF_MESSAGE =
   "The camera is off, so objects cannot be marked. Ask the user to turn it on, or use shapes or sketch.";

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { removeSolidDrawings } from "@/solid/sync";
+import { removeSolidDrawings } from "@ovr/drawing/solid/sync";
 
 import { createSceneBoard, startShow } from "@tests/solid/building";
 

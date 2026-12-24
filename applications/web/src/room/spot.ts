@@ -1,6 +1,7 @@
+import type { RoomSpot, RoomVector, SpotRequest } from "@ovr/drawing/room/geometry";
+
 import { castRay, measureDistance } from "@/room/geometry";
 import { MAXIMUM_SPOT_DISTANCE_RATIO } from "@/room/limits";
-import type { RoomSpot, RoomVector, SpotRequest } from "@/room/schema/geometry";
 import { estimateSurfaceHeight } from "@/room/surface";
 
 export function findSpot({ view, point }: SpotRequest): RoomSpot | null {

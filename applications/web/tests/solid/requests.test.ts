@@ -1,13 +1,15 @@
 import { describe, expect, test } from "bun:test";
 
+import { createSceneQueue } from "@ovr/drawing/solid/queue";
+import { REFERENCE_WAIT_IN_MILLISECONDS } from "@ovr/drawing/solid/limits";
+import { BOX_PIECE } from "@ovr/drawing/tests/solid/fakes";
+
 import type { ToolDependencies } from "@/tools/schema";
 import { answerToolCall } from "@/tools/dispatch";
-import { createSceneQueue } from "@/solid/queue";
-import { REFERENCE_WAIT_IN_MILLISECONDS } from "@/solid/limits";
 import { ANSWER_WITHIN_IN_MILLISECONDS } from "@/solid/tool";
 
 import { createSceneBoard, startShow } from "@tests/solid/building";
-import { BOX_PIECE, createToolCall, createToolHarness } from "@tests/tools/fakes";
+import { createToolCall, createToolHarness } from "@tests/tools/fakes";
 
 const FOUR_THINGS = [{ name: "a drill" }, { name: "a lamp" }, { name: "a saw" }, { name: "a jar" }];
 

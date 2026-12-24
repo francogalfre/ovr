@@ -4,14 +4,15 @@ import {
   correctBrowserOutline,
   isBrowserCorrectionAvailable,
   stopBrowserOutlines,
-} from "@/contour/browser";
+} from "@ovr/vision/contour/browser";
+import { createOutlineCorrection } from "@ovr/vision/contour/controller";
+import { drawingStore } from "@ovr/drawing/overlay/store";
+import { scheduleRepeatingTask } from "@ovr/vision/tracking/timer";
+import { startVideoTracking } from "@ovr/vision/tracking/video";
+
 import { createCorrectionCapture } from "@/contour/capture";
-import { createOutlineCorrection } from "@/contour/controller";
 import { createBrowserRelocation } from "@/session/relocation";
 import type { MarkTrackingRequest } from "@/session/schema";
-import { drawingStore } from "@/overlay/store";
-import { scheduleRepeatingTask } from "@/tracking/timer";
-import { startVideoTracking } from "@/tracking/video";
 
 export function useMarkTracking(request: MarkTrackingRequest): void {
   const { isSessionActive, cameraTrack, videoElementRef } = request;

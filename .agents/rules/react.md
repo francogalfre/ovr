@@ -2,6 +2,7 @@
 description: React and browser rules for the web app
 paths:
   - "applications/web/**"
+  - "packages/drawing/**"
 ---
 
 # React

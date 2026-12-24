@@ -1,17 +1,17 @@
 import { describe, expect, test } from "bun:test";
 
 import type { JsonObject } from "@ovr/contracts/live/contract";
+import type { RoomView } from "@ovr/drawing/room/geometry";
+import { pointFound } from "@ovr/drawing/tests/overlay/harness";
 
 import { listRoomObjects } from "@/room/register";
 import { selectDestination } from "@/room/destination";
 import { findSpot } from "@/room/spot";
-import type { RoomView } from "@/room/schema/geometry";
 import type { RoomStore } from "@/room/schema/state";
 import { answerToolCall } from "@/tools/dispatch";
 import type { ToolDependencies } from "@/tools/schema";
 
 import { CANVAS_SIZE, createReadyRoom, LOOKING_DOWN_POSE, TABLE_POINTS } from "@tests/room/fakes";
-import { pointFound } from "@tests/overlay/harness";
 import { createToolCall, createToolHarness } from "@tests/tools/fakes";
 
 const CUBE: JsonObject = { objects: [{ name: "a cube", emoji: "🍅", centimeters: 12 }] };
