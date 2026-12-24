@@ -14,7 +14,7 @@ export const HANDS_TOOL_NAME = "hands";
 export const HANDS_TOOL_DEFINITION: LiveToolDefinition = {
   name: HANDS_TOOL_NAME,
   description:
-    "Show translucent hands over a real thing, looping a physical action while you explain it aloud. Use it when the user asks how to do something with their hands. Only target and movement are required; send direction for turns.",
+    "Show translucent hands over a real thing, looping a physical action while you explain it aloud. Send direction for turns. Never for mains electricity, gas or medical actions: say to call a professional.",
   parameters: {
     type: "object",
     properties: {

@@ -28,7 +28,6 @@ How to write here:
 
 - 2026-12-24: Room mode is always on (issue 89). Headless checks: scripts and shots in `~/.cache/ovr/always`. A fake file camera is one device with no `facingMode`: the harness patches `enumerateDevices` and track settings to get a flip button. Not tried on a phone or with a real model: prompt order on iOS, panels, things reappearing after a flip, pause and resume, battery.
 - 2026-12-24: Ghost hands (issue 93) are headless checked only: harness, scenes, contact sheet and video in `~/.cache/ovr/hands/product` (`work/{videos,sheet,film,timing}.ts`, set `DIST`). On an RX 6600 they add about 2 ms of main thread per painted frame over a tracked mark (5 ms at 4x CPU throttle). Not tried: real model (whether it calls `hands`), phone, room mode on a device. `push` toward the back of a drawer and `slide` read weakly.
-- 2026-12-24: `skills/marking.md` and `SOUL.md` got no line about hands; add one when the branch editing them is merged.
 
 ## Learned
 

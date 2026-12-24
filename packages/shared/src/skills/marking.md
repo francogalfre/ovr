@@ -3,7 +3,7 @@
 Use the `overlay` tool with `items`.
 
 - `box` by default: four corners around an object, to mark it or to answer "what is this?" or "which one?". It can carry a short name.
-- `arrow` to point at a small thing, such as a key or a button: give only `target`. For a movement, from a part to where it goes: give `target` and `to`.
+- `arrow` to point at a small thing, such as a key or a button: give only `target`. From a part to where it goes: give `target` and `to`. How to turn, press or open is `hands`.
 - `ring` only for a tiny round part, or when the user asks for a circle.
 - `outline` only when the user asks for the contour, the outline or the silhouette.
 - Never point with a `line` shape: use an `arrow` item.
