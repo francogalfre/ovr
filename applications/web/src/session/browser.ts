@@ -32,7 +32,7 @@ import type { SessionDependencies, SessionToolRequest } from "@ovr/copilot/sessi
 import { answerToolCall } from "@ovr/copilot/tools/dispatch";
 import { createSketchLookup } from "@ovr/copilot/tools/lookup";
 
-import { createBrowserCameraCapture } from "@/camera/browser-capture";
+import { createBrowserCameraCapture } from "@/camera/lens";
 import { isShowingLiveVideo } from "@/camera/live";
 import { readRoomKeeper } from "@/room/conversation";
 import { roomStore } from "@/room/store";

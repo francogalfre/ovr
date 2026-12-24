@@ -5,7 +5,7 @@ import { createReferenceCapture } from "@ovr/vision/tracking/capture";
 import { createRelocation } from "@ovr/vision/tracking/relocate";
 import { debugLogs } from "@ovr/copilot/debug/client";
 
-import { createBrowserCameraCapture } from "@/camera/browser-capture";
+import { createBrowserCameraCapture } from "@/camera/lens";
 import { browserFetch } from "@/session/fetch";
 import type { RelocationSettings } from "@/session/schema";
 

@@ -6,7 +6,7 @@ import { encodeImage } from "@ovr/drawing/overlay/encode";
 import { grayFrameFromImageData } from "@ovr/vision/tracking/gray";
 import { TRACKING_FRAME_WIDTH_IN_PIXELS } from "@ovr/vision/tracking/limits";
 
-import { createBrowserCameraCapture } from "@/camera/browser-capture";
+import { createBrowserCameraCapture } from "@/camera/lens";
 
 function readCanvas(
   canvas: HTMLCanvasElement,
