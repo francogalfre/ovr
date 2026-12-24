@@ -1,8 +1,8 @@
-import type { BoxDrawing, Drawing } from "@ovr/contracts/overlay/drawing";
-import type { NormalizedPoint, PixelSize } from "@ovr/contracts/overlay/schema";
+import type { Drawing } from "@ovr/contracts/overlay/drawing";
+import type { NormalizedBox, NormalizedPoint, PixelSize } from "@ovr/contracts/overlay/schema";
 
 import { normalizedPointFromVideoPoint, videoPointFromNormalizedPoint } from "@/overlay/project";
-import { applyPose, measureScale } from "@/tracking/pose";
+import { applyPose, measureScale, measureTurn } from "@/tracking/pose";
 import type { Pose, TrackingRole } from "@/tracking/schema";
 import { listDrawingTargets, updateDrawingWithTargets } from "@/tracking/targets";
 
@@ -41,31 +41,12 @@ function moveTargetPoints(
   );
 }
 
-function resizeBox(drawing: BoxDrawing, pose: Pose, frame: PixelSize): BoxDrawing {
-  const center = movePoint(
-    pose,
-    { x: drawing.box.x + drawing.box.width / 2, y: drawing.box.y + drawing.box.height / 2 },
-    frame,
-  );
-  const sides = videoPointFromNormalizedPoint(
-    { x: drawing.box.width, y: drawing.box.height },
-    frame,
-  );
-  const turned = normalizedPointFromVideoPoint(
-    {
-      x: Math.hypot(pose.cosine * sides.x, pose.sine * sides.y),
-      y: Math.hypot(pose.sine * sides.x, pose.cosine * sides.y),
-    },
-    frame,
-  );
-  const box = {
-    x: center.x - turned.x / 2,
-    y: center.y - turned.y / 2,
-    width: turned.x,
-    height: turned.y,
-  };
+function moveBox(box: NormalizedBox, pose: Pose, frame: PixelSize): NormalizedBox {
+  const center = movePoint(pose, { x: box.x + box.width / 2, y: box.y + box.height / 2 }, frame);
+  const width = box.width * measureScale(pose);
+  const height = box.height * measureScale(pose);
 
-  return { ...drawing, box };
+  return { x: center.x - width / 2, y: center.y - height / 2, width, height };
 }
 
 export function moveDrawing(
@@ -80,10 +61,18 @@ export function moveDrawing(
   }
 
   if (drawing.kind === "box" && pose !== undefined) {
-    return resizeBox(drawing, pose, frame);
+    const turn = (drawing.turn ?? 0) + measureTurn(pose);
+
+    return { ...drawing, turn, box: moveBox(drawing.box, pose, frame) };
   }
 
   const moved = updateDrawingWithTargets(drawing, moveTargetPoints(drawing, poses, frame));
+
+  const tipPose = poses.get("to");
+
+  if (moved.kind === "arrow" && moved.tipBox !== undefined && tipPose !== undefined) {
+    return { ...moved, tipBox: moveBox(moved.tipBox, tipPose, frame) };
+  }
 
   return moved.kind === "label" && pose !== undefined
     ? { ...moved, scale: measureScale(pose) }

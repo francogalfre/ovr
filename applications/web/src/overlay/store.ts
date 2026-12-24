@@ -3,6 +3,7 @@ import {
   DRAWING_FADE_OUT_IN_MILLISECONDS,
   DRAWING_LIFETIME_IN_MILLISECONDS,
 } from "@/overlay/limits";
+import { swingBox } from "@/overlay/swing";
 import type {
   Drawing,
   DrawingEntry,
@@ -41,7 +42,13 @@ function replaceDrawing(
   nowInMilliseconds: number,
   shouldMorph: boolean,
 ): DrawingEntry {
-  const replaced = { ...changeVisibility(entry, true, nowInMilliseconds), drawing };
+  const visible = changeVisibility(entry, true, nowInMilliseconds);
+
+  if (drawing.kind === "box") {
+    return swingBox(visible, drawing, nowInMilliseconds);
+  }
+
+  const replaced = { ...visible, drawing };
 
   if (!shouldMorph || entry.drawing.kind !== "outline" || drawing.kind !== "outline") {
     return replaced;

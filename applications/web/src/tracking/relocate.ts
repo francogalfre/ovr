@@ -1,4 +1,4 @@
-import type { Drawing, OutlineDrawing } from "@ovr/contracts/overlay/drawing";
+import type { ArrowDrawing, Drawing, OutlineDrawing } from "@ovr/contracts/overlay/drawing";
 import { OVERLAY_CAPTURE_WIDTH_IN_PIXELS } from "@ovr/contracts/overlay/limits";
 import type { PointFound } from "@ovr/contracts/point/schema";
 
@@ -9,7 +9,9 @@ import { normalizeTarget } from "@/overlay/targets";
 import type { Relocation, RelocationDependencies } from "@/tracking/schema";
 
 function listLabels(drawing: Drawing): string[] {
-  return drawing.kind === "arrow" ? [drawing.target, drawing.toTarget] : [drawing.target];
+  return drawing.kind === "arrow" && drawing.toTarget !== undefined
+    ? [drawing.target, drawing.toTarget]
+    : [drawing.target];
 }
 
 function placeDrawing(drawing: Drawing, found: readonly PointFound[]): Drawing | null {
@@ -26,20 +28,38 @@ function placeDrawing(drawing: Drawing, found: readonly PointFound[]): Drawing |
     case "label":
       return { ...drawing, point: normalizedPoint(target.point) };
     case "box":
-      return target.box === undefined ? null : { ...drawing, box: normalizedBox(target.box) };
+      return target.box === undefined
+        ? null
+        : { ...drawing, turn: 0, box: normalizedBox(target.box) };
     case "outline":
       return placeOutline(drawing, target);
-    case "arrow": {
-      const end = points.get(normalizeTarget(drawing.toTarget));
-
-      return end === undefined
-        ? null
-        : { ...drawing, from: normalizedPoint(target.point), to: normalizedPoint(end.point) };
-    }
+    case "arrow":
+      return placeArrowDrawing(drawing, target, points);
     case "figure":
     case "diagram":
       return null;
   }
+}
+
+function placeArrowDrawing(
+  drawing: ArrowDrawing,
+  target: PointFound,
+  points: ReadonlyMap<string, PointFound>,
+): Drawing | null {
+  const { toTarget } = drawing;
+  const isPointer = toTarget === undefined;
+  const tip = isPointer ? target : points.get(normalizeTarget(toTarget));
+
+  if (tip === undefined) {
+    return null;
+  }
+
+  return {
+    ...drawing,
+    to: normalizedPoint(tip.point),
+    ...(tip.box && { tipBox: normalizedBox(tip.box) }),
+    ...(!isPointer && { from: normalizedPoint(target.point) }),
+  };
 }
 
 function placeOutline(drawing: OutlineDrawing, target: PointFound): Drawing | null {

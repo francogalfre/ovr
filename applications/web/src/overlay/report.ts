@@ -14,3 +14,7 @@ export function reportMissing({ drawings, missing }: OverlayDrawingBatch): Missi
 
   return { error: `Nothing was drawn. ${cause} Tell the user and offer to try again.` };
 }
+
+export function describeDroppedFigures(count: number): string {
+  return `${count} shapes were not drawn: each needs a known kind and its own points. To point at something the camera sees use an arrow item.`;
+}

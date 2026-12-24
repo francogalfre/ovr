@@ -116,19 +116,19 @@ describe("overlay tool answers", () => {
     expect(harness.drawingStore.getDrawings()).toEqual([]);
   });
 
-  test("answers with the field that breaks the schema when an arrow has no to", async () => {
+  test("answers with the field that breaks the schema when an arrow has no target", async () => {
     const harness = createHarness();
 
     const output = await answerOverlayToolCall(
       {
         callId: "call-9",
         name: "overlay",
-        arguments: { items: [{ kind: "arrow", target: "the screw" }] },
+        arguments: { items: [{ kind: "arrow", to: "the screw" }] },
       },
       harness.dependencies,
     );
 
-    expect(output).toEqual({ error: expect.stringContaining("items.0.to") });
+    expect(output).toEqual({ error: expect.stringContaining("items.0.target") });
     expect(harness.capturedWidths).toEqual([]);
   });
 
@@ -149,7 +149,12 @@ describe("overlay tool answers", () => {
       harness.dependencies,
     );
 
-    expect(output).toEqual({ drawn: ["call-12-figure-1"], missing: [], droppedFigureCount: 1 });
+    expect(output).toEqual({
+      drawn: ["call-12-figure-1"],
+      missing: [],
+      droppedFigureCount: 1,
+      reason: expect.stringContaining("use an arrow item"),
+    });
     expect(harness.drawingStore.getDrawings()[0]?.drawing).toMatchObject({
       figures: [{ center: { x: 1000, y: 0 }, radius: 1000, color: "white", width: "medium" }],
     });

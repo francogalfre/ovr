@@ -86,8 +86,47 @@ describe("moveDrawing", () => {
     expect(movedLabel.kind === "label" ? movedLabel.scale : 0).toBeCloseTo(1.2, 5);
     expect(movedArrow).toMatchObject({
       kind: "arrow",
-      from: movePoint(POSE, createArrowDrawing().from, FRAME),
+      from: movePoint(POSE, { x: 300, y: 400 }, FRAME),
       to: movePoint(POSE, createArrowDrawing().to, FRAME),
     });
+  });
+});
+
+describe("moveDrawing for corners and pointing arrows", () => {
+  const TURNED: Pose = { cosine: 1.5 * Math.cos(0.3), sine: 1.5 * Math.sin(0.3), x: 0, y: 0 };
+
+  test("turns and grows a box without stretching it", () => {
+    const moved = moveDrawing(createBoxDrawing(), new Map([["center", TURNED]]), FRAME);
+
+    if (moved.kind !== "box") {
+      throw new Error("Expected a box");
+    }
+
+    expect(moved.turn).toBeCloseTo(0.3, 5);
+    expect(moved.box.width).toBeCloseTo(300, 5);
+    expect(moved.box.height).toBeCloseTo(225, 5);
+  });
+
+  test("moves only the tip of a pointing arrow with its box", () => {
+    const moved = moveDrawing(
+      {
+        id: "pointer-1",
+        kind: "arrow",
+        style: "normal",
+        target: "key",
+        to: { x: 400, y: 500 },
+        tipBox: { x: 380, y: 480, width: 40, height: 40 },
+      },
+      new Map([["to", POSE]]),
+      FRAME,
+    );
+
+    if (moved.kind !== "arrow") {
+      throw new Error("Expected an arrow");
+    }
+
+    expect(moved.from).toBeUndefined();
+    expect(moved.to).toEqual(movePoint(POSE, { x: 400, y: 500 }, FRAME));
+    expect(moved.tipBox?.width).toBeCloseTo(48, 5);
   });
 });

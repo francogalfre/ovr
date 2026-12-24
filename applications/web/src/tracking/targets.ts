@@ -14,10 +14,11 @@ export function listDrawingTargets(drawing: Drawing): DrawingTarget[] {
   }
 
   if (drawing.kind === "arrow") {
-    return [
-      { id: `${drawing.id}:from`, role: "from", point: drawing.from },
-      { id: `${drawing.id}:to`, role: "to", point: drawing.to },
-    ];
+    const tip: DrawingTarget = { id: `${drawing.id}:to`, role: "to", point: drawing.to };
+
+    return drawing.from === undefined
+      ? [tip]
+      : [{ id: `${drawing.id}:from`, role: "from", point: drawing.from }, tip];
   }
 
   if (drawing.kind === "box") {
@@ -77,11 +78,11 @@ export function updateDrawingWithTargets(
     const from = trackedPoints.get("from");
     const to = trackedPoints.get("to");
 
-    if (from === undefined || to === undefined) {
+    if (to === undefined || (drawing.from !== undefined && from === undefined)) {
       return drawing;
     }
 
-    return { ...drawing, from, to };
+    return { ...drawing, to, ...(from && { from }) };
   }
 
   if (drawing.kind === "box") {

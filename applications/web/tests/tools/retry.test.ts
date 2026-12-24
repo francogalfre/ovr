@@ -6,7 +6,7 @@ import { answerToolCall } from "@/tools/dispatch";
 import { pointFound } from "@tests/overlay/harness";
 import { createToolCall, createToolHarness } from "@tests/tools/fakes";
 
-const BOWL = { found: [pointFound("the bowl", 500, 500)] };
+const BOWL = { found: [pointFound("the bowl", 500, 500, [400, 400, 600, 600])] };
 
 const START = createToolCall("start_task", {
   title: "Ensalada",

@@ -8,7 +8,7 @@ import { OVERLAY_CAPTURE_WIDTH_IN_PIXELS } from "@ovr/contracts/overlay/limits";
 import type { Drawing, DrawingStore } from "@ovr/contracts/overlay/drawing";
 import { encodeImage } from "@/overlay/encode";
 import { assignInks, recolorMarks } from "@/overlay/ink";
-import { reportMissing } from "@/overlay/report";
+import { describeDroppedFigures, reportMissing } from "@/overlay/report";
 import type {
   DrawingAddition,
   LocatedTargets,
@@ -103,6 +103,9 @@ export async function handleOverlayToolCall(
 
     if (droppedFigureCount > 0) {
       output.droppedFigureCount = droppedFigureCount;
+      output.reason = [output.reason, describeDroppedFigures(droppedFigureCount)]
+        .filter(Boolean)
+        .join(" ");
     }
 
     logger.diagnostic("overlay.result", { callId: toolCall.callId, output });

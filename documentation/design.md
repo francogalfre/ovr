@@ -59,15 +59,16 @@ The tokens live in `applications/web/src/styles/global.css` as Tailwind theme va
 
 ## Marks on the camera
 
-- Ring: around an object to touch. Default mark.
-- Arrow: a direction or a movement ("turn this way").
-- Outline: a closed curve 3 px outside the contour of a real object, smoothed so it has no kinks or tiny zigzags, with an optional name above it. It answers about that object.
+- Corners: four rounded brackets around an object, the default mark. They sit 6 px outside its box, each arm 22 percent of the shorter side between 10 and 28 px, radius up to 8 px, 2 px line. They move, grow and turn with the object; a turn under 2 degrees is ignored and a larger one eases in 160 ms. A name above them stays horizontal.
+- Arrow: points at a small thing, such as a key, or shows a movement from one thing to another. Pointing at one thing it is straight, 64 to 96 px long, comes from the side with room (from above and a bit to the side first), never from outside the screen or across its label, and stops 4 px from the box. Its head is a solid triangle with slightly rounded joins, 12 px long and 10 px wide, down to 8 px on very short arrows, and the line ends at its base.
+- Ring: only around a tiny round part, or when the user asks for a circle.
+- Outline: only when the user asks for the contour or the silhouette. A closed curve 3 px outside the contour of a real object, smoothed so it has no kinks or tiny zigzags, with an optional name above it. It answers about that object.
 - Label: a short name next to a mark, the letter of the manual when there is one. A small pill, Umbra at 70 percent, white text (red for an error), weight 500, 15 px.
 - Path: the trajectory of a movement.
 - Sketch: a minimalist line icon of something the camera does not show, with its name under it. Several sketches sit in an even grid inside the visible frame.
 - Diagram: rounded boxes on the label backdrop (Umbra at 70 percent) with a 1 px white border, a white label and a dimmer detail line, so text reads over any camera image. Text is 13 to 18 px and never mirrored. Links are 1.5 px white lines from border to border with one small solid arrowhead: the tip touches the box and the line stops at its base. Link labels sit beside the line and never cover a box. Boxes draw in by layer, then links, in under 900 ms, and reduced motion shows it at once.
-- 3D object: rounded solids in their real colors and materials under soft light with reflections, seen slightly from above (more for flat things), with a soft contact shadow and a turn of about ten seconds that starts from a three quarter view. Its label is the sketch label. No glow. Reduced motion holds it still. Rings, arrows and labels always stay above it. While it is built, three small dots sit at its place (an ellipsis on a target), with no animation of their own. If it fails after Ovr already answered, the dots go and the caption says which one.
-- Lines of ring, arrow, box and outline are 1.75 px. Freeform shapes and sketches are 2.5 px (thin 1.5, thick 4). All have round ends and a quiet outline: 0.75 px of Umbra at 55 percent on each side, so white reads on white.
+- 3D object: rounded solids in their real colors and materials under soft light with reflections, seen slightly from above (more for flat things), with a soft contact shadow and a turn of about ten seconds that starts from a three quarter view. Its label is the sketch label. No glow. Reduced motion holds it still. Marks always stay above it. While it is built, three small dots sit at its place (an ellipsis on a target), with no animation of their own. If it fails after Ovr already answered, the dots go and the caption says which one.
+- Lines of ring, arrow and outline are 1.75 px, corners 2 px. A freeform line or path can end in the arrow head. Freeform shapes and sketches are 2.5 px (thin 1.5, thick 4). All have round ends and a quiet outline: 0.75 px of Umbra at 55 percent on each side, so white reads on white.
 - No glow and no pulse. A mark draws in once and fades out.
 - A mark whose object is not found for half a second fades out in 200 ms and comes back when it is found. A shorter blur or a passing hand changes nothing. Marks never jump to a wrong place.
 

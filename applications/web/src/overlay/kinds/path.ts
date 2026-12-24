@@ -1,20 +1,12 @@
 import type { PathFigure } from "@ovr/contracts/overlay/figures";
 import { selectFigureColor, selectFigureStrokeWidth } from "@/overlay/figures/style";
 import { traceCurve } from "@/overlay/kinds/curve";
+import { drawHead, measureHeadLength } from "@/overlay/kinds/head";
 import { strokePathWithOutline } from "@/overlay/paint";
 import { projectPoint } from "@/overlay/project";
 import type { PixelPoint } from "@ovr/contracts/overlay/schema";
-import type { DrawingRenderContext, DrawingSurface } from "@/overlay/schema";
-
-export type PixelPolylineRequest = {
-  surface: DrawingSurface;
-  context: DrawingRenderContext;
-  points: readonly PixelPoint[];
-  isClosed: boolean;
-  isSmooth: boolean;
-  color: string;
-  strokeWidthInPixels: number;
-};
+import { trimForHead } from "@/overlay/trim";
+import type { DrawingRenderContext, PixelPolylineRequest } from "@/overlay/schema";
 
 function tracePolyline(request: PixelPolylineRequest): void {
   if (request.isSmooth) {
@@ -83,8 +75,24 @@ export function drawPolyline(request: PixelPolylineRequest): void {
   });
 }
 
+export function drawHeadedPolyline(request: PixelPolylineRequest): void {
+  const headLength = measureHeadLength(computePolylineLength(request.points, false));
+  const { points, head } = trimForHead(request.points, headLength);
+
+  drawPolyline({ ...request, points, isClosed: false });
+
+  if (head !== null) {
+    const { surface, color } = request;
+    const { palette, progress } = request.context;
+
+    drawHead({ surface, palette, color, head, progress });
+  }
+}
+
 export function renderPath(figure: PathFigure, context: DrawingRenderContext): void {
-  drawPolyline({
+  const draw = figure.arrow ? drawHeadedPolyline : drawPolyline;
+
+  draw({
     surface: context.surface,
     context,
     points: figure.points.map((point) => projectPoint(point, context.projection)),
