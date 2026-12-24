@@ -100,6 +100,8 @@ One identity serves both providers. `packages/shared/src/soul/SOUL.md` defines h
 - Gemini (`gemini-live-1`) runs everything in one live model with `SOUL.md` plus skills.
 - GPT-Live 1.2 (`gpt-live-1.2`) is the voice and delegates tool work to a Responses model (`gpt-6-luna`): the voice gets `SOUL.md` plus `delegation.md`, and the backend gets `backend.md` plus skills.
 
+`skills/acting.md` goes last on purpose: it maps what people say to the tool to call, so Ovr shows first and talks over it.
+
 The short version:
 
 - Talk like a friend who knows how to do it and has busy hands.
