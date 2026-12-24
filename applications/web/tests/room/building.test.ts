@@ -5,7 +5,7 @@ import { answerToolCall } from "@/tools/dispatch";
 import { listRoomPlacements } from "@/room/placements";
 import { listRoomObjects } from "@/room/register";
 import { dropCameraDrawings } from "@/session/drop";
-import { removeSolidDrawings } from "@/solid/sync";
+import { removeSolidDrawings, startSolidSync } from "@/solid/sync";
 import { PENDING_STROKES } from "@/solid/signs";
 
 import { createReadyRoom } from "@tests/room/fakes";
@@ -42,6 +42,22 @@ describe("objects that stay in the room", () => {
       isSameCamera: () => camera.isSame,
     });
     const { harness, show } = setup;
+    const shown: string[][] = [];
+    const sync = startSolidSync({
+      drawingStore: harness.dependencies.drawingStore,
+      solidStore: harness.dependencies.solidStore,
+      readCanvasSize: () => ({ width: 390, height: 844 }),
+      readVideoSize: () => ({ width: 720, height: 960 }),
+      isMirrored: false,
+      createStage: async () => ({
+        show: (placements) => {
+          shown.push(placements.map((placement) => String(placement.id)));
+        },
+        dispose: () => {},
+      }),
+      reportFailure: () => {},
+      readTimeInMilliseconds: () => 0,
+    });
     const output = show([{ name: "a teapot", centimeters: 20 }]);
 
     await Bun.sleep(1);
@@ -57,6 +73,8 @@ describe("objects that stay in the room", () => {
       "figure",
     );
     expect(harness.dependencies.drawingStore.getDrawings()[0]?.drawing.kind).toBe("figure");
+    expect(shown.at(-1)).toEqual(["call-1-object-1"]);
+    sync.stop();
   });
 
   test("puts a failed room object on screen as a sketch", async () => {

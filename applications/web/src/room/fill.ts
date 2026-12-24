@@ -131,11 +131,12 @@ function placeOnScreen(
     target: shown.requested.name,
     figures: [figure],
   });
-  run.dependencies.drawingStore.keepDrawing(id);
 
   if (shown.model !== null) {
     run.dependencies.solidStore.addSolid(id, { model: shown.model, anchor: { kind: "figure" } });
   }
+
+  run.dependencies.drawingStore.keepDrawing(id);
 
   return shown.model === null ? "sketched" : "shown";
 }
