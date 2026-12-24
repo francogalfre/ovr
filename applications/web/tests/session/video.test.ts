@@ -1,11 +1,11 @@
 import { describe, expect, test } from "bun:test";
 
+import { createSessionController } from "@ovr/copilot/session/controller";
+import { createFakeTrack, createSessionHarness, SETTINGS } from "@ovr/copilot/tests/session/fakes";
+
 import { CAMERA_IDLE_IN_MILLISECONDS } from "@/camera/limits";
 import { shareCameraVideo } from "@/camera/video";
-import { createSessionController } from "@/session/controller";
-
 import { createFakeCameraDocument, createFakeCameraTimers } from "@tests/camera/media";
-import { createFakeTrack, createSessionHarness, SETTINGS } from "@tests/session/fakes";
 
 async function startSharedSession() {
   const harness = createSessionHarness();

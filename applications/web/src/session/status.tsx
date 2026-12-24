@@ -1,9 +1,10 @@
 import type { ReactElement } from "react";
 
+import { ConnectingDots } from "@ovr/ui/session/dots";
+import { LiveIndicator } from "@ovr/ui/session/indicator";
+import { selectSessionMessages } from "@ovr/copilot/session/messages";
+
 import type { SessionControlsProps } from "@/session/controls";
-import { ConnectingDots } from "@/session/dots";
-import { LiveIndicator } from "@/session/indicator";
-import { selectSessionMessages } from "@/session/messages";
 
 export function SessionStatus(props: SessionControlsProps): ReactElement | null {
   const messages = selectSessionMessages(props.language);

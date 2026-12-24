@@ -54,7 +54,7 @@ Rules:
 - OK and Error only mean a step result.
 - No purple. It gets lost in real shadows and half the industry uses it.
 
-The tokens live in `applications/web/src/styles/global.css` as Tailwind theme variables. Never hardcode a hex in a component.
+The tokens live in `packages/ui/src/styles/global.css` as Tailwind theme variables. Never hardcode a hex in a component.
 
 ## Typography
 

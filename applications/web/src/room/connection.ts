@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 
-import { debugLogs } from "@/debug/client";
+import { debugLogs } from "@ovr/copilot/debug/client";
+
 import { readBrowserRoomAdapter } from "@/room/browser";
 import { openRoomCamera } from "@/room/camera";
 import { readRoomKeeper } from "@/room/conversation";

@@ -1,17 +1,27 @@
 import { createRef, useEffect, useReducer, useState } from "react";
 
-import { readSharedAudioContext } from "@/audio/context";
-import { readAudioPlayer } from "@/audio/player";
-import { unlockAudioPlayback } from "@/audio/unlock";
-import { debugLogs } from "@/debug/client";
+import { readSharedAudioContext } from "@ovr/copilot/audio/context";
+import { readAudioPlayer } from "@ovr/copilot/audio/player";
+import { unlockAudioPlayback } from "@ovr/copilot/audio/unlock";
+import { debugLogs } from "@ovr/copilot/debug/client";
+import { createSessionController } from "@ovr/copilot/session/controller";
+import {
+  INITIAL_SESSION_STATE,
+  isSessionActiveIn,
+  transitionSession,
+} from "@ovr/copilot/session/machine";
+import type { SessionState } from "@ovr/copilot/session/machine";
+import type {
+  SessionFailure,
+  SessionSettings,
+  SessionController,
+} from "@ovr/copilot/session/schema";
+
 import { readRoomKeeper } from "@/room/conversation";
 import { useRoomMode } from "@/room/use/mode";
 import { useSessionActions } from "@/session/actions";
 import { createBrowserSessionDependencies } from "@/session/browser";
 import { useSessionCamera } from "@/session/camera";
-import { createSessionController } from "@/session/controller";
-import { INITIAL_SESSION_STATE, isSessionActiveIn, transitionSession } from "@/session/machine";
-import type { SessionState } from "@/session/machine";
 import { createNoticeBoard } from "@/session/notice";
 import { useCameraSharing } from "@/session/sharing";
 import { useSessionEffects } from "@/session/effects";
@@ -20,10 +30,7 @@ import type {
   BrowserSessionLaunch,
   ReportingPorts,
   Session,
-  SessionFailure,
-  SessionSettings,
   SessionCamera,
-  SessionController,
 } from "@/session/schema";
 
 export function useSession(settings: SessionSettings, launch: BrowserSessionLaunch): Session {

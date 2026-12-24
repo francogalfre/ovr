@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 
-import { debugLogs } from "@/debug/client";
+import { debugLogs } from "@ovr/copilot/debug/client";
+
 import { keepScreenAwake } from "@/session/wake";
 
 export function useScreenAwake(isSessionActive: boolean): void {

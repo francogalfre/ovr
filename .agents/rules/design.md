@@ -3,6 +3,7 @@ description: Visual system and voice for UI, copy and branding
 paths:
   - "applications/web/**"
   - "packages/drawing/**"
+  - "packages/ui/**"
   - "packages/shared/src/soul/**"
   - "README.md"
 ---
