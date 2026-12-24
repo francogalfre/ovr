@@ -18,6 +18,7 @@ import type {
 import type { SearchClock, SearchStore } from "@/find/schema";
 import type { TaskStore } from "@/guide/schema";
 import type { PictureLibraryLoader } from "@/library/schema";
+import type { RoomTools } from "@/room/schema/state";
 import type { MemoryStore } from "@/memory/schema";
 import type { OverlayToolDependencies } from "@/overlay/schema";
 import type { SolidToolPorts } from "@/solid/schema";
@@ -62,6 +63,7 @@ export type ToolDependencies = OverlayToolDependencies &
     searchClock: SearchClock;
     isPageHidden: () => boolean;
     memoryStore: Pick<MemoryStore, "remember">;
+    room: RoomTools;
     readHeldKeys: () => readonly string[];
     drawingDeadlineInMilliseconds: number;
   };

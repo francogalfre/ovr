@@ -3,7 +3,9 @@ import {
   MAXIMUM_OBJECT_COUNT,
   MAXIMUM_OBJECT_LABEL_LENGTH,
   MAXIMUM_OBJECT_NAME_LENGTH,
+  MAXIMUM_SIZE_IN_CENTIMETERS,
   MAXIMUM_TARGET_LENGTH,
+  MINIMUM_SIZE_IN_CENTIMETERS,
 } from "@ovr/contracts/object/schema";
 import { NORMALIZED_COORDINATE_MAXIMUM } from "@ovr/contracts/overlay/limits";
 import { SKETCH_PLACEMENTS, SKETCH_SIZES } from "@ovr/contracts/sketch/schema";
@@ -54,6 +56,13 @@ export const OBJECT_TOOL_DEFINITION: LiveToolDefinition = {
               type: "boolean",
               description:
                 "true when the user shows this thing to the camera and wants it in 3D as it looks. The current picture is sent with the request",
+            },
+            centimeters: {
+              type: "number",
+              minimum: MINIMUM_SIZE_IN_CENTIMETERS,
+              maximum: MAXIMUM_SIZE_IN_CENTIMETERS,
+              description:
+                "Approximate real size of its longest side, used when it stays in the room",
             },
             target: {
               type: "string",

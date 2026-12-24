@@ -21,6 +21,27 @@ export function isShowingAll(
   });
 }
 
+export function listRoomBuildingNames(
+  objects: readonly RequestedObject[],
+  { solidStore, drawingStore, room }: ToolDependencies,
+): string[] {
+  const drawnIds = new Set(drawingStore.getDrawings().map(({ drawing }) => drawing.id));
+
+  return objects.flatMap((requested) => {
+    const job = solidStore.findJob(buildJobKey(requested));
+
+    if (job === null || !job.isWanted() || !drawnIds.has(job.slotId)) {
+      return [];
+    }
+
+    const anchor = solidStore.findSolid(job.slotId)?.anchor;
+
+    return room.getState().isOn && anchor?.kind === "room" && anchor.isBuilding === true
+      ? [requested.name]
+      : [];
+  });
+}
+
 export function joinJob(entry: SlotEntry, run: ObjectRun): SolidJob {
   const { solidStore } = run.dependencies;
   const key = buildJobKey(entry.requested);

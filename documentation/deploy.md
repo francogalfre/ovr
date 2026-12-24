@@ -90,7 +90,7 @@ Only recent versions can be restored: the 100 most recent are kept. Tabs already
 | Worker requests ([limits](https://developers.cloudflare.com/workers/platform/limits/)) | 100,000 per day, resets at 00:00 UTC | only `/api/*`; over it those answer an error and the app keeps loading |
 | CPU time per request ([limits](https://developers.cloudflare.com/workers/platform/limits/#cpu-time)) | 10 ms | one health route |
 | Files per version ([limits](https://developers.cloudflare.com/workers/platform/limits/#static-assets)) | 20,000 | under 100 |
-| Size of one file ([limits](https://developers.cloudflare.com/workers/platform/limits/#static-assets)) | 25 MiB | largest is `pictures.json`, under 1 MiB |
+| Size of one file ([limits](https://developers.cloudflare.com/workers/platform/limits/#static-assets)) | 25 MiB | largest is the room mode engine file `xr-slam.js`, 5.5 MB |
 | Worker logs ([pricing](https://developers.cloudflare.com/observability/pricing/)) | 0.5 GB a day, 7 days of retention, ingestion stops at the limit | `/api/*` only |
 
 GitHub Actions is free on standard GitHub runners for public repositories ([billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions)). Nothing in `wrangler.jsonc` needs a paid plan.

@@ -1,10 +1,10 @@
 import type { ObjectRun } from "@/solid/schema";
 
-export function isStillWanted({ dependencies, clearCount }: ObjectRun): boolean {
+export function isStillWanted({ dependencies, clearCount, room }: ObjectRun): boolean {
   return (
     dependencies.solidStore.readClearCount() === clearCount &&
     dependencies.isCurrentSession() &&
-    dependencies.isSameCamera()
+    (room.isOn || dependencies.isSameCamera())
   );
 }
 

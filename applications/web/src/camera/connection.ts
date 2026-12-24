@@ -4,11 +4,15 @@ import type { CameraPreviewProps } from "@/camera/preview";
 import { openCameraPreview } from "@/camera/session";
 
 export function useCameraConnection(props: CameraPreviewProps): void {
-  const { isEnabled, choice, onTrackChange, onStatusChange, videoElementRef } = props;
+  const { isEnabled, isRoom, choice, onTrackChange, onStatusChange, videoElementRef } = props;
 
   useEffect(
     function connectCameraToVideo() {
       const videoElement = videoElementRef.current;
+
+      if (isRoom) {
+        return;
+      }
 
       if (!isEnabled) {
         onTrackChange(null);
@@ -36,6 +40,6 @@ export function useCameraConnection(props: CameraPreviewProps): void {
         onTrackChange(null);
       };
     },
-    [isEnabled, choice, onTrackChange, onStatusChange, videoElementRef],
+    [isEnabled, isRoom, choice, onTrackChange, onStatusChange, videoElementRef],
   );
 }

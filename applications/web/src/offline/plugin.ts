@@ -18,7 +18,7 @@ const SHELL_VERSION_MARKER = "__OVR_SHELL_VERSION__";
 const SHELL_ASSETS_MARKER_PATTERN = /["'`]__OVR_SHELL_ASSETS__["'`]/u;
 const SHELL_VERSION_LENGTH = 12;
 const ON_DEMAND_PATH_PATTERN = new RegExp(
-  `^(?:models/|assets/(?:${ON_DEMAND_CHUNK_NAME}-|${SEGMENTER_CHUNK_NAME}-|${MODEL_RUNTIME_NAME}))`,
+  `^(?:models/|room/|assets/(?:${ON_DEMAND_CHUNK_NAME}-|${SEGMENTER_CHUNK_NAME}-|${MODEL_RUNTIME_NAME}))`,
   "u",
 );
 const SHELL_FILE_EXTENSIONS = new Set([

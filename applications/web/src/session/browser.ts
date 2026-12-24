@@ -3,6 +3,7 @@ import { requestPhotoGuide } from "@ovr/live/photo/photo";
 import { createLiveSession } from "@ovr/live/session/factory";
 import { describeTask } from "@ovr/shared/guide/context";
 import { describeMemory } from "@ovr/shared/memory/context";
+import { OBJECT_TOOL_NAME } from "@ovr/shared/tools/object";
 import { INSTRUCTION_DOCUMENTS } from "@ovr/shared/soul/documents";
 import type { LiveToolOutput } from "@ovr/contracts/live/contract";
 
@@ -22,6 +23,7 @@ import { memoryStore } from "@/memory/client";
 import { selectFrameSize } from "@/overlay/project";
 import { drawingStore } from "@/overlay/store";
 import { createOverlayPointLookup } from "@/overlay/tool";
+import { roomStore } from "@/room/store";
 import { buildSolid, createSceneLookup, createSupportCheck } from "@/solid/browser";
 import { createSceneQueue } from "@/solid/queue";
 import { solidStore } from "@/solid/store";
@@ -78,12 +80,19 @@ export function createBrowserSessionDependencies(ports: BrowserSessionPorts): Se
 
       return debugLogs.logger(settings.provider).child({ sessionId });
     },
-    answerTool: (request) =>
-      answerOnLiveCamera({
+    answerTool: (request) => {
+      const isRoomObject = request.toolCall.name === OBJECT_TOOL_NAME && roomStore.getState().isOn;
+      const camera = isRoomObject
+        ? { readCameraGeneration: () => 0, isCameraStarting: ports.isCameraStarting }
+        : ports;
+
+      return answerOnLiveCamera({
         toolName: request.toolCall.name,
-        camera: ports,
-        answer: (isSameCamera) => answerBrowserToolCall(request, ports, isSameCamera),
-      }),
+        camera,
+        answer: (isSameCamera) =>
+          answerBrowserToolCall(request, ports, isRoomObject ? () => true : isSameCamera),
+      });
+    },
     watchMicrophone: watchBrowserMicrophone,
     clearDrawings: drawingStore.clearDrawings,
     readTaskContext: () => describeTask(taskStore.getMachine()),
@@ -101,11 +110,12 @@ function answerBrowserToolCall(
   const { toolCall, settings, sessionId } = request;
   const videoElement = readVideoElement();
   const logger = debugLogs.logger("overlay").child({ sessionId, callId: toolCall.callId });
+  const isSameDrawingCamera = toolCall.name === OBJECT_TOOL_NAME ? () => true : isSameCamera;
 
   return answerToolCall(toolCall, {
     provider: settings.provider,
     apiKey: settings.apiKey,
-    drawingStore: guardDrawingStore(drawingStore, request.isCurrentSession, isSameCamera),
+    drawingStore: guardDrawingStore(drawingStore, request.isCurrentSession, isSameDrawingCamera),
     capture: createBrowserCameraCapture(videoElement),
     captureReference: createReferenceCapture(videoElement),
     findPoints: addDeviceOutlines(
@@ -135,6 +145,7 @@ function answerBrowserToolCall(
     showNotice: showCaption,
     isPageHidden: () => document.hidden,
     memoryStore,
+    room: roomStore,
     readHeldKeys,
     drawingDeadlineInMilliseconds: DRAWING_DEADLINE_IN_MILLISECONDS,
     logger,

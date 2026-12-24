@@ -1,5 +1,7 @@
 import { createRef, useEffect, useReducer, useState } from "react";
 
+import { roomStore } from "@/room/store";
+import { useRoomMode } from "@/room/use/mode";
 import { useSessionActions } from "@/session/actions";
 import { createBrowserSessionDependencies } from "@/session/browser";
 import { useSessionCamera } from "@/session/camera";
@@ -45,8 +47,22 @@ export function useSession(settings: SessionSettings): Session {
     isMuted,
   });
 
+  const room = useRoomMode({
+    releaseCamera: () => {
+      controller.shareCamera(null);
+      camera.releaseCamera();
+    },
+  });
+
   return {
     ...camera,
+    room,
+    isMirrored: !room.isOn && camera.isMirrored,
+    canSwitchCamera: !room.isOn && camera.canSwitchCamera,
+    toggleCamera: () => {
+      roomStore.turnOff();
+      camera.toggleCamera();
+    },
     sharedTrack: sharing.sharedTrack,
     isCameraPaused: sharing.isCameraPaused,
     resumeCamera: sharing.recordActivity,

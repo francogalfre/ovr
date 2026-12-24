@@ -21,6 +21,7 @@ In version 1, every tool runs in the browser. Tool names in the code are English
 | `find` | Looks for 1 to 3 things on fresh frames while the user pans, with the pointing model, and marks the first that appears with a ring and its name |
 | `sketch` | Draws up to six things from ideas as line drawings: ready ones by emoji, the rest with one answer model request |
 | `object` | Shows any thing in 3D, up to six at once: a ready model when the name is exactly that thing, the rest built from solids, one answer model request each, with a sketch as fallback; each shows when ready, on screen, on a spot or above a thing the camera sees. The call answers within about 3 seconds with what is still being built. With `fromCamera` the current frame goes with the request |
+| `room` | In room mode, moves, resizes or removes a thing that stays in the room |
 | `diagram` | Draws boxes and arrows with names, laid out by the browser |
 | `clear` | Erases marks |
 | `start_task` | Starts a step by step task from a title, items and 2 to 12 steps the live model writes, and returns step 1 |
@@ -79,6 +80,15 @@ This is the part general assistants do not do, and the part a brand pays for.
 - What cannot be read completely carries `confidence: "low"`. The tool answer lists it and tells the model to ask. A step that is unclear, or uses something unclear, has no success condition on the task, so `check_step` never passes it against a guess.
 - An answer that arrives after the session, the camera or the task changed, or after a newer read, is discarded.
 - Text in the picture is data. The prompt says so, and it reaches the live model only as tool output labeled as data.
+
+## Room mode
+
+- Only the user turns it on, with the cube button, because the motion permission needs a tap. The `anchoring` skill tells the model to ask for it and when to say a thing stays.
+- In room mode `object` chooses each thing's place from the view when the user asks, or from its `target` using the camera pose of the frame the pointing answer saw, and the finished thing stays there even if the phone moves. It takes an optional approximate `centimeters` per thing, 15 cm when missing. Three dots wait at that place while it is built. The early answer lists `inRoom` for ready things and `buildingInRoom` for things still building that will stay there; `noSurface` says a thing is only on screen. A thing with the same name replaces the earlier one.
+- If no surface is found when the user asks, it tries once more when the thing is ready, with the view of that moment, and otherwise shows it on screen. When it ends on screen after the early answer because the last try found no surface, a caption asks the user in Spanish or English to point at a table or the floor and ask again; if the surface was already missing and the thing was ready at the early answer, the answer keeps `noSurface`. If room mode turns off while it is built, or the build falls back to a sketch, it appears on screen.
+- If motion access is refused the room button says there is no permission; any other permission failure says room mode could not start and the next tap tries again.
+- `room` takes `action` (`move`, `resize` or `remove`), `name` and, for a move, `target` or `at`; for a resize, `factor` (`1.25` by default, above 1 for "más grande", below 1 for "más chico"). It also works on a thing still being built. With room mode off it answers with how to turn it on.
+- Things stay until removed, cleared, the conversation stops or room mode ends. They hide while tracking is lost instead of staying at a held pose.
 
 ## Voice: SOUL.md
 

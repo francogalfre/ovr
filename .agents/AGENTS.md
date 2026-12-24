@@ -9,6 +9,7 @@ All project documentation lives in `documentation/`. There is no other source of
 | `documentation/context.md` | What Ovr is and is not, the three uses, glossary, open questions | any product decision |
 | `documentation/product.md` | The PRD for version 1: users, scope, requirements, latency targets, metrics | deciding what to build |
 | `documentation/engineering.md` | Architecture, stack, layout, boundaries, models, locked decisions | creating or moving any file |
+| `documentation/measurements.md` | Numbers measured for outlines, room mode and borders, with their method | changing contour, tracking or room code |
 | `documentation/code.md` | Naming, one-word files, small functions, imports, types, React, anti-slop, tests | writing any line of code |
 | `documentation/agent.md` | The Ovr agent: live session, tools, guide state machine, SOUL.md, memory, evals | touching the session, marks or the edge |
 | `documentation/security.md` | Keys and tokens, frames and audio, untrusted model input, CI | touching the edge, tokens, workflows or anything that sends data |

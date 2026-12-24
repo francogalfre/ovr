@@ -46,6 +46,8 @@ describe("on demand files", () => {
       "assets/solids-1.js",
       "assets/segmenter-1.js",
       "models/food/colormap.png",
+      "room/1.0.0/xr.js",
+      "room/1.0.0/xr-slam.js",
     ];
 
     expect(selectShellFiles(files)).toEqual(["assets/main-1.js"]);

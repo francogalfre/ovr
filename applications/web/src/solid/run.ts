@@ -4,11 +4,11 @@ import { startDeadline } from "@/solid/deadline";
 import { fillSlot } from "@/solid/fill";
 import { joinJob } from "@/solid/jobs";
 import { locateObjectTargets } from "@/solid/locate";
-import { announceFailures } from "@/solid/notice";
+import { announceFailures, announceNoSurface } from "@/solid/notice";
 import { reportFailure } from "@/solid/reason";
 import { captureReferencePicture } from "@/solid/reference";
 import type { LocatedObjects, ObjectRun, Slot, SlotEntry } from "@/solid/schema";
-import { listEntries, openScreenSlots, settleSlots } from "@/solid/slots";
+import { listEntries, openRoomEarlySlots, openScreenSlots, settleSlots } from "@/solid/slots";
 import type { ToolDependencies } from "@/tools/schema";
 
 export function startRun(
@@ -34,6 +34,13 @@ export function startRun(
     isSupported: true,
     isRateLimited: false,
     hasAnswered: false,
+    room: {
+      startView: dependencies.room.readView(),
+      isOn: dependencies.room.getState().isOn,
+      retry: objectArguments.objects.map(() => false),
+      noSurface: false,
+      announcedNoSurface: false,
+    },
   };
 
   checkSupport(run);
@@ -43,10 +50,10 @@ export function startRun(
 
 export async function buildObjects(run: ObjectRun): Promise<void> {
   const entries = listEntries(run);
-  const early = openScreenSlots(
-    entries.filter(({ requested }) => requested.target === undefined),
-    run,
-  );
+  const screenEntries = entries.filter(({ requested }) => requested.target === undefined);
+  const early = run.room.isOn
+    ? await openRoomEarlySlots(screenEntries, run)
+    : openScreenSlots(screenEntries, run);
 
   run.jobs = entries.map((entry) => joinJob(entry, run));
 
@@ -65,7 +72,7 @@ function checkSupport(run: ObjectRun): void {
 }
 
 async function placeSlots(
-  early: ReturnType<typeof openScreenSlots>,
+  early: readonly Slot[],
   entries: readonly SlotEntry[],
   run: ObjectRun,
 ): Promise<Slot[]> {
@@ -84,7 +91,7 @@ async function locateInTime({ objectArguments, dependencies }: ObjectRun): Promi
   } catch {
     dependencies.logger?.warn("object.target.failed", { reason: "deadline" });
 
-    return { points: new Map(), reference: null };
+    return { points: new Map(), reference: null, view: null };
   }
 }
 
@@ -103,7 +110,8 @@ async function settleObject(
 
   const [shown, slots] = await Promise.all([job.preparing, placing]);
   const slot = slots.find((candidate) => candidate.index === entry.index);
-  const state = fillSlot({ slot, job, entryId: entry.id, shown, run });
+  const hadNoSurface = run.room.noSurface;
+  const state = await fillSlot({ slot, job, entryId: entry.id, shown, run });
 
   run.states[entry.index] = state;
 
@@ -113,5 +121,9 @@ async function settleObject(
 
   if (state === "failed" && run.hasAnswered) {
     announceFailures(run);
+  }
+
+  if (!hadNoSurface && run.room.noSurface && run.hasAnswered) {
+    announceNoSurface(run);
   }
 }
