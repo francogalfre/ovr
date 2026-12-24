@@ -8,6 +8,8 @@ import type { OverlayToolDependencies } from "@ovr/drawing/overlay/schema";
 import { answerOverlayToolCall } from "@ovr/drawing/overlay/tool";
 import { createHarness, pointFound } from "@ovr/drawing/tests/overlay/harness";
 
+const MAXIMUM_WAIT_IN_MILLISECONDS = 2_000;
+
 const HAMMER = pointFound("the hammer", 500, 500, [400, 400, 600, 600]);
 
 function callFor(callId: string, target: string): LiveToolCall {
@@ -18,6 +20,18 @@ function settle(): Promise<void> {
   return new Promise((resolve) => {
     setTimeout(resolve, 5);
   });
+}
+
+async function waitUntil(
+  hasHappened: () => boolean,
+  deadline = performance.now() + MAXIMUM_WAIT_IN_MILLISECONDS,
+): Promise<void> {
+  if (hasHappened() || performance.now() >= deadline) {
+    return;
+  }
+
+  await settle();
+  await waitUntil(hasHappened, deadline);
 }
 
 function startSlow(overrides: Partial<OverlayToolDependencies> = {}) {
@@ -55,7 +69,7 @@ describe("overlay answers within its time", () => {
     expect(slow.drawn()).toEqual([]);
 
     slow.lookup.resolve({ found: [HAMMER] });
-    await settle();
+    await waitUntil(() => slow.drawn().length > 0);
 
     expect(slow.drawn()).toEqual(["a-box-1"]);
     expect(slow.notices).toEqual([]);
@@ -66,7 +80,7 @@ describe("overlay answers within its time", () => {
 
     await answerOverlayToolCall(callFor("a", "the hammer"), slow.dependencies);
     slow.lookup.resolve({ found: [] });
-    await settle();
+    await waitUntil(() => slow.notices.length > 0);
 
     expect(slow.notices).toEqual(["No pude marcar: the hammer."]);
   });
@@ -76,7 +90,7 @@ describe("overlay answers within its time", () => {
 
     await answerOverlayToolCall(callFor("a", "the hammer"), slow.dependencies);
     slow.lookup.reject(new Error("Gemini answer request failed (status 503)"));
-    await settle();
+    await waitUntil(() => slow.notices.length > 0);
 
     expect(slow.notices).toEqual(["Could not mark: the hammer."]);
   });
