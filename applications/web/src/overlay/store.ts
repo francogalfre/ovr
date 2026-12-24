@@ -3,6 +3,7 @@ import {
   DRAWING_FADE_OUT_IN_MILLISECONDS,
   DRAWING_LIFETIME_IN_MILLISECONDS,
 } from "@/overlay/limits";
+import { swingBox } from "@/overlay/swing";
 import type {
   Drawing,
   DrawingEntry,
@@ -41,7 +42,13 @@ function replaceDrawing(
   nowInMilliseconds: number,
   shouldMorph: boolean,
 ): DrawingEntry {
-  const replaced = { ...changeVisibility(entry, true, nowInMilliseconds), drawing };
+  const visible = changeVisibility(entry, true, nowInMilliseconds);
+
+  if (drawing.kind === "box") {
+    return swingBox(visible, drawing, nowInMilliseconds);
+  }
+
+  const replaced = { ...visible, drawing };
 
   if (!shouldMorph || entry.drawing.kind !== "outline" || drawing.kind !== "outline") {
     return replaced;
@@ -88,11 +95,15 @@ function addDrawing(
   if (hasExistingDrawing) {
     setEntries(
       state,
-      state.entries.map((entry) =>
-        entry.drawing.id === drawing.id
-          ? replaceDrawing(entry, drawing, createdAtInMilliseconds, true)
-          : entry,
-      ),
+      state.entries.map((entry) => {
+        if (entry.drawing.id !== drawing.id) {
+          return entry;
+        }
+
+        const replaced = replaceDrawing(entry, drawing, createdAtInMilliseconds, true);
+
+        return reference === null ? replaced : clearMatchedShare(replaced);
+      }),
     );
     return;
   }
@@ -100,7 +111,19 @@ function addDrawing(
   setEntries(state, [...state.entries, newEntry]);
 }
 
-function updateDrawing(state: DrawingStoreState, drawing: Drawing): void {
+function clearMatchedShare(entry: DrawingEntry): DrawingEntry {
+  if (entry.matchedShare === undefined) {
+    return entry;
+  }
+
+  const cleared = { ...entry };
+
+  delete cleared.matchedShare;
+
+  return cleared;
+}
+
+function updateDrawing(state: DrawingStoreState, drawing: Drawing, matchedShare?: number): void {
   const hasMatchingDrawing = state.entries.some((entry) => entry.drawing.id === drawing.id);
 
   if (!hasMatchingDrawing) {
@@ -109,11 +132,15 @@ function updateDrawing(state: DrawingStoreState, drawing: Drawing): void {
 
   setEntries(
     state,
-    state.entries.map((entry) =>
-      entry.drawing.id === drawing.id
-        ? replaceDrawing(entry, drawing, state.clock(), false)
-        : entry,
-    ),
+    state.entries.map((entry) => {
+      if (entry.drawing.id !== drawing.id) {
+        return entry;
+      }
+
+      const replaced = replaceDrawing(entry, drawing, state.clock(), false);
+
+      return matchedShare === undefined ? replaced : { ...replaced, matchedShare };
+    }),
   );
 }
 
@@ -235,7 +262,8 @@ export function createDrawingStore(clock: () => number): DrawingStore {
     addDrawing: (drawing: Drawing, reference: ReferenceFrame | null = null) =>
       addDrawing(state, drawing, reference),
     takeReference: (id: string) => takeReference(state, id),
-    updateDrawing: (drawing: Drawing) => updateDrawing(state, drawing),
+    updateDrawing: (drawing: Drawing, matchedShare?: number) =>
+      updateDrawing(state, drawing, matchedShare),
     recolorDrawing: (id: string, color: FigureColor) => recolorDrawing(state, id, color),
     hideDrawing: (id: string) => hideDrawing(state, id),
     keepDrawing: (id: string) => keepDrawing(state, id),

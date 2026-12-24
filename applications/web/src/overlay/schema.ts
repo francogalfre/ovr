@@ -1,7 +1,12 @@
 import type { Logger } from "@ovr/observability/schema";
 
 import type { FigureColor } from "@ovr/contracts/overlay/figures";
-import type { Drawing, DrawingStore, ReferenceFrame } from "@ovr/contracts/overlay/drawing";
+import type {
+  ArrowDrawing,
+  Drawing,
+  DrawingStore,
+  ReferenceFrame,
+} from "@ovr/contracts/overlay/drawing";
 import type { OverlayOutput, PixelPoint, PixelSize } from "@ovr/contracts/overlay/schema";
 import type { PointFound, PointResponse } from "@ovr/contracts/point/schema";
 import type { Provider } from "@ovr/contracts/provider/schema";
@@ -84,7 +89,88 @@ export type CurveRequest = {
   isClosed: boolean;
 };
 
+export type ArrowAim = {
+  x: number;
+  y: number;
+  length: number;
+};
+
+export type ArrowSegment = {
+  from: PixelPoint;
+  tip: PixelPoint;
+};
+
+export type AimRequest = {
+  box: PixelBox;
+  canvasSize: PixelSize;
+  avoided: PixelBox | null;
+  previous: ArrowAim | undefined;
+};
+
+export type AimCandidate = {
+  aim: ArrowAim;
+  isClear: boolean;
+  score: number;
+};
+
+export type QuadraticCurve = {
+  from: PixelPoint;
+  control: PixelPoint;
+  to: PixelPoint;
+};
+
+export type ArrowCourse = {
+  curve: QuadraticCurve;
+  share: number;
+};
+
+export type Pointing = {
+  aimsById: Map<string, ArrowAim>;
+  findLabel: (arrow: ArrowDrawing, context: DrawingRenderContext) => PixelBox | null;
+};
+
+export type ArrowHead = {
+  tip: PixelPoint;
+  base: PixelPoint;
+};
+
+export type HeadRequest = {
+  surface: DrawingSurface;
+  palette: DrawingPalette;
+  color: string;
+  head: ArrowHead;
+  progress: number;
+};
+
+export type HeadedPolyline = {
+  points: readonly PixelPoint[];
+  head: ArrowHead | null;
+};
+
+export type PixelPolylineRequest = {
+  surface: DrawingSurface;
+  context: DrawingRenderContext;
+  points: readonly PixelPoint[];
+  isClosed: boolean;
+  isSmooth: boolean;
+  color: string;
+  strokeWidthInPixels: number;
+};
+
+export type CornerPin = {
+  x: number;
+  y: number;
+  horizontalDirection: number;
+  verticalDirection: number;
+};
+
+export type CornerStyle = {
+  armLength: number;
+  radius: number;
+};
+
 export type DrawingRenderContext = {
+  pointing?: Pointing;
   surface: DrawingSurface;
   projection: ProjectionRequest;
   palette: DrawingPalette;
@@ -99,6 +185,7 @@ export type DrawingAppearance = {
 };
 
 export type DrawingRenderRequest = {
+  pointing?: Pointing;
   surface: DrawingSurface;
   projection: ProjectionRequest;
   palette: DrawingPalette;

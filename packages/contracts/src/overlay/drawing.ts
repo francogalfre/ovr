@@ -16,20 +16,27 @@ export type RingDrawing = DrawingBase & {
 
 export type ArrowDrawing = DrawingBase & {
   kind: "arrow";
-  toTarget: string;
-  from: NormalizedPoint;
   to: NormalizedPoint;
+  tipBox?: NormalizedBox;
+  from?: NormalizedPoint;
+  toTarget?: string;
 };
 
 export type BoxDrawing = DrawingBase & {
   kind: "box";
   box: NormalizedBox;
+  turn?: number;
   text?: string;
   canBecomeOutline?: boolean;
 };
 
 export type OutlineMorph = {
   points: readonly NormalizedPoint[];
+  startedAtInMilliseconds: number;
+};
+
+export type TurnSwing = {
+  turn: number;
   startedAtInMilliseconds: number;
 };
 
@@ -78,13 +85,15 @@ export type DrawingEntry = {
   expiresAtInMilliseconds: number | null;
   isVisible: boolean;
   visibilityChangedAtInMilliseconds?: number;
+  matchedShare?: number;
   morph?: OutlineMorph;
+  swing?: TurnSwing;
 };
 
 export type DrawingStore = {
   addDrawing: (drawing: Drawing, reference?: ReferenceFrame | null) => void;
   takeReference: (id: string) => ReferenceFrame | null;
-  updateDrawing: (drawing: Drawing) => void;
+  updateDrawing: (drawing: Drawing, matchedShare?: number) => void;
   recolorDrawing: (id: string, color: FigureColor) => void;
   hideDrawing: (id: string) => void;
   keepDrawing: (id: string) => void;

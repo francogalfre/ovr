@@ -32,7 +32,7 @@ export const OVERLAY_TOOL_NAME = "overlay";
 export const OVERLAY_TOOL_DEFINITION: LiveToolDefinition = {
   name: OVERLAY_TOOL_NAME,
   description:
-    "Draw anything on the camera image. Use items only for objects the camera sees, with short visual targets such as 'the short screw' or 'the left panel', for rings, arrows, boxes, outlines and labels. Use an outline to answer about one object, such as what is this or which one. Use shapes only for plain geometry. For objects, animals or scenes from an idea that the camera does not show, use the sketch tool instead. For diagrams use the diagram tool. Use the shapes array to draw freely in 0 to 1000 coordinates with path, circle, line and text figures, or the ready-made smiley, checkmark, cross, star and underline figures. Examples: a ring on the screw, an arrow from the screw to the hole, a smiley at 500,500, labels on ingredients. Use one item per mark and say in a few words what each mark draws.",
+    "Draw on the camera image. Use items only for objects the camera sees, with short visual targets such as 'the short screw' or 'the left panel'. box puts four corners around an object and is the default way to mark it, also to answer what is this or which one. arrow points at a small thing, such as a key or a button, with only target, or shows a movement from target to to. ring only for a tiny round part or when the user asks for a circle. outline only when the user asks for the contour, outline or silhouette. label writes text. To point at something the camera sees use an arrow item, never a line. Use shapes only for plain geometry in 0 to 1000 coordinates: path, circle, line and text figures, or the ready-made smiley, checkmark, cross, star and underline figures. For objects, animals or scenes from an idea that the camera does not show, use the sketch tool instead. For diagrams use the diagram tool. Examples: a box on the mouse, an arrow at the Enter key, a smiley at 500,500. Use one item per mark.",
   parameters: {
     type: "object",
     properties: {
@@ -50,9 +50,9 @@ export const OVERLAY_TOOL_DEFINITION: LiveToolDefinition = {
           properties: {
             kind: {
               type: "string",
-              enum: ["ring", "arrow", "box", "outline", "label"],
+              enum: ["box", "arrow", "ring", "outline", "label"],
               description:
-                "outline traces the contour of an object, ring circles a small part, arrow shows a direction or movement, box frames an area, label writes text",
+                "box marks an object with four corners (default), arrow points at a small thing or shows a movement, ring circles a tiny round part or when asked for a circle, outline traces the contour only when asked for it, label writes text",
             },
             target: {
               type: "string",
@@ -60,11 +60,13 @@ export const OVERLAY_TOOL_DEFINITION: LiveToolDefinition = {
             },
             to: {
               type: "string",
-              description: "Short visual target the arrow points to. Required for an arrow",
+              description:
+                "Only for an arrow that shows a movement: the short visual target it goes to. Leave it out to point at target",
             },
             text: {
               type: "string",
-              description: "Short text shown. Required for a label, optional for an outline",
+              description:
+                "Short text shown. Required for a label, optional for a box or an outline",
             },
             style: {
               type: "string",
@@ -120,6 +122,10 @@ export const OVERLAY_TOOL_DEFINITION: LiveToolDefinition = {
             smooth: {
               type: "boolean",
               description: "Smooth a path through its points",
+            },
+            arrow: {
+              type: "boolean",
+              description: "Put an arrow head on the last point of a line or a path",
             },
             center: {
               ...POINT_PARAMETERS,

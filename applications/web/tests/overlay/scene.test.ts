@@ -38,6 +38,7 @@ describe("drawDrawingScene", () => {
       prefersReducedMotion: true,
       palette: TEST_PALETTE,
       createPath: createFakePath,
+      aimsById: new Map(),
     });
 
     expect(surface.arcs[0]).toMatchObject({ x: 200, y: 100 });

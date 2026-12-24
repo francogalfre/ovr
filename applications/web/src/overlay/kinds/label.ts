@@ -10,7 +10,27 @@ import { selectDrawingColor } from "@/overlay/paint";
 import { projectPoint } from "@/overlay/project";
 import type { LabelDrawing } from "@ovr/contracts/overlay/drawing";
 import type { PixelPoint } from "@ovr/contracts/overlay/schema";
-import type { DrawingRenderContext } from "@/overlay/schema";
+import type { DrawingRenderContext, PixelBox } from "@/overlay/schema";
+
+export function measureLabelBox(
+  center: PixelPoint,
+  text: string,
+  context: DrawingRenderContext,
+): PixelBox {
+  context.surface.font = LABEL_FONT;
+
+  const size = {
+    width: context.surface.measureText(text).width + 2 * LABEL_PADDING_HORIZONTAL_IN_PIXELS,
+    height: LABEL_HEIGHT_IN_PIXELS,
+  };
+  const inside = keepInsideCanvas(center, size, context.projection.canvasSize);
+
+  return { x: inside.x - size.width / 2, y: inside.y - size.height / 2, ...size };
+}
+
+export function placeLabelAboveMark(point: PixelPoint): PixelPoint {
+  return { x: point.x, y: point.y - LABEL_OFFSET_ABOVE_RING_IN_PIXELS };
+}
 
 export function renderLabelText(
   center: PixelPoint,
@@ -19,30 +39,17 @@ export function renderLabelText(
   context: DrawingRenderContext,
 ): void {
   const surface = context.surface;
-
-  surface.font = LABEL_FONT;
-
-  const size = {
-    width: surface.measureText(text).width + 2 * LABEL_PADDING_HORIZONTAL_IN_PIXELS,
-    height: LABEL_HEIGHT_IN_PIXELS,
-  };
-  const inside = keepInsideCanvas(center, size, context.projection.canvasSize);
+  const box = measureLabelBox(center, text, context);
 
   surface.beginPath();
-  surface.roundRect(
-    inside.x - size.width / 2,
-    inside.y - size.height / 2,
-    size.width,
-    size.height,
-    size.height / 2,
-  );
+  surface.roundRect(box.x, box.y, box.width, box.height, box.height / 2);
   surface.fillStyle = context.palette.backdrop;
   surface.fill();
 
   surface.fillStyle = color;
   surface.textAlign = "center";
   surface.textBaseline = "middle";
-  surface.fillText(text, inside.x, inside.y);
+  surface.fillText(text, box.x + box.width / 2, box.y + box.height / 2);
 }
 
 export function renderLabelAbove(
@@ -60,7 +67,5 @@ export function renderLabel(drawing: LabelDrawing, context: DrawingRenderContext
   const color = selectDrawingColor(drawing, context.palette);
   const point = projectPoint(drawing.point, context.projection);
 
-  const center = { x: point.x, y: point.y - LABEL_OFFSET_ABOVE_RING_IN_PIXELS };
-
-  renderLabelText(center, drawing.text, color, context);
+  renderLabelText(placeLabelAboveMark(point), drawing.text, color, context);
 }

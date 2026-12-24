@@ -48,29 +48,46 @@ const shortTextSchema = z.string().trim().min(1);
 
 const inkSchema = FigureColorSchema.optional().catch(undefined);
 
-export const OverlayItemSchema = z.discriminatedUnion("kind", [
+const endSchema = z
+  .string()
+  .trim()
+  .optional()
+  .transform((end) => (end === "" ? undefined : end));
+
+const noEndSchema = endSchema.pipe(
+  z.undefined({ error: "to only goes with an arrow item" }).optional(),
+);
+
+const UNKNOWN_ITEM_KIND =
+  "kind must be box, arrow, ring, outline or label. A line with a head on empty space is a shape with arrow true";
+
+const itemSchemas = [
   z.object({
     kind: z.literal("ring"),
     target: shortTextSchema,
+    to: noEndSchema,
     style: DrawingStyleSchema.default("normal"),
     color: inkSchema,
   }),
   z.object({
     kind: z.literal("arrow"),
     target: shortTextSchema,
-    to: shortTextSchema,
+    to: endSchema,
     style: DrawingStyleSchema.default("normal"),
     color: inkSchema,
   }),
   z.object({
     kind: z.literal("box"),
     target: shortTextSchema,
+    to: noEndSchema,
+    text: z.string().trim().optional(),
     style: DrawingStyleSchema.default("normal"),
     color: inkSchema,
   }),
   z.object({
     kind: z.literal("outline"),
     target: shortTextSchema,
+    to: noEndSchema,
     text: z.string().trim().optional(),
     style: DrawingStyleSchema.default("normal"),
     color: inkSchema,
@@ -78,11 +95,16 @@ export const OverlayItemSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("label"),
     target: shortTextSchema,
+    to: noEndSchema,
     text: shortTextSchema,
     style: DrawingStyleSchema.default("normal"),
     color: inkSchema,
   }),
-]);
+] as const;
+
+export const OverlayItemSchema = z.discriminatedUnion("kind", itemSchemas, {
+  error: UNKNOWN_ITEM_KIND,
+});
 
 export const OverlayArgumentsSchema = z
   .object({
@@ -102,7 +124,8 @@ export const OverlayArgumentsSchema = z
       context.addIssue({
         code: "custom",
         path: ["marks"],
-        message: "Draw at least one item or one valid freeform figure",
+        message:
+          "Draw at least one item or one valid freeform figure. Shapes are path, circle, line, text or a ready figure. To point at something the camera sees use an arrow item",
       });
     }
   });

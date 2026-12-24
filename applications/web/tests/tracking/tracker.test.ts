@@ -51,6 +51,7 @@ function createTrackerHarness(relocation: Relocation | null = null) {
           drawing: createRingDrawing(),
           isVisible: false,
           registrationId: INITIAL_REGISTRATION_ID,
+          matchedShare: 0,
         },
       ],
     });
@@ -134,11 +135,36 @@ describe("startDrawingTracking", () => {
           drawing,
           isVisible: true,
           registrationId: INITIAL_REGISTRATION_ID,
+          matchedShare: 1,
         },
       ],
     });
 
     expect(harness.drawingStore.getDrawings()[0]?.drawing.color).toBe("green");
+
+    stopTracking();
+  });
+
+  test("passes the matched share of the mark to the drawing store", () => {
+    const harness = createTrackerHarness();
+    const stopTracking = harness.start();
+    const drawing = createRingDrawing();
+
+    harness.drawingStore.addDrawing(drawing, REFERENCE);
+    harness.worker.emit({
+      type: "tracked",
+      updates: [
+        {
+          drawingId: drawing.id,
+          drawing,
+          isVisible: true,
+          registrationId: INITIAL_REGISTRATION_ID,
+          matchedShare: 0.5,
+        },
+      ],
+    });
+
+    expect(harness.drawingStore.getDrawings()[0]?.matchedShare).toBe(0.5);
 
     stopTracking();
   });
@@ -184,6 +210,7 @@ describe("startDrawingTracking", () => {
           drawing: recovered,
           isVisible: true,
           registrationId: INITIAL_REGISTRATION_ID,
+          matchedShare: 1,
         },
       ],
     });

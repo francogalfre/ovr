@@ -17,7 +17,7 @@ In version 1, every tool runs in the browser. Tool names in the code are English
 
 | tool | what it does |
 | --- | --- |
-| `overlay` | Draws on objects the camera sees: ring, arrow, box, outline and label items, plus free geometry shapes. An outline is cut on the device from the box of the pointing request and falls back to a box. An item takes an optional `color`; anything not drawn is answered with the reason |
+| `overlay` | Draws on objects the camera sees: box (four corners, the default), arrow (at one target or from one to another), ring, outline and label items, plus free geometry shapes whose lines and paths can carry an arrow head. An outline is cut on the device from the box of the pointing request and falls back to a box. An item takes an optional `color`; anything not drawn is answered with the reason |
 | `find` | Looks for 1 to 3 things on fresh frames while the user pans, with the pointing model, and marks the first that appears with a ring and its name |
 | `sketch` | Draws up to six things from ideas as line drawings: ready ones by emoji, the rest with one answer model request |
 | `object` | Shows any thing in 3D, up to six at once: a ready model when the name is exactly that thing, the rest built from solids, one answer model request each, with a sketch as fallback; each shows when ready, on screen, on a spot or above a thing the camera sees. The call answers within about 3 seconds with what is still being built. With `fromCamera` the current frame goes with the request |
@@ -38,7 +38,7 @@ The model writes the steps once, then the state machine in `packages/shared/src/
 
 - Authored guides are versioned JSON (`GuideSchema`): parts, ingredients or objects, steps with a visual success condition, known errors and optional freeform drawing. Examples live in `packages/contracts/src/guide/examples`. `buildGuideTask` turns a guide into the task the machine runs; nothing in the app loads a guide yet.
 - A task started by the model (`StartTaskArgumentsSchema`) is capped and every line of text is flattened to one line.
-- Starting a step draws its things: a thing with an emoji as a ready picture, a thing without one as a ring on the camera. A failed drawing never blocks the step.
+- Starting a step draws its things: a thing with an emoji as a ready picture, a thing without one with corners on the camera. A failed drawing never blocks the step.
 - A new session gets the task in its instructions, one quoted field per line with quotes and line breaks escaped, labeled as data because the model wrote it. OpenAI also keeps the latest step for its own reconnect attempt. During a live session the tool answer is the only copy.
 - The task lives in memory, and on the device only when the user turns memory on (see Memory). Saying stop (`next_step` with `stop`), finishing, deleting it in the memory screen, forgetting the key, or changing provider or language after a session ran with the previous one, clears it. Ending the conversation with the stop button clears it only while memory is off; the drawings go away either way. It survives a reconnect and a session that failed or was closed by the provider, and the app draws the step again when the next session connects.
 - A step replaces only the drawings of the previous step, never a diagram or sketch the user asked for. A draw replaced by another move adds nothing.

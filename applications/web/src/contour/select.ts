@@ -1,7 +1,11 @@
 import type { DrawingEntry } from "@ovr/contracts/overlay/drawing";
 
-import { MAXIMUM_CORRECTION_ATTEMPT_COUNT } from "@/contour/limits";
+import { MAXIMUM_CORRECTION_ATTEMPT_COUNT, MINIMUM_CORRECTION_MATCH_SHARE } from "@/contour/limits";
 import type { CorrectionRequest, CorrectionState } from "@/contour/schema";
+
+export function hasEnoughMatchedPatches(entry: DrawingEntry): boolean {
+  return (entry.matchedShare ?? 1) >= MINIMUM_CORRECTION_MATCH_SHARE;
+}
 
 function isCorrectionEntry(entry: DrawingEntry): boolean {
   if (!entry.isVisible) {
@@ -39,6 +43,7 @@ export function findCandidate(
       .find(
         (entry) =>
           isCorrectionEntry(entry) &&
+          hasEnoughMatchedPatches(entry) &&
           hasAttemptsLeft(entry, state) &&
           !state.needsMotionIds.has(entry.drawing.id),
       ) ?? null

@@ -11,7 +11,7 @@ export function collectTargets(items: readonly OverlayItem[]): string[] {
   for (const item of items) {
     addTarget(targets, item.target);
 
-    if (item.kind === "arrow") {
+    if (item.kind === "arrow" && item.to !== undefined) {
       addTarget(targets, item.to);
     }
   }

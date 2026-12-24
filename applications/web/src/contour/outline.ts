@@ -1,7 +1,7 @@
 import type { Coordinates } from "@ovr/contracts/point/schema";
 
 import { cleanMask } from "@/contour/clean";
-import { isDoubtfulCut } from "@/contour/doubt";
+import { isDoubtfulCut, isDoubtfulOutline } from "@/contour/doubt";
 import { toFrameRing } from "@/contour/frame";
 import { keepPieceAt } from "@/contour/piece";
 import type { Mask, PixelImage, Probability, ViewRequest, WorkingView } from "@/contour/schema";
@@ -16,9 +16,23 @@ export function cutOutline(
   prior: Probability | null = null,
 ): Coordinates[] | null {
   const piece = cutTidyPiece(image, view, prior);
-  const ring = piece === null ? null : simplifyRing(traceBoundary(piece));
 
-  return ring === null ? null : toFrameRing(ring, view, request);
+  if (piece === null) {
+    return null;
+  }
+
+  const corners = traceBoundary(piece);
+  const ring = simplifyRing(corners);
+
+  if (ring === null) {
+    return null;
+  }
+
+  if (prior !== null && isDoubtfulOutline(image, corners, prior, piece)) {
+    return null;
+  }
+
+  return toFrameRing(ring, view, request);
 }
 
 function cutTidyPiece(

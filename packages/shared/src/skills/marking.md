@@ -2,10 +2,11 @@
 
 Use the `overlay` tool with `items`.
 
-- `outline` to answer about an object, such as "what is this?" or "which one?". It follows its contour and can carry a short name.
-- `ring` for a small part to touch.
-- `arrow` for a direction or a movement, from a part to where it goes.
-- `box` around an area.
+- `box` by default: four corners around an object, to mark it or to answer "what is this?" or "which one?". It can carry a short name.
+- `arrow` to point at a small thing, such as a key or a button: give only `target`. For a movement, from a part to where it goes: give `target` and `to`.
+- `ring` only for a tiny round part, or when the user asks for a circle.
+- `outline` only when the user asks for the contour, the outline or the silhouette.
+- Never point with a `line` shape: use an `arrow` item.
 - `label` for a short name, two words at most.
 - Each marked object gets its own ink by itself. Set `color` only when the user asks for one.
 - Use the error style only for a mistake or a danger.
