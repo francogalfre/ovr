@@ -22,7 +22,8 @@ The pictures in the README and in `branding/social/` are credited here. The hero
 | --- | --- | --- |
 | `marks.webp` | [Johannes Hofmann](https://unsplash.com/photos/ZYwIsEohync) | [Unsplash License](https://unsplash.com/license) |
 | `diagram.webp` | [Limi change](https://unsplash.com/photos/oIF2P4VcBBY) | [Unsplash License](https://unsplash.com/license) |
-| `object.webp` | [Workbench and tools](https://commons.wikimedia.org/wiki/File:Workbench_and_tools_(Unsplash).jpg), Jeff Sheldon | CC0 |
-| `hands.webp` | [23mm knob with numbered dial](https://commons.wikimedia.org/wiki/File:23mm_knob_with_numbered_dial_02(DXO).jpg), Retired electrician | CC0 |
+| `object.webp` | [Furnitures in the sunlight](https://commons.wikimedia.org/wiki/File:Furnitures_in_the_sunlight_(Unsplash).jpg), Harry Tang | CC0 |
+| `hands.webp` | [Aleppo pepper jarred](https://commons.wikimedia.org/wiki/File:Aleppo_pepper_jarred.jpg), TheTechnician27 | CC0 |
+| `steps.webp` | [Nik](https://unsplash.com/photos/egYiNe3ARvc) | [Unsplash License](https://unsplash.com/license) |
 
-The four are screenshots of the app in headless Chrome, with the photo as the camera and a simulated model. The 3D drill is a scene a Gemini model wrote in an earlier run, replayed. The ghost hand is the WebXR hand credited above. The photos were cropped and resized.
+The five are screenshots of the app in headless Chrome, with the photo as the camera and a simulated model, the app's buttons hidden. The 3D tree is a scene of solids written by hand for this picture, in the place of a model's answer. The ghost hand is the WebXR hand credited above. The photos were cropped and resized.

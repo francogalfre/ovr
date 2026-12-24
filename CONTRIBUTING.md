@@ -4,14 +4,11 @@ The source of truth is [documentation/](./documentation/). If a rule is not writ
 
 ## How a request travels
 
-1. You speak. The browser sends your voice and camera to the live model. `packages/copilot`, `packages/gemini`, `packages/openai`
-2. The model knows who it is and which tools it has. `packages/shared`
-3. The model calls a tool with arguments. `packages/live`
-4. The arguments are validated and the tool runs. `packages/contracts`, `packages/copilot`
-5. If it needs a position, a second model looks at one frame. `packages/live`
-6. The result is drawn on the camera. `packages/drawing`
-7. The drawing follows the object. `packages/vision`
-8. The tool answers, and the model speaks. `packages/copilot`
+You speak, and the browser sends your voice and camera to the live model (`packages/copilot`, `packages/gemini`, `packages/openai`). The model knows who it is and which tools it has (`packages/shared`), and it calls one with arguments (`packages/live`).
+
+The arguments are validated and the tool runs (`packages/contracts`, `packages/copilot`). If it needs a position, a second model looks at one frame (`packages/live`).
+
+The result is drawn on the camera (`packages/drawing`) and follows the object (`packages/vision`). The tool answers, and the model speaks (`packages/copilot`).
 
 The buttons and screens are in `packages/ui`. The app that puts it together is `applications/web`. The layout and its boundaries are in [engineering.md](./documentation/engineering.md).
 
@@ -41,12 +38,11 @@ bun run build
 
 ## Rules that matter most
 
-- Branch from `main` as `<type>/<what-it-does>`. Never commit to `main`. [Workflow](./documentation/workflow.md#branches).
-- One line commits, `type(scope): summary`, no body or attribution lines. [Commits](./documentation/workflow.md#commits).
-- One topic per pull request. Fill the template, get CI green. It is squash merged, and a merge deploys. [Pull requests](./documentation/workflow.md#pull-requests).
-- One lowercase word per file, under 300 lines, no comments, no `any`. [Code style](./documentation/code.md).
-- No key in the repository, no frame stored anywhere. [Security](./documentation/security.md).
-- Say what is not verified.
+Branch from `main` as `<type>/<what-it-does>` and never commit to `main` ([branches](./documentation/workflow.md#branches)). Commits are one line, `type(scope): summary`, with no body or attribution lines ([commits](./documentation/workflow.md#commits)).
+
+Keep one topic per pull request, fill the template and get CI green. It is squash merged, and a merge deploys ([pull requests](./documentation/workflow.md#pull-requests)).
+
+Code is one lowercase word per file, under 300 lines, with no comments and no `any` ([code style](./documentation/code.md)). No key goes in the repository and no frame is stored anywhere ([security](./documentation/security.md)). Say what is not verified.
 
 ## Feedback, bugs and security
 
