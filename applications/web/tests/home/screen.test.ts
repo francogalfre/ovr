@@ -50,7 +50,7 @@ describe("HomeScreen", () => {
     expect(markup).toContain('src="/logo.webp"');
     expect(markup).toContain('alt=""');
     expect(markup).toContain(">Ovr</h1>");
-    expect(markup).toContain("Apuntá la cámara y preguntá. Ovr te lo muestra.");
+    expect(markup).toContain("Apuntá la cámara y preguntá. Ovr te dibuja qué hacer.");
     expect(markup).toContain(">Gemini</span>");
     expect(markup).toContain(">GPT</span>");
     expect(markup).toContain('value="openai"');
@@ -70,7 +70,7 @@ describe("HomeScreen", () => {
   test("shows the English copy and the OpenAI key link", () => {
     const markup = renderHome({ language: "en-US", provider: "openai" });
 
-    expect(markup).toContain("Point your camera and ask. Ovr shows you.");
+    expect(markup).toContain("Point your camera and ask. Ovr draws what to do.");
     expect(markup).toContain('placeholder="Paste your OpenAI key"');
     expect(markup).toContain('href="https://platform.openai.com/api-keys"');
     expect(markup).toContain("Get one");

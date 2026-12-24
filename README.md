@@ -14,35 +14,32 @@
   <h3 align="center">Ovr</h3>
 
   <p align="center">
-    A real time visual copilot. Point your camera at something, talk to it, and it shows you what to do.
+    The copilot that draws what to do.
     <br />
     <br />
     <a href="documentation">Explore the documentation »</a>
   </p>
+  <img src="branding/social/hero.webp" alt="Marks drawing themselves on three phone pictures: screws beside a furniture manual, a coffee machine switch and a washing machine program" width="800">
+  <p><sub>Photos with Ovr's marks placed on them, not a recorded session.</sub></p>
 </div>
 
 ## What it does
 
-Help for physical things lives in text, and your hands are busy. Ovr is open source: you point a camera at the thing, talk, and it answers out loud and draws on the live image. It runs in the browser, in Spanish or English.
+Point your camera and ask. Ovr answers out loud and draws on the picture: corners around the thing, an arrow where it goes, a sketch or a 3D object when that shows it better. Open source, in your browser, in Spanish or English, with your own key.
 
 Open it: **[ovr.francogalfre-code.workers.dev](https://ovr.francogalfre-code.workers.dev)**
 
-In the code today, Ovr can:
+- Which knob do I turn? It marks it on the washing machine.
+- Which screws go here? It marks them on the table.
+- Where did the screwdriver go? It points at it if the camera sees it.
 
-- Mark things with a ring, arrow, box, outline or label.
-- Sketch objects, lay out diagrams and show objects in 3D.
-- On a phone, keep a 3D object in its place in the room while you walk around it (not tried on a real phone).
-- Run a task step by step, and check a step on the camera.
-- Turn a photo of a manual page, a recipe or the things on a table into steps.
-- Remember a few facts and your task on the device, only if you turn memory on.
-
-On 2026-12-22 the maintainer used the published site on their phone with a real Gemini key: conversation, recognizing tools and marking them worked.
+On 2026-12-22 the maintainer used the published site on their phone with a real Gemini key: conversation, recognizing tools and marking them worked. On 2026-12-24 a live Gemini session in headless Chrome marked a hammer and a washing machine screen with corners. Pointing arrows have not been tried with a real model, and neither has been tried on a phone.
 
 ## Start in a minute
 
 1. Open the [site](https://ovr.francogalfre-code.workers.dev).
 2. Choose Gemini or OpenAI, create a key, paste it.
-3. Allow the camera and microphone, and tap the microphone.
+3. Tap Start and allow the camera and microphone.
 
 | provider | create a key | cost |
 | --- | --- | --- |
@@ -82,17 +79,18 @@ The app needs a connection to talk to the provider.
 
 ## Not built or not verified
 
-- Room mode anchors only 3D objects, marks and sketches follow in 2D. It is not tried on a real iPhone or Android phone, and real sizes are approximate.
-- No native app for phones or Meta Quest, and no wake word.
-- No real GPT-Live session has been tried yet. OpenAI support is tested only against a simulated provider.
+- Pointing arrows were tried only in headless Chrome, not with a real model. Neither corners nor arrows were tried on a phone.
+- No real GPT-Live session has been tried. OpenAI support is tested only against a simulated provider.
 - Guided tasks, step checks, photo reading, 3D objects and memory have not been tried with a real model.
+- Room mode, which keeps 3D objects in place, is not tried on a real phone, and real sizes are approximate.
 - Tracking, latency and pointing accuracy are not measured. Installing on a home screen is not tried.
+- No native app for phones or Meta Quest, and no wake word.
 
 The roadmap is in [plan](documentation/plan.md).
 
 ## Feedback
 
-Use "Send feedback" on the key screen or in the app settings, or [open the feedback form](https://github.com/francogalfre/ovr/issues/new?template=feedback.yml). Issues are public: never paste keys, photos or private data.
+Use "Send feedback" in the options on the home screen, or [open the feedback form](https://github.com/francogalfre/ovr/issues/new?template=feedback.yml). Issues are public: never paste keys, photos or private data.
 
 ## Run it locally
 
@@ -114,7 +112,7 @@ Open `http://localhost:5173`. Other commands are in [workflow](documentation/wor
 | [`applications/web`](applications/web) | The PWA: camera, voice, marks. Vite, React 19, Tailwind 4 |
 | [`applications/edge`](applications/edge) | The Cloudflare Worker that serves the PWA |
 | [`applications/mobile`](applications/mobile), [`applications/meta-quest`](applications/meta-quest) | Empty shells for later apps |
-| [`packages`](packages) | Providers, Ovr's voice and tools, shared types, logs and configuration |
+| [`packages`](packages) | Providers, Ovr's voice and tools, drawing, vision, shared types, logs and configuration |
 | [`documentation`](documentation) | The source of truth: [context](documentation/context.md), [engineering](documentation/engineering.md), [agent](documentation/agent.md) |
 
 ## Contributing
@@ -128,6 +126,8 @@ Ovr is [MIT](LICENSE).
 Room mode uses the XR Engine by Niantic Spatial, Copyright © 2026 Niantic Spatial, Inc., provided without warranties, under the [8th Wall engine license](https://8thwall.org/docs/engine/license). It is not covered by Ovr's MIT license. Its license and notices are served next to it.
 
 The ready drawings in `applications/web/public/pictures.json` are adapted from [OpenMoji](https://openmoji.org), the open-source emoji and icon project, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Only the black lines were kept and converted to paths.
+
+The photos in the hero and the link preview are by [Nik](https://unsplash.com/photos/egYiNe3ARvc), [Johannes Hofmann](https://unsplash.com/photos/ZYwIsEohync) and [Limi change](https://unsplash.com/photos/oIF2P4VcBBY), under the [Unsplash License](https://unsplash.com/license). The marks on them were placed by hand with Ovr's own renderers.
 
 The 3D models in `applications/web/public/models` come from [Kenney](https://kenney.nl): [Food Kit](https://kenney.nl/assets/food-kit) and [Survival Kit](https://kenney.nl/assets/survival-kit), both CC0. Each folder keeps its license. Only the texture path inside each file was changed.
 

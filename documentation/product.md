@@ -2,6 +2,10 @@
 
 The PRD for version 1. These are requirements, not a status report: what is built is ticked in [plan.md](./plan.md). What we build first, for whom, and how we know it works. Context lives in [context.md](./context.md), the order of the work in [plan.md](./plan.md).
 
+## Promise
+
+The copilot that draws what to do. "El copiloto que te dibuja qué hacer." What may be claimed is in [design.md](./design.md#how-ovr-talks-about-itself).
+
 ## Goal of version 1
 
 A person sits at a desk with a laptop, opens Ovr in the browser, allows the webcam and the microphone, and finishes a real task with Ovr talking and marking the right objects on the camera.

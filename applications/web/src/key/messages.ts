@@ -24,7 +24,7 @@ export type KeyMessages = {
 };
 
 const SPANISH_MESSAGES = {
-  tagline: "Apuntá la cámara y preguntá. Ovr te lo muestra.",
+  tagline: "Apuntá la cámara y preguntá. Ovr te dibuja qué hacer.",
   label: "Clave de API",
   geminiPlaceholder: "Pegá tu clave de Gemini",
   openaiPlaceholder: "Pegá tu clave de OpenAI",
@@ -49,7 +49,7 @@ const SPANISH_MESSAGES = {
 } as const satisfies KeyMessages;
 
 const ENGLISH_MESSAGES = {
-  tagline: "Point your camera and ask. Ovr shows you.",
+  tagline: "Point your camera and ask. Ovr draws what to do.",
   label: "API key",
   geminiPlaceholder: "Paste your Gemini key",
   openaiPlaceholder: "Paste your OpenAI key",

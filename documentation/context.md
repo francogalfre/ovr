@@ -4,9 +4,9 @@ What Ovr is, who it is for, and the words we use. Read it before any product dec
 
 ## One line
 
-Ovr is a real-time visual copilot. You point a camera at a task, talk to it, and it answers by voice and draws on the camera what to touch next: a ring on the right screw, an arrow, a label, the next step.
+The copilot that draws what to do. In Spanish: "El copiloto que te dibuja qué hacer."
 
-> Don't tell me. Show me.
+Ovr is a real-time visual copilot. You point a camera at a task, talk to it, and it answers by voice and draws on the camera: corners around the right part, an arrow where it goes, a label, a sketch or a 3D object.
 
 ## The problem
 
@@ -60,5 +60,8 @@ Version 1 runs in the browser and starts with the computer webcam. The phone cam
 
 ## Open questions
 
-- **The name.** OVR is taken by an augmented reality app with a crypto token, in the same trademark classes. A USPTO search for "OVR" in classes 9 and 42 is due before spending on the brand. The fallback name is Ghosthand.
+- **The name.** A new name is an open question for the maintainer (searched 2026-12-24, not a legal conclusion).
+  OVR is in use by [Over the Reality](https://docs.overthereality.ai/over-whitepaper), [OVR Technology](https://ovrtechnology.com/), [OVR Toolkit](https://wiki.ovrtoolkit.co.uk/) and an [npm framework](https://www.npmjs.com/package/ovr); [USPTO](https://tmsearch.uspto.gov/search/search-results?q=OVR) lists 13 live marks with OVR in classes 9 and 42.
+  Ghosthand is not free: [ghosthand.co](https://ghosthand.co/), [ghosthand.dev](https://ghosthand.dev/) (holds the npm name) and [ghosthandapp.com](https://ghosthandapp.com/) use it.
+  Not searched: INPI, EUIPO, UK, WIPO, design marks and near spellings.
 - **Pricing.** Per guide and per completed session for brands, free for end users. Not validated.

@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Ovr",
   "short_name": "Ovr",
-  "description": "Point your camera at a task and Ovr shows you where to go.",
+  "description": "The copilot that draws what to do. Point your camera and ask.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "/",
