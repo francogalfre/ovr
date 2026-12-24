@@ -84,8 +84,9 @@ This is the part general assistants do not do, and the part a brand pays for.
 ## Room mode
 
 - Only the user turns it on, with the cube button, because the motion permission needs a tap. The `anchoring` skill tells the model to ask for it and when to say a thing stays.
-- In room mode `object` puts each thing on the surface at its `target` or near the center of the view. It takes an optional approximate `centimeters` per thing, 15 cm when missing. The answer lists `inRoom`, and `noSurface` when a thing is only on screen. A thing with the same name replaces the earlier one.
-- `room` takes `action` (`move`, `resize` or `remove`), `name` and, for a move, `target` or `at`; for a resize, `factor` (`1.25` by default, above 1 for "más grande", below 1 for "más chico"). With room mode off it answers with how to turn it on.
+- In room mode `object` chooses each thing's place from the view when the user asks, or from its `target` once located, and the finished thing stays there even if the phone moves. It takes an optional approximate `centimeters` per thing, 15 cm when missing. Three dots wait at that place while it is built. The early answer lists `inRoom` for ready things and `buildingInRoom` for things still building that will stay there; `noSurface` says a thing is only on screen. A thing with the same name replaces the earlier one.
+- If no surface is found when the user asks, it tries once more when the thing is ready, with the view of that moment, and otherwise shows it on screen with `noSurface`. If room mode turns off while it is built, or the build falls back to a sketch, it appears on screen.
+- `room` takes `action` (`move`, `resize` or `remove`), `name` and, for a move, `target` or `at`; for a resize, `factor` (`1.25` by default, above 1 for "más grande", below 1 for "más chico"). It also works on a thing still being built. With room mode off it answers with how to turn it on.
 - Things stay until removed, cleared, the conversation stops or room mode ends. They hide while tracking is lost instead of staying at a held pose.
 
 ## Voice: SOUL.md
