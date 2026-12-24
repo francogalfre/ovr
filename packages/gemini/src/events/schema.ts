@@ -73,7 +73,12 @@ export const ServerEventSchema = z.discriminatedUnion("event_type", [
   }),
   z.object({
     event_type: z.literal("error"),
-    error: z.object({ message: z.string().optional() }).optional(),
+    error: z
+      .object({
+        code: z.union([z.string(), z.number()]).optional(),
+        message: z.string().optional(),
+      })
+      .optional(),
   }),
 ]);
 

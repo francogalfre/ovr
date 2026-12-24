@@ -47,3 +47,16 @@ describe("createOpenAISession", () => {
     expect(fake.countAttempts()).toBe(1);
   });
 });
+
+describe("a session OpenAI hides from the browser", () => {
+  test("is reported as unreachable, as for a wrong key without CORS headers", async () => {
+    const fetcher = Object.assign(
+      async (): Promise<Response> => {
+        throw new TypeError("Failed to fetch");
+      },
+      { preconnect: (): void => undefined },
+    );
+
+    await expect(open(fetcher)).rejects.toThrow("unreachable");
+  });
+});
