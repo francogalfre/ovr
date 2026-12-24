@@ -24,6 +24,17 @@ describe("describeGeminiFailure", () => {
     );
   });
 
+  test("tells the daily quota apart from a short rate limit", async () => {
+    const violation = { quotaId: "GenerateRequestsPerDayPerProjectPerModel-FreeTier" };
+    const body = {
+      error: { code: 429, status: "RESOURCE_EXHAUSTED", details: [{ violations: [violation] }] },
+    };
+
+    expect(await describeGeminiFailure(Response.json(body, { status: 429 }))).toContain(
+      "daily_quota",
+    );
+  });
+
   test("describes a rate limit when the body is not JSON", async () => {
     expect(await describeGeminiFailure(new Response("busy", { status: 429 }))).toContain(
       "rate_limited",

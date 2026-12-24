@@ -14,7 +14,14 @@ const CASES: readonly [string, SessionFailure][] = [
   ["OpenAI rate limit reached or no credit left (rate_limited, status 429)", "limit"],
   ["The model gpt-live does not exist or you do not have access: model_not_found", "noModelAccess"],
   ["Gemini Live setup failed (429)", "limit"],
-  ["insufficient_quota", "limit"],
+  ["insufficient_quota", "noCredit"],
+  ["OpenAI has no credit left for this key (no_credit, status 429)", "noCredit"],
+  ["Gemini daily quota used up (daily_quota, rate_limited, status 429)", "dailyQuota"],
+  ["Quota exceeded (too_many_requests)", "limit"],
+  ["OpenAI Live did not answer (unreachable)", "unreachable"],
+  ["OpenAI Live session reached its time limit (session_expired)", "expired"],
+  ["OpenAI rejected the drawing setup (rejected_setup)", "rejectedSetup"],
+  ["OpenAI Live could not start (invalid_model)", "noModelAccess"],
   ["Gemini Live event channel closed", "generic"],
 ];
 

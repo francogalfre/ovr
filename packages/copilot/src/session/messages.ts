@@ -34,6 +34,13 @@ const SPANISH_MESSAGES = {
     invalidKey: "La clave no es válida. Olvidala y pegá una nueva.",
     noModelAccess: "Tu clave no tiene acceso al modelo. Revisá tu cuenta o cambiá de proveedor.",
     limit: "Sin cupo o sin crédito. Esperá un momento o revisá tu plan.",
+    dailyQuota:
+      "Se acabó el cupo de hoy de Gemini. Se renueva a la medianoche del Pacífico. Mientras, usá OpenAI.",
+    noCredit: "Sin crédito o sin límite de gasto. Revisá tu cuenta o cambiá de proveedor.",
+    unreachable:
+      "OpenAI no aceptó la conexión. Suele ser la clave mal copiada o revocada. Revisá también internet.",
+    expired: "La conversación llegó a su tiempo máximo. Tocá Reintentar.",
+    rejectedSetup: "OpenAI no aceptó la configuración de dibujo. Cambiá a Gemini.",
     microphoneDenied: "Permití el acceso al micrófono e intentá de nuevo.",
     microphoneMissing: "No encontré un micrófono. Conectá uno e intentá de nuevo.",
     insecure: "El micrófono solo funciona en https. Abrí la página en Safari o Chrome.",
@@ -59,6 +66,13 @@ const ENGLISH_MESSAGES = {
     invalidKey: "The key is not valid. Forget it and paste a new one.",
     noModelAccess: "Your key has no access to the model. Check your account or switch provider.",
     limit: "Rate limit or no credit left. Wait a moment or check your plan.",
+    dailyQuota:
+      "Today's Gemini quota is used up. It resets at midnight Pacific time. Meanwhile, use OpenAI.",
+    noCredit: "No credit or spend limit left. Check your account or switch provider.",
+    unreachable:
+      "OpenAI refused the connection. Usually the key is wrong or revoked. Check your internet too.",
+    expired: "The conversation reached its time limit. Tap Try again.",
+    rejectedSetup: "OpenAI did not accept the drawing setup. Switch to Gemini.",
     microphoneDenied: "Allow microphone access and try again.",
     microphoneMissing: "No microphone found. Connect one and try again.",
     insecure: "The microphone only works over https. Open the page in Safari or Chrome.",

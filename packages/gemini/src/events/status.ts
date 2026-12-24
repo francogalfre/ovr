@@ -36,7 +36,8 @@ export function readErrorEvent(
   context: GeminiEventContext,
   event: GeminiServerEventOf<"error">,
 ): void {
-  const message = event.error?.message ?? "Gemini Live connection error";
+  const { code, message: detail = "Gemini Live connection error" } = event.error ?? {};
+  const message = code === undefined ? detail : `${detail} (${code})`;
 
   context.logger.error("gemini.event.error", { message });
   context.options.finishWithError(message);
