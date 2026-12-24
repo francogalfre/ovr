@@ -34,6 +34,8 @@ function buildCluster(drawing: Drawing, anchor: PatchTemplate, frame: GrayFrame)
     others,
     pose: STILL_POSE,
     reportedPose: STILL_POSE,
+    motion: { x: 0, y: 0 },
+    blurStartedAtInMilliseconds: null,
   }));
 }
 

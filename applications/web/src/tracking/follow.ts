@@ -1,28 +1,17 @@
-import type { PixelPoint } from "@ovr/contracts/overlay/schema";
-
-import { locateTemplate } from "@/tracking/locate";
 import {
   POSE_DEADBAND,
-  TRACKING_DETAIL_SEARCH_RADIUS_IN_PIXELS,
-  TRACKING_NEAR_SEARCH_CONFIDENCE,
-  TRACKING_NEAR_SEARCH_RADIUS_IN_PIXELS,
+  TRACKING_BLUR_HOLD_IN_MILLISECONDS,
+  TRACKING_MINIMUM_AGREEMENT_COUNT,
+  TRACKING_MINIMUM_MOTION_IN_PIXELS,
+  TRACKING_STRONG_CONFIDENCE,
 } from "@/tracking/limits";
-import { findGrayPatchInFrame, isTrackingMatchConfident } from "@/tracking/match";
+import { blurredTemplate, locateAnchor } from "@/tracking/observe";
 import { applyPose } from "@/tracking/pose";
-import { refinePeak } from "@/tracking/refine";
-import type {
-  AnchorLocation,
-  ClusterSearch,
-  PatchCluster,
-  PointPair,
-  Pose,
-  SearchFrames,
-  TrackedPatch,
-} from "@/tracking/schema";
-import { fitPose } from "@/tracking/similarity";
+import type { PatchCluster, PatchObservation, Pose, SearchFrames } from "@/tracking/schema";
+import { countAgreeingPairs, fitPose } from "@/tracking/similarity";
 import { warpPatch } from "@/tracking/warp";
 
-function refreshTemplate(patch: TrackedPatch, pose: Pose): void {
+function refreshTemplate(patch: PatchObservation["patch"], pose: Pose): void {
   const { warpedBy } = patch;
 
   if (Math.hypot(pose.cosine - warpedBy.cosine, pose.sine - warpedBy.sine) < POSE_DEADBAND) {
@@ -33,81 +22,134 @@ function refreshTemplate(patch: TrackedPatch, pose: Pose): void {
   patch.warpedBy = pose;
 }
 
-function locateAnchor({ cluster, frames }: ClusterSearch): AnchorLocation | null {
-  const { main, pose, role } = cluster;
-  const expected = applyPose(pose, main.center);
-  const center = { x: Math.round(expected.x), y: Math.round(expected.y) };
-  const near = findGrayPatchInFrame(
-    frames.full,
-    main.template,
-    center,
-    TRACKING_NEAR_SEARCH_RADIUS_IN_PIXELS,
+function keepStrongObservations(
+  observations: readonly PatchObservation[],
+): readonly PatchObservation[] {
+  const strong = observations.filter(
+    (observation) => observation.confidence >= TRACKING_STRONG_CONFIDENCE,
   );
 
-  if (near.confidence >= TRACKING_NEAR_SEARCH_CONFIDENCE) {
-    return {
-      pair: { from: main.center, to: refinePeak(frames.full, main.template, near.center) },
-      isWide: false,
-    };
-  }
-
-  const template = { role, patch: main.template, center, offset: { x: 0, y: 0 } };
-  const located = locateTemplate(frames, template);
-
-  return located === null
-    ? null
-    : {
-        pair: { from: main.center, to: refinePeak(frames.full, main.template, located.center) },
-        isWide: located.isWide,
-      };
+  return strong.length >= TRACKING_MINIMUM_AGREEMENT_COUNT ? strong : observations;
 }
 
-function locateDetail(
+function isUsable(observations: readonly PatchObservation[], cluster: PatchCluster): boolean {
+  const minimumCount = cluster.others.length > 0 ? TRACKING_MINIMUM_AGREEMENT_COUNT : 1;
+
+  return observations.length >= minimumCount;
+}
+
+function fitObserved(observations: readonly PatchObservation[], previous: Pose): Pose | null {
+  const pairs = observations.map((observation) => observation.pair);
+
+  if (pairs.length === 0) {
+    return null;
+  }
+
+  const pose = fitPose(pairs, previous);
+
+  if (pairs.length >= 2 && countAgreeingPairs(pose, pairs) < TRACKING_MINIMUM_AGREEMENT_COUNT) {
+    return null;
+  }
+
+  return pose;
+}
+
+function motionAngle(cluster: PatchCluster): number {
+  const distance = Math.hypot(cluster.motion.x, cluster.motion.y);
+
+  return distance < TRACKING_MINIMUM_MOTION_IN_PIXELS
+    ? 0
+    : Math.atan2(cluster.motion.y, cluster.motion.x);
+}
+
+function acceptPose(
+  cluster: PatchCluster,
+  pose: Pose,
+  observations: readonly PatchObservation[],
+): Pose {
+  const previous = cluster.pose;
+  const before = applyPose(previous, cluster.main.center);
+  const after = applyPose(pose, cluster.main.center);
+
+  cluster.motion = { x: after.x - before.x, y: after.y - before.y };
+
+  for (const observation of observations) {
+    refreshTemplate(observation.patch, pose);
+  }
+
+  return pose;
+}
+
+function followSharp(
   frames: SearchFrames,
-  patch: TrackedPatch,
-  expected: PixelPoint,
-): PointPair[] {
-  const match = findGrayPatchInFrame(
-    frames.full,
-    patch.template,
-    expected,
-    TRACKING_DETAIL_SEARCH_RADIUS_IN_PIXELS,
-  );
+  cluster: PatchCluster,
+): { pose: Pose; observations: readonly PatchObservation[] } | null {
+  const located = locateAnchor(frames, cluster, (patch) => patch.template);
 
-  return isTrackingMatchConfident(match.confidence)
-    ? [{ from: patch.center, to: refinePeak(frames.full, patch.template, match.center) }]
-    : [];
-}
-
-function locateDetails({ cluster, frames }: ClusterSearch, anchor: PointPair): PointPair[] {
-  const { pose, others } = cluster;
-  const predicted = applyPose(pose, anchor.from);
-  const shift = { x: anchor.to.x - predicted.x, y: anchor.to.y - predicted.y };
-
-  return others.flatMap((patch) => {
-    refreshTemplate(patch, pose);
-
-    const expected = applyPose(pose, patch.center);
-
-    return locateDetail(frames, patch, { x: expected.x + shift.x, y: expected.y + shift.y });
-  });
-}
-
-export function followCluster(frames: SearchFrames, cluster: PatchCluster): Pose | null {
-  refreshTemplate(cluster.main, cluster.pose);
-
-  const anchor = locateAnchor({ frames, cluster });
-
-  if (anchor === null) {
+  if (located === null) {
     return null;
   }
 
-  const details = locateDetails({ frames, cluster }, anchor.pair);
-  const needsConfirmation = anchor.isWide && cluster.others.length > 0;
+  const observations = keepStrongObservations(located);
 
-  if (needsConfirmation && details.length === 0) {
+  if (!isUsable(observations, cluster)) {
     return null;
   }
 
-  return fitPose([anchor.pair, ...details], cluster.pose);
+  const pose = fitObserved(observations, cluster.pose);
+
+  return pose === null ? null : { pose, observations };
+}
+
+function followBlurred(
+  frames: SearchFrames,
+  cluster: PatchCluster,
+  nowInMilliseconds: number,
+): { pose: Pose; observations: readonly PatchObservation[] } | null {
+  const located = locateAnchor(frames, cluster, blurredTemplate(motionAngle(cluster)));
+
+  if (located === null) {
+    return null;
+  }
+
+  const observations = keepStrongObservations(located);
+
+  if (!isUsable(observations, cluster)) {
+    return null;
+  }
+
+  const pose = fitObserved(observations, cluster.pose);
+
+  if (pose === null) {
+    return null;
+  }
+
+  cluster.blurStartedAtInMilliseconds ??= nowInMilliseconds;
+
+  if (
+    nowInMilliseconds - cluster.blurStartedAtInMilliseconds >
+    TRACKING_BLUR_HOLD_IN_MILLISECONDS
+  ) {
+    return null;
+  }
+
+  return { pose, observations };
+}
+
+export function followCluster(
+  frames: SearchFrames,
+  cluster: PatchCluster,
+  nowInMilliseconds = 0,
+): Pose | null {
+  const sharp = followSharp(frames, cluster);
+
+  if (sharp !== null) {
+    cluster.blurStartedAtInMilliseconds = null;
+
+    return acceptPose(cluster, sharp.pose, sharp.observations);
+  }
+
+  const blurred = followBlurred(frames, cluster, nowInMilliseconds);
+
+  return blurred === null ? null : acceptPose(cluster, blurred.pose, blurred.observations);
 }

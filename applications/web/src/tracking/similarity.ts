@@ -92,6 +92,10 @@ function isPlausible(pose: Pose, previous: Pose): boolean {
   );
 }
 
+export function countAgreeingPairs(pose: Pose, pairs: readonly PointPair[]): number {
+  return listInliers(pose, pairs).length;
+}
+
 function isSameTurnAndScale(first: Pose, second: Pose): boolean {
   return Math.hypot(first.cosine - second.cosine, first.sine - second.sine) < POSE_DEADBAND;
 }

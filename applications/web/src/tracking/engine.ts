@@ -114,7 +114,7 @@ function processDrawing(
 
   const followed = tracked.clusters.map((cluster) => ({
     cluster,
-    pose: followCluster(frames, cluster),
+    pose: followCluster(frames, cluster, nowInMilliseconds),
   }));
 
   if (followed.some(({ pose }) => pose === null)) {

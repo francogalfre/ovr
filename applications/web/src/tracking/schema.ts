@@ -78,6 +78,14 @@ export type PointPair = {
   to: PixelPoint;
 };
 
+export type PatchObservation = {
+  patch: TrackedPatch;
+  pair: PointPair;
+  isMain: boolean;
+  isWide: boolean;
+  confidence: number;
+};
+
 export type SourceCrop = GrayPatch & {
   left: number;
   top: number;
@@ -90,6 +98,8 @@ export type TrackedPatch = {
   warpedBy: Pose;
 };
 
+export type PatchTemplateFor = (patch: TrackedPatch) => GrayPatch;
+
 export type PatchCluster = {
   role: TrackingRole;
   target: PixelPoint;
@@ -97,6 +107,8 @@ export type PatchCluster = {
   others: TrackedPatch[];
   pose: Pose;
   reportedPose: Pose;
+  motion: PixelPoint;
+  blurStartedAtInMilliseconds: number | null;
 };
 
 export type ClusterSearch = {

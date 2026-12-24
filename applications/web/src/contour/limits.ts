@@ -34,6 +34,12 @@ export const MINIMUM_BOX_SPAN_RATIO = 0.7;
 
 export const MINIMUM_BOX_FILL_RATIO = 0.15;
 
+export const MINIMUM_OUTLINE_EDGE_SHARE = 0.6;
+
+export const MINIMUM_OUTLINE_AGREEMENT = 0.5;
+
+export const MAXIMUM_OUTLINE_AREA_RATIO = 2;
+
 export const CLOSING_RADIUS_IN_PIXELS = 2;
 
 export const OPENING_RADIUS_IN_PIXELS = 1;
