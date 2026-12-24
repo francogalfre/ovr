@@ -48,7 +48,15 @@ const shortTextSchema = z.string().trim().min(1);
 
 const inkSchema = FigureColorSchema.optional().catch(undefined);
 
-const noEndSchema = z.never({ error: "to only goes with an arrow item" }).optional();
+const endSchema = z
+  .string()
+  .trim()
+  .optional()
+  .transform((end) => (end === "" ? undefined : end));
+
+const noEndSchema = endSchema.pipe(
+  z.undefined({ error: "to only goes with an arrow item" }).optional(),
+);
 
 const UNKNOWN_ITEM_KIND =
   "kind must be box, arrow, ring, outline or label. A line with a head on empty space is a shape with arrow true";
@@ -64,7 +72,7 @@ const itemSchemas = [
   z.object({
     kind: z.literal("arrow"),
     target: shortTextSchema,
-    to: shortTextSchema.optional(),
+    to: endSchema,
     style: DrawingStyleSchema.default("normal"),
     color: inkSchema,
   }),

@@ -65,6 +65,18 @@ describe("overlay arrows and corners", () => {
     expect(drawing?.kind === "arrow" && drawing.from).toBeFalsy();
   });
 
+  test.each(["arrow", "box"])("reads an empty end of a %s as no end", async (kind) => {
+    const harness = createHarness({ found: FOUND });
+
+    await handleOverlayToolCall(
+      call({ items: [{ kind, target: "the letter A", to: "" }] }),
+      harness.dependencies,
+    );
+
+    expect(harness.pointRequests[0]?.labels).toEqual(["the letter A"]);
+    expect(harness.drawingStore.getDrawings()).toHaveLength(1);
+  });
+
   test("names the corners of a box", async () => {
     const harness = createHarness({ found: FOUND });
 
