@@ -23,16 +23,16 @@ describe("overlay tool", () => {
   });
 
   test("tells the model it can draw freely with figures in 0 to 1000 coordinates", () => {
-    expect(OVERLAY_TOOL_DEFINITION.description).toContain("Draw anything");
+    expect(OVERLAY_TOOL_DEFINITION.description).toContain("never a line");
     expect(OVERLAY_TOOL_DEFINITION.description).toContain("0 to 1000");
     expect(OVERLAY_TOOL_DEFINITION.description).toContain("smiley");
     expect(JSON.stringify(OVERLAY_TOOL_DEFINITION.parameters)).toContain('"maxItems":24');
   });
 
-  test("tells the model that arrows need to and labels need text", () => {
+  test("tells the model that an arrow can have one target and labels need text", () => {
     const itemProperties = JSON.stringify(OVERLAY_TOOL_DEFINITION.parameters);
 
-    expect(itemProperties).toContain("Required for an arrow");
+    expect(itemProperties).toContain("Leave it out to point at target");
     expect(itemProperties).toContain("Required for a label");
   });
 
@@ -195,7 +195,7 @@ describe("overlay tool", () => {
     expect(harness.pointRequests).toEqual([]);
   });
 
-  test("requires to for arrows and text for labels", async () => {
+  test("requires a target for arrows and text for labels", async () => {
     const harness = createHarness();
 
     await expect(
@@ -203,7 +203,7 @@ describe("overlay tool", () => {
         {
           callId: "call-5",
           name: "overlay",
-          arguments: { items: [{ kind: "arrow", target: "the screw" }] },
+          arguments: { items: [{ kind: "arrow", to: "the screw" }] },
         },
         harness.dependencies,
       ),

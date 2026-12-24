@@ -62,6 +62,8 @@ const figureStyleFields = {
   label: createTruncatedTextSchema(MAXIMUM_FIGURE_LABEL_LENGTH).optional().catch(undefined),
 };
 
+const arrowSchema = z.boolean().optional().catch(undefined);
+
 const compositeFields = {
   at: FigurePointSchema,
   size: sizeSchema,
@@ -76,6 +78,7 @@ const pathFigureSchema = z.object({
     .transform((points) => points.slice(0, MAXIMUM_PATH_POINT_COUNT)),
   closed: z.boolean().default(false).catch(false),
   smooth: z.boolean().default(false).catch(false),
+  arrow: arrowSchema,
   ...figureStyleFields,
 });
 
@@ -90,6 +93,7 @@ const lineFigureSchema = z.object({
   kind: z.literal("line"),
   from: FigurePointSchema,
   to: FigurePointSchema,
+  arrow: arrowSchema,
   ...figureStyleFields,
 });
 

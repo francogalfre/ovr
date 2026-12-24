@@ -1,87 +1,103 @@
 import {
-  BOX_BRACKET_LENGTH_IN_PIXELS,
-  BOX_CORNER_RADIUS_IN_PIXELS,
-  MARK_STROKE_IN_PIXELS,
+  CORNER_ARM_MAXIMUM_IN_PIXELS,
+  CORNER_ARM_MINIMUM_IN_PIXELS,
+  CORNER_ARM_RATIO,
+  CORNER_GAP_IN_PIXELS,
+  CORNER_LABEL_OFFSET_IN_PIXELS,
+  CORNER_RADIUS_IN_PIXELS,
+  CORNER_STROKE_IN_PIXELS,
 } from "@/overlay/limits";
-import { renderLabelAbove } from "@/overlay/kinds/label";
+import { renderLabelText } from "@/overlay/kinds/label";
 import { selectDrawingColor, strokePathWithOutline } from "@/overlay/paint";
 import { projectBox } from "@/overlay/project";
+import { turnPoint } from "@/overlay/turn";
 import type { BoxDrawing } from "@ovr/contracts/overlay/drawing";
-import type { DrawingRenderContext, PixelBox } from "@/overlay/schema";
-
-type CornerPin = {
-  x: number;
-  y: number;
-  horizontalDirection: number;
-  verticalDirection: number;
-};
+import type { PixelPoint } from "@ovr/contracts/overlay/schema";
+import type { CornerPin, CornerStyle, DrawingRenderContext, PixelBox } from "@/overlay/schema";
 
 const QUARTER_TURN_IN_RADIANS = Math.PI / 2;
 
-function buildCornerPins(box: PixelBox): CornerPin[] {
+function hugBox(box: PixelBox): PixelBox {
+  return {
+    x: box.x - CORNER_GAP_IN_PIXELS,
+    y: box.y - CORNER_GAP_IN_PIXELS,
+    width: box.width + 2 * CORNER_GAP_IN_PIXELS,
+    height: box.height + 2 * CORNER_GAP_IN_PIXELS,
+  };
+}
+
+function buildCornerPins({ x, y, width, height }: PixelBox): CornerPin[] {
   return [
-    { x: box.x, y: box.y, horizontalDirection: 1, verticalDirection: 1 },
-    { x: box.x + box.width, y: box.y, horizontalDirection: -1, verticalDirection: 1 },
-    {
-      x: box.x + box.width,
-      y: box.y + box.height,
-      horizontalDirection: -1,
-      verticalDirection: -1,
-    },
-    { x: box.x, y: box.y + box.height, horizontalDirection: 1, verticalDirection: -1 },
+    { x, y, horizontalDirection: 1, verticalDirection: 1 },
+    { x: x + width, y, horizontalDirection: -1, verticalDirection: 1 },
+    { x: x + width, y: y + height, horizontalDirection: -1, verticalDirection: -1 },
+    { x, y: y + height, horizontalDirection: 1, verticalDirection: -1 },
   ];
+}
+
+function styleCorners(box: PixelBox): CornerStyle {
+  const shorterSide = Math.min(box.width, box.height);
+  const armLength = Math.min(
+    Math.max(shorterSide * CORNER_ARM_RATIO, CORNER_ARM_MINIMUM_IN_PIXELS),
+    CORNER_ARM_MAXIMUM_IN_PIXELS,
+    shorterSide / 2,
+  );
+
+  return { armLength, radius: Math.min(CORNER_RADIUS_IN_PIXELS, armLength) };
 }
 
 function drawCorner(
   corner: CornerPin,
-  armLength: number,
-  cornerRadius: number,
+  { armLength, radius }: CornerStyle,
+  place: (point: PixelPoint) => PixelPoint,
   color: string,
   context: DrawingRenderContext,
 ): void {
-  const surface = context.surface;
-  const straightLength = Math.max(armLength - cornerRadius, 0);
+  const { surface } = context;
+  const along = (distance: number): PixelPoint =>
+    place({ x: corner.x + corner.horizontalDirection * distance, y: corner.y });
+  const down = (distance: number): PixelPoint =>
+    place({ x: corner.x, y: corner.y + corner.verticalDirection * distance });
+  const [start, bend, pin, rise, end] = [
+    along(armLength),
+    along(radius),
+    place(corner),
+    down(radius),
+    down(armLength),
+  ];
 
   surface.beginPath();
-  surface.moveTo(corner.x + corner.horizontalDirection * armLength, corner.y);
-  surface.lineTo(corner.x + corner.horizontalDirection * cornerRadius, corner.y);
-  surface.quadraticCurveTo(
-    corner.x,
-    corner.y,
-    corner.x,
-    corner.y + corner.verticalDirection * cornerRadius,
-  );
-  surface.lineTo(corner.x, corner.y + corner.verticalDirection * armLength);
+  surface.moveTo(start.x, start.y);
+  surface.lineTo(bend.x, bend.y);
+  surface.quadraticCurveTo(pin.x, pin.y, rise.x, rise.y);
+  surface.lineTo(end.x, end.y);
   strokePathWithOutline({
     surface,
     palette: context.palette,
     color,
-    strokeWidthInPixels: MARK_STROKE_IN_PIXELS,
-    pathLengthInPixels: 2 * straightLength + cornerRadius * QUARTER_TURN_IN_RADIANS,
+    strokeWidthInPixels: CORNER_STROKE_IN_PIXELS,
+    pathLengthInPixels: 2 * (armLength - radius) + radius * QUARTER_TURN_IN_RADIANS,
     progress: context.progress,
   });
 }
 
 export function renderBox(drawing: BoxDrawing, context: DrawingRenderContext): void {
-  const box = projectBox(drawing.box, context.projection);
+  const box = hugBox(projectBox(drawing.box, context.projection));
   const color = selectDrawingColor(drawing, context.palette);
-  const armLength = Math.min(
-    BOX_BRACKET_LENGTH_IN_PIXELS,
-    Math.abs(box.width) / 2,
-    Math.abs(box.height) / 2,
-  );
-  const cornerRadius = Math.min(
-    BOX_CORNER_RADIUS_IN_PIXELS,
-    armLength,
-    Math.abs(box.width) / 4,
-    Math.abs(box.height) / 4,
-  );
+  const center = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  const turn = (drawing.turn ?? 0) * (context.projection.isMirrored ? -1 : 1);
+  const place = (point: PixelPoint): PixelPoint => turnPoint(point, center, turn);
+  const style = styleCorners(box);
+  const pins = buildCornerPins(box);
 
-  for (const corner of buildCornerPins(box)) {
-    drawCorner(corner, armLength, cornerRadius, color, context);
+  for (const corner of pins) {
+    drawCorner(corner, style, place, color, context);
   }
 
-  if (drawing.text !== undefined) {
-    renderLabelAbove({ x: box.x + box.width / 2, y: box.y }, drawing.text, color, context);
+  if (drawing.text) {
+    const top = Math.min(...pins.map((pin) => place(pin).y));
+    const above = { x: center.x, y: top - CORNER_LABEL_OFFSET_IN_PIXELS };
+
+    renderLabelText(above, drawing.text, color, context);
   }
 }

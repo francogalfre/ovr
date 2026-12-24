@@ -1,7 +1,7 @@
 import type { RefObject } from "react";
 
 import type { DrawingEntry, DrawingStore, ReferenceFrame } from "@ovr/contracts/overlay/drawing";
-import type { CreatePath, DrawingPalette } from "@/overlay/schema";
+import type { ArrowAim, CreatePath, DrawingPalette } from "@/overlay/schema";
 
 export type ProjectionMetrics = {
   scale: number;
@@ -20,6 +20,7 @@ export type DrawingCanvasLoopRequest = {
 };
 
 export type DrawingCanvasLoop = DrawingCanvasLoopRequest & {
+  aimsById: Map<string, ArrowAim>;
   animationFrameId: number | null;
   expirationTimeoutId: number | null;
   isStopped: boolean;
@@ -27,6 +28,7 @@ export type DrawingCanvasLoop = DrawingCanvasLoopRequest & {
 };
 
 export type DrawingSceneRequest = {
+  aimsById: Map<string, ArrowAim>;
   canvas: HTMLCanvasElement;
   videoElement: HTMLVideoElement;
   entries: readonly DrawingEntry[];

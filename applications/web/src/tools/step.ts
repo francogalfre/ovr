@@ -93,7 +93,7 @@ async function markThings(
     return [];
   }
 
-  const items = things.map(({ name }) => ({ kind: "ring", target: name }));
+  const items = things.map(({ name }) => ({ kind: "box", target: name }));
   const output = await answerOverlayToolCall(
     {
       callId: `${STEP_CALL_PREFIX}${callId}-marks`,

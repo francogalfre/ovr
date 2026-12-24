@@ -9,6 +9,7 @@ import { computeDrawingAppearance } from "@/overlay/motion";
 import { morphOutline } from "@/overlay/morph";
 import { computeBoundsCenter } from "@/overlay/polygon";
 import { projectPoint } from "@/overlay/project";
+import { readShownTurn } from "@/overlay/swing";
 import type { PixelPoint } from "@ovr/contracts/overlay/schema";
 import type { DiagramDrawing, Drawing, DrawingEntry } from "@ovr/contracts/overlay/drawing";
 import type { DrawingRenderContext, DrawingRenderRequest } from "@/overlay/schema";
@@ -22,8 +23,8 @@ function computeDrawingAnchor(
   }
 
   if (drawing.kind === "arrow") {
-    const from = projectPoint(drawing.from, request.projection);
     const to = projectPoint(drawing.to, request.projection);
+    const from = drawing.from === undefined ? to : projectPoint(drawing.from, request.projection);
 
     return {
       x: (from.x + to.x) / 2,
@@ -96,6 +97,24 @@ function renderDiagramEntry(
   });
 }
 
+function animateDrawing(
+  entry: DrawingEntry,
+  drawing: Exclude<Drawing, { kind: "diagram" }>,
+  { nowInMilliseconds, prefersReducedMotion }: DrawingRenderRequest,
+): Exclude<Drawing, { kind: "diagram" }> {
+  if (drawing.kind === "outline" && entry.morph !== undefined) {
+    return morphOutline(drawing, entry.morph, nowInMilliseconds, prefersReducedMotion);
+  }
+
+  if (drawing.kind !== "box" || drawing.turn === undefined) {
+    return drawing;
+  }
+
+  const turn = readShownTurn(entry, drawing.turn, nowInMilliseconds, prefersReducedMotion);
+
+  return { ...drawing, turn };
+}
+
 export function renderDrawing(entry: DrawingEntry, request: DrawingRenderRequest): void {
   const sourceDrawing = entry.drawing;
 
@@ -104,15 +123,7 @@ export function renderDrawing(entry: DrawingEntry, request: DrawingRenderRequest
     return;
   }
 
-  const drawing =
-    sourceDrawing.kind === "outline" && entry.morph !== undefined
-      ? morphOutline(
-          sourceDrawing,
-          entry.morph,
-          request.nowInMilliseconds,
-          request.prefersReducedMotion,
-        )
-      : sourceDrawing;
+  const drawing = animateDrawing(entry, sourceDrawing, request);
   const appearance = computeDrawingAppearance(
     entry,
     request.nowInMilliseconds,
@@ -130,6 +141,7 @@ export function renderDrawing(entry: DrawingEntry, request: DrawingRenderRequest
     palette: request.palette,
     progress: appearance.progress,
     createPath: request.createPath,
+    ...(request.pointing && { pointing: request.pointing }),
   };
 
   request.surface.save();

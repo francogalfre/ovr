@@ -54,7 +54,8 @@ function missingTargets(
   const missing = new Map<string, string>();
 
   for (const item of items) {
-    const targets = item.kind === "arrow" ? [item.target, item.to] : [item.target];
+    const end = readArrowEnd(item);
+    const targets = end === null ? [item.target] : [item.target, end];
 
     for (const target of targets) {
       const found = findPoint(points, target);
@@ -90,12 +91,8 @@ function buildDrawing(
 
       return found === null ? null : buildRingDrawing(id, item, found);
     }
-    case "arrow": {
-      const from = findPoint(points, item.target);
-      const to = findPoint(points, item.to);
-
-      return from === null || to === null ? null : buildArrowDrawing(id, item, from, to);
-    }
+    case "arrow":
+      return buildArrow(id, item, points);
     case "box": {
       const found = findPoint(points, item.target);
 
@@ -128,21 +125,35 @@ function buildRingDrawing(id: string, item: RingOverlayItem, found: PointFound):
   };
 }
 
-function buildArrowDrawing(
+function readArrowEnd(item: OverlayItem): string | null {
+  if (item.kind !== "arrow" || item.to === undefined) {
+    return null;
+  }
+
+  return normalizeTarget(item.to) === normalizeTarget(item.target) ? null : item.to;
+}
+
+function buildArrow(
   id: string,
   item: ArrowOverlayItem,
-  from: PointFound,
-  to: PointFound,
-): ArrowDrawing {
-  return {
-    id,
-    kind: "arrow",
-    style: item.style,
-    target: item.target,
-    toTarget: item.to,
-    from: normalizedPoint(from.point),
-    to: normalizedPoint(to.point),
+  points: ReadonlyMap<string, PointFound>,
+): ArrowDrawing | null {
+  const shared = { id, kind: "arrow", style: item.style, target: item.target } as const;
+  const end = readArrowEnd(item);
+  const start = findPoint(points, item.target);
+  const tip = end === null ? start : findPoint(points, end);
+
+  if (start === null || tip === null) {
+    return null;
+  }
+
+  const drawing = {
+    ...shared,
+    to: normalizedPoint(tip.point),
+    ...(tip.box && { tipBox: normalizedBox(tip.box) }),
   };
+
+  return end === null ? drawing : { ...drawing, toTarget: end, from: normalizedPoint(start.point) };
 }
 
 function buildBoxDrawing(id: string, item: BoxOverlayItem, box: Box): BoxDrawing {
@@ -152,6 +163,7 @@ function buildBoxDrawing(id: string, item: BoxOverlayItem, box: Box): BoxDrawing
     style: item.style,
     target: item.target,
     box: normalizedBox(box),
+    ...(item.text && { text: item.text }),
   };
 }
 

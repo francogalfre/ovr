@@ -1,5 +1,6 @@
 import type { PixelSize } from "@ovr/contracts/overlay/schema";
 import type { DrawingSceneRequest } from "@/overlay/contract";
+import { createPointing, forgetAims } from "@/overlay/pointing";
 import { selectFrameSize } from "@/overlay/project";
 import { renderDrawingEntries } from "@/overlay/render";
 import type { DrawingRenderRequest, ProjectionRequest } from "@/overlay/schema";
@@ -43,7 +44,10 @@ export function drawDrawingScene(request: DrawingSceneRequest): void {
     createPath: request.createPath,
     nowInMilliseconds: request.nowInMilliseconds,
     prefersReducedMotion: request.prefersReducedMotion,
+    pointing: createPointing(request.entries, request.aimsById),
   };
+
+  forgetAims(request.entries, request.aimsById);
 
   renderDrawingEntries(request.entries, renderRequest);
 }

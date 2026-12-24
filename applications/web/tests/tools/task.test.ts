@@ -44,7 +44,7 @@ async function walkSteps(
 describe("task tools", () => {
   test("start_task returns the first step and draws every thing of it", async () => {
     const harness = createToolHarness({
-      findPoints: async () => ({ found: [pointFound("the bowl", 500, 500)] }),
+      findPoints: async () => ({ found: [pointFound("the bowl", 500, 500, [400, 400, 600, 600])] }),
     });
 
     const output = await answerToolCall(START, harness.dependencies);

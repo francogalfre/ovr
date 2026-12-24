@@ -4,6 +4,7 @@ import {
   DRAWING_DRAW_IN_IN_MILLISECONDS,
   DRAWING_FADE_OUT_IN_MILLISECONDS,
   OUTLINE_MORPH_IN_MILLISECONDS,
+  TURN_SWING_IN_MILLISECONDS,
 } from "@/overlay/limits";
 import type { DrawingEntry } from "@ovr/contracts/overlay/drawing";
 
@@ -49,6 +50,21 @@ function isOutlineMorphing(
   );
 }
 
+function isTurnSwinging(
+  entry: DrawingEntry,
+  nowInMilliseconds: number,
+  prefersReducedMotion: boolean,
+): boolean {
+  const { swing } = entry;
+
+  return (
+    swing !== undefined &&
+    entry.isVisible &&
+    !prefersReducedMotion &&
+    nowInMilliseconds < swing.startedAtInMilliseconds + TURN_SWING_IN_MILLISECONDS
+  );
+}
+
 function computeExpirationWork(entry: DrawingEntry, nowInMilliseconds: number): DrawingWork {
   if (entry.expiresAtInMilliseconds === null) {
     return { shouldAnimate: false, nextTimeoutInMilliseconds: null };
@@ -89,7 +105,8 @@ export function computeNextDrawingWork(
     if (
       isDrawInActive(entry, nowInMilliseconds, prefersReducedMotion) ||
       isVisibilityFading(entry, nowInMilliseconds) ||
-      isOutlineMorphing(entry, nowInMilliseconds, prefersReducedMotion)
+      isOutlineMorphing(entry, nowInMilliseconds, prefersReducedMotion) ||
+      isTurnSwinging(entry, nowInMilliseconds, prefersReducedMotion)
     ) {
       shouldAnimate = true;
     }

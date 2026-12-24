@@ -37,6 +37,7 @@ function drawLoopScene(
     prefersReducedMotion,
     palette: loop.palette,
     createPath: loop.createPath,
+    aimsById: loop.aimsById,
   });
 }
 
@@ -103,6 +104,7 @@ export function startDrawingCanvasLoop(request: DrawingCanvasLoopRequest): () =>
     palette: request.palette,
     createPath: request.createPath,
     reducedMotionQuery: request.reducedMotionQuery,
+    aimsById: new Map(),
     animationFrameId: null,
     expirationTimeoutId: null,
     isStopped: false,
