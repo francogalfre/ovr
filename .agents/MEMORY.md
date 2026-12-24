@@ -12,7 +12,7 @@ How to write here:
 
 ## State
 
-- 2026-12-23: Issue #80 spike (#80) measured EdgeTAM video path in headless Chrome on an RX 6600: no go for a phone browser today (183 ms median per frame WebGPU, 1.85 GB Chrome PSS after session creation, 27.42 MiB WebGPU wasm over the 25 MiB asset limit, 0.850 mean / 0.625 worst mask IoU on 8 synthetic clips; full table in engineering.md). Cache artifacts: `~/.cache/ovr/borders/{clips,models,results,shots,scripts,webapp}`, repeat with `bash ~/.cache/ovr/borders/run.sh`; no model or clip is in the repository, no iPhone was tried.
+- 2026-12-23: The issue #80 spike measured EdgeTAM video path in headless Chrome on an RX 6600: no go for a phone browser today (183 ms median per frame WebGPU, 1.85 GB Chrome PSS after session creation, 27.42 MiB WebGPU wasm over the 25 MiB asset limit, 0.850 mean / 0.625 worst mask IoU on 8 synthetic clips; full table in engineering.md). Cache artifacts: `~/.cache/ovr/borders/{clips,models,results,shots,scripts,webapp}`, repeat with `bash ~/.cache/ovr/borders/run.sh`; no model or clip is in the repository, no iPhone was tried.
 - 2026-12-22: `main` has both live providers, clean white drawings, sketches and 2D tracking. A real Gemini session worked for the maintainer (voice, smileys, pointing); a real OpenAI session is still unverified.
 - 2026-12-22: The maintainer used the published site on their phone with a real Gemini key: conversation, recognizing tools and marking them worked.
 - 2026-12-23: Feedback link is `applications/web/src/feedback`; the form ids `provider` and `language` must match `address.ts`. The `feedback.yml` form and its prefill were not tried on GitHub (it must be on `main`).
