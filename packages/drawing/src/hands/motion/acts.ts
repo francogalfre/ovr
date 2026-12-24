@@ -1,0 +1,156 @@
+// What the hand does while it is on the thing: how far it has moved, turned or tilted at a moment.
+import { Quaternion, Vector3 } from "three";
+
+import type { HandAction, Movement } from "@ovr/contracts/hands/schema";
+
+import { PRESS_SECONDS, RETURN_SECONDS, STROKE_SECONDS } from "@ovr/drawing/hands/motion/timing";
+import { readTurnSign, readWay } from "@ovr/drawing/hands/motion/way";
+import type { Target } from "@ovr/drawing/hands/place";
+import { DEGREES, buildBasis, ease, smoothstep } from "@ovr/drawing/hands/vector";
+
+const HALF_TURN_IN_RADIANS = 0.96;
+
+const OPEN_ANGLE_IN_DEGREES = 100;
+
+export type Act = {
+  offset: Vector3;
+  angle: number;
+  tilt: Quaternion;
+  loose: number;
+  press: number;
+};
+
+export type Moment = {
+  action: HandAction;
+  target: Target;
+  time: number;
+  total: number;
+};
+
+export function restingAct(): Act {
+  return { offset: new Vector3(), angle: 0, tilt: new Quaternion(), loose: 0, press: 0 };
+}
+
+function actTurning({ action, time }: Moment): Act {
+  const sign = readTurnSign(action);
+  const cycle = STROKE_SECONDS + RETURN_SECONDS;
+  const stroke = Math.min(action.turns - 1, Math.floor(time / cycle));
+  const local = time - stroke * cycle;
+  const half = HALF_TURN_IN_RADIANS * (action.movement === "screw" ? 0.56 : 0.54);
+  const isLast = stroke === action.turns - 1;
+
+  if (local <= STROKE_SECONDS || isLast) {
+    const swept = ease(local / STROKE_SECONDS);
+    const first = stroke === 0 ? ease(time / 0.3) : 1;
+
+    return { ...restingAct(), angle: sign * half * (2 * swept - 1) * first };
+  }
+
+  const back = (local - STROKE_SECONDS) / RETURN_SECONDS;
+  const loose = smoothstep(0, 0.25, back) * (1 - smoothstep(0.75, 1, back));
+
+  return { ...restingAct(), angle: sign * half * (1 - 2 * ease((back - 0.15) / 0.7)), loose };
+}
+
+function actScrewing(moment: Moment): Act {
+  const { action, target, time } = moment;
+  const cycle = STROKE_SECONDS + RETURN_SECONDS;
+  const stroke = Math.min(action.turns - 1, Math.floor(time / cycle));
+  const driven = stroke + ease((time - stroke * cycle) / STROKE_SECONDS);
+  const sunk = 0.004 * readTurnSign(action) * driven;
+
+  return { ...actTurning(moment), offset: target.axis.clone().multiplyScalar(sunk) };
+}
+
+function actPressing({ action, target, time }: Moment): Act {
+  const local = (time % PRESS_SECONDS) / PRESS_SECONDS;
+  const down = ease(local / 0.35) * (1 - ease((local - 0.55) / 0.3));
+  const height = 0.026 * action.distance * (1 - down) - 0.006 * down;
+
+  return { ...restingAct(), offset: target.axis.clone().multiplyScalar(height), press: 1 - down };
+}
+
+function actStirring({ action, target, time, total }: Moment): Act {
+  const phase = (time / total) * action.turns * Math.PI * 2 * readTurnSign(action);
+  const across = buildBasis(target.axis, new Vector3(1, 0, 0)).z;
+  const side = new Vector3().crossVectors(target.axis, across);
+  const reach = target.radius * 0.5;
+  const offset = across
+    .multiplyScalar(Math.cos(phase) * reach)
+    .addScaledVector(side, Math.sin(phase) * reach);
+
+  return { ...restingAct(), offset };
+}
+
+function actCutting({ action, target, time, total }: Moment): Act {
+  const phase = (time / total) * action.turns * Math.PI * 2;
+  const reach = Math.max(target.radius * 0.6, 0.025);
+  const along = new Vector3(-Math.sign(target.from.x), 0, 0);
+  const depth = 0.028 - 0.04 * ease(time / total);
+  const offset = along.multiplyScalar(Math.sin(phase) * reach).addScaledVector(target.axis, depth);
+
+  return { ...restingAct(), offset };
+}
+
+function measureProgress({ time, total }: Moment): number {
+  return ease((time - 0.15) / (total * 0.65));
+}
+
+function actCarrying(moment: Moment): Act {
+  const { action, target } = moment;
+  const length = Math.max(target.radius * 2 * action.distance, 0.05);
+  const progress = measureProgress(moment);
+  const raised = action.movement === "lift" ? progress : 1 - progress;
+
+  return { ...restingAct(), offset: new Vector3(0, raised * length, 0) };
+}
+
+function actOpening(moment: Moment): Act {
+  const { action, target } = moment;
+  const way = readWay(action).projectOnPlane(target.axis).normalize();
+  const reach = action.direction === "up" || action.direction === "down" ? "halfHeight" : "radius";
+  const half = Math.max(target[reach], 0.02);
+  const angle = measureProgress(moment) * OPEN_ANGLE_IN_DEGREES * DEGREES;
+  const offset = way
+    .clone()
+    .multiplyScalar(half - 2 * half * Math.cos(angle))
+    .addScaledVector(target.axis, 2 * half * Math.sin(angle));
+  const hinge = way.clone().negate().cross(target.axis).normalize();
+
+  return { ...restingAct(), offset, tilt: new Quaternion().setFromAxisAngle(hinge, angle * 0.45) };
+}
+
+function actTravelling(moment: Moment): Act {
+  const { action, target } = moment;
+  const chosen = readWay(action);
+  const isTowardViewer = action.movement === "pull" && chosen.dot(target.axis) > 0.9;
+  const way = isTowardViewer ? chosen.add(new Vector3(0, -0.45, 0)).normalize() : chosen;
+  const length = target.radius * 2 * action.distance;
+  const isFromOutside =
+    action.movement === "insert" || (action.movement === "push" && way.dot(target.axis) < -0.5);
+  const start = isFromOutside ? way.clone().multiplyScalar(-length) : new Vector3();
+  const sunk = action.movement === "insert" ? 0.02 : 0;
+  const travelled = measureProgress(moment) * (length + sunk);
+
+  return { ...restingAct(), offset: start.addScaledVector(way, travelled) };
+}
+
+const ACTS = {
+  turn: actTurning,
+  screw: actScrewing,
+  press: actPressing,
+  stir: actStirring,
+  cut: actCutting,
+  lift: actCarrying,
+  place: actCarrying,
+  open: actOpening,
+  insert: actTravelling,
+  push: actTravelling,
+  pull: actTravelling,
+  slide: actTravelling,
+  hold: restingAct,
+} satisfies Record<Movement, (moment: Moment) => Act>;
+
+export function actAt(moment: Moment): Act {
+  return ACTS[moment.action.movement](moment);
+}

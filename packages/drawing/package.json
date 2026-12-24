@@ -14,6 +14,7 @@
     "./frame/*": "./src/frame/*.ts",
     "./sketch/*": "./src/sketch/*.ts",
     "./room/*": "./src/room/*.ts",
+    "./hands/*": "./src/hands/*.ts",
     "./tests/*": "./tests/*.ts"
   },
   "scripts": {

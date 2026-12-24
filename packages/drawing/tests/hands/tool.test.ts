@@ -1,0 +1,109 @@
+import { describe, expect, test } from "bun:test";
+
+import type { JsonObject } from "@ovr/contracts/live/contract";
+
+import { createHandsStore } from "@ovr/drawing/hands/store";
+import { listPlacements } from "@ovr/drawing/hands/sync";
+import { answerHandsToolCall } from "@ovr/drawing/hands/tool";
+import { createSolidStore } from "@ovr/drawing/solid/store";
+import { createHarness, pointFound } from "@ovr/drawing/tests/overlay/harness";
+
+const KNOB = pointFound("knob", 500, 500, [450, 400, 550, 600]);
+
+const TURN = { hands: [{ target: "knob", movement: "turn", direction: "clockwise" }] };
+
+function createHandsHarness(found = [KNOB]) {
+  const harness = createHarness({ found });
+  const dependencies = {
+    ...harness.dependencies,
+    handsStore: createHandsStore(),
+    solidStore: createSolidStore(),
+    solidClock: { now: () => 0, wait: () => Promise.withResolvers<void>().promise },
+    checkSolidSupport: () => {},
+  };
+  const answer = (callId: string, argumentsObject: JsonObject) =>
+    answerHandsToolCall({ callId, name: "hands", arguments: argumentsObject }, dependencies);
+  const listIds = () => harness.drawingStore.getDrawings().map(({ drawing }) => drawing.id);
+  const place = () =>
+    listPlacements({
+      drawingStore: harness.drawingStore,
+      handsStore: dependencies.handsStore,
+      readCanvasSize: () => ({ width: 1000, height: 1000 }),
+      readVideoSize: () => ({ width: 1000, height: 1000 }),
+      createStage: () => Promise.withResolvers<never>().promise,
+      reportFailure: () => {},
+      readTimeInMilliseconds: () => 5000,
+    });
+
+  return { ...harness, dependencies, answer, listIds, place };
+}
+
+describe("hands tool", () => {
+  test("stands the hands on an invisible mark over the thing", async () => {
+    const harness = createHandsHarness();
+
+    const output = await harness.answer("call-1", TURN);
+
+    expect(output).toMatchObject({ shown: [{ target: "knob", direction: "clockwise" }] });
+    expect(harness.drawingStore.getDrawings()[0]?.drawing).toMatchObject({
+      id: "call-1-hands-1",
+      kind: "box",
+      isAnchorOnly: true,
+    });
+  });
+
+  test("says which thing is not in view", async () => {
+    const harness = createHandsHarness([]);
+
+    const output = await harness.answer("call-1", TURN);
+
+    expect(output).toMatchObject({ missing: ["knob"] });
+    expect(harness.listIds()).toEqual([]);
+  });
+
+  test("replaces the hands of an earlier call", async () => {
+    const harness = createHandsHarness();
+
+    await harness.answer("call-1", TURN);
+    await harness.answer("call-2", TURN);
+
+    expect(harness.listIds()).toEqual(["call-2-hands-1"]);
+  });
+
+  test("shows nothing when clear runs while the thing is being located", async () => {
+    const harness = createHandsHarness();
+
+    const pending = harness.answer("call-1", TURN);
+    harness.dependencies.solidStore.markCleared();
+
+    expect(await pending).toHaveProperty("error");
+    expect(harness.listIds()).toEqual([]);
+  });
+
+  test("follows the tracked thing and hides when it is lost", async () => {
+    const harness = createHandsHarness();
+    await harness.answer("call-1", TURN);
+    const [entry] = harness.drawingStore.getDrawings();
+    const [before] = harness.place();
+
+    if (entry?.drawing.kind !== "box") {
+      throw new Error("The hands have no mark");
+    }
+
+    const { box } = entry.drawing;
+    harness.drawingStore.updateDrawing({
+      ...entry.drawing,
+      box: { ...box, x: box.x + 100, width: box.width * 1.5 },
+      turn: 0.2,
+    });
+    const [after] = harness.place();
+
+    expect(after?.center.x).toBeGreaterThan(before?.center.x ?? 0);
+    expect(after?.widthInPixels).toBeGreaterThan(before?.widthInPixels ?? 0);
+    expect(after?.turnInRadians).toBe(0.2);
+
+    harness.drawingStore.hideDrawing("call-1-hands-1");
+
+    expect(harness.place()[0]?.opacity).toBe(0);
+  });
+});

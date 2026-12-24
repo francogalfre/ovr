@@ -88,6 +88,10 @@ function drawCorner(
 }
 
 export function renderBox(drawing: BoxDrawing, context: DrawingRenderContext): void {
+  if (drawing.isAnchorOnly === true) {
+    return;
+  }
+
   const box = hugBox(projectBox(drawing.box, context.projection));
   const color = selectDrawingColor(drawing, context.palette);
   const center = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
