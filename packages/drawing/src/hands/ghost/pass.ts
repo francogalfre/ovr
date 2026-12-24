@@ -19,6 +19,8 @@ import { BODY_FRAGMENT, SKIN_VERTEX } from "@ovr/drawing/hands/ghost/skin";
 
 const CREASE_AMOUNT = 1.9;
 
+const BLADE_SOLIDITY = 0.55;
+
 const SAMPLE_COUNT = 4;
 
 export function createGhost(): Ghost {
@@ -40,7 +42,7 @@ export function createGhost(): Ghost {
   const flat = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
   return {
-    createSkin: (hasNails) => createSkin({ hasNails, behind, resolution }),
+    createSkin: (kind) => createSkin({ kind, behind, resolution }),
     resize: ({ width, height }) => {
       resolution.set(width, height);
       behind.setSize(width, height);
@@ -84,14 +86,15 @@ function createComposite(uniforms: Record<string, IUniform>): ShaderMaterial {
   });
 }
 
-function createSkin({ hasNails, behind, resolution }: SkinRequest): Skin {
+function createSkin({ kind, behind, resolution }: SkinRequest): Skin {
   const opacity = { value: 1 };
   const material = new ShaderMaterial({
     vertexShader: SKIN_VERTEX,
     fragmentShader: BODY_FRAGMENT,
     uniforms: {
       opacity,
-      nails: { value: hasNails ? 1 : 0 },
+      nails: { value: kind === "hand" ? 1 : 0 },
+      solidity: { value: kind === "blade" ? BLADE_SOLIDITY : 0 },
       creaseAmount: { value: CREASE_AMOUNT },
       occluder: { value: behind.depthTexture },
       resolution: { value: resolution },

@@ -23,7 +23,11 @@ const TAP_SHARE = 0.34;
 
 const SLIDE_STRETCH = 1.7;
 
-const CUT_CLEARANCE_IN_METERS = 0.015;
+const CUT_EDGE_IN_METERS = 0.014;
+
+const CUT_DEPTH_SHARE = 0.85;
+
+const CUT_DOWN_SHARE = 0.85;
 
 const SMALLEST_OPENING_IN_METERS = 0.035;
 
@@ -101,7 +105,8 @@ function actCutting({ action, target, time, total }: Moment): Act {
   const phase = (time / total) * action.turns * Math.PI * 2;
   const reach = Math.max(target.radius * 0.35, 0.02);
   const across = -Math.sign(target.from.x) * Math.sin(phase) * reach;
-  const height = CUT_CLEARANCE_IN_METERS + target.halfHeight * (1 - 1.1 * ease(time / total));
+  const sunk = (1 + CUT_DEPTH_SHARE) * ease(time / (total * CUT_DOWN_SHARE));
+  const height = CUT_EDGE_IN_METERS + target.halfHeight * (1 - sunk);
 
   return { ...restingAct(), offset: new Vector3(across, height, 0) };
 }
@@ -110,14 +115,15 @@ function measureProgress({ time, total }: Moment): number {
   return ease((time - 0.15) / (total * 0.65));
 }
 
-export function measureTravel({ movement, distance }: HandAction, { radius }: Target): number {
+export function measureTravel({ movement, distance }: HandAction, target: Target): number {
+  const { radius, room } = target;
   const length = radius * 2 * distance;
 
   if (movement === "lift" || movement === "place") {
     return Math.max(length, 0.05);
   }
 
-  return movement === "slide" ? length * SLIDE_STRETCH : length;
+  return movement === "slide" ? Math.max(radius, Math.min(length * SLIDE_STRETCH, room)) : length;
 }
 
 function actCarrying(moment: Moment): Act {
@@ -153,7 +159,8 @@ function actTravelling(moment: Moment): Act {
   const length = measureTravel(action, target);
   const isFromOutside =
     action.movement === "insert" || (action.movement === "push" && way.dot(target.axis) < -0.5);
-  const start = isFromOutside ? way.clone().multiplyScalar(-length) : new Vector3();
+  const back = isFromOutside ? length : Number(action.movement === "slide") * (length / 2);
+  const start = way.clone().multiplyScalar(-back);
   const sunk = action.movement === "insert" ? 0.02 : 0;
   const travelled = measureProgress(moment) * (length + sunk);
 

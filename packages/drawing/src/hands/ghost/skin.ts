@@ -29,6 +29,7 @@ export const BODY_FRAGMENT = `
 uniform float opacity;
 uniform float nails;
 uniform float creaseAmount;
+uniform float solidity;
 uniform sampler2D occluder;
 uniform vec2 resolution;
 varying vec3 vNormal;
@@ -59,5 +60,5 @@ void main() {
   float behind = texture2D(occluder, gl_FragCoord.xy / resolution).r;
   float hidden = step(behind + 0.00002, gl_FragCoord.z);
   float cover = opacity * vFade * mix(1.0, 0.3, hidden);
-  gl_FragColor = vec4(shade * cover, max(rim, plate * 0.3) * cover, hidden * cover, cover);
+  gl_FragColor = vec4(shade * cover, max(max(rim, plate * 0.3), solidity) * cover, hidden * cover, cover);
 }`;

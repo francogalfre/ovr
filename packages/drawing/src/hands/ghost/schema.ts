@@ -14,10 +14,12 @@ export type GhostFrame = {
 export type Skin = { readonly material: ShaderMaterial; fade: (opacity: number) => void };
 
 export type Ghost = {
-  createSkin: (hasNails: boolean) => Skin;
+  createSkin: (kind: SkinKind) => Skin;
   resize: (size: PixelSize) => void;
   render: (renderer: WebGLRenderer, frame: GhostFrame) => void;
   dispose: () => void;
 };
 
-export type SkinRequest = { hasNails: boolean; behind: WebGLRenderTarget; resolution: Vector2 };
+export type SkinKind = "hand" | "limb" | "blade";
+
+export type SkinRequest = { kind: SkinKind; behind: WebGLRenderTarget; resolution: Vector2 };

@@ -12,6 +12,7 @@ import type { Target } from "@ovr/drawing/hands/schema";
 const TARGET: Target = {
   radius: 0.03,
   halfHeight: 0.02,
+  room: 1,
   axis: new Vector3(0, 0, 1),
   from: new Vector3(0.5, -0.8, 0.2),
 };

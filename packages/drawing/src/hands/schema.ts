@@ -42,6 +42,7 @@ export type Target = {
   readonly halfHeight: number;
   readonly axis: Vector3;
   readonly from: Vector3;
+  readonly room: number;
 };
 
 export type PictureBox = {

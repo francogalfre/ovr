@@ -67,7 +67,8 @@ function buildShaft(action: HandAction, target: Target): Cue {
       ? new Vector3(-Math.sign(target.from.x) * (target.radius + 0.018), 0, 0)
       : new Vector3(0, target.halfHeight + 0.022, 0);
   const rise = action.movement === "place" ? length : 0;
-  const start = beside.add(new Vector3(0, rise, 0));
+  const centring = action.movement === "slide" ? -length / 2 : 0;
+  const start = beside.add(new Vector3(0, rise, 0)).addScaledVector(flat, centring);
 
   return { points: [start, start.clone().addScaledVector(flat, length)], isTapered: false };
 }

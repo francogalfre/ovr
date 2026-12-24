@@ -28,10 +28,18 @@ export function buildActor(request: ActorRequest): Actor {
     pixelsPerMeter: request.pixelsPerMeter,
   });
   const grasp = buildGrasp({ skeleton: asset.skeleton, action, radius: target.radius });
-  const skins = [ghost.createSkin(true), ghost.createSkin(false)] as const;
+  const skins = [
+    ghost.createSkin("hand"),
+    ghost.createSkin("limb"),
+    ghost.createSkin("blade"),
+  ] as const;
   const rig = createHandRig(asset, skins[0].material);
   const arm = createArm(skins[1].material, asset.loop);
-  const mover = new Group().add(rig.group, arm.mesh, buildTool(grasp, skins[1].material));
+  const mover = new Group().add(
+    rig.group,
+    arm.mesh,
+    buildTool(grasp, skins[1].material, skins[2].material),
+  );
   const occluder = buildOccluder(action.movement, target);
 
   return {

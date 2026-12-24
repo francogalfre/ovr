@@ -41,11 +41,11 @@ const PARTS = {
   ],
 } satisfies Record<Exclude<ToolName, "knife">, () => ToolPart[]>;
 
-export function buildTool(grasp: Grasp, material: Material): Group {
+export function buildTool(grasp: Grasp, material: Material, bladeMaterial: Material): Group {
   const group = new Group();
 
   if (grasp.tool === "knife") {
-    group.add(...buildKnife(grasp, material));
+    group.add(...buildKnife(grasp, material, bladeMaterial));
   } else if (grasp.tool !== null) {
     group.add(...PARTS[grasp.tool]().map((part) => placePart(grasp, material, part)));
   }
@@ -110,7 +110,7 @@ function drawBlade(): BufferGeometry {
   return blade;
 }
 
-function buildKnife(grasp: Grasp, material: Material): Mesh[] {
+function buildKnife(grasp: Grasp, handleMaterial: Material, bladeMaterial: Material): Mesh[] {
   const edge = (grasp.edge ?? new Vector3(0, 1, 0)).clone();
   const along = grasp.toolAxis.clone();
 
@@ -119,8 +119,8 @@ function buildKnife(grasp: Grasp, material: Material): Mesh[] {
   const handle = [
     { geometry: new CapsuleGeometry(0.0125, 0.11, 4, 16), along: -0.026, flatten: 0.7 },
     { geometry: new CylinderGeometry(0.015, 0.015, 0.008, 24), along: 0.044, flatten: 0.6 },
-  ].map((part) => placePart(grasp, material, part));
-  const blade = new Mesh(facet(drawBlade()), material);
+  ].map((part) => placePart(grasp, handleMaterial, part));
+  const blade = new Mesh(facet(drawBlade()), bladeMaterial);
   const turn = new Matrix4().makeBasis(edge, along, new Vector3().crossVectors(edge, along));
 
   blade.position.copy(grasp.point);

@@ -11,6 +11,8 @@ const SHORTEST_HAND_RATIO = 0.26;
 
 const LONGEST_HAND_RATIO = 0.8;
 
+const HAND_HALF_SPAN_IN_METERS = 0.09;
+
 export function placeTarget(request: PlaceRequest): Placement {
   const { action, box, picture } = request;
   const short = Math.min(picture.width, picture.height);
@@ -30,8 +32,20 @@ export function placeTarget(request: PlaceRequest): Placement {
       halfHeight: box.height / 2 / pixelsPerMeter,
       axis,
       from,
+      room: measureRoom({ action, box, picture }, pixelsPerMeter),
     },
   };
+}
+
+function measureRoom({ action, box, picture }: PlaceRequest, pixelsPerMeter: number): number {
+  const centerX = box.x + box.width / 2;
+  const centerY = box.y + box.height / 2;
+  const side =
+    readWay(action).y === 0
+      ? Math.min(centerX, picture.width - centerX)
+      : Math.min(centerY, picture.height - centerY);
+
+  return 2 * Math.max(0, side / pixelsPerMeter - HAND_HALF_SPAN_IN_METERS);
 }
 
 function selectSide({ action, box, picture }: PlaceRequest, length: number): Vector3 {
