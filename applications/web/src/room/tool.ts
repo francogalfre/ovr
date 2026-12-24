@@ -1,13 +1,13 @@
 import { DEFAULT_RESIZE_FACTOR, RoomArgumentsSchema } from "@ovr/contracts/room/schema";
 import type { RoomArguments } from "@ovr/contracts/room/schema";
 import type { LiveToolCall, LiveToolOutput } from "@ovr/contracts/live/contract";
+import type { ToolDependencies } from "@ovr/copilot/tools/schema";
 
 import { findRoomObjects, listRoomObjects } from "@/room/register";
 import { moveRoomObjects } from "@/room/move";
 import { removeRoomObject } from "@/room/place";
 import { resizeRoomObjects } from "@/room/resize";
 import type { RoomObject } from "@/room/schema/scene";
-import type { ToolDependencies } from "@/tools/schema";
 
 const INVALID_ARGUMENTS_MESSAGE = "Room arguments are invalid. Send action and name.";
 

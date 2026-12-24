@@ -1,29 +1,13 @@
 import { MAXIMUM_OBJECT_LABEL_LENGTH } from "@ovr/contracts/object/schema";
-import type { SketchFigure } from "@ovr/contracts/overlay/figures";
-import type { NormalizedPoint } from "@ovr/contracts/overlay/schema";
 import type { RoomAnchor, RoomView } from "@ovr/drawing/room/geometry";
 import { planPanels } from "@ovr/drawing/room/panel";
 import type { PlannedPanel } from "@ovr/drawing/room/panel";
-import type { Viewport } from "@ovr/drawing/screen/schema";
+import type { RoomSketchRequest } from "@ovr/copilot/tools/schema";
 
 import { selectDestination } from "@/room/destination";
 import { writeRoomObject } from "@/room/place";
-import type { RoomSceneDependencies } from "@/room/schema/scene";
 import { findSpot } from "@/room/spot";
 import { turnToward } from "@/room/spread";
-
-export type RoomSketch = {
-  subject: string;
-  figure: SketchFigure;
-};
-
-export type RoomSketchRequest = Viewport & {
-  callId: string;
-  view: RoomView;
-  at: NormalizedPoint;
-  sketches: readonly RoomSketch[];
-  dependencies: RoomSceneDependencies;
-};
 
 export async function placeRoomSketches(request: RoomSketchRequest): Promise<string[]> {
   const { view, at, videoSize, displaySize, sketches } = request;

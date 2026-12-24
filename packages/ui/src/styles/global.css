@@ -1,0 +1,90 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+@source "../**/*.{ts,tsx}";
+@source "../../../drawing/src/**/*.tsx";
+
+@theme {
+  --color-umbra: #0b0b0f;
+  --color-corona: #f4f1ea;
+  --color-gris: #8b8b95;
+  --color-verified: #4be38a;
+  --color-wrong: #ff5a4e;
+
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+}
+
+@theme static {
+  --color-ink-white: #ffffff;
+  --color-ink-yellow: #ffd84d;
+  --color-ink-orange: #ff9f45;
+  --color-ink-red: #ff5a4e;
+  --color-ink-green: #5fd38d;
+  --color-ink-blue: #5ab0ff;
+  --color-ink-pink: #ff8fb8;
+  --color-ink-brown: #c08a5b;
+  --color-ink-gray: #b9bcc2;
+  --color-ink-black: #2b2d33;
+  --color-ink-outline: #0b0b0f8c;
+  --color-ink-backdrop: #0b0b0fb3;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-umbra);
+    color: var(--color-corona);
+    font-family: var(--font-sans);
+    color-scheme: dark;
+    overscroll-behavior: none;
+  }
+
+  @media (pointer: coarse) {
+    button {
+      min-height: 2.75rem;
+      min-width: 2.75rem;
+    }
+
+    input,
+    textarea {
+      font-size: 1rem;
+    }
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.fade {
+  animation: fade 200ms ease-out;
+}
+
+@keyframes voice {
+  from {
+    transform: scale(1);
+  }
+
+  to {
+    transform: scale(1.8);
+  }
+}
+
+.voice {
+  animation: voice 600ms ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice,
+  .fade {
+    animation: none;
+  }
+}

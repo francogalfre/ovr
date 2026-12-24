@@ -4,17 +4,16 @@ import { removeSolidDrawings, startSolidSync } from "@ovr/drawing/solid/sync";
 import { PENDING_STROKES } from "@ovr/drawing/solid/signs";
 import { pointFound } from "@ovr/drawing/tests/overlay/harness";
 import { BOX_PIECE } from "@ovr/drawing/tests/solid/fakes";
+import type { ToolDependencies } from "@ovr/copilot/tools/schema";
+import { answerToolCall } from "@ovr/copilot/tools/dispatch";
+import { dropCameraDrawings } from "@ovr/copilot/session/drop";
+import { createToolCall } from "@ovr/copilot/tests/tools/fakes";
 
-import type { ToolDependencies } from "@/tools/schema";
-import { answerToolCall } from "@/tools/dispatch";
 import { listRoomPlacements } from "@/room/placements";
 import { listRoomObjects } from "@/room/register";
-import { dropCameraDrawings } from "@/session/drop";
-
 import { createReadyRoom } from "@tests/room/fakes";
 import { loadRoomModules } from "@tests/room/modules";
-import { createSceneBoard, startShow } from "@tests/solid/building";
-import { createToolCall } from "@tests/tools/fakes";
+import { createSceneBoard, startShow } from "@tests/drawing/solid/building";
 
 const FRAME = {
   width: 8,

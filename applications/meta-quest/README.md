@@ -1,5 +1,17 @@
 # Meta Quest
 
-Workspace target for the Ovr Meta Quest app. It will use only `@ovr/contracts`, `@ovr/live` and the shared packages, never a provider SDK directly.
+Workspace shell for the Ovr Meta Quest app. It has no code yet: the app is built in its own issue.
 
-The app itself is built in its own issue. This shell reserves the layout described in `documentation/engineering.md`.
+## Folders
+
+- `package.json`: the only file, it reserves the place
+
+## Read first
+
+- `packages/copilot/README.md`: how Ovr works.
+- `packages/drawing/README.md`: what it draws.
+- `documentation/engineering.md`: the layout.
+
+## May import
+
+the shared packages. Never `@ovr/gemini`, `@ovr/openai` or another application.

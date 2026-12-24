@@ -1,5 +1,6 @@
+import type { ToolDependencies } from "@ovr/copilot/tools/schema";
+
 import type { RoomObject } from "@/room/schema/scene";
-import type { ToolDependencies } from "@/tools/schema";
 
 export function resizeRoomObjects(
   found: readonly RoomObject[],

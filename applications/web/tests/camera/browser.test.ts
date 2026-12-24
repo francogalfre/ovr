@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { createBrowserCameraCapture } from "@/camera/browser-capture";
+import { createBrowserCameraCapture } from "@/camera/lens";
 
 describe("createBrowserCameraCapture", () => {
   test("tells the model the camera is off when there is no video", async () => {

@@ -1,4 +1,4 @@
-import { debugLogs } from "@/debug/client";
+import { debugLogs } from "@ovr/copilot/debug/client";
 
 const SERVICE_WORKER_PATH = "/sw.js";
 

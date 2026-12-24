@@ -1,6 +1,11 @@
-import { startMicrophone } from "@/audio/microphone";
-import type { MicrophoneDevices, MicrophoneStream, MicrophoneTrack } from "@/audio/schema";
-import { unlockAudioPlayback } from "@/audio/unlock";
+import { startMicrophone } from "@ovr/copilot/audio/microphone";
+import type {
+  MicrophoneDevices,
+  MicrophoneStream,
+  MicrophoneTrack,
+} from "@ovr/copilot/audio/schema";
+import { unlockAudioPlayback } from "@ovr/copilot/audio/unlock";
+
 import { chooseInitialCamera } from "@/camera/choose";
 import { startCameraInGesture } from "@/camera/session";
 import type { CameraStream } from "@/camera/schema";
