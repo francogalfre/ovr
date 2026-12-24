@@ -1,6 +1,6 @@
 import type { RoomSpot, RoomVector, SpotRequest } from "@ovr/drawing/room/geometry";
 
-import { castRay, measureDistance } from "@/room/geometry";
+import { castRay, measureDistance } from "@ovr/drawing/room/cast";
 import { MAXIMUM_SPOT_DISTANCE_RATIO } from "@/room/limits";
 import { estimateSurfaceHeight } from "@/room/surface";
 

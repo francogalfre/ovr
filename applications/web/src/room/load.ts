@@ -1,14 +1,15 @@
 import type { ComponentType, RefObject } from "react";
 
+import type { RoomFailure } from "@ovr/drawing/room/state";
 import type { Logger } from "@ovr/observability/schema";
 
 import type { CameraStatus } from "@/camera/schema";
 import { debugLogs } from "@/debug/client";
-import type { RoomStore } from "@/room/schema/state";
-import { roomStore } from "@/room/store";
+import { readRoomKeeper } from "@/room/conversation";
 
 export type RoomPreviewProps = {
   isEnabled: boolean;
+  isResting: boolean;
   videoElementRef: RefObject<HTMLVideoElement | null>;
   onTrackChange: (track: MediaStreamTrack | null) => void;
   onStatusChange: (status: CameraStatus) => void;
@@ -20,7 +21,7 @@ type RoomPreviewLoader = () => Promise<{ RoomPreview: RoomPreviewComponent }>;
 
 type LoadRoomPreviewDependencies = {
   load?: RoomPreviewLoader;
-  store?: RoomStore;
+  fail?: (failure: RoomFailure) => void;
   logger?: Logger;
 };
 
@@ -28,7 +29,7 @@ export async function loadRoomPreview(
   dependencies: LoadRoomPreviewDependencies = {},
 ): Promise<RoomPreviewComponent | null> {
   const load = dependencies.load ?? (() => import("@/room/preview"));
-  const store = dependencies.store ?? roomStore;
+  const fail = dependencies.fail ?? readRoomKeeper().fail;
   const logger = dependencies.logger ?? debugLogs.logger("room");
 
   try {
@@ -40,9 +41,7 @@ export async function loadRoomPreview(
       reason: error instanceof Error ? error.message : "",
     });
 
-    if (store.getState().isOn) {
-      store.turnOff("failed");
-    }
+    fail("failed");
 
     return null;
   }

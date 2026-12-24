@@ -2,6 +2,9 @@ import { readSharedAudioContext } from "@/audio/context";
 import { readAudioPlayer } from "@/audio/player";
 import { TOUCH_DEVICE_QUERY } from "@/camera/limits";
 import { debugLogs } from "@/debug/client";
+import { readRoomKeeper } from "@/room/conversation";
+import { requestMotionPermission } from "@/room/motion";
+import { isRoomDevice } from "@/room/support";
 import { prepareSession } from "@/session/prepare";
 import type { BrowserSessionLaunch } from "@/session/schema";
 
@@ -12,8 +15,22 @@ export function prepareBrowserSession(): BrowserSessionLaunch {
     cameraDevices: mediaDevices,
     microphoneDevices: mediaDevices,
     isTouchDevice: window.matchMedia(TOUCH_DEVICE_QUERY).matches,
+    startRoom: selectRoomStart(),
     audio: readAudioPlayer(),
     context: readSharedAudioContext(),
     logger: debugLogs.logger("audio"),
   });
+}
+
+function selectRoomStart(): (() => void) | null {
+  const logger = debugLogs.logger("room");
+  const keeper = readRoomKeeper();
+
+  if (keeper.isDenied() || !isRoomDevice(window, logger)) {
+    return null;
+  }
+
+  return () => {
+    keeper.begin(requestMotionPermission([DeviceMotionEvent, DeviceOrientationEvent], logger));
+  };
 }

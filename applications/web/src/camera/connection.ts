@@ -3,7 +3,14 @@ import { useEffect, useRef } from "react";
 import type { CameraPreviewProps } from "@/camera/preview";
 import { openCameraPreview } from "@/camera/session";
 
-export function useCameraConnection(props: CameraPreviewProps): void {
+export type CameraConnectionProps = Pick<
+  CameraPreviewProps,
+  "isEnabled" | "choice" | "startedCamera" | "onTrackChange" | "onStatusChange" | "videoElementRef"
+> & {
+  isRoom: boolean;
+};
+
+export function useCameraConnection(props: CameraConnectionProps): void {
   const { isEnabled, isRoom, choice, onTrackChange, onStatusChange, videoElementRef } = props;
   const startedCameraReference = useRef(props.startedCamera ?? null);
 

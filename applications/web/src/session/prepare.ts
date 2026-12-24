@@ -22,10 +22,15 @@ export function prepareSession<
     logger: request.logger,
   });
 
-  const camera = startCameraInGesture({
-    mediaDevices: request.cameraDevices,
-    choice: chooseInitialCamera(request.isTouchDevice),
-  });
+  request.startRoom?.();
+
+  const camera =
+    request.startRoom === null
+      ? startCameraInGesture({
+          mediaDevices: request.cameraDevices,
+          choice: chooseInitialCamera(request.isTouchDevice),
+        })
+      : null;
 
   const microphone = startMicrophoneInGesture(request.microphoneDevices);
 

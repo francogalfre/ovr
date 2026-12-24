@@ -1,3 +1,4 @@
+import type { SketchFigure } from "@ovr/contracts/overlay/figures";
 import type { NormalizedPoint, PixelSize } from "@ovr/contracts/overlay/schema";
 
 export type RoomVector = readonly [number, number, number];
@@ -34,6 +35,15 @@ export type RoomAnchor = {
   turn: number;
   isBuilding?: boolean;
   target?: string;
+  panel?: RoomPanel;
+};
+
+export type RoomPanel = {
+  figure: SketchFigure;
+  sideInPixels: number;
+  widthInPixels: number;
+  heightInPixels: number;
+  toward: RoomVector;
 };
 
 export type PoseReading = {

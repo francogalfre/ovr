@@ -130,7 +130,7 @@ describe("object in room mode", () => {
 });
 
 describe("room tool", () => {
-  test("says how to turn room mode on", async () => {
+  test("refuses when nothing can stay in the room", async () => {
     const { dependencies } = createToolHarness();
     const call = createToolCall("room", { action: "remove", name: "a cube" });
 
@@ -240,6 +240,6 @@ describe("room store", () => {
     expect(room.readView()).toBeNull();
 
     room.turnOff("denied");
-    expect(room.getState()).toEqual({ isOn: false, status: "off", failure: "denied" });
+    expect(room.getState()).toEqual({ isOn: false, status: "off", failure: "denied", run: 1 });
   });
 });

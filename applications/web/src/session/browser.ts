@@ -28,6 +28,7 @@ import { searchStore } from "@/find/store";
 import { taskOwnership, taskStore } from "@/guide/store";
 import { readHeldKeys } from "@/key/held";
 import { memoryStore } from "@/memory/client";
+import { readRoomKeeper } from "@/room/conversation";
 import { roomStore } from "@/room/store";
 import { createMicrophoneStarter } from "@/session/prepare";
 import { answerOnLiveCamera } from "@/session/bound";
@@ -105,7 +106,10 @@ export function createBrowserSessionDependencies(
       });
     },
     watchMicrophone: watchBrowserMicrophone,
-    clearDrawings: drawingStore.clearDrawings,
+    clearDrawings: () => {
+      drawingStore.clearDrawings();
+      readRoomKeeper().forget();
+    },
     readTaskContext: () => describeTask(taskStore.getMachine()),
     readMemoryContext: () => describeMemory(memoryStore.getSnapshot()),
     endTask: memoryStore.endConversation,

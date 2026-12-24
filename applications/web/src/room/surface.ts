@@ -1,6 +1,6 @@
 import type { CanvasPoint, RoomVector, RoomView } from "@ovr/drawing/room/geometry";
 
-import { projectToCanvas, measureDistance } from "@/room/geometry";
+import { projectToCanvas, measureDistance } from "@ovr/drawing/room/cast";
 import {
   MINIMUM_NEAR_POINT_COUNT,
   MINIMUM_ROOM_POINT_COUNT,

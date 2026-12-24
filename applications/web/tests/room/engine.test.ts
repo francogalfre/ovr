@@ -20,6 +20,7 @@ function createCanvas(): HTMLCanvasElement {
 function createListeners(events: string[]): RoomListeners {
   return {
     onStream: () => events.push("stream"),
+    onAsking: () => events.push("asking"),
     onPose: (pose) => events.push(`pose ${pose.position.join(",")}`),
     onTracking: (isTracking) => events.push(isTracking ? "tracking" : "lost"),
     onFailure: () => events.push("failure"),

@@ -4,7 +4,7 @@ import type { PixelSize } from "@ovr/contracts/overlay/schema";
 
 import type { RoomFrameListener, RoomStore } from "@/room/schema/state";
 
-const OFF_STATE: RoomState = { isOn: false, status: "off", failure: null };
+const OFF_STATE: RoomState = { isOn: false, status: "off", failure: null, run: 0 };
 
 const readNoPoints = (): readonly RoomVector[] => [];
 
@@ -12,7 +12,7 @@ export function createRoomStore(): RoomStore {
   let state = OFF_STATE;
   let latest: (RoomPose & { canvasSize: PixelSize }) | null = null;
   let readPoints = readNoPoints;
-  let entry = 0;
+  let run = 0;
   const listeners = new Set<() => void>();
   const frameListeners = new Set<RoomFrameListener>();
 
@@ -33,26 +33,20 @@ export function createRoomStore(): RoomStore {
       return () => listeners.delete(listener);
     },
     getState: () => state,
-    turnOn: () => {
-      entry += 1;
+    turnOn: (status = "loading") => {
+      run += 1;
       forget();
-      publish({ isOn: true, status: "loading", failure: null });
+      publish({ isOn: true, status, failure: null, run });
+    },
+    allow: () => {
+      if (state.isOn && state.status === "waiting") {
+        publish({ ...state, status: "loading" });
+      }
     },
     turnOff: (failure) => {
-      entry += 1;
       forget();
-      publish({ ...OFF_STATE, failure: failure ?? null });
+      publish({ ...OFF_STATE, failure: failure ?? null, run });
     },
-    beginEntry: () => {
-      entry += 1;
-
-      if (state.failure !== null) {
-        publish({ ...state, failure: null });
-      }
-
-      return entry;
-    },
-    isEntryCurrent: (candidate) => candidate === entry,
     reportStatus: (status) => {
       if (state.isOn && state.status !== status) {
         publish({ ...state, status });
@@ -67,6 +61,7 @@ export function createRoomStore(): RoomStore {
 
       return () => frameListeners.delete(listener);
     },
+    readPose: () => latest,
     readView: (): RoomView | null => {
       const isUsable = state.isOn && state.status !== "lost";
 

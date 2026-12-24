@@ -3,11 +3,14 @@ import { useEffect } from "react";
 import { debugLogs } from "@/debug/client";
 import { readBrowserRoomAdapter } from "@/room/browser";
 import { openRoomCamera } from "@/room/camera";
+import { readRoomKeeper } from "@/room/conversation";
 import type { RoomConnectionProps } from "@/room/schema/camera";
 import { roomStore } from "@/room/store";
+import { BROWSER_TIMERS } from "@/session/timers";
 
 export function useRoomConnection(props: RoomConnectionProps): void {
-  const { isOpen, canvasRef, videoElementRef, onTrackChange, onStatusChange } = props;
+  const { isOpen, isResting, canvasRef, videoElementRef } = props;
+  const { onTrackChange, onStatusChange } = props;
 
   useEffect(
     function connectRoomCameraToVideo() {
@@ -31,6 +34,8 @@ export function useRoomConnection(props: RoomConnectionProps): void {
           onTrackChange(stream.getVideoTracks()[0] ?? null);
         },
         reportStatus: onStatusChange,
+        fail: readRoomKeeper().fail,
+        timers: BROWSER_TIMERS,
         logger: debugLogs.logger("room"),
       });
 
@@ -45,5 +50,12 @@ export function useRoomConnection(props: RoomConnectionProps): void {
       };
     },
     [isOpen, canvasRef, videoElementRef, onTrackChange, onStatusChange],
+  );
+
+  useEffect(
+    function restRoomWhileNothingToShow() {
+      readBrowserRoomAdapter().rest(isResting);
+    },
+    [isResting],
   );
 }

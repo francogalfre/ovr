@@ -4,7 +4,7 @@ import { readSharedAudioContext } from "@/audio/context";
 import { readAudioPlayer } from "@/audio/player";
 import { unlockAudioPlayback } from "@/audio/unlock";
 import { debugLogs } from "@/debug/client";
-import { roomStore } from "@/room/store";
+import { readRoomKeeper } from "@/room/conversation";
 import { useRoomMode } from "@/room/use/mode";
 import { useSessionActions } from "@/session/actions";
 import { createBrowserSessionDependencies } from "@/session/browser";
@@ -85,9 +85,8 @@ export function useSession(settings: SessionSettings, launch: BrowserSessionLaun
     ...camera,
     room,
     isMirrored: !room.isOn && camera.isMirrored,
-    canSwitchCamera: !room.isOn && camera.canSwitchCamera,
     toggleCamera: () => {
-      roomStore.turnOff();
+      readRoomKeeper().want(!camera.isCameraEnabled && camera.cameraChoice.facing !== "user");
       camera.toggleCamera();
     },
     sharedTrack: sharing.sharedTrack,
@@ -122,7 +121,7 @@ function createRetry(
 function createCameraSwitch(controller: SessionController, camera: SessionCamera): () => void {
   return function switchCamera(): void {
     controller.shareCamera(null);
-    camera.switchCamera();
+    camera.switchCamera((next) => readRoomKeeper().want(next.facing === "environment"));
   };
 }
 

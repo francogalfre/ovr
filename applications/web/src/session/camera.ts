@@ -8,7 +8,7 @@ import { readCameraFacing } from "@/camera/facing";
 import { retryWhenVisible, watchCameraTrack } from "@/camera/recover";
 import { SWITCH_FAILURE_NOTICE_IN_MILLISECONDS, TOUCH_DEVICE_QUERY } from "@/camera/limits";
 import { createCameraSelection, reduceCameraSelection } from "@/camera/selection";
-import type { CameraSelectionEvent, CameraStatus } from "@/camera/schema";
+import type { CameraChoice, CameraSelectionEvent, CameraStatus } from "@/camera/schema";
 import { dropCameraDrawings } from "@/session/drop";
 import type { SessionCamera } from "@/session/schema";
 
@@ -27,13 +27,15 @@ export function useSessionCamera(): SessionCamera {
     dropCameraDrawings(drawingStore);
   }
 
-  function switchCamera(): void {
+  function switchCamera(beforeRelease?: (next: CameraChoice) => void): void {
     if (cameraTrack === null) {
       return;
     }
 
-    releaseCamera();
     const next = chooseNextCamera(cameraTrack.getSettings(), cameraIds, facing);
+
+    beforeRelease?.(next);
+    releaseCamera();
     dispatch({ type: "switch", next });
   }
 

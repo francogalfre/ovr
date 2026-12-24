@@ -10,6 +10,7 @@ export function RoomPreview(props: RoomPreviewProps): ReactElement {
 
   useRoomConnection({
     isOpen: props.isEnabled,
+    isResting: props.isResting,
     canvasRef,
     videoElementRef: props.videoElementRef,
     onTrackChange: props.onTrackChange,

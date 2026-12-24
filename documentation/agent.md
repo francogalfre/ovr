@@ -83,12 +83,15 @@ This is the part general assistants do not do, and the part a brand pays for.
 
 ## Room mode
 
-- Only the user turns it on, with the cube button, because the motion permission needs a tap. The `anchoring` skill tells the model to ask for it and when to say a thing stays.
+- It is always on where the phone supports it (touch, motion sensors, WebGL2) and the user has nothing to turn on. The tap on "Start" asks for motion access; where it is missing, refused or the engine fails, the conversation goes on with the normal camera and no message. The `anchoring` skill tells the model that things stay by themselves and when to say so.
+- A `sketch` with `at` stays in the room as a flat panel that faces the user when it is made, at the depth of the thing under that point, and its result lists `inRoom`. Without `at`, without a depth, and every `diagram`, it stays on the screen. Marks stay on 2D tracking.
+- Flipping to the front camera leaves the room, and flipping back enters it again with no new permission: the engine cannot keep its map across a stop, so things appear again in front of the user, in the same layout.
+- After an interruption it enters again by itself, at most two failures per conversation. While the video is paused and nothing is placed, the engine is paused.
 - In room mode `object` chooses each thing's place from the view when the user asks, or from its `target` using the camera pose of the frame the pointing answer saw, and the finished thing stays there even if the phone moves. It takes an optional approximate `centimeters` per thing, 15 cm when missing. Three dots wait at that place while it is built. The early answer lists `inRoom` for ready things and `buildingInRoom` for things still building that will stay there; `noSurface` says a thing is only on screen. A thing with the same name replaces the earlier one.
 - If no surface is found when the user asks, it tries once more when the thing is ready, with the view of that moment, and otherwise shows it on screen. When it ends on screen after the early answer because the last try found no surface, a caption asks the user in Spanish or English to point at a table or the floor and ask again; if the surface was already missing and the thing was ready at the early answer, the answer keeps `noSurface`. If room mode turns off while it is built, or the build falls back to a sketch, it appears on screen.
-- If motion access is refused the room button says there is no permission; any other permission failure says room mode could not start and the next tap tries again.
-- `room` takes `action` (`move`, `resize` or `remove`), `name` and, for a move, `target` or `at`; for a resize, `factor` (`1.25` by default, above 1 for "más grande", below 1 for "más chico"). It also works on a thing still being built. With room mode off it answers with how to turn it on.
-- Things stay until removed, cleared, the conversation stops or room mode ends. They hide while tracking is lost instead of staying at a held pose.
+- A refused motion permission is remembered until the page is reloaded, so it is not asked again.
+- `room` takes `action` (`move`, `resize` or `remove`), `name` and, for a move, `target` or `at`; for a resize, `factor` (`1.25` by default, above 1 for "más grande", below 1 for "más chico"). It also works on a thing still being built. When nothing can stay in the room it answers so.
+- Things stay until removed, cleared, the conversation stops or the room is left for good. They hide while tracking is lost instead of staying at a held pose.
 
 ## Voice: SOUL.md
 

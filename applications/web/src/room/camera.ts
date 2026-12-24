@@ -1,6 +1,10 @@
 import type { RoomFailure } from "@ovr/drawing/room/state";
 
-import { CENTER_POINT, SURFACE_SEARCH_INTERVAL_IN_MILLISECONDS } from "@/room/limits";
+import {
+  CENTER_POINT,
+  ROOM_START_DEADLINE_IN_MILLISECONDS,
+  SURFACE_SEARCH_INTERVAL_IN_MILLISECONDS,
+} from "@/room/limits";
 import type { RoomCameraRequest, RoomListeners, RoomStream } from "@/room/schema/camera";
 import { findSpot } from "@/room/spot";
 
@@ -11,6 +15,7 @@ type CameraRun<Stream extends RoomStream> = {
   isOpen: boolean;
   stream: Stream | null;
   releaseEndedListener: () => void;
+  cancelDeadline: () => void;
 };
 
 export function openRoomCamera<Stream extends RoomStream>(
@@ -21,13 +26,25 @@ export function openRoomCamera<Stream extends RoomStream>(
     isOpen: true,
     stream: null,
     releaseEndedListener: ignoreEndedListener,
+    cancelDeadline: ignoreEndedListener,
   };
 
   request.reportStatus("starting");
   request.store.connectPoints(request.adapter.readPoints);
+  startDeadline(run);
   startAdapter(run);
 
   return () => stopCamera(run);
+}
+
+function startDeadline<Stream extends RoomStream>(run: CameraRun<Stream>): void {
+  const { timers, logger } = run.request;
+  const timerId = timers.scheduleTimeout(() => {
+    logger.warn("room.camera.failed", { reason: "deadline" });
+    failCamera(run, "failed");
+  }, ROOM_START_DEADLINE_IN_MILLISECONDS);
+
+  run.cancelDeadline = () => timers.cancelTimeout(timerId);
 }
 
 function startAdapter<Stream extends RoomStream>(run: CameraRun<Stream>): void {
@@ -37,6 +54,8 @@ function startAdapter<Stream extends RoomStream>(run: CameraRun<Stream>): void {
     () => run.isOpen,
     (stream) => receiveStream(run, stream),
     (failure) => failCamera(run, failure),
+    () => run.cancelDeadline(),
+    () => (run.stream === null ? "failed" : "interrupted"),
   );
 
   void request.adapter
@@ -64,6 +83,8 @@ function receiveStream<Stream extends RoomStream>(
     return;
   }
 
+  run.cancelDeadline();
+
   if (run.stream !== null && run.stream !== nextStream) {
     stopRoomStream(run.stream);
   }
@@ -84,7 +105,7 @@ function failCamera<Stream extends RoomStream>(run: CameraRun<Stream>, failure: 
   }
 
   stopCamera(run);
-  run.request.store.turnOff(failure);
+  run.request.fail(failure);
 }
 
 function stopCamera<Stream extends RoomStream>(run: CameraRun<Stream>): void {
@@ -93,6 +114,7 @@ function stopCamera<Stream extends RoomStream>(run: CameraRun<Stream>): void {
   }
 
   run.isOpen = false;
+  run.cancelDeadline();
   run.releaseEndedListener();
   run.releaseEndedListener = ignoreEndedListener;
   run.request.adapter.stop();
@@ -108,12 +130,15 @@ function listenToRoom<Stream extends RoomStream>(
   isOpen: () => boolean,
   onNewStream: (stream: Stream) => void,
   fail: (failure: RoomFailure) => void,
+  onAsking: () => void,
+  describeFailure: () => RoomFailure,
 ): RoomListeners<Stream> {
   const { store, canvas, readTime, logger } = request;
   let searchedAt = 0;
 
   return {
     onStream: (stream) => onNewStream(stream),
+    onAsking: () => onAsking(),
     onPose: (pose) => {
       if (isOpen()) {
         store.recordPose(pose, { width: canvas.width, height: canvas.height });
@@ -142,7 +167,7 @@ function listenToRoom<Stream extends RoomStream>(
       }
 
       logger.warn("room.camera.failed", { reason: "engine" });
-      fail("failed");
+      fail(describeFailure());
     },
   };
 }

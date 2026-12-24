@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 
+import { parseApiKey } from "@ovr/contracts/key/schema";
 import type { KeyStore } from "@ovr/contracts/key/schema";
 import type { Provider } from "@ovr/contracts/provider/schema";
 
+import { debugLogs } from "@/debug/client";
 import type { DebugLogs } from "@/debug/schema";
 import { startFromHome } from "@/home/start";
 import { KeyField } from "@/key/field";
@@ -22,6 +24,8 @@ import { useOnline } from "@/offline/use";
 import { OptionsDialog } from "@/options/dialog";
 import { ProviderControl } from "@/preference/providers";
 import type { LanguageChoice } from "@/preference/schema";
+import { prefetchEngine } from "@/room/ahead";
+import { isRoomDevice } from "@/room/support";
 import { prepareBrowserSession } from "@/session/launch";
 import type { BrowserSessionLaunch } from "@/session/schema";
 
@@ -62,6 +66,16 @@ export function HomeScreen(props: HomeScreenProps): ReactElement {
   const [isOptionsOpen, setIsOptionsOpen] = useState(false);
   const isEnteringKey = apiKey === null || isChangingKey;
   const isDisabledLooking = isEnteringKey && draftKey === "";
+  const hasKey = apiKey !== null || parseApiKey(provider, draftKey).success;
+
+  useEffect(
+    function downloadRoomEngineAhead() {
+      if (hasKey && isRoomDevice(window, debugLogs.logger("room"))) {
+        prefetchEngine();
+      }
+    },
+    [hasKey],
+  );
 
   function handleDraftKeyChange(nextDraftKey: string): void {
     setDraftKey(nextDraftKey);
