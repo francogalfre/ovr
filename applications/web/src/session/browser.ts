@@ -80,12 +80,19 @@ export function createBrowserSessionDependencies(ports: BrowserSessionPorts): Se
 
       return debugLogs.logger(settings.provider).child({ sessionId });
     },
-    answerTool: (request) =>
-      answerOnLiveCamera({
+    answerTool: (request) => {
+      const isRoomObject = request.toolCall.name === OBJECT_TOOL_NAME && roomStore.getState().isOn;
+      const camera = isRoomObject
+        ? { readCameraGeneration: () => 0, isCameraStarting: ports.isCameraStarting }
+        : ports;
+
+      return answerOnLiveCamera({
         toolName: request.toolCall.name,
-        camera: ports,
-        answer: (isSameCamera) => answerBrowserToolCall(request, ports, isSameCamera),
-      }),
+        camera,
+        answer: (isSameCamera) =>
+          answerBrowserToolCall(request, ports, isRoomObject ? () => true : isSameCamera),
+      });
+    },
     watchMicrophone: watchBrowserMicrophone,
     clearDrawings: drawingStore.clearDrawings,
     readTaskContext: () => describeTask(taskStore.getMachine()),
