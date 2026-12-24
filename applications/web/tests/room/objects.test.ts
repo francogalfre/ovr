@@ -12,7 +12,7 @@ import { findSpot } from "@/room/spot";
 
 import { createReadyRoom, CANVAS_SIZE, LOOKING_DOWN_POSE, TABLE_POINTS } from "@tests/room/fakes";
 import { loadRoomModules } from "@tests/room/modules";
-import { createSceneBoard, startShow } from "@tests/solid/building";
+import { createSceneBoard, startShow } from "@tests/drawing/solid/building";
 
 const FRAME = {
   width: 8,

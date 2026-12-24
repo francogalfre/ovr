@@ -6,13 +6,13 @@ import type { Provider } from "@ovr/contracts/provider/schema";
 
 import { DebugExport } from "@/debug/export";
 import type { DebugLogs } from "@/debug/schema";
-import { FeedbackLink } from "@/feedback/link";
+import { FeedbackLink } from "@/application/feedback/link";
 import { KeyForgetButton } from "@/key/forget";
 import { useKey } from "@/key/use";
 import { MemoryButton } from "@/memory/button";
 import type { MemoryPorts } from "@/memory/schema";
-import { OptionsNotice } from "@/options/notice";
-import { selectOptionsMessages } from "@/options/messages";
+import { OptionsNotice } from "@/application/options/notice";
+import { selectOptionsMessages } from "@/application/options/messages";
 import { LanguageControl } from "@/preference/languages";
 import type { LanguageChoice } from "@/preference/schema";
 import { RoomCredit } from "@/room/credit";

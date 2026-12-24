@@ -7,8 +7,13 @@ import { reportFailure } from "@ovr/drawing/solid/reason";
 import { captureReferencePicture } from "@ovr/drawing/solid/reference";
 import type { LocatedObjects, ObjectRun, Slot, SlotEntry } from "@ovr/drawing/solid/schema";
 
-import { fillSlot } from "@/solid/fill";
-import { listEntries, openRoomEarlySlots, openScreenSlots, settleSlots } from "@/solid/slots";
+import { fillSlot } from "@/drawing/solid/fill";
+import {
+  listEntries,
+  openRoomEarlySlots,
+  openScreenSlots,
+  settleSlots,
+} from "@/drawing/solid/slots";
 import type { ToolDependencies } from "@/tools/schema";
 
 export function startRun(

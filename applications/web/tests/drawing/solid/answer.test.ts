@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { removeSolidDrawings } from "@ovr/drawing/solid/sync";
 
-import { createSceneBoard, startShow } from "@tests/solid/building";
+import { createSceneBoard, startShow } from "@tests/drawing/solid/building";
 
 describe("answering before the objects are built", () => {
   test("answers with what is still being built and shows it later", async () => {

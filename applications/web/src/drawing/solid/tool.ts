@@ -6,7 +6,7 @@ import { isShowingAll, listRoomBuildingNames } from "@ovr/drawing/solid/jobs";
 import { describeBuilding, describeObjects } from "@ovr/drawing/solid/report";
 import type { ObjectRun } from "@ovr/drawing/solid/schema";
 
-import { buildObjects, startRun } from "@/solid/run";
+import { buildObjects, startRun } from "@/drawing/solid/run";
 import type { ToolDependencies } from "@/tools/schema";
 
 const INVALID_ARGUMENTS_MESSAGE =

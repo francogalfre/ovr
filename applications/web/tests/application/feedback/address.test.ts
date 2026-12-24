@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { buildFeedbackAddress } from "@/feedback/address";
+import { buildFeedbackAddress } from "@/application/feedback/address";
 
 describe("buildFeedbackAddress", () => {
   test("opens the public feedback form with only the provider and the app language", () => {

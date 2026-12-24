@@ -13,7 +13,7 @@ import { dropCameraDrawings } from "@/session/drop";
 
 import { createReadyRoom } from "@tests/room/fakes";
 import { loadRoomModules } from "@tests/room/modules";
-import { createSceneBoard, startShow } from "@tests/solid/building";
+import { createSceneBoard, startShow } from "@tests/drawing/solid/building";
 import { createToolCall } from "@tests/tools/fakes";
 
 const FRAME = {

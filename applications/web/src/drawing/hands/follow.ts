@@ -3,7 +3,7 @@ import type { HandsSync } from "@ovr/drawing/hands/schema";
 import { forgetRemovedHands } from "@ovr/drawing/hands/store";
 
 import { debugLogs } from "@/debug/client";
-import type { HandsFollowRequest } from "@/hands/schema";
+import type { HandsFollowRequest } from "@/drawing/hands/schema";
 
 export function followHands(request: HandsFollowRequest): () => void {
   let sync: HandsSync | null = null;

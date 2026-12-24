@@ -9,7 +9,7 @@ import type { ToolDependencies } from "@/tools/schema";
 import { answerToolCall } from "@/tools/dispatch";
 
 import { createToolCall, createToolHarness } from "@tests/tools/fakes";
-import { startShow } from "@tests/solid/building";
+import { startShow } from "@tests/drawing/solid/building";
 
 const FRAME = {
   width: 8,

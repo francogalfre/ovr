@@ -7,7 +7,7 @@ import type { Provider } from "@ovr/contracts/provider/schema";
 
 import { debugLogs } from "@/debug/client";
 import type { DebugLogs } from "@/debug/schema";
-import { startFromHome } from "@/home/start";
+import { startFromHome } from "@/application/home/start";
 import { KeyField } from "@/key/field";
 import {
   selectCatch,
@@ -21,7 +21,7 @@ import type { MemoryPorts } from "@/memory/schema";
 import { browserConnection } from "@/offline/connection";
 import { OfflineNotice } from "@/offline/notice";
 import { useOnline } from "@/offline/use";
-import { OptionsDialog } from "@/options/dialog";
+import { OptionsDialog } from "@/application/options/dialog";
 import { ProviderControl } from "@/preference/providers";
 import type { LanguageChoice } from "@/preference/schema";
 import { prefetchEngine } from "@/room/ahead";

@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import type { DebugLogs } from "@/debug/schema";
 import { createKeyStore } from "@/key/store";
-import { OptionsDialog } from "@/options/dialog";
+import { OptionsDialog } from "@/application/options/dialog";
 
 import { createMemoryHarness } from "@tests/memory/fakes";
 

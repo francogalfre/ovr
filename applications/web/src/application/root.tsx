@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { ReactElement } from "react";
 
 import { debugLogs } from "@/debug/client";
-import { HomeScreen } from "@/home/screen";
+import { HomeScreen } from "@/application/home/screen";
 import { keyStore } from "@/key/store";
 import { useKey } from "@/key/use";
 import { memoryPorts } from "@/memory/client";

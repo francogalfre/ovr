@@ -2,7 +2,7 @@ import { BOX_PIECE } from "@ovr/drawing/tests/solid/fakes";
 
 import type { ToolDependencies } from "@/tools/schema";
 import { answerToolCall } from "@/tools/dispatch";
-import { ANSWER_WITHIN_IN_MILLISECONDS } from "@/solid/tool";
+import { ANSWER_WITHIN_IN_MILLISECONDS } from "@/drawing/solid/tool";
 
 import { createToolHarness } from "@tests/tools/fakes";
 

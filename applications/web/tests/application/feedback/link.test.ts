@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { FeedbackLink } from "@/feedback/link";
+import { FeedbackLink } from "@/application/feedback/link";
 
 describe("FeedbackLink", () => {
   test("opens the form in a new tab without giving it access to the app", () => {

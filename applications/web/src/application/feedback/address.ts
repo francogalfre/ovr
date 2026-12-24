@@ -1,6 +1,6 @@
 import type { Provider } from "@ovr/contracts/provider/schema";
 
-import type { FeedbackRequest } from "@/feedback/schema";
+import type { FeedbackRequest } from "@/application/feedback/schema";
 import { detectLanguage } from "@/preference/language";
 import type { LanguageChoice } from "@/preference/schema";
 

@@ -24,7 +24,7 @@ import { SketchArgumentsSchema } from "@ovr/contracts/sketch/schema";
 import { NOOP_LOGGER } from "@ovr/observability/logger";
 
 import { answerFindToolCall } from "@/find/tool";
-import { answerObjectToolCall } from "@/solid/tool";
+import { answerObjectToolCall } from "@/drawing/solid/tool";
 import { answerCheckStepToolCall } from "@/tools/check";
 import { answerClearToolCall } from "@/tools/clear";
 import { answerDiagramToolCall } from "@/tools/diagram";

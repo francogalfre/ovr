@@ -10,7 +10,7 @@ import { drawingStore } from "@ovr/drawing/overlay/store";
 import { scheduleRepeatingTask } from "@ovr/vision/tracking/timer";
 import { startVideoTracking } from "@ovr/vision/tracking/video";
 
-import { createCorrectionCapture } from "@/contour/capture";
+import { createCorrectionCapture } from "@/camera/correction";
 import { createBrowserRelocation } from "@/session/relocation";
 import type { MarkTrackingRequest } from "@/session/schema";
 

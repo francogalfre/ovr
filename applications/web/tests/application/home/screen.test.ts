@@ -4,7 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import type { DebugLogs } from "@/debug/schema";
-import { HomeScreen } from "@/home/screen";
+import { HomeScreen } from "@/application/home/screen";
 import { createKeyStore } from "@/key/store";
 
 import { createFakeKeyStorage } from "@tests/key/fakes";

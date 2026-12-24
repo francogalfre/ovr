@@ -6,9 +6,9 @@ import { BOX_PIECE } from "@ovr/drawing/tests/solid/fakes";
 
 import type { ToolDependencies } from "@/tools/schema";
 import { answerToolCall } from "@/tools/dispatch";
-import { ANSWER_WITHIN_IN_MILLISECONDS } from "@/solid/tool";
+import { ANSWER_WITHIN_IN_MILLISECONDS } from "@/drawing/solid/tool";
 
-import { createSceneBoard, startShow } from "@tests/solid/building";
+import { createSceneBoard, startShow } from "@tests/drawing/solid/building";
 import { createToolCall, createToolHarness } from "@tests/tools/fakes";
 
 const FOUR_THINGS = [{ name: "a drill" }, { name: "a lamp" }, { name: "a saw" }, { name: "a jar" }];

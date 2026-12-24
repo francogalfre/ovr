@@ -1,7 +1,7 @@
 import { parseApiKey } from "@ovr/contracts/key/schema";
 
 import { describeKeyError } from "@/key/error";
-import type { HomeStartRequest, HomeStartResult } from "@/home/schema";
+import type { HomeStartRequest, HomeStartResult } from "@/application/home/schema";
 
 export function startFromHome<Launch>(request: HomeStartRequest<Launch>): HomeStartResult<Launch> {
   const isUsingHeldKey = request.apiKey !== null && !request.isChangingKey;

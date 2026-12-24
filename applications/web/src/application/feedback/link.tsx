@@ -1,8 +1,8 @@
 import type { ReactElement } from "react";
 
-import { buildFeedbackAddress } from "@/feedback/address";
-import { selectFeedbackMessages } from "@/feedback/messages";
-import type { FeedbackRequest } from "@/feedback/schema";
+import { buildFeedbackAddress } from "@/application/feedback/address";
+import { selectFeedbackMessages } from "@/application/feedback/messages";
+import type { FeedbackRequest } from "@/application/feedback/schema";
 
 export function FeedbackLink({ provider, language }: FeedbackRequest): ReactElement {
   return (

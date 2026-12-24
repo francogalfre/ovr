@@ -4,7 +4,7 @@ import type { ReactElement, RefObject } from "react";
 import { handsStore } from "@ovr/drawing/hands/store";
 import { drawingStore } from "@ovr/drawing/overlay/store";
 
-import { followHands } from "@/hands/follow";
+import { followHands } from "@/drawing/hands/follow";
 
 export type HandsLayerProps = {
   videoElementRef: RefObject<HTMLVideoElement | null>;

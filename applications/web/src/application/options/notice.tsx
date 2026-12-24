@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 
 import { selectKeyMessages } from "@/key/messages";
-import { selectOptionsMessages } from "@/options/messages";
+import { selectOptionsMessages } from "@/application/options/messages";
 
 export type OptionsNoticeProps = {
   language: string;
