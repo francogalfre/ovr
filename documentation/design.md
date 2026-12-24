@@ -109,8 +109,8 @@ The options sheet is a native dialog: a bottom sheet on phones, a centered 448 p
 - Spacing steps are multiples of 4 px: 8, 12, 16, 24 and 32. Inputs, the provider pill and the main button are 48 px tall.
 - Nothing is underlined. A link or text button is known by its place, a color change and its focus outline; next to plain text it also differs in weight or has an outward arrow.
 - Every button and link shares one 150 ms transition (color, background, border, opacity, scale), a hover only on devices that hover, a darker or lighter pressed state, a scale of 0.98 on press that reduced motion removes, and a Corona focus outline. A disabled control has no hover. The classes live in `packages/ui/src/button`.
-- On a phone the home column fits without scrolling at 375x667 and 390x844, in Spanish and English.
-- Every control has an accessible name, a visible focus outline and a target of at least 44 px.
+- On a phone the home column fits without scrolling at 375x667 and 390x844, in Spanish and English. With the offline line, an error and the remember line together there is no height to spare at 375x667.
+- Every control has an accessible name, a visible focus outline and a target of at least 44 px on touch screens, 32 px with a mouse.
 
 ## Voice
 
