@@ -28,6 +28,7 @@ export type BoxDrawing = DrawingBase & {
   turn?: number;
   text?: string;
   canBecomeOutline?: boolean;
+  isAnchorOnly?: boolean;
 };
 
 export type OutlineMorph = {
