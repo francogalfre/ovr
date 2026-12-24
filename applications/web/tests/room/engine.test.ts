@@ -71,6 +71,16 @@ describe("createEngineAdapter", () => {
     expect(adapter.readPoints()).toEqual([[1, 0, -1]]);
   });
 
+  test("pauses while resting and resumes once", async () => {
+    const { fake, adapter } = await startAdapter();
+
+    adapter.rest(true);
+    adapter.rest(true);
+    adapter.rest(false);
+
+    expect(fake.calls.slice(2)).toEqual(["pause", "resume"]);
+  });
+
   test("reports a camera that fails", async () => {
     const { fake, events } = await startAdapter();
 

@@ -74,6 +74,8 @@ export function useSession(settings: SessionSettings, launch: BrowserSessionLaun
     isMuted,
   });
 
+  useReturnToRoom(camera);
+
   const room = useRoomMode({
     releaseCamera: () => {
       controller.shareCamera(null);
@@ -101,6 +103,17 @@ export function useSession(settings: SessionSettings, launch: BrowserSessionLaun
     videoElementRef,
     ...actions,
   };
+}
+
+function useReturnToRoom({ hasSwitchFailed, cameraChoice }: SessionCamera): void {
+  useEffect(
+    function enterRoomAgainAfterAFailedFlip() {
+      if (hasSwitchFailed) {
+        readRoomKeeper().want(cameraChoice.facing === "environment");
+      }
+    },
+    [hasSwitchFailed, cameraChoice],
+  );
 }
 
 function createRetry(

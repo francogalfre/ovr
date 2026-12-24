@@ -1,28 +1,25 @@
 import { createRoomKeeper } from "@ovr/drawing/room/keeper";
-import type { RoomKeeper } from "@ovr/drawing/room/keeper";
-import { createRoomShelf } from "@ovr/drawing/room/shelf";
-import { drawingStore } from "@ovr/drawing/overlay/store";
-import { solidStore } from "@ovr/drawing/solid/store";
+import type { KeeperShelf, RoomKeeper } from "@ovr/drawing/room/keeper";
 
-import { removeRoomObject } from "@/room/place";
-import { addRoomObject, listRoomObjects } from "@/room/register";
 import { roomStore } from "@/room/store";
 
-const DEPENDENCIES = { drawingStore, solidStore };
-
 let keeper: RoomKeeper | null = null;
+
+let shelf: KeeperShelf = { stash: () => {}, restore: () => {}, empty: () => {} };
+
+export function attachRoomShelf(next: KeeperShelf): void {
+  shelf = next;
+}
 
 export function readRoomKeeper(): RoomKeeper {
   keeper ??= createRoomKeeper({
     store: roomStore,
     document,
-    shelf: createRoomShelf({
-      list: () => listRoomObjects(DEPENDENCIES),
-      remove: (id) => removeRoomObject(id, DEPENDENCIES),
-      add: (object) => addRoomObject(DEPENDENCIES, object),
-      readPose: roomStore.readPose,
-      readClearCount: solidStore.readClearCount,
-    }),
+    shelf: {
+      stash: () => shelf.stash(),
+      restore: () => shelf.restore(),
+      empty: () => shelf.empty(),
+    },
   });
 
   return keeper;
