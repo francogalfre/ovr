@@ -43,6 +43,16 @@ export type PatchMatch = {
   confidence: number;
 };
 
+export type TemplateLocation = {
+  center: PixelPoint;
+  isWide: boolean;
+};
+
+export type AnchorLocation = {
+  pair: PointPair;
+  isWide: boolean;
+};
+
 export type TrackingUpdate = {
   drawingId: string;
   drawing: Drawing;

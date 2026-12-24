@@ -11,6 +11,7 @@ import { findGrayPatchInFrame, isTrackingMatchConfident } from "@/tracking/match
 import { applyPose } from "@/tracking/pose";
 import { refinePeak } from "@/tracking/refine";
 import type {
+  AnchorLocation,
   ClusterSearch,
   PatchCluster,
   PointPair,
@@ -32,7 +33,7 @@ function refreshTemplate(patch: TrackedPatch, pose: Pose): void {
   patch.warpedBy = pose;
 }
 
-function locateAnchor({ cluster, frames }: ClusterSearch): PointPair | null {
+function locateAnchor({ cluster, frames }: ClusterSearch): AnchorLocation | null {
   const { main, pose, role } = cluster;
   const expected = applyPose(pose, main.center);
   const center = { x: Math.round(expected.x), y: Math.round(expected.y) };
@@ -42,15 +43,23 @@ function locateAnchor({ cluster, frames }: ClusterSearch): PointPair | null {
     center,
     TRACKING_NEAR_SEARCH_RADIUS_IN_PIXELS,
   );
-  const template = { role, patch: main.template, center, offset: { x: 0, y: 0 } };
-  const found =
-    near.confidence >= TRACKING_NEAR_SEARCH_CONFIDENCE
-      ? near.center
-      : locateTemplate(frames, template);
 
-  return found === null
+  if (near.confidence >= TRACKING_NEAR_SEARCH_CONFIDENCE) {
+    return {
+      pair: { from: main.center, to: refinePeak(frames.full, main.template, near.center) },
+      isWide: false,
+    };
+  }
+
+  const template = { role, patch: main.template, center, offset: { x: 0, y: 0 } };
+  const located = locateTemplate(frames, template);
+
+  return located === null
     ? null
-    : { from: main.center, to: refinePeak(frames.full, main.template, found) };
+    : {
+        pair: { from: main.center, to: refinePeak(frames.full, main.template, located.center) },
+        isWide: located.isWide,
+      };
 }
 
 function locateDetail(
@@ -93,5 +102,12 @@ export function followCluster(frames: SearchFrames, cluster: PatchCluster): Pose
     return null;
   }
 
-  return fitPose([anchor, ...locateDetails({ frames, cluster }, anchor)], cluster.pose);
+  const details = locateDetails({ frames, cluster }, anchor.pair);
+  const needsConfirmation = anchor.isWide && cluster.others.length > 0;
+
+  if (needsConfirmation && details.length === 0) {
+    return null;
+  }
+
+  return fitPose([anchor.pair, ...details], cluster.pose);
 }
