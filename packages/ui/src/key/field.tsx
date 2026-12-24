@@ -1,10 +1,13 @@
 import type { ReactElement } from "react";
 
+import { FOCUS_CLASS_NAME, MOTION_CLASS_NAME } from "@ovr/ui/button/classes";
 import { KeyLink } from "@ovr/ui/key/link";
 import type { ProviderLinkMessages } from "@ovr/ui/key/messages";
 
 const API_KEY_INPUT_ID = "api-key";
 const ERROR_MESSAGE_ID = "key-error";
+
+const INPUT_CLASS_NAME = `h-12 w-full rounded-full border border-gris bg-umbra px-5 text-base text-corona placeholder:text-sm placeholder:text-gris hover:border-corona/60 ${MOTION_CLASS_NAME} ${FOCUS_CLASS_NAME}`;
 
 export type KeyFieldProps = {
   label: string;
@@ -17,11 +20,10 @@ export type KeyFieldProps = {
 
 export function KeyField(props: KeyFieldProps): ReactElement {
   const hasError = props.errorMessage !== "";
-  const isEmpty = props.draftKey === "";
 
   return (
     <>
-      <div className="relative mt-3">
+      <div className="mt-3">
         <label htmlFor={API_KEY_INPUT_ID} className="sr-only">
           {props.label}
         </label>
@@ -37,15 +39,19 @@ export function KeyField(props: KeyFieldProps): ReactElement {
           spellCheck={false}
           aria-invalid={hasError}
           aria-describedby={hasError ? ERROR_MESSAGE_ID : undefined}
-          className="h-12 w-full rounded-full border border-gris bg-umbra pr-24 pl-4 text-base text-corona placeholder:text-gris focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-corona"
+          className={INPUT_CLASS_NAME}
         />
-        {isEmpty && <KeyLink text={props.link.text} url={props.link.url} />}
       </div>
       {hasError && (
-        <p id={ERROR_MESSAGE_ID} role="alert" className="mt-1 text-[13px] leading-4 text-corona">
+        <p
+          id={ERROR_MESSAGE_ID}
+          role="alert"
+          className="mt-2 text-center text-xs leading-4 text-corona"
+        >
           {props.errorMessage}
         </p>
       )}
+      <KeyLink text={props.link.text} url={props.link.url} />
     </>
   );
 }

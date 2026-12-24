@@ -17,7 +17,7 @@ export function ProfileSection({ profile, messages }: ProfileSectionProps): Reac
 
   return (
     <section>
-      <h3 className="mb-1 font-medium">{messages.profile}</h3>
+      <h3 className="mb-2 font-medium">{messages.profile}</h3>
       {known.length === 0 ? <p className="text-gris">{messages.nothing}</p> : null}
       <dl>
         {known.map(({ field, choice }) => (

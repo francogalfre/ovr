@@ -56,11 +56,12 @@ describe("HomeScreen", () => {
     expect(markup).toContain('value="openai"');
     expect(markup).toContain('placeholder="Pegá tu clave de Gemini"');
     expect(markup).toContain('href="https://aistudio.google.com/apikey"');
-    expect(markup).toContain("Conseguir");
+    expect(markup).toContain("Conseguir una clave de Gemini");
+    expect(markup).not.toContain("underline");
     expect(markup).toContain("Empezar");
     expect(markup).toContain('aria-disabled="true"');
     expect(markup).toContain("Gratis: Google puede usar lo que enviás. +18.");
-    expect(markup).toContain('<span class="underline">Más</span>');
+    expect(markup).toContain(">Más</span>");
     expect(markup).toContain('aria-haspopup="dialog"');
     expect(markup).not.toContain("Recordar en este dispositivo");
     expect(markup).not.toContain('name="language"');
@@ -73,10 +74,10 @@ describe("HomeScreen", () => {
     expect(markup).toContain("Point your camera and ask. Ovr draws what to do.");
     expect(markup).toContain('placeholder="Paste your OpenAI key"');
     expect(markup).toContain('href="https://platform.openai.com/api-keys"');
-    expect(markup).toContain("Get one");
+    expect(markup).toContain("Get an OpenAI key");
     expect(markup).toContain("Start");
     expect(markup).toContain("OpenAI charges you per minute.");
-    expect(markup).toContain('<span class="underline">More</span>');
+    expect(markup).toContain(">More</span>");
   });
 
   test("shows Start and Change key instead of the field when a key is held", () => {

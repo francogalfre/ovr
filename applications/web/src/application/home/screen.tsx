@@ -6,6 +6,7 @@ import type { KeyStore } from "@ovr/contracts/key/schema";
 import type { Provider } from "@ovr/contracts/provider/schema";
 import { debugLogs } from "@ovr/copilot/debug/client";
 import type { DebugLogs } from "@ovr/copilot/debug/schema";
+import { PRIMARY_CLASS_NAME, TEXT_CLASS_NAME, WAITING_CLASS_NAME } from "@ovr/ui/button/classes";
 import { KeyField } from "@ovr/ui/key/field";
 import {
   selectCatch,
@@ -29,18 +30,18 @@ import { isRoomDevice } from "@/room/support";
 import { prepareBrowserSession } from "@/session/launch";
 import type { BrowserSessionLaunch } from "@/session/schema";
 
-const START_CLASS_NAME =
-  "mt-3 flex h-12 w-full items-center justify-center rounded-full px-4 text-[15px] font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-corona";
+const START_CLASS_NAME = "mt-4 flex h-12 w-full items-center justify-center px-4";
 
-const READY_START_CLASS_NAME = `${START_CLASS_NAME} bg-corona text-umbra hover:bg-corona/90`;
+const READY_START_CLASS_NAME = `${PRIMARY_CLASS_NAME} ${START_CLASS_NAME}`;
 
-const DISABLED_START_CLASS_NAME = `${START_CLASS_NAME} bg-corona/12 text-corona/60`;
+const DISABLED_START_CLASS_NAME = `${WAITING_CLASS_NAME} ${START_CLASS_NAME}`;
+
+const CHANGE_KEY_CLASS_NAME = `${TEXT_CLASS_NAME} mx-auto mt-2 flex min-h-11 w-fit items-center px-4`;
+
+const CATCH_CLASS_NAME = `${TEXT_CLASS_NAME} mt-6 flex min-h-11 w-full items-center justify-center px-3 text-center leading-[18px]`;
 
 const LOGO_CLASS_NAME =
-  "size-[136px] [@media(min-height:740px)_and_(max-width:639px)]:size-[184px] min-[640px]:size-[208px]";
-
-const FOCUS_CLASS_NAME =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-corona";
+  "size-32 [@media(min-height:740px)_and_(max-width:639px)]:size-[184px] min-[640px]:size-[208px]";
 
 export type HomeScreenProps = {
   store: KeyStore;
@@ -109,8 +110,8 @@ export function HomeScreen(props: HomeScreenProps): ReactElement {
     <main className="flex min-h-dvh items-center justify-center bg-umbra pt-[max(1.625rem,env(safe-area-inset-top))] pr-[max(1.5rem,env(safe-area-inset-right))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1.5rem,env(safe-area-inset-left))] text-corona">
       <div className="flex w-full max-w-[20rem] flex-col items-center">
         <img src="/logo.webp" alt="" width={416} height={416} className={LOGO_CLASS_NAME} />
-        <h1 className="mt-3 text-[28px] leading-none font-medium tracking-[-0.02em]">Ovr</h1>
-        <p className="mt-2 text-center text-[15px] leading-5 text-balance text-gris">
+        <h1 className="mt-4 text-2xl leading-none font-medium tracking-[-0.02em]">Ovr</h1>
+        <p className="mt-2 text-center text-sm leading-5 text-balance text-gris">
           {messages.tagline}
         </p>
 
@@ -141,7 +142,7 @@ export function HomeScreen(props: HomeScreenProps): ReactElement {
             />
           )}
           {!isOnline && (
-            <div className="mt-3">
+            <div className="mt-2">
               <OfflineNotice isOnline={isOnline} language={language} provider={provider} />
             </div>
           )}
@@ -156,7 +157,7 @@ export function HomeScreen(props: HomeScreenProps): ReactElement {
             <button
               type="button"
               onClick={() => setIsChangingKey(true)}
-              className={`mt-0 flex min-h-11 w-full items-center justify-center text-[13px] text-gris underline underline-offset-4 hover:text-corona ${FOCUS_CLASS_NAME}`}
+              className={CHANGE_KEY_CLASS_NAME}
             >
               {messages.changeKeyLabel}
             </button>
@@ -168,11 +169,11 @@ export function HomeScreen(props: HomeScreenProps): ReactElement {
           aria-haspopup="dialog"
           aria-expanded={isOptionsOpen}
           onClick={() => setIsOptionsOpen(true)}
-          className={`mt-6 flex min-h-11 w-full items-center justify-center text-center text-xs leading-4 text-gris hover:text-corona ${FOCUS_CLASS_NAME}`}
+          className={CATCH_CLASS_NAME}
         >
           <span>
             {selectCatch(messages, provider)}{" "}
-            <span className="underline">{messages.moreLabel}</span>
+            <span className="font-medium whitespace-nowrap text-corona">{messages.moreLabel}</span>
           </span>
         </button>
 
