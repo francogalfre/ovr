@@ -9,6 +9,7 @@ All project documentation lives in `documentation/`. There is no other source of
 | `documentation/context.md` | What Ovr is and is not, the three uses, glossary, open questions | any product decision |
 | `documentation/product.md` | The PRD for version 1: users, scope, requirements, latency targets, metrics | deciding what to build |
 | `documentation/engineering.md` | Architecture, stack, layout, boundaries, models, locked decisions | creating or moving any file |
+| `documentation/measurements.md` | Numbers measured for outlines, room mode and borders, with their method | changing contour, tracking or room code |
 | `documentation/code.md` | Naming, one-word files, small functions, imports, types, React, anti-slop, tests | writing any line of code |
 | `documentation/agent.md` | The Ovr agent: live session, tools, guide state machine, SOUL.md, memory, evals | touching the session, marks or the edge |
 | `documentation/security.md` | Keys and tokens, frames and audio, untrusted model input, CI | touching the edge, tokens, workflows or anything that sends data |
@@ -36,7 +37,7 @@ The user picks Gemini or OpenAI in the app and pastes their own key; both provid
 
 - Work on a branch named `<type>/<what-it-does>`, never on `main`.
 - Commits are one line, `type(scope): summary`. No body, no footer, no co-author line, no tool attribution. They are authored by the maintainer's own git identity, never an agent identity.
-- When a branch is finished, reviewed by the `reviewer` subagent and green, a Sonnet subagent opens its pull request, and it is squash merged into `main` as soon as CI is green. The steps are in `documentation/workflow.md`.
+- When a branch is finished, reviewed by the `reviewer` subagent and green, a subagent opens its pull request, and it is squash merged into `main` as soon as CI is green. The steps are in `documentation/workflow.md`.
 - Never push to `main`, force push, tag or publish. A merge to `main` deploys by itself; never run a deploy by hand.
 - No comments in code, except a short header comment at the top of a file when the file cannot be understood without it. One lowercase word per file and folder. Files under 300 lines.
 - The repository ships no model key. A user's key stays in their browser, see `documentation/keys.md`.
