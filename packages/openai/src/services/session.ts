@@ -4,10 +4,18 @@ import { sendOnceMore } from "@ovr/contracts/live/retry";
 import { OPENAI_LIVE_SESSIONS_URL } from "@ovr/openai/limits";
 import { OpenAISessionResponseSchema } from "@ovr/openai/schema";
 import type { OpenAISessionRequest } from "@ovr/openai/schema";
-import { describeOpenAIFailure } from "@ovr/openai/services/failure";
+import { describeOpenAIResponse } from "@ovr/openai/services/failure";
 
 export async function createOpenAISession(request: OpenAISessionRequest): Promise<string> {
-  return sendOnceMore(() => attemptSession(request), { signal: request.signal });
+  try {
+    return await sendOnceMore(() => attemptSession(request), { signal: request.signal });
+  } catch (error) {
+    if (error instanceof TypeError) {
+      throw new Error("OpenAI Live did not answer (unreachable)", { cause: error });
+    }
+
+    throw error;
+  }
 }
 
 async function attemptSession(request: OpenAISessionRequest): Promise<string> {
@@ -43,7 +51,7 @@ async function postSession(request: OpenAISessionRequest): Promise<Response> {
   });
 
   if (!response.ok) {
-    throw new Error(describeOpenAIFailure(response.status));
+    throw new Error(await describeOpenAIResponse(response));
   }
 
   return response;

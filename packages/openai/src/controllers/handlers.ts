@@ -1,10 +1,13 @@
-import { finishSession } from "@ovr/openai/controllers/lifecycle";
+import { failSession, finishSession } from "@ovr/openai/controllers/lifecycle";
 import type { ConnectionAttempt, SessionRuntime } from "@ovr/openai/controllers/schema";
 import { sendSessionEvent } from "@ovr/openai/controllers/send";
 import { respondToToolCall } from "@ovr/openai/controllers/tools";
 import { buildAppendEvents } from "@ovr/openai/events/append";
-import type { ServerEventHandlers, ServerFailure } from "@ovr/openai/events/schema";
+import type { ResponseEvent, ServerEventHandlers, ServerFailure } from "@ovr/openai/events/schema";
+import { describeRuntimeFailure } from "@ovr/openai/services/failure";
 import { collectResponseEvent } from "@ovr/openai/tools/collect";
+
+const EXPIRED_REASON = "expired";
 
 export function createServerEventHandlers(
   runtime: SessionRuntime,
@@ -25,7 +28,7 @@ export function createServerEventHandlers(
     },
     failure: (failure) => reportFailure(runtime, attempt, failure),
     response(delegationId, event) {
-      if (runtime.isClosing) {
+      if (runtime.isClosing || reportBackendFailure(runtime, event)) {
         return;
       }
 
@@ -70,12 +73,51 @@ function reportFailure(
 
   if (!attempt.isStarted) {
     attempt.gate.fail(new Error(`OpenAI Live could not start (${failure.code})`));
+    return;
   }
+
+  failOnRuntimeFailure(runtime, failure);
+}
+
+function reportBackendFailure(runtime: SessionRuntime, event: ResponseEvent): boolean {
+  if (event.type === "error") {
+    return failOnRuntimeFailure(runtime, {
+      code: event.code ?? "",
+      message: event.message ?? "",
+    });
+  }
+
+  if (event.type !== "response.failed") {
+    return false;
+  }
+
+  const { error } = event.response;
+
+  return failOnRuntimeFailure(runtime, {
+    code: error?.code ?? "",
+    message: error?.message ?? "",
+  });
+}
+
+function failOnRuntimeFailure(runtime: SessionRuntime, failure: ServerFailure): boolean {
+  const description = describeRuntimeFailure(failure.code, failure.message);
+
+  if (description === null) {
+    return false;
+  }
+
+  failSession(runtime, description);
+  return true;
 }
 
 function endSession(runtime: SessionRuntime, attempt: ConnectionAttempt, reason: string): void {
   if (!attempt.isStarted) {
     attempt.gate.fail(new Error(`OpenAI Live closed during startup (${reason})`));
+    return;
+  }
+
+  if (reason === EXPIRED_REASON && !runtime.isClosing) {
+    failSession(runtime, "OpenAI Live session reached its time limit (session_expired)");
     return;
   }
 
