@@ -3,12 +3,12 @@ import type { RoomArguments } from "@ovr/contracts/room/schema";
 import { normalizeTarget } from "@ovr/drawing/overlay/targets";
 import type { RoomSpot, RoomView } from "@ovr/drawing/room/geometry";
 import { locateObjectTargets } from "@ovr/drawing/solid/locate";
+import type { ToolDependencies } from "@ovr/copilot/tools/schema";
 
 import { selectDestination } from "@/room/destination";
 import { turnToward } from "@/room/spread";
 import { findSpot } from "@/room/spot";
 import type { RoomObject } from "@/room/schema/scene";
-import type { ToolDependencies } from "@/tools/schema";
 
 const NO_SURFACE_MESSAGE =
   "No surface was found there. Ask the user to point the camera at the place and move slowly.";

@@ -1,10 +1,11 @@
 import type { ReactElement } from "react";
 
+import { FlipButton } from "@ovr/ui/session/flip";
+import { isSessionActiveIn } from "@ovr/copilot/session/machine";
+import { selectSessionMessages } from "@ovr/copilot/session/messages";
+import { MuteButton } from "@ovr/ui/session/mute";
+
 import type { SessionControlsProps } from "@/session/controls";
-import { FlipButton } from "@/session/flip";
-import { isSessionActiveIn } from "@/session/machine";
-import { selectSessionMessages } from "@/session/messages";
-import { MuteButton } from "@/session/mute";
 
 export function ControlRow(props: SessionControlsProps): ReactElement {
   const messages = selectSessionMessages(props.language);

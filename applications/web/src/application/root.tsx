@@ -1,14 +1,15 @@
 import { useEffect, useState } from "react";
 import type { ReactElement } from "react";
 
-import { debugLogs } from "@/debug/client";
+import { debugLogs } from "@ovr/copilot/debug/client";
+import { keyStore } from "@ovr/copilot/key/store";
+import { useKey } from "@ovr/ui/key/use";
+import { memoryPorts } from "@ovr/copilot/memory/client";
+import { buildLanguageTag } from "@ovr/copilot/preference/language";
+import { preferenceStore } from "@ovr/copilot/preference/store";
+import { useLanguage, useProvider } from "@ovr/ui/preference/use";
+
 import { HomeScreen } from "@/application/home/screen";
-import { keyStore } from "@/key/store";
-import { useKey } from "@/key/use";
-import { memoryPorts } from "@/memory/client";
-import { buildLanguageTag } from "@/preference/language";
-import { preferenceStore } from "@/preference/store";
-import { useLanguage, useProvider } from "@/preference/use";
 import type { BrowserSessionLaunch } from "@/session/schema";
 import { SessionScreen } from "@/session/screen";
 

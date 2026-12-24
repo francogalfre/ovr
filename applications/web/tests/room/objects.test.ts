@@ -3,13 +3,12 @@ import { beforeAll, describe, expect, test } from "bun:test";
 import type { RoomView } from "@ovr/drawing/room/geometry";
 import { pointFound } from "@ovr/drawing/tests/overlay/harness";
 import { BOX_PIECE } from "@ovr/drawing/tests/solid/fakes";
+import type { ToolDependencies } from "@ovr/copilot/tools/schema";
 
-import type { ToolDependencies } from "@/tools/schema";
 import { selectDestination } from "@/room/destination";
 import { listRoomPlacements } from "@/room/placements";
 import { listRoomObjects } from "@/room/register";
 import { findSpot } from "@/room/spot";
-
 import { createReadyRoom, CANVAS_SIZE, LOOKING_DOWN_POSE, TABLE_POINTS } from "@tests/room/fakes";
 import { loadRoomModules } from "@tests/room/modules";
 import { createSceneBoard, startShow } from "@tests/drawing/solid/building";

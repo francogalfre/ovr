@@ -1,12 +1,12 @@
 import type { ReactElement } from "react";
 
 import type { Provider } from "@ovr/contracts/provider/schema";
+import { SessionCaption } from "@ovr/ui/session/caption";
+import type { SessionState } from "@ovr/copilot/session/machine";
+import { selectSessionMessages } from "@ovr/copilot/session/messages";
+import { RetryButton } from "@ovr/ui/session/retry";
 
 import { OfflineNotice } from "@/offline/notice";
-import { SessionCaption } from "@/session/caption";
-import type { SessionState } from "@/session/machine";
-import { selectSessionMessages } from "@/session/messages";
-import { RetryButton } from "@/session/retry";
 import { ControlRow } from "@/session/row";
 import { SessionStatus } from "@/session/status";
 

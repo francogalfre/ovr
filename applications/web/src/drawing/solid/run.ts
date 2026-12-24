@@ -6,6 +6,7 @@ import { announceFailures, announceNoSurface } from "@ovr/drawing/solid/notice";
 import { reportFailure } from "@ovr/drawing/solid/reason";
 import { captureReferencePicture } from "@ovr/drawing/solid/reference";
 import type { LocatedObjects, ObjectRun, Slot, SlotEntry } from "@ovr/drawing/solid/schema";
+import type { ToolDependencies } from "@ovr/copilot/tools/schema";
 
 import { fillSlot } from "@/drawing/solid/fill";
 import {
@@ -14,7 +15,6 @@ import {
   openScreenSlots,
   settleSlots,
 } from "@/drawing/solid/slots";
-import type { ToolDependencies } from "@/tools/schema";
 
 export function startRun(
   callId: string,

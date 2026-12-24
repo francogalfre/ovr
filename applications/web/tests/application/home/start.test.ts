@@ -1,12 +1,11 @@
 import { describe, expect, test } from "bun:test";
 
 import { KEY_STORAGE_NAMES } from "@ovr/contracts/key/schema";
+import { selectKeyMessages } from "@ovr/ui/key/messages";
+import { createKeyStore } from "@ovr/copilot/key/store";
+import { createFakeKeyStorage } from "@ovr/copilot/tests/key/fakes";
 
 import { startFromHome } from "@/application/home/start";
-import { selectKeyMessages } from "@/key/messages";
-import { createKeyStore } from "@/key/store";
-
-import { createFakeKeyStorage } from "@tests/key/fakes";
 
 const MESSAGES = selectKeyMessages("es");
 

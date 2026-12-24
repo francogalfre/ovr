@@ -1,7 +1,6 @@
 import type { KeyStore } from "@ovr/contracts/key/schema";
 import type { Provider } from "@ovr/contracts/provider/schema";
-
-import type { KeyMessages } from "@/key/messages";
+import type { KeyMessages } from "@ovr/ui/key/messages";
 
 export type HomeStartRequest<Launch> = {
   store: KeyStore;

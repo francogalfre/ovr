@@ -1,6 +1,6 @@
 import { parseApiKey } from "@ovr/contracts/key/schema";
+import { describeKeyError } from "@ovr/ui/key/error";
 
-import { describeKeyError } from "@/key/error";
 import type { HomeStartRequest, HomeStartResult } from "@/application/home/schema";
 
 export function startFromHome<Launch>(request: HomeStartRequest<Launch>): HomeStartResult<Launch> {

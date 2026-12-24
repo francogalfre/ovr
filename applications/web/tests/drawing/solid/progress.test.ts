@@ -4,11 +4,11 @@ import { Group } from "three";
 
 import { PENDING_STROKES, PENDING_TEXT } from "@ovr/drawing/solid/signs";
 import { BOX_PIECE } from "@ovr/drawing/tests/solid/fakes";
+import type { ToolDependencies } from "@ovr/copilot/tools/schema";
+import { answerToolCall } from "@ovr/copilot/tools/dispatch";
+import { createToolCall } from "@ovr/copilot/tests/tools/fakes";
 
-import type { ToolDependencies } from "@/tools/schema";
-import { answerToolCall } from "@/tools/dispatch";
-
-import { createToolCall, createToolHarness } from "@tests/tools/fakes";
+import { createToolHarness } from "@tests/session/harness";
 import { startShow } from "@tests/drawing/solid/building";
 
 const FRAME = {

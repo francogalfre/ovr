@@ -1,8 +1,8 @@
 import type { Provider } from "@ovr/contracts/provider/schema";
+import { detectLanguage } from "@ovr/copilot/preference/language";
+import type { LanguageChoice } from "@ovr/copilot/preference/schema";
 
 import type { FeedbackRequest } from "@/application/feedback/schema";
-import { detectLanguage } from "@/preference/language";
-import type { LanguageChoice } from "@/preference/schema";
 
 const FEEDBACK_FORM_ADDRESS = "https://github.com/francogalfre/ovr/issues/new";
 

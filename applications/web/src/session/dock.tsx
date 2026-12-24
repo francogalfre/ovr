@@ -1,11 +1,11 @@
 import type { ReactElement } from "react";
 
 import type { Provider } from "@ovr/contracts/provider/schema";
+import { selectSessionMessages } from "@ovr/copilot/session/messages";
 
 import { selectCameraMessage } from "@/camera/messages";
 import { browserConnection } from "@/offline/connection";
 import { useOnline } from "@/offline/use";
-import { selectSessionMessages } from "@/session/messages";
 import { SessionControls } from "@/session/controls";
 import type { Session } from "@/session/schema";
 

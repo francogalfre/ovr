@@ -1,10 +1,9 @@
 import { BOX_PIECE } from "@ovr/drawing/tests/solid/fakes";
+import type { ToolDependencies } from "@ovr/copilot/tools/schema";
+import { answerToolCall } from "@ovr/copilot/tools/dispatch";
 
-import type { ToolDependencies } from "@/tools/schema";
-import { answerToolCall } from "@/tools/dispatch";
 import { ANSWER_WITHIN_IN_MILLISECONDS } from "@/drawing/solid/tool";
-
-import { createToolHarness } from "@tests/tools/fakes";
+import { createToolHarness } from "@tests/session/harness";
 
 export function createSceneBoard() {
   const requests = new Map<string, PromiseWithResolvers<(typeof BOX_PIECE)[]>>();

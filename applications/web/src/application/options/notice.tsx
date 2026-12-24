@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 
-import { selectKeyMessages } from "@/key/messages";
+import { selectKeyMessages } from "@ovr/ui/key/messages";
+
 import { selectOptionsMessages } from "@/application/options/messages";
 
 export type OptionsNoticeProps = {

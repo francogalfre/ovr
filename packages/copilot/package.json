@@ -1,0 +1,36 @@
+{
+  "name": "@ovr/copilot",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./audio/*": "./src/audio/*.ts",
+    "./debug/*": "./src/debug/*.ts",
+    "./find/*": "./src/find/*.ts",
+    "./guide/*": "./src/guide/*.ts",
+    "./key/*": "./src/key/*.ts",
+    "./memory/*": "./src/memory/*.ts",
+    "./preference/*": "./src/preference/*.ts",
+    "./session/*": "./src/session/*.ts",
+    "./tools/*": "./src/tools/*.ts",
+    "./tests/*": "./tests/*.ts"
+  },
+  "scripts": {
+    "check:types": "tsc --project tsconfig.json",
+    "test": "bun test ./tests"
+  },
+  "dependencies": {
+    "@ovr/contracts": "workspace:*",
+    "@ovr/drawing": "workspace:*",
+    "@ovr/live": "workspace:*",
+    "@ovr/observability": "workspace:*",
+    "@ovr/shared": "workspace:*",
+    "@ovr/vision": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@ovr/configuration": "workspace:*",
+    "@types/bun": "1.4.5",
+    "fake-indexeddb": "6.2.9"
+  }
+}

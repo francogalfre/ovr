@@ -4,26 +4,26 @@ import type { FormEvent, ReactElement } from "react";
 import { parseApiKey } from "@ovr/contracts/key/schema";
 import type { KeyStore } from "@ovr/contracts/key/schema";
 import type { Provider } from "@ovr/contracts/provider/schema";
-
-import { debugLogs } from "@/debug/client";
-import type { DebugLogs } from "@/debug/schema";
-import { startFromHome } from "@/application/home/start";
-import { KeyField } from "@/key/field";
+import { debugLogs } from "@ovr/copilot/debug/client";
+import type { DebugLogs } from "@ovr/copilot/debug/schema";
+import { KeyField } from "@ovr/ui/key/field";
 import {
   selectCatch,
   selectKeyMessages,
   selectPlaceholder,
   selectProviderLinkMessages,
-} from "@/key/messages";
-import { KeyRemember } from "@/key/remember";
-import { useKey } from "@/key/use";
-import type { MemoryPorts } from "@/memory/schema";
+} from "@ovr/ui/key/messages";
+import { KeyRemember } from "@ovr/ui/key/remember";
+import { useKey } from "@ovr/ui/key/use";
+import type { MemoryPorts } from "@ovr/copilot/memory/schema";
+import { ProviderControl } from "@ovr/ui/preference/providers";
+import type { LanguageChoice } from "@ovr/copilot/preference/schema";
+
+import { startFromHome } from "@/application/home/start";
 import { browserConnection } from "@/offline/connection";
 import { OfflineNotice } from "@/offline/notice";
 import { useOnline } from "@/offline/use";
 import { OptionsDialog } from "@/application/options/dialog";
-import { ProviderControl } from "@/preference/providers";
-import type { LanguageChoice } from "@/preference/schema";
 import { prefetchEngine } from "@/room/ahead";
 import { isRoomDevice } from "@/room/support";
 import { prepareBrowserSession } from "@/session/launch";

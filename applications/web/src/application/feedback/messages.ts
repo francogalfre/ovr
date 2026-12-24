@@ -1,5 +1,5 @@
-import { detectLanguage } from "@/preference/language";
-import type { LanguageChoice } from "@/preference/schema";
+import { detectLanguage } from "@ovr/copilot/preference/language";
+import type { LanguageChoice } from "@ovr/copilot/preference/schema";
 
 type FeedbackMessages = {
   linkText: string;

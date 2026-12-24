@@ -17,13 +17,13 @@
   },
   "dependencies": {
     "@8thwall/engine-binary": "1.0.0",
-    "@fontsource-variable/geist": "5.3.1",
-    "@fontsource-variable/geist-mono": "5.3.1",
     "@ovr/contracts": "workspace:*",
+    "@ovr/copilot": "workspace:*",
     "@ovr/drawing": "workspace:*",
     "@ovr/live": "workspace:*",
     "@ovr/observability": "workspace:*",
     "@ovr/shared": "workspace:*",
+    "@ovr/ui": "workspace:*",
     "@ovr/vision": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -41,7 +41,6 @@
     "@types/three": "0.187.0",
     "@vitejs/plugin-react": "6.3.1",
     "babel-plugin-react-compiler": "1.0.0",
-    "fake-indexeddb": "6.2.9",
     "tailwindcss": "4.3.5",
     "vite": "8.4.2"
   }

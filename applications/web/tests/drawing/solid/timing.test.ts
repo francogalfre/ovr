@@ -1,10 +1,12 @@
 import { describe, expect, test } from "bun:test";
+
 import { Group } from "three";
 
-import type { ToolDependencies } from "@/tools/schema";
-import { answerToolCall } from "@/tools/dispatch";
+import type { ToolDependencies } from "@ovr/copilot/tools/schema";
+import { answerToolCall } from "@ovr/copilot/tools/dispatch";
+import { createToolCall } from "@ovr/copilot/tests/tools/fakes";
 
-import { createToolCall, createToolHarness } from "@tests/tools/fakes";
+import { createToolHarness } from "@tests/session/harness";
 
 const TOMATO = { name: "a tomato", emoji: "🍅" };
 

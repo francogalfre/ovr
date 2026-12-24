@@ -2,9 +2,9 @@ import type { ComponentType, RefObject } from "react";
 
 import type { RoomFailure } from "@ovr/drawing/room/state";
 import type { Logger } from "@ovr/observability/schema";
+import { debugLogs } from "@ovr/copilot/debug/client";
 
 import type { CameraStatus } from "@/camera/schema";
-import { debugLogs } from "@/debug/client";
 import { readRoomKeeper } from "@/room/conversation";
 
 export type RoomPreviewProps = {

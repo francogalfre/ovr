@@ -1,4 +1,5 @@
-import { debugLogs } from "@/debug/client";
+import { debugLogs } from "@ovr/copilot/debug/client";
+
 import { createEngineAdapter } from "@/room/engine";
 import { createEngineLoader } from "@/room/loader";
 import type { RoomAdapter } from "@/room/schema/camera";

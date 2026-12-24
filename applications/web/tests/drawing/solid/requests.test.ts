@@ -3,13 +3,13 @@ import { describe, expect, test } from "bun:test";
 import { createSceneQueue } from "@ovr/drawing/solid/queue";
 import { REFERENCE_WAIT_IN_MILLISECONDS } from "@ovr/drawing/solid/limits";
 import { BOX_PIECE } from "@ovr/drawing/tests/solid/fakes";
+import type { ToolDependencies } from "@ovr/copilot/tools/schema";
+import { answerToolCall } from "@ovr/copilot/tools/dispatch";
+import { createToolCall } from "@ovr/copilot/tests/tools/fakes";
 
-import type { ToolDependencies } from "@/tools/schema";
-import { answerToolCall } from "@/tools/dispatch";
 import { ANSWER_WITHIN_IN_MILLISECONDS } from "@/drawing/solid/tool";
-
 import { createSceneBoard, startShow } from "@tests/drawing/solid/building";
-import { createToolCall, createToolHarness } from "@tests/tools/fakes";
+import { createToolHarness } from "@tests/session/harness";
 
 const FOUR_THINGS = [{ name: "a drill" }, { name: "a lamp" }, { name: "a saw" }, { name: "a jar" }];
 

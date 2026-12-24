@@ -18,31 +18,28 @@ import { buildSolid, createSceneLookup, createSupportCheck } from "@ovr/drawing/
 import { createSceneQueue } from "@ovr/drawing/solid/queue";
 import { solidStore } from "@ovr/drawing/solid/store";
 import { createReferenceCapture } from "@ovr/vision/tracking/capture";
+import { startMicrophone } from "@ovr/copilot/audio/microphone";
+import { watchBrowserMicrophone } from "@ovr/copilot/audio/browser";
+import { debugLogs } from "@ovr/copilot/debug/client";
+import { createDebugIdentifier } from "@ovr/copilot/debug/identifier";
+import { searchStore } from "@ovr/copilot/find/store";
+import { taskOwnership, taskStore } from "@ovr/copilot/guide/store";
+import { readHeldKeys } from "@ovr/copilot/key/held";
+import { memoryStore } from "@ovr/copilot/memory/client";
+import { answerOnLiveCamera } from "@ovr/copilot/session/bound";
+import { guardDrawingStore } from "@ovr/copilot/session/guard";
+import type { SessionDependencies, SessionToolRequest } from "@ovr/copilot/session/schema";
+import { answerToolCall } from "@ovr/copilot/tools/dispatch";
+import { createSketchLookup } from "@ovr/copilot/tools/lookup";
 
-import { startMicrophone } from "@/audio/microphone";
-import { watchBrowserMicrophone } from "@/audio/browser";
 import { createBrowserCameraCapture } from "@/camera/browser-capture";
 import { isShowingLiveVideo } from "@/camera/live";
-import { debugLogs } from "@/debug/client";
-import { createDebugIdentifier } from "@/debug/identifier";
-import { searchStore } from "@/find/store";
-import { taskOwnership, taskStore } from "@/guide/store";
-import { readHeldKeys } from "@/key/held";
-import { memoryStore } from "@/memory/client";
 import { readRoomKeeper } from "@/room/conversation";
 import { roomStore } from "@/room/store";
+import { answerObjectToolCall } from "@/drawing/solid/tool";
 import { createMicrophoneStarter } from "@/session/prepare";
-import { answerOnLiveCamera } from "@/session/bound";
 import { browserFetch } from "@/session/fetch";
-import { guardDrawingStore } from "@/session/guard";
-import type {
-  BrowserSessionLaunch,
-  BrowserSessionPorts,
-  SessionDependencies,
-  SessionToolRequest,
-} from "@/session/schema";
-import { answerToolCall } from "@/tools/dispatch";
-import { createSketchLookup } from "@/tools/lookup";
+import type { BrowserSessionLaunch, BrowserSessionPorts } from "@/session/schema";
 
 const DRAWING_DEADLINE_IN_MILLISECONDS = 4000;
 
@@ -132,6 +129,11 @@ function answerBrowserToolCall(
   return answerToolCall(toolCall, {
     provider: settings.provider,
     apiKey: settings.apiKey,
+    answerObject: answerObjectToolCall,
+    answerRoom: async (call, dependencies) =>
+      (await import("@/room/tool")).answerRoomToolCall(call, dependencies),
+    placeRoomSketches: async (sketchRequest) =>
+      (await import("@/room/sketch")).placeRoomSketches(sketchRequest),
     drawingStore: guardDrawingStore(drawingStore, request.isCurrentSession, isSameDrawingCamera),
     capture: createBrowserCameraCapture(videoElement),
     captureReference: createReferenceCapture(videoElement),

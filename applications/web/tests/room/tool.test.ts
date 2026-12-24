@@ -3,16 +3,16 @@ import { describe, expect, test } from "bun:test";
 import type { JsonObject } from "@ovr/contracts/live/contract";
 import type { RoomView } from "@ovr/drawing/room/geometry";
 import { pointFound } from "@ovr/drawing/tests/overlay/harness";
+import { answerToolCall } from "@ovr/copilot/tools/dispatch";
+import type { ToolDependencies } from "@ovr/copilot/tools/schema";
+import { createToolCall } from "@ovr/copilot/tests/tools/fakes";
 
 import { listRoomObjects } from "@/room/register";
 import { selectDestination } from "@/room/destination";
 import { findSpot } from "@/room/spot";
 import type { RoomStore } from "@/room/schema/state";
-import { answerToolCall } from "@/tools/dispatch";
-import type { ToolDependencies } from "@/tools/schema";
-
 import { CANVAS_SIZE, createReadyRoom, LOOKING_DOWN_POSE, TABLE_POINTS } from "@tests/room/fakes";
-import { createToolCall, createToolHarness } from "@tests/tools/fakes";
+import { createToolHarness } from "@tests/session/harness";
 
 const CUBE: JsonObject = { objects: [{ name: "a cube", emoji: "🍅", centimeters: 12 }] };
 

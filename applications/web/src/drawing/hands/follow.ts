@@ -1,8 +1,8 @@
 // Loads the hands only when a mark asks for them, so the first screen does not carry them.
 import type { HandsSync } from "@ovr/drawing/hands/schema";
 import { forgetRemovedHands } from "@ovr/drawing/hands/store";
+import { debugLogs } from "@ovr/copilot/debug/client";
 
-import { debugLogs } from "@/debug/client";
 import type { HandsFollowRequest } from "@/drawing/hands/schema";
 
 export function followHands(request: HandsFollowRequest): () => void {

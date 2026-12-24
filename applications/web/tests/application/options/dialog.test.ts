@@ -3,11 +3,11 @@ import { describe, expect, test } from "bun:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import type { DebugLogs } from "@/debug/schema";
-import { createKeyStore } from "@/key/store";
-import { OptionsDialog } from "@/application/options/dialog";
+import type { DebugLogs } from "@ovr/copilot/debug/schema";
+import { createKeyStore } from "@ovr/copilot/key/store";
+import { createMemoryHarness } from "@ovr/copilot/tests/memory/fakes";
 
-import { createMemoryHarness } from "@tests/memory/fakes";
+import { OptionsDialog } from "@/application/options/dialog";
 
 const NOOP = () => undefined;
 const memory = createMemoryHarness().ports;

@@ -3,12 +3,12 @@ import { describe, expect, test } from "bun:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import type { DebugLogs } from "@/debug/schema";
-import { HomeScreen } from "@/application/home/screen";
-import { createKeyStore } from "@/key/store";
+import type { DebugLogs } from "@ovr/copilot/debug/schema";
+import { createKeyStore } from "@ovr/copilot/key/store";
+import { createFakeKeyStorage } from "@ovr/copilot/tests/key/fakes";
+import { createMemoryHarness } from "@ovr/copilot/tests/memory/fakes";
 
-import { createFakeKeyStorage } from "@tests/key/fakes";
-import { createMemoryHarness } from "@tests/memory/fakes";
+import { HomeScreen } from "@/application/home/screen";
 
 const NOOP = () => undefined;
 const memory = createMemoryHarness().ports;

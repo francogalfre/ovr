@@ -5,9 +5,9 @@ import { NOOP_LOGGER } from "@ovr/observability/logger";
 import { isShowingAll, listRoomBuildingNames } from "@ovr/drawing/solid/jobs";
 import { describeBuilding, describeObjects } from "@ovr/drawing/solid/report";
 import type { ObjectRun } from "@ovr/drawing/solid/schema";
+import type { ToolDependencies } from "@ovr/copilot/tools/schema";
 
 import { buildObjects, startRun } from "@/drawing/solid/run";
-import type { ToolDependencies } from "@/tools/schema";
 
 const INVALID_ARGUMENTS_MESSAGE =
   "Object arguments are invalid. Send objects, each with a short name.";

@@ -2,6 +2,7 @@ import { useEffect, useReducer, useRef, useState } from "react";
 
 import { handsStore } from "@ovr/drawing/hands/store";
 import { drawingStore } from "@ovr/drawing/overlay/store";
+import { dropCameraDrawings } from "@ovr/copilot/session/drop";
 
 import { chooseInitialCamera, chooseNextCamera } from "@/camera/choose";
 import { listCameraIds } from "@/camera/devices";
@@ -10,7 +11,6 @@ import { retryWhenVisible, watchCameraTrack } from "@/camera/recover";
 import { SWITCH_FAILURE_NOTICE_IN_MILLISECONDS, TOUCH_DEVICE_QUERY } from "@/camera/limits";
 import { createCameraSelection, reduceCameraSelection } from "@/camera/selection";
 import type { CameraChoice, CameraSelectionEvent, CameraStatus } from "@/camera/schema";
-import { dropCameraDrawings } from "@/session/drop";
 import type { SessionCamera } from "@/session/schema";
 
 export function useSessionCamera(): SessionCamera {

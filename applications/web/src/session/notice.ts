@@ -1,4 +1,5 @@
-import { NOTICE_IN_MILLISECONDS } from "@/session/limits";
+import { NOTICE_IN_MILLISECONDS } from "@ovr/copilot/session/limits";
+
 import type { NoticeBoardRequest } from "@/session/schema";
 
 export function createNoticeBoard(request: NoticeBoardRequest): (text: string) => void {

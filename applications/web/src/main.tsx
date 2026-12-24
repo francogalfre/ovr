@@ -1,11 +1,11 @@
-import "@/styles/global.css";
+import "@ovr/ui/styles/global.css";
 
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { Root } from "@/application/root";
-import { memoryStore } from "@/memory/client";
-import { restoreWithin } from "@/memory/startup";
+import { memoryStore } from "@ovr/copilot/memory/client";
+import { restoreWithin } from "@ovr/copilot/memory/startup";
 import { registerOfflineWorker } from "@/offline/register";
 
 const ROOT_ELEMENT_ID = "root";

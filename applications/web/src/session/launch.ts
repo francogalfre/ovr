@@ -1,7 +1,8 @@
-import { readSharedAudioContext } from "@/audio/context";
-import { readAudioPlayer } from "@/audio/player";
+import { readSharedAudioContext } from "@ovr/copilot/audio/context";
+import { readAudioPlayer } from "@ovr/copilot/audio/player";
+import { debugLogs } from "@ovr/copilot/debug/client";
+
 import { TOUCH_DEVICE_QUERY } from "@/camera/limits";
-import { debugLogs } from "@/debug/client";
 import { readRoomKeeper } from "@/room/conversation";
 import { requestMotionPermission } from "@/room/motion";
 import { isRoomDevice } from "@/room/support";

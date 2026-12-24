@@ -1,17 +1,16 @@
 import { describe, expect, test } from "bun:test";
 
 import { NOOP_LOGGER } from "@ovr/observability/logger";
-
-import type { UnlockableAudio, UnlockingContext } from "@/audio/schema";
-import { createMicrophoneStarter, prepareSession } from "@/session/prepare";
-import type { PreparedSession, PrepareSessionRequest } from "@/session/schema";
-
+import type { UnlockableAudio, UnlockingContext } from "@ovr/copilot/audio/schema";
 import {
   createFakeMicrophoneTrack,
   createGrantingMicrophoneDevices,
   createRefusingMicrophoneDevices,
-} from "@tests/audio/fakes";
-import type { FakeMicrophoneTrack } from "@tests/audio/fakes";
+} from "@ovr/copilot/tests/audio/fakes";
+import type { FakeMicrophoneTrack } from "@ovr/copilot/tests/audio/fakes";
+
+import { createMicrophoneStarter, prepareSession } from "@/session/prepare";
+import type { PreparedSession, PrepareSessionRequest } from "@/session/schema";
 import {
   createFakeCameraStream,
   createGrantingCameraDevices,

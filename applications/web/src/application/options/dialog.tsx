@@ -3,18 +3,18 @@ import type { ReactElement } from "react";
 
 import type { KeyStore } from "@ovr/contracts/key/schema";
 import type { Provider } from "@ovr/contracts/provider/schema";
+import { DebugExport } from "@ovr/ui/debug/export";
+import type { DebugLogs } from "@ovr/copilot/debug/schema";
+import { KeyForgetButton } from "@ovr/ui/key/forget";
+import { useKey } from "@ovr/ui/key/use";
+import { MemoryButton } from "@ovr/ui/memory/button";
+import type { MemoryPorts } from "@ovr/copilot/memory/schema";
+import { LanguageControl } from "@ovr/ui/preference/languages";
+import type { LanguageChoice } from "@ovr/copilot/preference/schema";
 
-import { DebugExport } from "@/debug/export";
-import type { DebugLogs } from "@/debug/schema";
 import { FeedbackLink } from "@/application/feedback/link";
-import { KeyForgetButton } from "@/key/forget";
-import { useKey } from "@/key/use";
-import { MemoryButton } from "@/memory/button";
-import type { MemoryPorts } from "@/memory/schema";
 import { OptionsNotice } from "@/application/options/notice";
 import { selectOptionsMessages } from "@/application/options/messages";
-import { LanguageControl } from "@/preference/languages";
-import type { LanguageChoice } from "@/preference/schema";
 import { RoomCredit } from "@/room/credit";
 
 export type OptionsDialogProps = {

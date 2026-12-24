@@ -4,8 +4,7 @@ import type { ReactElement, RefObject } from "react";
 import { drawingStore } from "@ovr/drawing/overlay/store";
 import { solidStore } from "@ovr/drawing/solid/store";
 import { removeSolidDrawings, startSolidSync } from "@ovr/drawing/solid/sync";
-
-import { debugLogs } from "@/debug/client";
+import { debugLogs } from "@ovr/copilot/debug/client";
 
 export type SolidLayerProps = {
   videoElementRef: RefObject<HTMLVideoElement | null>;

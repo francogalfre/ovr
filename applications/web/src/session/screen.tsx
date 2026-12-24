@@ -1,15 +1,15 @@
 import type { ReactElement } from "react";
 
 import type { Provider } from "@ovr/contracts/provider/schema";
+import { isSessionActiveIn } from "@ovr/copilot/session/machine";
+import { selectSessionMessages } from "@ovr/copilot/session/messages";
+import { SessionHeader } from "@ovr/ui/session/header";
+import { ResumeButton } from "@ovr/ui/session/resume";
 
 import { CameraPreview } from "@/camera/preview";
 import { HandsLayer } from "@/drawing/hands/layer";
-import { isSessionActiveIn } from "@/session/machine";
-import { selectSessionMessages } from "@/session/messages";
 import type { BrowserSessionLaunch } from "@/session/schema";
 import { SessionDock } from "@/session/dock";
-import { SessionHeader } from "@/session/header";
-import { ResumeButton } from "@/session/resume";
 import { useSession } from "@/session/use";
 import { SolidLayer } from "@/drawing/solid/layer";
 
